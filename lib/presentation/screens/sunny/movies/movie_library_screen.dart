@@ -111,27 +111,27 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     final movies = ref.watchLive(moviesProvider);
     final loaded = movies.hasValue;
     final all = movies.value ?? const <Movie>[];
-    final stats = ref.watch(movieStatsProvider);
-    final query = ref.watch(movieQueryProvider);
+    final stats = ref.watchLive(movieStatsProvider);
+    final query = ref.watchLive(movieQueryProvider);
     final top = MediaQuery.paddingOf(context).top;
     final empty = loaded && all.isEmpty;
-    final genres = ref.watch(movieKindsProvider).genres;
-    final shelves = ref.watch(libraryShelvesProvider);
+    final genres = ref.watchLive(movieKindsProvider).genres;
+    final shelves = ref.watchLive(libraryShelvesProvider);
     // By shelves every status at once (each picked inside its own); as a
     // grid, the status its pills pick.
     final shown = movieLibraryOrder(
       shelves ? query.copyWith(status: null) : query,
       all,
-      ref.watch(sunnyWatchingOrderProvider),
+      ref.watchLive(sunnyWatchingOrderProvider),
     );
     final searching = query.search.trim().isNotEmpty;
-    final spines = ref.watch(librarySpinesProvider);
-    final folded = ref.watch(sunnyFoldedProvider);
+    final spines = ref.watchLive(librarySpinesProvider);
+    final folded = ref.watchLive(sunnyFoldedProvider);
     // All together, every status: each in its own part, if so chosen.
     final grouped =
         (searching || !shelves) &&
         query.status == null &&
-        ref.watch(sunnyGroupedProvider);
+        ref.watchLive(sunnyGroupedProvider);
     // [movies] all together, as posters or spines.
     List<Widget> together(
       List<Movie> movies, {
@@ -504,18 +504,21 @@ class _Filters extends ConsumerWidget {
                     ),
                   ],
                 ),
-                if (active.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: RefineBar(
-                      withButton: false,
-                      accent: SunnyColors.sol,
-                      hint: l.filtersTitle,
-                      onOpen: open,
-                      onClear: notifier.clearNarrowing,
-                      active: active,
-                    ),
-                  ),
+                Unfold(
+                  child: active.isEmpty
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: RefineBar(
+                            withButton: false,
+                            accent: SunnyColors.sol,
+                            hint: l.filtersTitle,
+                            onOpen: open,
+                            onClear: notifier.clearNarrowing,
+                            active: active,
+                          ),
+                        ),
+                ),
               ],
             ),
           ),
@@ -1174,7 +1177,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
       final ids = {for (final m in all) m.id};
       _tiles.removeWhere((id, _) => !ids.contains(id));
     }
-    final notYet = ref.watch(notOutYetProvider) ?? const {};
+    final notYet = ref.watchLive(notOutYetProvider) ?? const {};
     final waiting = widget.status == MovieStatus.porVer
         ? longestWaiting(
             movies.where((m) => !notYet.contains(m.id)),
@@ -1267,12 +1270,12 @@ class _Tonight extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     // Picked anew each hour: the night shortens what fits.
-    ref.watch(hourTurnProvider);
+    ref.watchLive(hourTurnProvider);
     final now = ref.watch(clockProvider)();
     final picks = tonightMovies(
       movies,
       now,
-      notYet: ref.watch(notOutYetProvider) ?? const {},
+      notYet: ref.watchLive(notOutYetProvider) ?? const {},
       topGenre: topGenre,
     );
     if (picks.isEmpty) return const SizedBox.shrink();

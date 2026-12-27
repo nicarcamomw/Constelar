@@ -8,6 +8,7 @@ import '../../domain/logic/festivity.dart';
 import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_result.dart';
 import '../local/page_store.dart';
+import 'gathered.dart';
 import 'game_search_service.dart'
     show SearchFailed, SearchNotConfigured, SearchTrouble;
 
@@ -315,112 +316,55 @@ class HttpMovieSearch implements MovieSearchService {
     );
   });
 
-  // ── Streaming logos, gathered for a moment and asked together ──
+  // ── Streaming logos and lengths, gathered and asked together ──
 
-  final _streaming = <String, Completer<List<WatchProvider>>>{};
-  final _waiting = <String>[];
-  Timer? _flush;
+  static String _key(TitleRef t) => '${t.series ? 'tv' : 'movie'}:${t.id}';
 
-  static const _batch = 24;
-
-  @override
-  Future<List<WatchProvider>> streaming(TitleRef title) {
-    final key = '${title.series ? 'tv' : 'movie'}:${title.id}';
-    final known = _streaming[key];
-    if (known != null) return known.future;
-    final c = _streaming[key] = Completer<List<WatchProvider>>();
-    _waiting.add(key);
-    _flush ??= Timer(const Duration(milliseconds: 60), _askStreaming);
-    return c.future;
-  }
-
-  Future<void> _askStreaming() async {
-    _flush = null;
-    final keys = List.of(_waiting);
-    _waiting.clear();
-    for (var i = 0; i < keys.length; i += _batch) {
-      final some = keys.sublist(i, (i + _batch).clamp(0, keys.length));
-      try {
-        final body = await _get('/providers', {
-          'items': some.join(','),
-          'region': region,
-        });
-        final found = body['providers'] as Map<String, dynamic>? ?? const {};
-        for (final k in some) {
-          final list = found[k];
-          if (list is List) {
-            _streaming[k]!.complete([
-              for (final p in list)
-                WatchProvider.fromJson(p as Map<String, dynamic>),
-            ]);
-          } else {
-            // Not answered this time: asked again next time it shows.
-            _streaming
-                .remove(k)!
-                .completeError(
-                  const SearchFailed('no answer', SearchTrouble.server),
-                );
-          }
-        }
-      } on Object catch (e) {
-        for (final k in some) {
-          final c = _streaming[k];
-          if (c == null || c.isCompleted) continue;
-          _streaming.remove(k);
-          c.completeError(e);
-        }
-      }
-    }
-  }
-
-  // ── A movie's length or a series' episodes, asked together the same way ──
-
-  final _facts = <String, Completer<TitleFacts>>{};
-  final _factsWaiting = <String>[];
-  Timer? _factsFlush;
-
-  static const _unknown = (runtime: null, episodes: null);
+  late final _streaming = Gathered<List<WatchProvider>>(
+    store: store,
+    name: 'tmdb:$region:providers',
+    freshFor: const Duration(days: 1),
+    now: _now,
+    ask: (keys) async =>
+        (await _get('/providers', {
+              'items': keys.join(','),
+              'region': region,
+            }))['providers']
+            as Map<String, dynamic>? ??
+        const {},
+    parse: (raw) => raw is List
+        ? [
+            for (final p in raw)
+              WatchProvider.fromJson(p as Map<String, dynamic>),
+          ]
+        : null,
+  );
 
   @override
-  Future<TitleFacts> facts(TitleRef title) {
-    final key = '${title.series ? 'tv' : 'movie'}:${title.id}';
-    final known = _facts[key];
-    if (known != null) return known.future;
-    final c = _facts[key] = Completer<TitleFacts>();
-    _factsWaiting.add(key);
-    _factsFlush ??= Timer(const Duration(milliseconds: 60), _askFacts);
-    return c.future;
-  }
+  Future<List<WatchProvider>> streaming(TitleRef title) =>
+      _streaming(_key(title));
 
-  Future<void> _askFacts() async {
-    _factsFlush = null;
-    final keys = List.of(_factsWaiting);
-    _factsWaiting.clear();
-    for (var i = 0; i < keys.length; i += _batch) {
-      final some = keys.sublist(i, (i + _batch).clamp(0, keys.length));
-      try {
-        final body = await _get('/facts', {'items': some.join(',')});
-        final found = body['facts'] as Map<String, dynamic>? ?? const {};
-        for (final k in some) {
-          final fact = found[k];
-          if (fact is Map) {
-            int? n(Object? v) => v is num && v > 0 ? v.toInt() : null;
-            _facts[k]!.complete((
-              runtime: n(fact['runtime']),
-              episodes: n(fact['episodes']),
-            ));
-          } else {
-            // Not answered this time: asked again next time it shows.
-            _facts.remove(k)!.complete(_unknown);
-          }
-        }
-      } on Object {
-        for (final k in some) {
-          _facts.remove(k)?.complete(_unknown);
-        }
-      }
-    }
-  }
+  late final _facts = Gathered<TitleFacts>(
+    store: store,
+    name: 'tmdb:facts',
+    // A film's length stays; a series gains episodes.
+    freshFor: const Duration(days: 3),
+    now: _now,
+    ask: (keys) async =>
+        (await _get('/facts', {'items': keys.join(',')}))['facts']
+            as Map<String, dynamic>? ??
+        const {},
+    parse: (raw) {
+      if (raw is! Map) return null;
+      int? n(Object? v) => v is num && v > 0 ? v.toInt() : null;
+      return (runtime: n(raw['runtime']), episodes: n(raw['episodes']));
+    },
+  );
+
+  @override
+  Future<TitleFacts> facts(TitleRef title) =>
+      _facts(_key(title))
+          .onError((Object _, _) => (runtime: null, episodes: null));
 
   @override
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>

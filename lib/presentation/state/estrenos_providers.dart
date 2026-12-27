@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/logic/estrenos.dart';
+import '../../domain/sunny/movie_result.dart';
 import 'ambiente_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
@@ -172,6 +173,7 @@ class EstrenosRefresher {
       most: maxPerRound,
     );
     final tmdb = _ref.read(movieSearchServiceProvider);
+    final details = <String, MovieResult>{};
     for (final m in followed) {
       asked.add(m.id);
       try {
@@ -189,11 +191,17 @@ class EstrenosRefresher {
                 next: d.nextAir,
               )
             : ReleaseInfo(date: d.releaseDate);
-        // New episodes also grow the series' count.
-        await _ref.read(movieActionsProvider).fillIn(m, d);
+        details[m.id] = d;
       } on Object {
         // Next round.
       }
+    }
+
+    // New episodes also grow the series' count.
+    try {
+      await _ref.read(movieActionsProvider).fillInAll(details);
+    } on Object {
+      // Next round.
     }
 
     // Their turn is taken, answered or not (one that never answers doesn't

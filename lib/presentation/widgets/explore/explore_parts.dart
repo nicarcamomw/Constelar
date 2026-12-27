@@ -368,13 +368,18 @@ class ExploreShelf extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
               itemCount: 6,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (_, _) => Align(
-                alignment: Alignment.topCenter,
-                child: LoadingBlock(
-                  width: tileWidth,
-                  height: pictureHeight,
-                  radius: tileWidth * 0.08,
-                ),
+              itemBuilder: (_, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LoadingBlock(
+                    width: tileWidth,
+                    height: pictureHeight,
+                    radius: tileWidth * 0.08,
+                  ),
+                  const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+                  // Its year and length.
+                  LoadingBlock(width: tileWidth * 0.6, height: 9, radius: 4),
+                ],
               ),
             ),
             // Every tile as wide, its gap after it: laid out by arithmetic,

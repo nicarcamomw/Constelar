@@ -14,12 +14,19 @@ abstract final class HandsOff {
 
   /// Where the count of touches is now.
   static int get mark {
-    if (!_heard) {
-      _heard = true;
-      GestureBinding.instance.pointerRouter.addGlobalRoute(_on);
-    }
+    listen();
     return _count;
   }
+
+  /// Starts hearing touches, if it wasn't.
+  static void listen() {
+    if (_heard) return;
+    _heard = true;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_on);
+  }
+
+  /// Whether a finger is on the screen now.
+  static bool get down => _down.isNotEmpty;
 
   /// Whether a finger is down, or anything was touched since [mark].
   static bool since(int mark) => _down.isNotEmpty || _count != mark;

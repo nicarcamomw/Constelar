@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../state/live_watch.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie_result.dart';
@@ -78,7 +79,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
     final people = kind == SearchKind.people;
     // The searches made, for the history.
     final recentAll =
-        ref.watch(movieRecentSearchesProvider).value ?? const <String>[];
+        ref.watchLive(movieRecentSearchesProvider).value ?? const <String>[];
     final top = MediaQuery.paddingOf(context).top;
     ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
 
@@ -101,58 +102,16 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
               children: [
                 SearchHeader(title: l.navSearch, focus: _focus),
                 const SizedBox(height: AppSpacing.lg),
-                // The field across; under it the kinds, narrow (only the
-                // one picked says its name), with the filters and the
-                // history beside them: the results start higher up.
-                GlassTextField(
-                  controller: _controller,
-                  focusNode: _focus,
-                  hint: switch (kind) {
-                    SearchKind.all => l.movieName,
-                    SearchKind.movies => l.movieNameMovie,
-                    SearchKind.series => l.movieNameSeries,
-                    SearchKind.people => l.moviePersonHint,
-                  },
-                  icon: switch (kind) {
-                    SearchKind.all => Icons.local_movies_rounded,
-                    SearchKind.movies => Icons.movie_rounded,
-                    SearchKind.series => Icons.live_tv_rounded,
-                    SearchKind.people => Icons.person_search_rounded,
-                  },
-                  glow: SunnyColors.sol,
-                  textInputAction: TextInputAction.search,
-                  textCapitalization: people
-                      ? TextCapitalization.words
-                      : TextCapitalization.none,
-                  onChanged: ref.read(movieSearchTextProvider.notifier).set,
-                  onSubmitted: (q) {
-                    // Enter searches now, without the typing pause.
-                    ref.read(movieSearchTextProvider.notifier).setNow(q);
-                    rememberMovieSearch(ref, q);
-                  },
-                  suffix: empty
-                      ? null
-                      : IconButton(
-                          tooltip: l.close,
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: AppColors.lunaFaint,
-                          ),
-                          onPressed: () {
-                            _controller.clear();
-                            ref
-                                .read(movieSearchTextProvider.notifier)
-                                .setNow('');
-                            // Cleared to type something else.
-                            _focus.requestFocus();
-                          },
-                        ),
-                ),
-                const SizedBox(height: AppSpacing.md),
+                // The filters and the history beside the field, as in Tsuki;
+                // under it the kinds, all across: the one picked opens to
+                // its whole name.
                 FieldWithFilters(
                   trailing: [
-                    if (!people) const MovieFilterBar(square: true),
+                    // People aren't filtered: it folds away, the field opening.
+                    FoldingSquare(
+                      show: !people,
+                      child: const MovieFilterBar(square: true),
+                    ),
                     SearchSquare(
                       icon: Icons.history_rounded,
                       label: l.searchHistoryTitle,
@@ -170,36 +129,82 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                       ),
                     ),
                   ],
-                  field: KindSwitch<SearchKind>(
-                    accent: SunnyColors.sol,
-                    value: kind,
-                    onChanged: ref.read(movieSearchKindProvider.notifier).set,
-                    items: [
-                      KindItem(
-                        SearchKind.all,
-                        l.movieKindAll,
-                        Icons.auto_awesome_mosaic_rounded,
-                      ),
-                      KindItem(
-                        SearchKind.movies,
-                        l.movieKindMovies,
-                        Icons.movie_rounded,
-                      ),
-                      KindItem(
-                        SearchKind.series,
-                        l.movieKindSeries,
-                        Icons.live_tv_rounded,
-                      ),
-                      KindItem(
-                        SearchKind.people,
-                        l.movieKindPeople,
-                        Icons.person_rounded,
-                      ),
-                    ],
+                  field: GlassTextField(
+                    controller: _controller,
+                    focusNode: _focus,
+                    hint: switch (kind) {
+                      SearchKind.all => l.movieName,
+                      SearchKind.movies => l.movieNameMovie,
+                      SearchKind.series => l.movieNameSeries,
+                      SearchKind.people => l.moviePersonHint,
+                    },
+                    icon: switch (kind) {
+                      SearchKind.all => Icons.local_movies_rounded,
+                      SearchKind.movies => Icons.movie_rounded,
+                      SearchKind.series => Icons.live_tv_rounded,
+                      SearchKind.people => Icons.person_search_rounded,
+                    },
+                    glow: SunnyColors.sol,
+                    textInputAction: TextInputAction.search,
+                    textCapitalization: people
+                        ? TextCapitalization.words
+                        : TextCapitalization.none,
+                    onChanged: ref.read(movieSearchTextProvider.notifier).set,
+                    onSubmitted: (q) {
+                      // Enter searches now, without the typing pause.
+                      ref.read(movieSearchTextProvider.notifier).setNow(q);
+                      rememberMovieSearch(ref, q);
+                    },
+                    suffix: empty
+                        ? null
+                        : IconButton(
+                            tooltip: l.close,
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.lunaFaint,
+                            ),
+                            onPressed: () {
+                              _controller.clear();
+                              ref
+                                  .read(movieSearchTextProvider.notifier)
+                                  .setNow('');
+                              // Cleared to type something else.
+                              _focus.requestFocus();
+                            },
+                          ),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                KindSwitch<SearchKind>(
+                  accent: SunnyColors.sol,
+                  value: kind,
+                  onChanged: ref.read(movieSearchKindProvider.notifier).set,
+                  items: [
+                    KindItem(
+                      SearchKind.all,
+                      l.movieKindAll,
+                      Icons.auto_awesome_mosaic_rounded,
+                    ),
+                    KindItem(
+                      SearchKind.movies,
+                      l.movieKindMovies,
+                      Icons.movie_rounded,
+                    ),
+                    KindItem(
+                      SearchKind.series,
+                      l.movieKindSeries,
+                      Icons.live_tv_rounded,
+                    ),
+                    KindItem(
+                      SearchKind.people,
+                      l.movieKindPeople,
+                      Icons.person_rounded,
+                    ),
+                  ],
+                ),
                 // Only the filters that are on, to take off; nothing if none.
-                if (!people) const MovieFilterBar(),
+                MovieFilterBar(away: people),
               ],
             ),
           ),
@@ -262,7 +267,7 @@ class _TitlesState extends ConsumerState<_Titles> {
     if (!browsing) {
       _found = false;
     } else if (!_found) {
-      _found = ref.watch(
+      _found = ref.watchLive(
         movieFeedPagesProvider(feed)
             .select((p) => p.items.isNotEmpty || p.error != null || p.done),
       );
@@ -277,7 +282,13 @@ class _TitlesState extends ConsumerState<_Titles> {
             enabled: !over,
             child: HeroMode(
               enabled: !over,
-              child: SliverFadeIn(dim: browsing && !over, sliver: _week!),
+              child: SliverFadeIn(
+                dim: browsing && !over,
+                away: over,
+                // Over the list it takes the place of: never from empty.
+                from: 0.3,
+                sliver: _week!,
+              ),
             ),
           ),
         ),
@@ -287,7 +298,14 @@ class _TitlesState extends ConsumerState<_Titles> {
             offstage: !over,
             sliver: TickerMode(
               enabled: over,
-              child: HeroMode(enabled: over, child: const _TitleResults()),
+              child: HeroMode(
+                enabled: over,
+                child: SliverFadeIn(
+                  away: !over,
+                  from: 0.3,
+                  sliver: const _TitleResults(),
+                ),
+              ),
             ),
           ),
       ],
@@ -306,12 +324,12 @@ class _TitleResults extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final feed = only ?? ref.watch<MovieFeed>(movieFeedProvider);
-    final paged = ref.watch(movieFeedPagesProvider(feed));
+    final paged = ref.watchLive(movieFeedPagesProvider(feed));
     final notifier = ref.read(movieFeedPagesProvider(feed).notifier);
-    final hide = ref.watch(searchHideOwnedProvider);
+    final hide = ref.watchLive(searchHideOwnedProvider);
     // Only hiding what's kept needs the whole cinema: else a change to any
     // title kept (an episode marked, a sync) would build the grid again.
-    final owned = hide ? ref.watch(ownedMovieProvider) : null;
+    final owned = hide ? ref.watchLive(ownedMovieProvider) : null;
     final query = feed.query;
     final genre = feed.genre;
     // The filters picked (the words may have brought more of their own).

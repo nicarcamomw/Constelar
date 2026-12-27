@@ -13,6 +13,7 @@ class SliverFadeIn extends StatefulWidget {
     this.dim = false,
     this.from = 0,
     this.snapUp = false,
+    this.away = false,
   });
 
   final Widget sliver;
@@ -25,6 +26,9 @@ class SliverFadeIn extends StatefulWidget {
   /// Undimmed at once: what replaces the dimmed sliver brightens on its
   /// own (its tiles arriving), and fading it too would dip it first.
   final bool snapUp;
+
+  /// Kept built but out of sight: back in it, it comes in again.
+  final bool away;
 
   static const dimmed = 0.45;
 
@@ -58,6 +62,12 @@ class _SliverFadeInState extends State<SliverFadeIn>
   @override
   void didUpdateWidget(SliverFadeIn old) {
     super.didUpdateWidget(old);
+    if (old.away && !widget.away) {
+      _opacity.value = widget.from;
+      _go(AppMotion.normal);
+      return;
+    }
+    if (widget.away) return;
     if (old.dim != widget.dim) {
       if (!widget.dim && widget.snapUp) {
         _opacity.value = 1;

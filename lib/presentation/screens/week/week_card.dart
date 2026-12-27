@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../state/live_watch.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
@@ -31,14 +32,14 @@ class WeekCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(weekSeasonProvider)) return const SizedBox.shrink();
-    final weeks = ref.watch(weekReviewProvider);
+    if (!ref.watchLive(weekSeasonProvider)) return const SizedBox.shrink();
+    final weeks = ref.watchLive(weekReviewProvider);
     if (weeks == null) return const SizedBox.shrink();
     final sunny = ambiente == Ambiente.sunny;
     final side = sunny ? weeks.now.sunny : weeks.now.tsuki;
     if (side.isEmpty) return const SizedBox.shrink();
     final start = weeks.now.start;
-    if (ref.watch(weekDismissedProvider) == weekKey(start)) {
+    if (ref.watchLive(weekDismissedProvider) == weekKey(start)) {
       return const SizedBox.shrink();
     }
     final before = sunny ? weeks.before.sunny : weeks.before.tsuki;

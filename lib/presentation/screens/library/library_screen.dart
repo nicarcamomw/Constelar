@@ -176,11 +176,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       if (search != _search.text) _search.text = search;
     });
     final all = ref.watchLive(gamesProvider).value;
-    final stats = ref.watch(libraryStatsProvider);
-    final query = ref.watch(libraryQueryProvider);
-    final layout = ref.watch(libraryLayoutProvider);
-    final shelves = ref.watch(tsukiShelvesProvider);
-    final folded = ref.watch(tsukiFoldedProvider);
+    final stats = ref.watchLive(libraryStatsProvider);
+    final query = ref.watchLive(libraryQueryProvider);
+    final layout = ref.watchLive(libraryLayoutProvider);
+    final shelves = ref.watchLive(tsukiShelvesProvider);
+    final folded = ref.watchLive(tsukiFoldedProvider);
     final top = MediaQuery.paddingOf(context).top;
     final empty = all != null && stats.total == 0;
     final searching = query.search.trim().isNotEmpty;
@@ -188,17 +188,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final grouped =
         (searching || !shelves) &&
         query.status == null &&
-        ref.watch(tsukiGroupedProvider);
+        ref.watchLive(tsukiGroupedProvider);
     // By shelves every status at once (each in its own); all together, the
     // status its pills pick.
-    final playing = ref.watch(tsukiPlayingOrderProvider);
+    final playing = ref.watchLive(tsukiPlayingOrderProvider);
     final shown = all == null
         ? null
         : libraryOrder(
             shelves ? query.copyWith(status: null) : query,
             all,
             playing,
-            times: ref.watch(sortTimesProvider),
+            times: ref.watchLive(sortTimesProvider),
           );
     final l = context.l;
 
@@ -512,18 +512,21 @@ class _Filters extends ConsumerWidget {
                 ),
               ],
             ),
-            if (active.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: RefineBar(
-                  withButton: false,
-                  accent: AppColors.seron,
-                  hint: l.filtersTitle,
-                  onOpen: open,
-                  onClear: notifier.clearNarrowing,
-                  active: active,
-                ),
-              ),
+            Unfold(
+              child: active.isEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: RefineBar(
+                        withButton: false,
+                        accent: AppColors.seron,
+                        hint: l.filtersTitle,
+                        onOpen: open,
+                        onClear: notifier.clearNarrowing,
+                        active: active,
+                      ),
+                    ),
+            ),
             if (statuses) ...[
               const SizedBox(height: AppSpacing.md),
               LibraryStatusStrip<GameStatus>(
@@ -1114,7 +1117,7 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
       _tiles.removeWhere((id, _) => !ids.contains(id));
     }
     final now = ref.watch(clockProvider)();
-    final notYet = ref.watch(notOutYetProvider) ?? const {};
+    final notYet = ref.watchLive(notOutYetProvider) ?? const {};
     final waiting = widget.status == GameStatus.pendiente
         ? longestWaiting(
             games.where((g) => !notYet.contains(g.id)),
@@ -1220,12 +1223,12 @@ class _Tonight extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    ref.watch(hourTurnProvider);
+    ref.watchLive(hourTurnProvider);
     final now = ref.watch(clockProvider)();
     final picks = tonightGames(
       games,
       now,
-      notYet: ref.watch(notOutYetProvider) ?? const {},
+      notYet: ref.watchLive(notOutYetProvider) ?? const {},
     );
     if (picks.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -1384,7 +1387,9 @@ class GameTile extends ConsumerWidget {
     ].join(' · ');
     // A game still to come: the day it comes out.
     final release = game.status == GameStatus.pendiente
-        ? ref.watch(releaseCacheProvider.select((c) => c.forGame(game)?.date))
+        ? ref.watchLive(
+            releaseCacheProvider.select((c) => c.forGame(game)?.date),
+          )
         : null;
     final coming =
         release != null &&
@@ -1530,7 +1535,7 @@ class GameGridTile extends ConsumerWidget {
     final status = game.status;
     // Waiting, and not begun: how long its story is, once IGDB says.
     final story = status == GameStatus.pendiente && game.hours == 0
-        ? ref.watch(
+        ? ref.watchLive(
             libraryTimesProvider.select(
               (v) => v.value?[game.igdbId ?? -1]?.main,
             ),

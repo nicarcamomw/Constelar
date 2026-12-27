@@ -873,6 +873,18 @@ class MovieActions {
   Future<void> fillIn(Movie m, MovieResult d) =>
       edit(m.id, (m) => m.enrichedWith(d, _now()) ?? m);
 
+  /// The same for many titles (by id), kept together: the library says so
+  /// once, not once for each, with every screen made again each time.
+  Future<void> fillInAll(Map<String, MovieResult> details) => _inTurn(() async {
+    final next = <Movie>[];
+    for (final MapEntry(:key, value: d) in details.entries) {
+      final current = await _repo.watch(key).first;
+      final filled = current?.enrichedWith(d, _now());
+      if (filled != null && filled != current) next.add(filled);
+    }
+    if (next.isNotEmpty) await _repo.saveAll(next);
+  });
+
   Future<void> setStatus(Movie m, MovieStatus status) =>
       edit(m.id, (m) => m.withStatus(status, _now()));
 

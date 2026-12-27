@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/ambiente/held_look.dart';
+import '../widgets/sliver_fade.dart' show FadeInOnMount;
 import 'hands_off.dart';
 import 'launch_cover.dart';
 import 'tab_carousel.dart';
@@ -39,6 +40,9 @@ class WarmTab extends StatefulWidget {
 
 class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
   var _built = false;
+
+  /// Built with the tab already in sight: it fades in, not there at once.
+  var _late = false;
   Timer? _timer;
 
   /// Whether the tab is in sight, heard without depending on it: built,
@@ -97,7 +101,10 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
       return;
     }
     _sight?.removeListener(_schedule);
-    setState(() => _built = true);
+    setState(() {
+      _built = true;
+      _late = _sight?.value.enabled ?? false;
+    });
     _drawAfter();
   }
 
@@ -125,7 +132,10 @@ class _WarmTabState extends State<WarmTab> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => _built
       ? _InSight(
-          child: AmbientHold(order: widget.order, child: widget.child),
+          child: AmbientHold(
+            order: widget.order,
+            child: _late ? FadeInOnMount(child: widget.child) : widget.child,
+          ),
         )
       : const SizedBox.expand();
 }

@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/theme/tokens.dart';
@@ -6,8 +7,8 @@ import '../../data/remote/cover_cache.dart';
 import 'loading_block.dart';
 
 /// A picture from the network, cached on disk, that fades in over its
-/// [placeholder] once it's there, or is simply there if it already was, or
-/// came so soon (from the disk) that its placeholder never showed.
+/// [placeholder] once it's there, quicker if it came so soon (from the disk)
+/// that its placeholder never showed, or is simply there if it already was.
 ///
 /// The fade is the picture's own paint growing opaque, not a layer around
 /// it: a grid of posters arriving together used to fade each one in a
@@ -169,7 +170,7 @@ class _NetImageState extends State<NetImage>
     if (_asking) {
       put();
     } else {
-      setState(put);
+      _Arrivals.enter(this, () => setState(put), info.dispose);
     }
   }
 
@@ -212,17 +213,19 @@ class _NetImageState extends State<NetImage>
     if (info == null) return waiting;
     if (!_arrived) {
       _arrived = true;
-      // Already in memory (back to a list, a poster seen before), or here
-      // from the disk before its loading block came up: no fade, nothing
-      // to blink. Only a picture that kept us waiting fades in.
-      if (_sync ||
-          _waiting.elapsed < LoadingBlock.wait ||
-          MediaQuery.maybeDisableAnimationsOf(context) == true) {
+      // Already in memory (back to a list, a poster seen before): no fade,
+      // nothing to blink. Here from the disk before its loading block came
+      // up: a quick one, so a row of them doesn't burst onto the screen.
+      if (_sync || MediaQuery.maybeDisableAnimationsOf(context) == true) {
         _inBuild = true;
         _fade.value = 1;
         _inBuild = false;
       } else {
-        _fade.forward();
+        _fade
+          ..duration = _waiting.elapsed < LoadingBlock.wait
+              ? AppMotion.micro
+              : AppMotion.normal
+          ..forward();
       }
     }
     final o = widget.opacity;
@@ -248,5 +251,49 @@ class _NetImageState extends State<NetImage>
         child,
       ],
     );
+  }
+}
+
+/// Pictures that came at the same moment (a page of Explorar, all from the
+/// disk) enter a few on each frame, in the order they came: all of them on
+/// one made it late, a jolt just as they showed.
+abstract final class _Arrivals {
+  static const _perFrame = 3;
+
+  static final _waiting = <(State, VoidCallback enter, VoidCallback drop)>[];
+  static var _entered = 0;
+  static var _listening = false;
+
+  /// [enter]s now, or on one of the next frames; [drop] if [state] has gone
+  /// by then.
+  static void enter(State state, VoidCallback enter, VoidCallback drop) {
+    if (_entered < _perFrame && _waiting.isEmpty) {
+      _entered++;
+      enter();
+    } else {
+      _waiting.add((state, enter, drop));
+    }
+    _listen();
+  }
+
+  static void _listen() {
+    if (_listening) return;
+    _listening = true;
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        _listening = false;
+        _entered = 0;
+        while (_waiting.isNotEmpty && _entered < _perFrame) {
+          final (state, enter, drop) = _waiting.removeAt(0);
+          if (!state.mounted) {
+            drop();
+            continue;
+          }
+          _entered++;
+          enter();
+        }
+        if (_entered > 0) _listen();
+      })
+      ..scheduleFrame();
   }
 }

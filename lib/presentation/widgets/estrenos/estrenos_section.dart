@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../state/live_watch.dart';
 import '../glow.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -22,8 +23,8 @@ class EstrenosSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final list = ref.watch(libraryEstrenosProvider);
-    final next = ref.watch(upcomingProvider).firstOrNull;
+    final list = ref.watchLive(libraryEstrenosProvider);
+    final next = ref.watchLive(upcomingProvider).firstOrNull;
     if (list.isEmpty && next == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(

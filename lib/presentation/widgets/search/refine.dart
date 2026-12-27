@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -19,8 +21,8 @@ class KindItem<T> {
 
 /// Picks one kind of result (Todo, Películas, Series, Personas): a glass bar
 /// of icons where the one picked opens up with its name, under a light that
-/// slides and widens with it. Narrow, it leaves room beside it (the filters,
-/// the history). Each kind is a button a reader announces by its name, as
+/// slides and widens with it, the others stepping aside so its whole name
+/// fits at its own size. Each kind is a button a reader announces by its name, as
 /// selected or not, one of a group.
 class KindSwitch<T> extends StatelessWidget {
   const KindSwitch({
@@ -36,9 +38,24 @@ class KindSwitch<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final Color accent;
 
-  /// A kind not picked: its icon, a finger wide.
-  static const _closed = 44.0;
+  static const _height = 46.0;
   static const _pad = 4.0;
+
+  /// The least a kind not picked is left with: its icon, still a finger's.
+  static const _least = 40.0;
+
+  /// How wide [k] is with its name out.
+  static double _named(BuildContext context, KindItem<Object?> k) {
+    final text = TextPainter(
+      text: TextSpan(text: k.label, style: _Kind.style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = text.width;
+    text.dispose();
+    return width + _Kind.icon + _Kind.gap + _Kind.side * 2;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,18 +77,21 @@ class KindSwitch<T> extends StatelessWidget {
           padding: const EdgeInsets.all(_pad),
           // Its height said outright: the row beside it asks before laying out.
           child: SizedBox(
-            height: _closed,
+            height: _height,
             child: LayoutBuilder(
               builder: (context, box) {
                 final n = items.length;
-                // The one picked takes what the others leave.
-                final open = (box.maxWidth - _closed * (n - 1)).clamp(
-                  _closed,
-                  double.infinity,
+                // The one picked takes what its name asks for, with air
+                // round it; the others share what's left.
+                final w = box.maxWidth;
+                final open = math.min(
+                  math.max(_named(context, items[at]) + 16, w * 0.4),
+                  math.max(w - _least * (n - 1), w / n),
                 );
+                final closed = n > 1 ? (w - open) / (n - 1) : 0.0;
                 double left(int i) =>
-                    i <= at ? _closed * i : open + _closed * (i - 1);
-                double width(int i) => i == at ? open : _closed;
+                    i <= at ? closed * i : open + closed * (i - 1);
+                double width(int i) => i == at ? open : closed;
                 const motion = Curves.easeOutCubic;
                 return Stack(
                   children: [
@@ -151,6 +171,14 @@ class _Kind<T> extends StatelessWidget {
   final Color accent;
   final VoidCallback onTap;
 
+  static const icon = 20.0;
+  static const gap = 7.0;
+  static const side = 10.0;
+  static final style = AppFonts.ui(
+    size: AppFontSize.bodyLg,
+    weight: FontWeight.w600,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -173,33 +201,31 @@ class _Kind<T> extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: side),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         item.icon,
-                        size: 18,
+                        size: icon,
                         color: Color.lerp(AppColors.lunaFaint, accent, t),
                       ),
                       if (t > 0)
                         Align(
                           alignment: Alignment.centerLeft,
                           widthFactor: t,
-                          // Seen only in the last half: the name going is
+                          // Seen only at the end: the name going is
                           // gone before the light leaves it, the one coming
                           // shows once there's room. Faded by its own color,
                           // not a layer.
                           child: Padding(
-                            padding: const EdgeInsets.only(left: 6),
+                            padding: const EdgeInsets.only(left: gap),
                             child: Text(
                               item.label,
                               maxLines: 1,
-                              style: AppFonts.ui(
-                                size: AppFontSize.body,
-                                weight: FontWeight.w600,
+                              style: style.copyWith(
                                 color: AppColors.luna.withValues(
-                                  alpha: (t * 2 - 1).clamp(0.0, 1.0),
+                                  alpha: ((t - 0.7) / 0.3).clamp(0.0, 1.0),
                                 ),
                               ),
                             ),
@@ -232,7 +258,7 @@ class ActiveFilter {
 
 /// The way into the filters: "Filtros" with how many are on, then each one
 /// that's on as a pill with its own X. With none on, a hint of what's there.
-class RefineBar extends StatelessWidget {
+class RefineBar extends StatefulWidget {
   const RefineBar({
     super.key,
     required this.active,
@@ -257,7 +283,23 @@ class RefineBar extends StatelessWidget {
   final Color accent;
 
   @override
+  State<RefineBar> createState() => _RefineBarState();
+}
+
+class _RefineBarState extends State<RefineBar> {
+  /// The ones already there as the bar comes don't open one by one.
+  var _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _shown = true);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final RefineBar(:withButton, :active, :accent, :onOpen, :onClear, :hint) =
+        widget;
     final l = context.l;
     if (!withButton && active.isEmpty) return const SizedBox.shrink();
     return SingleChildScrollView(
@@ -285,7 +327,13 @@ class RefineBar extends StatelessWidget {
             )
           else ...[
             for (final f in active)
-              _Pill(key: ValueKey(f.label), filter: f, accent: accent),
+              _Pill(
+                key: ValueKey(f.label),
+                filter: f,
+                accent: accent,
+                opens: _shown,
+                alone: active.length == 1,
+              ),
             if (active.length > 1)
               TextButton(
                 onPressed: () {
@@ -366,29 +414,38 @@ class SearchSquare extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Icon(icon, size: 22, color: on ? accent : AppColors.lunaDim),
-                  if (badge case final n?)
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: Container(
-                        constraints: const BoxConstraints(minWidth: 18),
-                        height: 18,
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: accent,
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Text(
-                          '$n',
-                          style: AppFonts.ui(
-                            size: AppFontSize.caption - 1,
-                            weight: FontWeight.w700,
-                            color: const Color(0xFF14090F),
-                          ),
-                        ),
-                      ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.fast,
+                      transitionBuilder: (child, a) =>
+                          ScaleTransition(scale: a, child: child),
+                      child: badge == null
+                          ? const SizedBox.shrink()
+                          : Container(
+                              key: ValueKey(badge),
+                              constraints: const BoxConstraints(minWidth: 18),
+                              height: 18,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                              ),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: accent,
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Text(
+                                '$badge',
+                                style: AppFonts.ui(
+                                  size: AppFontSize.caption - 1,
+                                  weight: FontWeight.w700,
+                                  color: const Color(0xFF14090F),
+                                ),
+                              ),
+                            ),
                     ),
+                  ),
                 ],
               ),
             ),
@@ -449,14 +506,162 @@ class FieldWithFilters extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: field),
-          for (final w in trailing) ...[
-            const SizedBox(width: AppSpacing.sm),
-            w,
-          ],
+          for (final w in trailing)
+            if (w is FoldingSquare)
+              w
+            else ...[
+              const SizedBox(width: AppSpacing.sm),
+              w,
+            ],
         ],
       ),
     );
   }
+}
+
+/// A square of [FieldWithFilters] that isn't always there: it folds away
+/// (its gap too), the field widening into its place, and opens back.
+class FoldingSquare extends StatefulWidget {
+  const FoldingSquare({super.key, required this.show, required this.child});
+
+  final bool show;
+  final Widget child;
+
+  @override
+  State<FoldingSquare> createState() => _FoldingSquareState();
+}
+
+class _FoldingSquareState extends State<FoldingSquare>
+    with SingleTickerProviderStateMixin {
+  late final _open = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+    value: widget.show ? 1 : 0,
+  );
+
+  @override
+  void didUpdateWidget(FoldingSquare old) {
+    super.didUpdateWidget(old);
+    if (old.show == widget.show) return;
+    _turn(context, _open, widget.show);
+  }
+
+  @override
+  void dispose() {
+    _open.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _open,
+    builder: (context, child) {
+      if (_open.isDismissed) return const SizedBox.shrink();
+      final t = Curves.easeInOutCubic.transform(_open.value);
+      return Align(
+        alignment: AlignmentDirectional.centerEnd,
+        widthFactor: t,
+        child: Opacity(
+          // Gone before the field reaches it.
+          opacity: ((t - 0.35) / 0.65).clamp(0.0, 1.0),
+          child: Transform.scale(scale: 0.6 + 0.4 * t, child: child),
+        ),
+      );
+    },
+    child: IgnorePointer(
+      ignoring: !widget.show,
+      child: ExcludeSemantics(
+        excluding: !widget.show,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
+          child: widget.child,
+        ),
+      ),
+    ),
+  );
+}
+
+/// [turn] towards open or closed; at once with the animations off.
+void _turn(BuildContext context, AnimationController turn, bool open) {
+  if (MediaQuery.disableAnimationsOf(context)) {
+    turn.value = open ? 1 : 0;
+  } else {
+    turn.animateTo(open ? 1 : 0);
+  }
+}
+
+/// A row that isn't always there (the filters that are on): it unfolds as
+/// it comes, what's under it moving down, and folds away when [child] is
+/// null, showing till then what it last had.
+class Unfold extends StatefulWidget {
+  const Unfold({super.key, required this.child});
+
+  final Widget? child;
+
+  @override
+  State<Unfold> createState() => _UnfoldState();
+}
+
+class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
+  late final _open = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+    value: widget.child == null ? 0 : 1,
+  );
+
+  late Widget? _last = widget.child;
+
+  /// Come back while it was folding: made anew, not what was going (a pill
+  /// already turned to dust).
+  var _time = 0;
+
+  @override
+  void didUpdateWidget(Unfold old) {
+    super.didUpdateWidget(old);
+    if (widget.child case final child?) {
+      _last = child;
+      if (old.child == null) {
+        _time++;
+        _turn(context, _open, true);
+      }
+    } else if (old.child != null) {
+      _turn(context, _open, false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _open.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _open,
+    builder: (context, child) {
+      if (_open.isDismissed) return const SizedBox.shrink();
+      final whole = _open.isCompleted;
+      final t = Curves.easeInOutCubic.transform(_open.value);
+      return ClipRect(
+        // Whole, a pill pulled out of it (and its dust) isn't cut.
+        clipBehavior: whole ? Clip.none : Clip.hardEdge,
+        child: Align(
+          alignment: AlignmentDirectional.bottomStart,
+          heightFactor: t,
+          child: Opacity(opacity: t, child: child),
+        ),
+      );
+    },
+    child: IgnorePointer(
+      ignoring: widget.child == null,
+      child: ExcludeSemantics(
+        excluding: widget.child == null,
+        child: KeyedSubtree(key: ValueKey(_time), child: _last ?? _none),
+      ),
+    ),
+  );
+
+  static const _none = SizedBox.shrink();
 }
 
 class _FiltersButton extends StatelessWidget {
@@ -563,7 +768,20 @@ class _FiltersButton extends StatelessWidget {
 /// into dust where it was let go and the others closing the gap. Let go
 /// short of that, it springs back.
 class _Pill extends StatefulWidget {
-  const _Pill({super.key, required this.filter, required this.accent});
+  const _Pill({
+    super.key,
+    required this.filter,
+    required this.accent,
+    required this.opens,
+    required this.alone,
+  });
+
+  /// The only one on: with it goes the whole bar, which folds over its
+  /// dust.
+  final bool alone;
+
+  /// Added to a bar already in sight: it opens there, the others moving.
+  final bool opens;
 
   final ActiveFilter filter;
   final Color accent;
@@ -589,16 +807,43 @@ class _PillState extends State<_Pill> with TickerProviderStateMixin {
   )..addListener(_springing);
   Offset _from = Offset.zero;
 
-  /// Its width closing once it's dust, the others moving in.
-  late final _close = AnimationController(
+  /// Its width opening as it's added.
+  late final _come = AnimationController(
     vsync: this,
     duration: AppMotion.normal,
+    value: 1,
   );
+
+  /// Turning to dust, and before that's over its width closing, the others
+  /// moving in.
+  late final _leave = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 560),
+  )..addListener(_leaving);
+  static const _closing = Interval(0.45, 1, curve: AppMotion.move);
+  var _told = false;
+
+  /// The filter is off once the pill has gone; alone, as soon as it's
+  /// plainly going: what's under it answers without a wait.
+  void _leaving() {
+    if (_told || _leave.value < (widget.alone ? 0.46 : 1)) return;
+    _told = true;
+    // The filter as it's then, not as it was when it was let go: another
+    // taken off meanwhile would come back.
+    widget.filter.onRemove();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.opens) _come.forward(from: 0);
+  }
 
   @override
   void dispose() {
     _back.dispose();
-    _close.dispose();
+    _come.dispose();
+    _leave.dispose();
     super.dispose();
   }
 
@@ -617,6 +862,7 @@ class _PillState extends State<_Pill> with TickerProviderStateMixin {
       _away = true;
       _held = false;
     });
+    _leave.forward();
   }
 
   void _onStart(DragStartDetails d) {
@@ -734,11 +980,7 @@ class _PillState extends State<_Pill> with TickerProviderStateMixin {
             child: DustAway(
               away: _away,
               dust: accent,
-              // The filter as it's then, not as it was when it was let
-              // go: another taken off meanwhile would come back.
-              onGone: () => _close.forward().whenComplete(() {
-                if (mounted) widget.filter.onRemove();
-              }),
+              duration: const Duration(milliseconds: 480),
               child: pill,
             ),
           ),
@@ -751,12 +993,14 @@ class _PillState extends State<_Pill> with TickerProviderStateMixin {
       excludeSemantics: true,
       onTap: _take,
       child: AnimatedBuilder(
-        animation: _close,
+        animation: Listenable.merge([_come, _leave]),
         // Narrowing without clipping: the dust still drifts over the gap.
         builder: (context, child) => Align(
           alignment: Alignment.centerLeft,
-          widthFactor: 1 - AppMotion.move.transform(_close.value),
-          child: child,
+          widthFactor:
+              AppMotion.move.transform(_come.value) *
+              (1 - _closing.transform(_leave.value)),
+          child: Opacity(opacity: _come.value, child: child),
         ),
         child: Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),

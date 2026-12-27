@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../state/live_watch.dart';
 import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/arrive.dart';
 import '../../../widgets/sliver_by_width.dart';
@@ -587,12 +588,9 @@ class MovieTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     // Its own title only: a change to another one kept builds no tile.
-    final owned = ref.watch(ownedMovieProvider.select((of) => of(result)));
+    final owned = ref.watchLive(ownedMovieProvider.select((of) => of(result)));
     final rating = result.rating;
     final role = creditRole(l, result.role);
-    final logos = ref.watch(searchLogosProvider)
-        ? ref.watch(movieStreamingProvider(result.ref)).value ?? const []
-        : const <WatchProvider>[];
     // Its full ficha, drawn at once from what the search already knows
     // while the rest comes.
     // Its ficha's id, and its poster's flight there and back.
@@ -675,44 +673,34 @@ class MovieTile extends ConsumerWidget {
       );
     }
 
-    // Its length or episodes: asked for the titles on screen together.
-    final facts = role == null
-        ? ref.watch(movieFactsProvider(result.ref)).value
-        : null;
-    final runtime = result.isSeries ? null : facts?.runtime;
-    final episodes = result.isSeries ? facts?.episodes : null;
-    final caption = [
-      ?releaseLine(result.year, result.releaseDate),
-      if (role != null)
-        role
-      else if (runtime != null)
-        formatRuntimeShort(l, runtime)
-      else if (episodes != null)
-        l.movieEpisodesShort(episodes),
-    ].join(' · ');
-
-    return Semantics(
-      button: true,
-      label: [
-        result.title,
-        result.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
-        if (result.year != null) '${result.year}',
-        ?role,
-        if (rating != null && rating > 0) 'TMDB ${formatPercent(rating)}',
-        if (owned != null) owned.status.label(l, series: result.isSeries),
-        if (logos.isNotEmpty)
-          l.movieStreamsOn(logos.map((p) => p.name).join(', ')),
-      ].join(', '),
-      hint: l.movieHoldToAdd,
-      onLongPress: () {
-        final box = context.findRenderObject() as RenderBox?;
-        menu(
-          box == null
-              ? Offset.zero
-              : box.localToGlobal(box.size.center(Offset.zero)),
-        );
-      },
-      excludeSemantics: true,
+    // What comes later (where it streams, how long it is) draws only its
+    // own part: a screenful of posters isn't made again as it lands.
+    return _WithLogos(
+      result: result,
+      builder: (context, logos, child) => Semantics(
+        button: true,
+        label: [
+          result.title,
+          result.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
+          if (result.year != null) '${result.year}',
+          ?role,
+          if (rating != null && rating > 0) 'TMDB ${formatPercent(rating)}',
+          if (owned != null) owned.status.label(l, series: result.isSeries),
+          if (logos.isNotEmpty)
+            l.movieStreamsOn(logos.map((p) => p.name).join(', ')),
+        ].join(', '),
+        hint: l.movieHoldToAdd,
+        onLongPress: () {
+          final box = context.findRenderObject() as RenderBox?;
+          menu(
+            box == null
+                ? Offset.zero
+                : box.localToGlobal(box.size.center(Offset.zero)),
+          );
+        },
+        excludeSemantics: true,
+        child: child,
+      ),
       child: ArcHold(
         aspect: 2 / 3,
         onOpen: moon,
@@ -750,15 +738,16 @@ class MovieTile extends ConsumerWidget {
                           right: 6,
                           child: MovieStatusDot(status: owned.status),
                         ),
-                      if (logos.isNotEmpty)
-                        Positioned(
-                          left: 6,
-                          bottom: 6,
-                          child: StreamingLogos(
-                            providers: logos,
-                            mine: ref.watch(myStreamersProvider),
-                          ),
+                      Positioned(
+                        left: 6,
+                        bottom: 6,
+                        child: _WithLogos(
+                          result: result,
+                          builder: (context, logos, _) => logos.isEmpty
+                              ? const SizedBox.shrink()
+                              : _TileLogos(logos),
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -773,35 +762,153 @@ class MovieTile extends ConsumerWidget {
                     color: SunnyColors.solDeep,
                     size: 14,
                   ),
-                  if (caption.isNotEmpty) ...[
-                    const SizedBox(width: 4),
-                    Flexible(
-                      // The year and the length always whole: a size smaller
-                      // when the poster is narrow, never cut. A role, which
-                      // can run long, is cut instead.
-                      child: role == null
-                          ? FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                caption,
-                                maxLines: 1,
-                                style: _caption,
-                              ),
-                            )
-                          : Text(
-                              caption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _caption,
-                            ),
-                    ),
-                  ],
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: _TileLine(result: result, owned: owned, role: role),
+                  ),
                 ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Where [result] streams, once it's known (and if it's to be shown).
+class _WithLogos extends ConsumerWidget {
+  const _WithLogos({required this.result, required this.builder, this.child});
+
+  final MovieResult result;
+  final Widget Function(BuildContext, List<WatchProvider>, Widget? child)
+  builder;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => builder(
+    context,
+    ref.watchLive(searchLogosProvider)
+        ? ref.watchLive(movieStreamingProvider(result.ref)).value ?? const []
+        : const [],
+    child,
+  );
+}
+
+class _TileLogos extends ConsumerWidget {
+  const _TileLogos(this.logos);
+  final List<WatchProvider> logos;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => FadeInOnMount(
+    duration: AppMotion.fast,
+    child: StreamingLogos(
+      providers: logos,
+      mine: ref.watchLive(myStreamersProvider),
+    ),
+  );
+}
+
+/// Under a poster: its year, and how long it is or how many episodes it
+/// has. The year is there from the start; the rest, while it's on its way,
+/// is a grey line in its place, and fades in over it.
+class _TileLine extends ConsumerStatefulWidget {
+  const _TileLine({
+    required this.result,
+    required this.owned,
+    required this.role,
+  });
+
+  final MovieResult result;
+
+  /// As it's kept in the library: what it knows needs no asking.
+  final Movie? owned;
+
+  /// In someone's titles: what they did in it, in place of its length.
+  final String? role;
+
+  @override
+  ConsumerState<_TileLine> createState() => _TileLineState();
+}
+
+class _TileLineState extends ConsumerState<_TileLine> {
+  /// It was seen waiting: what comes then fades in. Known already, it's
+  /// simply there.
+  var _waited = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final _TileLine(:result, :owned, :role) = widget;
+    final year = releaseLine(result.year, result.releaseDate);
+    if (role != null) {
+      // A role can run long: it's cut.
+      return Text(
+        [?year, role].join(' · '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: MovieTile._caption,
+      );
+    }
+    var minutes = result.isSeries ? null : result.runtime ?? owned?.runtime;
+    var episodes = result.isSeries ? result.episodes ?? owned?.episodes : null;
+    var waiting = false;
+    if ((minutes ?? episodes ?? 0) <= 0) {
+      // Asked for with the others on screen, together.
+      final facts = ref.watchLive(movieFactsProvider(result.ref));
+      waiting = facts.isLoading && !facts.hasValue;
+      minutes = result.isSeries ? null : facts.value?.runtime;
+      episodes = result.isSeries ? facts.value?.episodes : null;
+    }
+    // Not out yet, the day it comes is what matters: a whole date leaves no
+    // room for how long it is.
+    final coming = year != null && year != '${result.year}';
+    waiting = waiting && !coming;
+    if (waiting) _waited = true;
+    final length = coming
+        ? null
+        : minutes != null
+        ? formatRuntimeShort(l, minutes)
+        : episodes != null
+        ? l.movieEpisodesShort(episodes)
+        : null;
+    // The year and the length always whole: a size smaller when the poster
+    // is narrow, never cut.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: _waited ? 0 : 1, end: waiting ? 0 : 1),
+            duration: AppMotion.normal,
+            // In its own color, not a layer each.
+            builder: (context, t, _) => Text.rich(
+              TextSpan(
+                text: year,
+                children: [
+                  if (length != null)
+                    TextSpan(
+                      text: year == null ? length : ' · $length',
+                      style: TextStyle(
+                        color: AppColors.lunaDim.withValues(
+                          alpha: AppColors.lunaDim.a * t,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              maxLines: 1,
+              style: MovieTile._caption,
+            ),
+          ),
+          if (waiting)
+            Padding(
+              padding: EdgeInsets.only(left: year == null ? 0 : 8),
+              child: const LoadingBlock(width: 44, height: 9, radius: 4),
+            ),
+        ],
       ),
     );
   }

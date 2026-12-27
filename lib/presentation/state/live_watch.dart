@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
+import '../navigation/hands_off.dart';
+
 extension LiveWatch on WidgetRef {
   /// [watch], but heard while the tab is out of sight too.
   ///
@@ -47,6 +49,7 @@ class _CatchUp {
       _sight = sight..addListener(_shown);
     }
     if (_waiting != null) return;
+    HandsOff.listen();
     _waiting = Stopwatch()..start();
     // Frames only: no timer is left behind when the screen goes.
     SchedulerBinding.instance
@@ -62,10 +65,14 @@ class _CatchUp {
     final waiting = _waiting;
     if (waiting == null) return;
     if (!element.mounted) return _done();
-    // An animation on screen: not on its frames, on the first one after.
-    if (SchedulerBinding.instance.transientCallbackCount > 0 &&
+    // An animation on screen: not on its frames, on the first one after. A
+    // finger on it, about to move something: not on that frame either.
+    final touched = HandsOff.down;
+    if ((touched || SchedulerBinding.instance.transientCallbackCount > 0) &&
         waiting.elapsed < _most) {
       SchedulerBinding.instance.addPostFrameCallback(_frame);
+      // A finger held still brings no frame of its own.
+      if (touched) SchedulerBinding.instance.scheduleFrame();
       return;
     }
     _now();

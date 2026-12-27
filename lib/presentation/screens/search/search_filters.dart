@@ -38,20 +38,23 @@ class SearchFilterBar extends ConsumerWidget {
         onTap: open,
       );
     }
-    if (active.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: RefineBar(
-        withButton: false,
-        accent: AppColors.seron,
-        hint: l.gameFiltersHint,
-        onOpen: open,
-        onClear: () {
-          filters.clear();
-          setGameSearchHideOwned(ref, false);
-        },
-        active: active,
-      ),
+    return Unfold(
+      child: active.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: RefineBar(
+                withButton: false,
+                accent: AppColors.seron,
+                hint: l.gameFiltersHint,
+                onOpen: open,
+                onClear: () {
+                  filters.clear();
+                  setGameSearchHideOwned(ref, false);
+                },
+                active: active,
+              ),
+            ),
     );
   }
 

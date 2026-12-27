@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../state/live_watch.dart';
 import '../../widgets/sliver_fade.dart';
 import '../../widgets/library/status_arc.dart';
 import '../../widgets/arrive.dart';
@@ -107,7 +108,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       slivers: [
         header,
         _Trending(key: const ValueKey(#trending), hidden: browsing),
-        if (browsing) _Browse(feed: feed),
+        if (browsing) SliverFadeIn(from: 0.3, sliver: _Browse(feed: feed)),
       ],
     );
   }
@@ -146,8 +147,8 @@ class _TrendingState extends ConsumerState<_Trending> {
 
   @override
   Widget build(BuildContext context) {
-    final results = ref.watch(trendingProvider);
-    final consoles = ref.watch(searchConsolesProvider);
+    final results = ref.watchLive(trendingProvider);
+    final consoles = ref.watchLive(searchConsolesProvider);
     final from = (results, consoles);
     if (_made == null || _madeFrom != from) {
       _madeFrom = from;
@@ -160,7 +161,10 @@ class _TrendingState extends ConsumerState<_Trending> {
       offstage: hidden,
       sliver: TickerMode(
         enabled: !hidden,
-        child: HeroMode(enabled: !hidden, child: _made!),
+        child: HeroMode(
+          enabled: !hidden,
+          child: SliverFadeIn(away: hidden, from: 0.3, sliver: _made!),
+        ),
       ),
     );
   }
@@ -170,7 +174,7 @@ class _TrendingState extends ConsumerState<_Trending> {
     AsyncValue<List<GameResult>> results,
     bool consoles,
   ) {
-    final results = ref.watch(trendingProvider);
+    final results = ref.watchLive(trendingProvider);
     final fresh = switch (results) {
       AsyncData(:final value) when !results.isLoading => value,
       _ => null,
@@ -335,6 +339,8 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       controller: _controller,
       focusNode: _focus,
       hint: context.l.gameName,
+      // A name longer than the field is made smaller, not cut.
+      glow: AppColors.seron,
       icon: Icons.travel_explore_rounded,
       textInputAction: TextInputAction.search,
       textCapitalization: TextCapitalization.none,
@@ -378,7 +384,7 @@ class ResultTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Its own world only: a change to another one builds no tile.
-    final owned = ref.watch(
+    final owned = ref.watchLive(
       libraryByIgdbProvider.select((all) => all[result.id]),
     );
     void open() {
@@ -607,11 +613,11 @@ class _Browse extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    final paged = ref.watch(gameBrowsePagesProvider(feed));
+    final paged = ref.watchLive(gameBrowsePagesProvider(feed));
     final notifier = ref.read(gameBrowsePagesProvider(feed).notifier);
-    final hide = ref.watch(gameSearchHideOwnedProvider);
-    final owned = ref.watch(libraryByIgdbProvider);
-    final consoles = ref.watch(searchConsolesProvider);
+    final hide = ref.watchLive(gameSearchHideOwnedProvider);
+    final owned = ref.watchLive(libraryByIgdbProvider);
+    final consoles = ref.watchLive(searchConsolesProvider);
     final query = feed.query;
     // The filters picked (the words may have brought more of their own).
     final picked = ref.watch(gameFiltersProvider.select((f) => !f.isEmpty));

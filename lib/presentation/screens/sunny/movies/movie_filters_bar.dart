@@ -18,7 +18,10 @@ import 'my_streamers.dart';
 /// on, and each one that's on as a pill to take off. All of them live in
 /// one sheet ([MovieRefineSheet]).
 class MovieFilterBar extends ConsumerWidget {
-  const MovieFilterBar({super.key, this.square = false});
+  const MovieFilterBar({super.key, this.square = false, this.away = false});
+
+  /// Not of use now (looking for people): the row folds away.
+  final bool away;
 
   /// The square beside the field (true), or the row of filters that are on
   /// (false; nothing while none is).
@@ -85,17 +88,20 @@ class MovieFilterBar extends ConsumerWidget {
         onTap: open,
       );
     }
-    if (active.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: RefineBar(
-        withButton: false,
-        accent: SunnyColors.sol,
-        hint: l.movieFiltersHint,
-        onOpen: open,
-        onClear: () => clearMovieFilters(ref),
-        active: active,
-      ),
+    return Unfold(
+      child: away || active.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: RefineBar(
+                withButton: false,
+                accent: SunnyColors.sol,
+                hint: l.movieFiltersHint,
+                onOpen: open,
+                onClear: () => clearMovieFilters(ref),
+                active: active,
+              ),
+            ),
     );
   }
 }

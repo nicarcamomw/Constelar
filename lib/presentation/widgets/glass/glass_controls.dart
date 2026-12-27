@@ -258,12 +258,18 @@ class GlassTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: glow == null ? hint : null,
         hint: embers != null && hint != null
-            ? MorphLabel.text(
-                hint!,
-                style: hintStyle,
-                glow: embers,
-                // Passed along from the icon.
-                delay: 0.1,
+            // Longer than the field (large text, a narrow phone): smaller,
+            // never over the buttons beside it.
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: MorphLabel.text(
+                  hint!,
+                  style: hintStyle,
+                  glow: embers,
+                  // Passed along from the icon.
+                  delay: 0.1,
+                ),
               )
             : null,
         hintStyle: hintStyle,
