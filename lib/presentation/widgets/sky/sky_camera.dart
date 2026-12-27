@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
@@ -152,4 +153,48 @@ class SkyFocus {
   }
 
   void dispose() => _ease.dispose();
+}
+
+/// What stands in the sky at how much of its size it's seen now, in three
+/// steps: whole, half or a quarter. Built again only as that step changes,
+/// not all along a pinch.
+class SkyDetail extends StatefulWidget {
+  const SkyDetail({super.key, required this.sight, required this.builder});
+
+  final ValueListenable<SkySight> sight;
+  final Widget Function(double detail) builder;
+
+  /// The least detail that still has a pixel for every one shown.
+  static double of(double scale) => scale > 0.5
+      ? 1
+      : scale > 0.25
+      ? 0.5
+      : 0.25;
+
+  @override
+  State<SkyDetail> createState() => _SkyDetailState();
+}
+
+class _SkyDetailState extends State<SkyDetail> {
+  late var _detail = SkyDetail.of(widget.sight.value.scale);
+
+  void _look() {
+    final detail = SkyDetail.of(widget.sight.value.scale);
+    if (detail != _detail) setState(() => _detail = detail);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.sight.addListener(_look);
+  }
+
+  @override
+  void dispose() {
+    widget.sight.removeListener(_look);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_detail);
 }

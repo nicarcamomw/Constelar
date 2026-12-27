@@ -183,9 +183,16 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                           top: SunMap.center.dy - _sun / 2,
                           width: _sun,
                           height: _sun,
-                          child: const IgnorePointer(
+                          child: IgnorePointer(
                             child: RepaintBoundary(
-                              child: SunnySun(size: _sun, dust: false),
+                              child: SkyDetail(
+                                sight: _camera.sight,
+                                builder: (detail) => SunnySun(
+                                  size: _sun,
+                                  dust: false,
+                                  detail: detail,
+                                ),
+                              ),
                             ),
                           ),
                         ),

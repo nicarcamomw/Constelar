@@ -1,4 +1,6 @@
+import 'package:constelar/presentation/widgets/sky/sky_camera.dart';
 import 'package:constelar/presentation/widgets/sky/sky_clock.dart';
+import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -81,4 +83,84 @@ void main() {
       expect(page.t, greaterThan(back + 0.2), reason: 'and wakes after');
     },
   );
+
+  testWidgets('it rests too under a page that lets it through', (tester) async {
+    late SkyClock page;
+    final tabKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorObservers: [SkyRouteObserver()],
+        home: Navigator(
+          key: tabKey,
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => _Sky(onClock: (c) => page = c),
+          ),
+        ),
+      ),
+    );
+    await run(tester, const Duration(milliseconds: 500));
+    // A trophy's reveal, a picture full screen: a page, but see-through.
+    Navigator.of(tabKey.currentContext!, rootNavigator: true).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        pageBuilder: (_, _, _) => const ColoredBox(color: Color(0xF7000000)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final covered = page.t;
+    await run(tester, const Duration(seconds: 1));
+    expect(page.t, covered);
+
+    Navigator.of(tabKey.currentContext!, rootNavigator: true).pop();
+    await tester.pumpAndSettle();
+    final back = page.t;
+    await run(tester, const Duration(milliseconds: 500));
+    expect(page.t, greaterThan(back + 0.2), reason: 'and wakes after');
+  });
+
+  testWidgets('two Sunny skies of nearly one height share their rays', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // A page's sky over the tabs', a little taller: both drawn while the
+    // page comes in.
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 400,
+              height: 860,
+              child: SunnySky(),
+            ),
+            Positioned(
+              left: 0,
+              top: 0,
+              width: 400,
+              height: 800,
+              child: SunnySky(seed: 31),
+            ),
+          ],
+        ),
+      ),
+    );
+    await run(tester, const Duration(milliseconds: 300));
+    final painted = debugSunnyRaysPainted;
+    expect(painted, greaterThan(0));
+    await run(tester, const Duration(seconds: 1));
+    expect(debugSunnyRaysPainted, painted, reason: 'kept, not painted again');
+  });
+
+  test('what stands in a sky zoomed out needs only the pixels it shows', () {
+    expect(SkyDetail.of(1.2), 1);
+    expect(SkyDetail.of(0.51), 1);
+    expect(SkyDetail.of(0.5), 0.5);
+    expect(SkyDetail.of(0.3), 0.5);
+    expect(SkyDetail.of(0.12), 0.25);
+  });
 }

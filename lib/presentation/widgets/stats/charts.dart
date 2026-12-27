@@ -179,15 +179,20 @@ class _Track extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: value.clamp(0, 1)),
-              duration: AppMotion.slow,
-              curve: AppMotion.enter,
-              builder: (context, v, _) => AnimatedOpacity(
-                duration: AppMotion.fast,
-                opacity: dim ? 0.35 : 1,
-                child: Container(
+            // As it grows only its length is new on each frame.
+            AnimatedOpacity(
+              duration: AppMotion.fast,
+              opacity: dim ? 0.35 : 1,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: value.clamp(0, 1)),
+                duration: AppMotion.slow,
+                curve: AppMotion.enter,
+                builder: (context, v, bar) => SizedBox(
                   width: math.max(v > 0 ? 8 : 0, c.maxWidth * v),
+                  height: double.infinity,
+                  child: bar,
+                ),
+                child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),
                     gradient: LinearGradient(
@@ -295,20 +300,24 @@ class _MonthColumnsState extends State<MonthColumns> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            TweenAnimationBuilder<double>(
-                              tween: Tween(
-                                begin: 0,
-                                end: max == 0 ? 0 : b.value / max,
-                              ),
-                              duration: AppMotion.slow,
-                              curve: AppMotion.enter,
-                              builder: (context, v, _) => AnimatedOpacity(
-                                duration: AppMotion.fast,
-                                opacity: focus == null || focus == i ? 1 : 0.4,
-                                child: Container(
+                            AnimatedOpacity(
+                              duration: AppMotion.fast,
+                              opacity: focus == null || focus == i ? 1 : 0.4,
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(
+                                  begin: 0,
+                                  end: max == 0 ? 0 : b.value / max,
+                                ),
+                                duration: AppMotion.slow,
+                                curve: AppMotion.enter,
+                                builder: (context, v, bar) => SizedBox(
+                                  width: double.infinity,
                                   height: b.value == 0
                                       ? 2
                                       : math.max(6, 92 * v),
+                                  child: bar,
+                                ),
+                                child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     color: b.value == 0
                                         ? const Color(0x1FE4ECFF)

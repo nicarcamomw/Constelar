@@ -36,6 +36,7 @@ class SunnySun extends StatefulWidget {
     this.dust = true,
     this.half,
     this.tone = BodyTone.none,
+    this.detail = 1,
   });
 
   final double size;
@@ -69,6 +70,9 @@ class SunnySun extends StatefulWidget {
   /// The hour's tone over its colors (see [BodyTone.sunAt]); its own when
   /// none.
   final BodyTone tone;
+
+  /// How much of its size it's seen at (see [CelestialShaderPainter.detail]).
+  final double detail;
 
   @override
   State<SunnySun> createState() => _SunnySunState();
@@ -208,7 +212,8 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
                   inflow: widget.dust ? _inflow : null,
                   burst: _burst,
                   half: widget.half,
-                  pixelRatio: dpr,
+                  pixelRatio: dpr * widget.detail,
+                  detail: widget.detail,
                 );
               } else {
                 final parts = _parts ??= _SunParts();

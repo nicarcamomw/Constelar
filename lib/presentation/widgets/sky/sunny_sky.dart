@@ -39,9 +39,7 @@ class _SunnySkyState extends State<SunnySky>
     with SingleTickerProviderStateMixin {
   late final SkyClock _clock = SkyClock(this);
   late final _Motes _motes = _Motes.generate(widget.seed);
-  // Shared by every Sunny sky and kept: coming back to Sunny doesn't paint
-  // the rays again.
-  final _rays = _RayCache.shared;
+  final _rays = _Rays();
 
   /// The hour's light (painted again only when its quarter hour changes
   /// it).
@@ -59,6 +57,7 @@ class _SunnySkyState extends State<SunnySky>
   void dispose() {
     SunnyHour.turns.removeListener(_turned);
     _clock.dispose();
+    _rays.dispose();
     super.dispose();
   }
 
@@ -103,7 +102,7 @@ void prewarmSunnySky(Size size, double devicePixelRatio, {int seed = 7}) {
     size: Size(size.width, size.height + skyStillReach),
     devicePixelRatio: devicePixelRatio,
   );
-  _RayCache.shared.ensure(Size(size.width, size.height + skyLivingReach));
+  _RayFans.of(Size(size.width, size.height + skyLivingReach));
 }
 
 /// Where the sun stands, as fractions of the screen: just off the top-right.
@@ -355,24 +354,14 @@ class _StillSunnyPainter extends CustomPainter {
       old.seed != seed || old.hour != hour;
 }
 
-/// Two fans of rays, painted once per screen size into small images and
-/// only rotated after: a soft image costs the GPU far less each frame than
-/// the wedges' gradient over half the screen.
-class _RayCache {
-  static final shared = _RayCache();
-
-  Size? _size;
-  ui.Image? a, b;
-
-  /// Where a fan lies around the sun, in logical pixels.
-  Rect bounds = Rect.zero;
-
-  /// The rays are soft light: half the logical pixels is plenty.
-  static const _scale = 0.5;
-
-  /// Both fans as they sway, laid together: one soft picture of the box.
+/// The rays of one sky as they sway: two fans ([_RayFans]) laid together
+/// into one soft picture, and that laid on every frame. Each sky its own:
+/// two on screen (a page opening over another) are at their own size and
+/// moment.
+class _Rays {
   ui.Image? _both;
   int? _at;
+  Size? _size;
 
   /// They sway so slowly that a few times a second is as smooth as every
   /// frame, and soft enough for a quarter of the points.
@@ -381,21 +370,21 @@ class _RayCache {
   /// Lays them at [t] seconds over [size]. Two fans each larger than the
   /// screen, added on every frame, were its two dearest layers; this is one.
   void lay(Canvas canvas, Size size, double t) {
-    ensure(size);
     final at = (t * _perSecond).floor();
-    if (_both == null || at != _at) {
+    if (_both == null || at != _at || size != _size) {
+      final fans = _RayFans.of(size);
       final recorder = ui.PictureRecorder();
       final c = Canvas(recorder)..scale(_bothScale);
       final sun = Offset(size.width * _sunX, size.height * _sunY);
       for (final (image, turn) in [
-        (a!, math.sin(t * 0.07) * 0.045),
-        (b!, 0.03 - math.sin(t * 0.05 + 1.3) * 0.06),
+        (fans.a, math.sin(t * 0.07) * 0.045),
+        (fans.b, 0.03 - math.sin(t * 0.05 + 1.3) * 0.06),
       ]) {
         c
           ..save()
           ..translate(sun.dx, sun.dy)
           ..rotate(turn);
-        draw(c, image);
+        fans.draw(c, image);
         c.restore();
       }
       final picture = recorder.endRecording();
@@ -407,26 +396,72 @@ class _RayCache {
       _both?.dispose();
       _both = next;
       _at = at;
+      _size = size;
     }
     final both = _both!;
     canvas.drawImageRect(
       both,
       Rect.fromLTWH(0, 0, both.width.toDouble(), both.height.toDouble()),
       Rect.fromLTWH(0, 0, both.width / _bothScale, both.height / _bothScale),
-      _light,
+      _RayFans._light,
     );
   }
 
-  void ensure(Size size) {
-    if (size == _size) return;
-    dispose();
-    _size = size;
-    final length = size.longestSide * 1.5;
+  void dispose() {
+    _both?.dispose();
+    _both = null;
+  }
+}
+
+/// Two fans of rays, painted once into small images and only turned after: a
+/// soft image costs the GPU far less each frame than the wedges' gradient
+/// over half the screen. Kept and shared by every Sunny sky: coming back to
+/// Sunny doesn't paint them again.
+///
+/// Skies of nearly one height (the tabs' reaches a little past the bottom,
+/// a page's doesn't) share the same ones. Kept for one exact size, two such
+/// skies on screen threw away each other's and painted both, blur and all,
+/// on every frame of a page opening or closing.
+class _RayFans {
+  _RayFans._(this.side) {
+    final length = side * 1.5;
     // The wedges point down and to the left of the sun, a little past
     // straight left.
     bounds = Rect.fromLTRB(-length, -length * 0.08, length * 0.02, length);
     a = _fan(length, 9, 1);
     b = _fan(length, 7, 2);
+  }
+
+  /// The longest side of the sky they were painted for.
+  final double side;
+  late final ui.Image a, b;
+
+  /// Where a fan lies around the sun, in logical pixels.
+  late final Rect bounds;
+
+  /// The rays are soft light: half the logical pixels is plenty.
+  static const _scale = 0.5;
+
+  /// Last used first; more than one only if the screen changes shape.
+  static final _kept = <_RayFans>[];
+  static const _keep = 3;
+
+  /// How many times they've been painted (for tests).
+  static int painted = 0;
+
+  static _RayFans of(Size size) {
+    final side = size.longestSide;
+    final i = _kept.indexWhere((f) => side <= f.side && side >= f.side * 0.85);
+    if (i == 0) return _kept.first;
+    final fans = i < 0 ? _RayFans._(side) : _kept.removeAt(i);
+    if (i < 0) painted++;
+    _kept.insert(0, fans);
+    if (_kept.length > _keep) {
+      _kept.removeLast()
+        ..a.dispose()
+        ..b.dispose();
+    }
+    return fans;
   }
 
   /// [count] thin wedges from the origin toward the lower left.
@@ -483,15 +518,12 @@ class _RayCache {
   static final _light = Paint()
     ..blendMode = BlendMode.plus
     ..filterQuality = FilterQuality.low;
-
-  void dispose() {
-    a?.dispose();
-    b?.dispose();
-    _both?.dispose();
-    a = b = _both = null;
-    _size = null;
-  }
 }
+
+/// How many times Sunny's rays have been painted (each a blur over more than
+/// the screen).
+@visibleForTesting
+int get debugSunnyRaysPainted => _RayFans.painted;
 
 /// A few warm stars still out in the dusk, low and faint, twinkling.
 class _WarmStars {
@@ -645,7 +677,7 @@ class _LivingSunnyPainter extends CustomPainter {
 
   final _Motes motes;
   final SkyClock clock;
-  final _RayCache rays;
+  final _Rays rays;
 
   @override
   void paint(Canvas canvas, Size size) {

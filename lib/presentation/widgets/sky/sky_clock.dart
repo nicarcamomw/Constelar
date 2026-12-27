@@ -156,7 +156,11 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
 
   void _cover() {
     final top = SkyRouteObserver.top.value;
-    final covered = _home != null && top is PopupRoute && top != _home;
+    // A page that lets what's under it through covers it as a sheet does (a
+    // trophy's reveal, a picture full screen, a trailer): the sky went on
+    // being drawn whole under an almost black screen.
+    final over = top is PopupRoute || (top is ModalRoute && !top.opaque);
+    final covered = _home != null && over && top != _home;
     if (covered == _covered) return;
     _covered = covered;
     _sync();

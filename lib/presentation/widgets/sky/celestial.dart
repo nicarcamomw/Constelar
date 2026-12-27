@@ -742,11 +742,16 @@ class CelestialShaderPainter extends CustomPainter {
     this.half,
     this.tone,
     this.pixelRatio = 1,
+    this.detail = 1,
   }) : super(repaint: Listenable.merge([clock, motion]));
 
   /// The screen's pixels to each of the painter's: what the face is kept at
   /// while a list moves (see [_Face]).
   final double pixelRatio;
+
+  /// How much of its size it's seen at, 0..1: in a sky zoomed out it's drawn
+  /// small, and its face and its light need no more pixels than that.
+  final double detail;
 
   final ui.FragmentShader shader;
   final double style;
@@ -838,6 +843,7 @@ class CelestialShaderPainter extends CustomPainter {
       t: still,
       live: wave > 0 || (moving && turning),
       odd: extra != null,
+      detail: detail,
       every: moving || Lab.frozen ? _movingEvery : _Glow.restEvery,
     );
     void rocks(bool front) {
@@ -924,6 +930,8 @@ class CelestialShaderPainter extends CustomPainter {
       old.inflow != inflow ||
       old.burst != burst ||
       old.half != half ||
+      old.pixelRatio != pixelRatio ||
+      old.detail != detail ||
       (old.tone != tone && !clock.running);
 }
 
@@ -1100,6 +1108,7 @@ class _Glow {
     required double t,
     required bool live,
     required bool odd,
+    double detail = 1,
     double every = restEvery,
   }) {
     final beat = (t / every + (odd ? 0.62 : 0.12)).floor();
@@ -1112,12 +1121,14 @@ class _Glow {
     }
     if (_image == null || live || beat != _at) {
       final recorder = ui.PictureRecorder();
-      Canvas(recorder).drawVertices(_ring!, BlendMode.srcOver, paint);
+      Canvas(recorder)
+        ..scale(detail)
+        ..drawVertices(_ring!, BlendMode.srcOver, paint);
       final picture = recorder.endRecording();
       _image?.dispose();
       final image = _image = picture.toImageSync(
-        size.width.ceil(),
-        size.height.ceil(),
+        (size.width * detail).ceil(),
+        (size.height * detail).ceil(),
       );
       picture.dispose();
       _at = beat;
@@ -1125,7 +1136,7 @@ class _Glow {
         image,
         TileMode.clamp,
         TileMode.clamp,
-        Matrix4.identity().storage,
+        Matrix4.diagonal3Values(1 / detail, 1 / detail, 1).storage,
         filterQuality: FilterQuality.low,
       );
     }

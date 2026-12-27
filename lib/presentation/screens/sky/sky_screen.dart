@@ -187,10 +187,14 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                           top: SkyMap.center.dy - 220,
                           // Tonight's real Moon at the sky's middle.
                           child: IgnorePointer(
-                            child: TsukiMoon(
-                              size: 200,
-                              phase: moonPhase(ref.read(clockProvider)()),
-                              south: phoneInTheSouth(),
+                            child: SkyDetail(
+                              sight: _camera.sight,
+                              builder: (detail) => TsukiMoon(
+                                size: 200,
+                                phase: moonPhase(ref.read(clockProvider)()),
+                                south: phoneInTheSouth(),
+                                detail: detail,
+                              ),
                             ),
                           ),
                         ),

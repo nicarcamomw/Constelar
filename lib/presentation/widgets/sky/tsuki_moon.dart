@@ -35,6 +35,7 @@ class TsukiMoon extends StatefulWidget {
     this.phase,
     this.south = false,
     this.tone = BodyTone.none,
+    this.detail = 1,
   });
 
   final double size;
@@ -72,6 +73,9 @@ class TsukiMoon extends StatefulWidget {
   /// The hour's tone over her colors (see [BodyTone.moonAt]); her own when
   /// none.
   final BodyTone tone;
+
+  /// How much of its size it's seen at (see [CelestialShaderPainter.detail]).
+  final double detail;
 
   @override
   State<TsukiMoon> createState() => _TsukiMoonState();
@@ -178,7 +182,10 @@ class _TsukiMoonState extends State<TsukiMoon>
                         inflow: widget.dust ? _inflow : null,
                         burst: _burst,
                         half: widget.half,
-                        pixelRatio: MediaQuery.devicePixelRatioOf(context),
+                        pixelRatio:
+                            MediaQuery.devicePixelRatioOf(context) *
+                            widget.detail,
+                        detail: widget.detail,
                         extra: (canvas, center, paint, front) => _rocks.paint(
                           canvas,
                           center,

@@ -416,44 +416,43 @@ class GlowProgress extends StatelessWidget {
                 tween: Tween(begin: 0, end: w),
                 duration: AppMotion.slow,
                 curve: AppMotion.enter,
-                builder: (context, width, _) {
-                  final ramp = this.ramp;
-                  final full = c.maxWidth;
-                  // The ramp spans the track: its end sits past the fill's.
-                  final gradient = ramp == null
-                      ? LinearGradient(
-                          colors: [color.withValues(alpha: 0.35), color],
-                        )
-                      : LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment(
-                            width > 0 ? -1 + 2 * full / width : 1,
-                            0,
-                          ),
-                          colors: ramp,
-                        );
-                  final tip = ramp == null
-                      ? color
-                      : _along(ramp, full > 0 ? width / full : 0);
-                  return Container(
-                    width: width,
-                    decoration: GlowDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      gradient: gradient,
-                      boxShadow: [
-                        BoxShadow(
-                          color: tip.withValues(alpha: 0.6),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                  );
-                },
+                builder: (context, width, fill) => SizedBox(
+                  width: width,
+                  height: double.infinity,
+                  child: fill ?? _fill(color, width, c.maxWidth),
+                ),
+                // In one color only its length is new as it grows; a ramp's
+                // light changes with it.
+                child: ramp == null ? _fill(color, w, c.maxWidth) : null,
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _fill(Color color, double width, double full) {
+    final ramp = this.ramp;
+    // The ramp spans the track: its end sits past the fill's.
+    final gradient = ramp == null
+        ? LinearGradient(colors: [color.withValues(alpha: 0.35), color])
+        : LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment(width > 0 ? -1 + 2 * full / width : 1, 0),
+            colors: ramp,
+          );
+    final tip = ramp == null
+        ? color
+        : _along(ramp, full > 0 ? width / full : 0);
+    return DecoratedBox(
+      decoration: GlowDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        gradient: gradient,
+        boxShadow: [
+          BoxShadow(color: tip.withValues(alpha: 0.6), blurRadius: 10),
+        ],
+      ),
     );
   }
 
