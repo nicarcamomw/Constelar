@@ -166,6 +166,12 @@ class GlowBatch {
   /// Places particle [i] at ([x], [y]) with [radius] (the glow's edge) and
   /// [rgb] at [alpha] 0..1. A radius or alpha of 0 hides it.
   void set(int i, double x, double y, double radius, int rgb, double alpha) {
+    // Never of no size at all: a stamp scaled to nothing takes every one
+    // after it with it. Hidden, it's a speck of no light.
+    if (radius < 0.5) {
+      if (radius <= 0) alpha = 0;
+      radius = 0.5;
+    }
     final scale = radius * 2 / GlowSprite.side;
     final o = i * 4;
     _transforms[o] = scale;

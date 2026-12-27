@@ -17,6 +17,7 @@ import '../sky/starfield.dart';
 import '../sky/sunny_sky.dart';
 import '../sky/celestial.dart';
 import '../sky/sky_parallax.dart';
+import 'ambient_tide.dart';
 import 'ambiente_warmup.dart';
 import '../../navigation/launch_cover.dart';
 
@@ -335,11 +336,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
         if (opening)
           IgnorePointer(
             child: CustomPaint(
-              painter: _RimPainter(
-                _shown,
-                origin,
-                AmbientPalette.forAmbiente(over).accent,
-              ),
+              painter: _RimPainter(_shown, origin, over),
               foregroundPainter: _CrossingPainter(
                 _shown,
                 origin,
@@ -590,12 +587,7 @@ class _AmbientWaveState extends State<AmbientWave>
           ),
           child: CustomPaint(
             size: Size.infinite,
-            painter: _RimPainter(
-              _open,
-              wave.origin,
-              AmbientPalette.forAmbiente(to).accent,
-              after: wave.from,
-            ),
+            painter: _RimPainter(_open, wave.origin, to, after: wave.from),
           ),
         ),
       ),
@@ -767,39 +759,21 @@ class _Circle extends CustomClipper<RRect> {
 }
 
 /// The circle's edge: a fine bright line of the new ambiente's light, its
-/// glow short ahead of it and long behind, and a few small sparks it leaves
-/// as it passes. Not an even hoop: the light gathers in crests here and
+/// glow short ahead of it and long behind, over what its world brings with
+/// it ([AmbientTide]: the day breaking, the night falling). Not an even hoop: the light gathers in crests here and
 /// there along it, which slide round as it opens, as on a real wave.
 class _RimPainter extends CustomPainter {
-  _RimPainter(this.reveal, this.origin, this.color, {this.after = 0})
-    : super(repaint: reveal);
+  _RimPainter(this.reveal, this.origin, this.to, {this.after = 0})
+    : color = AmbientPalette.forAmbiente(to).accent,
+      super(repaint: reveal);
 
   final Animation<double> reveal;
   final Offset? origin;
+  final Ambiente to;
   final Color color;
 
   /// Nothing up to here: it's in the picture of the screen still ([_ShotPainter]).
   final double after;
-
-  /// Sparks the rim leaves as it passes: each born at a moment of the
-  /// opening, on the rim then, drifting a little and fading. Fixed paths,
-  /// one atlas call.
-  static const _count = 28;
-  static final _sparks = () {
-    final rnd = math.Random(17);
-    return List.generate(
-      _count,
-      (_) => (
-        angle: rnd.nextDouble() * math.pi * 2,
-        born: 0.06 + rnd.nextDouble() * 0.74,
-        life: 0.12 + rnd.nextDouble() * 0.14,
-        drift: (rnd.nextDouble() - 0.35) * 22,
-        size: 0.6 + rnd.nextDouble() * 1.0,
-      ),
-    );
-  }();
-  static final _glows = GlowBatch(_count);
-  static final _cores = GlowBatch(_count, sprite: () => CoreSprite.image);
 
   /// How far the glow reaches ahead of the line and behind it.
   static const _ahead = 20.0, _behind = 72.0;
@@ -852,34 +826,47 @@ class _RimPainter extends CustomPainter {
     final reach = _reach(size, o);
     final r = reach * v;
     if (r < 1) return;
+    // What its world brings with it, under the line.
+    AmbientTide.paint(
+      canvas,
+      size,
+      to,
+      origin: o,
+      reach: reach,
+      v: v,
+      after: after,
+    );
     // Full soon after it starts, gone by the corners.
     final fade = math.min(1.0, v * 6) * math.pow(1 - v, 0.6).toDouble();
     final outer = r + _ahead, inner = math.max(0.0, r - _behind);
-    // Only the ring is painted: the inside of the circle costs nothing.
-    canvas.drawCircle(
-      o,
-      (outer + inner) / 2,
-      _glow
-        ..strokeWidth = outer - inner
-        ..shader = ui.Gradient.radial(
-          o,
-          outer,
-          [
-            color.withValues(alpha: 0),
-            color.withValues(alpha: 0.05 * fade),
-            color.withValues(alpha: 0.26 * fade),
-            color.withValues(alpha: 0.07 * fade),
-            color.withValues(alpha: 0),
-          ],
-          [
-            inner / outer,
-            (inner + (r - inner) * 0.6) / outer,
-            r / outer,
-            (r + _ahead * 0.4) / outer,
-            1,
-          ],
-        ),
-    );
+    // The day's own light already lies there, and covers it.
+    if (to == Ambiente.tsuki) {
+      // Only the ring is painted: the inside of the circle costs nothing.
+      canvas.drawCircle(
+        o,
+        (outer + inner) / 2,
+        _glow
+          ..strokeWidth = outer - inner
+          ..shader = ui.Gradient.radial(
+            o,
+            outer,
+            [
+              color.withValues(alpha: 0),
+              color.withValues(alpha: 0.05 * fade),
+              color.withValues(alpha: 0.26 * fade),
+              color.withValues(alpha: 0.07 * fade),
+              color.withValues(alpha: 0),
+            ],
+            [
+              inner / outer,
+              (inner + (r - inner) * 0.6) / outer,
+              r / outer,
+              (r + _ahead * 0.4) / outer,
+              1,
+            ],
+          ),
+      );
+    }
     final turned = _slide * v;
     final rgb = rgbOf(color);
     // The crests' own light, wider as the circle grows.
@@ -912,24 +899,6 @@ class _RimPainter extends CustomPainter {
           ),
       );
     }
-
-    // The sparks it sheds.
-    for (var i = 0; i < _count; i++) {
-      final sp = _sparks[i];
-      final age = (v - sp.born) / sp.life;
-      if (age <= 0 || age >= 1) {
-        _glows.set(i, 0, 0, 0, rgb, 0);
-        _cores.set(i, 0, 0, 0, 0xFFFFFF, 0);
-        continue;
-      }
-      final dir = Offset(math.cos(sp.angle), math.sin(sp.angle));
-      final p = o + dir * (reach * sp.born + sp.drift * age);
-      final a = math.sin(age * math.pi) * (1 - age * 0.4);
-      _glows.set(i, p.dx, p.dy, sp.size * 5, rgb, 0.4 * a);
-      _cores.set(i, p.dx, p.dy, sp.size * 1.2, 0xFFFFFF, 0.85 * a);
-    }
-    _glows.draw(canvas);
-    _cores.draw(canvas);
   }
 
   /// Turned by [angle] about [o].
@@ -950,7 +919,7 @@ class _RimPainter extends CustomPainter {
   bool shouldRepaint(_RimPainter old) =>
       old.reveal != reveal ||
       old.origin != origin ||
-      old.color != color ||
+      old.to != to ||
       old.after != after;
 }
 
