@@ -411,7 +411,9 @@ afuera hacia adentro de lo que el ojo no ve:
 
 ## Lore de Sunny (propuesta para el canon)
 
-> Esto es solo una idea para que la mires; nada entra al canon sin tu ok.
+> Esta fue la primera idea. Lo que vale hoy está en `CANON.md` y en
+> `LORE.md`: la historia de la Mancha y de Afelio ya está escrita (Crónica de
+> Sunny, tomos IV y V). Aquí queda cómo se ve la Mancha en la app.
 
 - **Sunny** (陽, "sol") es el planeta solar de Constelar: un mundo que arde
   con luz propia, del lado opuesto a Tsuki.

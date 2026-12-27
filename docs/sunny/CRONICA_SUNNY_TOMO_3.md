@@ -41,13 +41,11 @@ Desde donde estaban no se oía el martillo.
 
 Los tumultos nunca se habían quedado quietos. Giran, y al girar se acercan un poco y se alejan un poco, y por eso hasta el más frío de todos tenía algunos días de calor al año. La gente del borde los esperaba. Sacaban la ropa a secar, abrían las ventanas, invitaban a los vecinos. A nadie se le había ocurrido que aquello pudiera acabarse.
 
-Gorgoroth forjó la cadena en nueve noches. Cada eslabón era tan ancho como una puerta. Después de la guerra de la luna se había prometido una cosa, una sola, que era preguntar. Así que preguntó.
+Gorgoroth forjó la cadena en nueve noches. Cada eslabón era tan ancho como una puerta. Desde la guerra de la luna llevaba una pregunta atravesada en la garganta, y esa vez estuvo a punto de hacerla. Abrió la boca. Midas puso el dinero sobre el yunque.
 
-«¿Para qué es?»
+«Es para que nada se mueva», le dijo, sin que nadie se lo preguntara.
 
-«Para que nada se mueva», dijo Midas.
-
-A Gorgoroth le pareció una respuesta honrada. Lo era. Cobró la mitad por adelantado.
+A Gorgoroth le pareció una respuesta honrada, y lo era. Cobró la mitad por adelantado y se guardó la pregunta para otro día.
 
 Con la cadena, Midas ató entre sí los siete tumultos de la Primera Órbita, para que no volvieran a alejarse de la luz. Le faltaba clavarla en un sitio firme. El mejor era un globo de tierra pequeño, el último antes de la Línea, donde había una piedra con una bufanda roja atada. Ahí vivía Basilio.
 

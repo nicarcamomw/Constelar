@@ -1,6 +1,7 @@
 # Constelar · Canon
 
 La fuente de verdad de la historia. Si algo en la app contradice esto, se corrige la app.
+Para leer todo el lore explicado de principio a fin, con finales: `docs/LORE.md`.
 
 ## El universo
 - **Constelar** es el universo original y el único: no hay nada antes, nada
@@ -237,8 +238,10 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
 - Por eso algunos Usurpadores lo frecuentan desde los **tumultos**: globos de
   tierra que flotan cerca de Sunny, lo bastante lejos para no deshacerse y lo
   bastante cerca para beber su luz.
-- La Mancha (黒点) y Afelio (日蝕) siguen como están en
-  `docs/DOS_AMBIENTES.md` (propuesta), sellados hasta que llegue su historia.
+- **La Mancha** (黒点) es el punto negro del sol, donde cayó una chispa del fuego
+  del rey. Por dentro es un pozo con gradas de ceniza donde se repiten las
+  historias que alguien dejó a la mitad. Ahí creció **Afelio** (日蝕). En la app
+  siguen sellados hasta que tengan diseño.
 
 ### La casa de cada Usurpador
 Todos se cruzan y pueden visitar el otro lado, pero cada uno **pertenece a uno
@@ -255,7 +258,8 @@ tumultos por la órbita más cercana.
 ### La Crónica de Sunny
 La misma historia vista desde el otro lado: cinco tomos de seis capítulos. El
 plan y las reglas propias están en `docs/sunny/PLAN.md`; el texto, en
-`tool/lore/sunny*.py`. Todavía no está en la app.
+`tool/lore/sunny*.py`. Está escrita entera (30 capítulos) y todavía no está en
+la app.
 
 ## Rangos de los personajes
 - Los Usurpadores tienen cuatro rangos: **R, SR, SSR y UL** (los dioses
@@ -337,7 +341,10 @@ Todos cruzan y visitan los dos lados, pero cada Usurpador pertenece a uno
   Gorgoroth, Ragnar, Anselmo, Akane, Ares-X, Jadkar, Kaida, Khora, Tatsu.
 - **Afelio** (日蝕) será de Sunny: la chispa del fuego del rey que cayó en la
   Mancha, despertó y aprendió a ser alguien. Es como un hermano de Celes: Celes
-  guarda el rostro del rey y Afelio su fuego. Todavía no tiene diseño.
+  guarda el rostro del rey y Afelio su fuego. Todavía no tiene diseño, y por eso
+  en los tomos nadie se pone de acuerdo en su cara. Es joven, amable y curioso,
+  no un villano. Solo conocía principios («¿Y entonces?»). Lo que mira deseando
+  que no termine **se queda a la mitad**: es lo contrario de Thanatos, y su amigo.
 
 ### La regla de las dos luces
 «Lo que pesa y lo que flota pueden mirarse. No pueden quedarse juntos.» Está
@@ -347,6 +354,30 @@ pero no quedarse juntos: cada vez que pasa, Tsuki da un paso hacia Sunny.
 - La rompen **Khora y Ren** y **Lyra y Caelum**. Los cuatro terminan juntos,
   pero les cuesta caro, y de ahí sale el caos: la luna termina tapando el sol
   (Sunny, Tomo IV).
+- **La segunda mitad** estaba enterrada bajo la hierba (Sunny, Tomo V): «Salvo
+  donde alguien deje una luz encendida y alguien se quede a mirarla.» No era una
+  prohibición, era una receta. Con la bombilla de Khora y con los dos bastones
+  de Lyra y Caelum, las dos parejas pueden quedarse juntas sin acercar la luna.
+- **La Penumbra** es la franja que aparece entre las dos luces cuando se acercan
+  demasiado. Ahí conviven los de los dos lados. Por ella llegaron todos al Trono
+  en una sola noche (Tsuki, cap. 31).
+
+### Los Inconclusos
+Personas de historias que alguien dejó a la mitad. Se hunden en la Mancha,
+grises, y repiten su primera parte. Para irse necesitan su final, y tiene que
+ser **el verdadero**: dicen «ah», se llenan de color y suben.
+
+### La niña de la manta
+La hermana pequeña de Nekros. Subió antes que él, sin haber cruzado nada, y por
+eso los vitrales no la cuentan: Nekros sigue siendo el primero **que cruzó** y
+subió. Gastó la piedra del medio esperándolo, y su manta es la pared blanca.
+Alguien muy alto le arregló la manta y escribió la regla detrás: **no se dice
+quién**. Conoce el nombre que Nekros tenía en Asobi, y ese nombre **nunca se le
+dice al lector**.
+
+### El Vacío en Sunny
+En Tsuki apaga estrellas. En Sunny llega como indiferencia: una voz amable que
+dice «¿Y a mí qué?». Se vence mirando.
 
 ### Duelos, derrotas y muertes
 - En un duelo **nadie muere**: el que pierde queda derrotado. Unos tienen
@@ -357,6 +388,8 @@ pero no quedarse juntos: cada vez que pasa, Tsuki da un paso hacia Sunny.
 - La primera es **Basilio** (Sunny, Tomo III), el anciano que escribió la ley de
   la Línea. No es un Usurpador de la app. Le prestó su nombre a Inés para que
   volviera, y ella cuida la orilla desde entonces.
+- **Gorgoroth** muere al ponerse entero en el escudo (Tsuki, cap. 49; Sunny, cap.
+  28). También Vaelor e Ironclad dejan de estar (Tsuki, cap. 38 y 47).
 - Quien ya ganó a un Usurpador **lo conserva siempre**, aunque cambie lo que pide.
 
 ### Lazos principales

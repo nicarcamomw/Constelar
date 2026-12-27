@@ -26,8 +26,8 @@ se sigue.
 | **I · La luz que se mira** (escrito) | Tsuki I–II | Cómo nace Sunny, los tumultos, la Línea, la prohibición del rey, la Mancha |
 | **II · Los que orbitan** (escrito) | Tsuki III | Llegan los que hacen de Sunny su casa, empiezan los duelos por las órbitas y aparece la regla de las dos luces |
 | **III · La órbita más cercana** (escrito) | Tsuki IV–V | La guerra de los tumultos, la primera muerte de verdad y lo que Valthor busca en la pared |
-| **IV · El eclipse** | Tsuki VI–VII | La cara oscura crece y Tsuki tapa a Sunny: Celes y Afelio abren los ojos |
-| **V · Los que siguen mirando** | Tsuki VIII–X | El Vacío quiere que nadie mire. Las dos Crónicas se juntan |
+| **IV · El eclipse** (escrito) | Tsuki VI–VII | La cara oscura crece y Tsuki tapa a Sunny: Celes y Afelio abren los ojos |
+| **V · Los que siguen mirando** (escrito) | Tsuki VIII–X | El Vacío quiere que nadie mire. Las dos Crónicas se juntan |
 
 ## Hilos que deja el Tomo I
 - Quién gastó la piedra del medio, sentado ahí antes de que existiera nadie.
@@ -66,3 +66,31 @@ se sigue.
   nombre. Todavía no ha contestado.
 - Midas se fue al mar de Nerida con los guardias que le quedaban (Tsuki, 35).
 - Gorgoroth deshizo su propia cadena, pero sigue queriendo las grietas de Celes.
+
+## Qué cierra el Tomo IV
+- Afelio contesta: no sabía su nombre. Creció entre historias a medias.
+- La luna tapa al sol. Celes y Afelio abren los ojos a la vez (Tsuki, cap. 41).
+- Valthor acompaña la sombra de su rey hasta el final del desierto. Sabe que fue
+  la diosa quien lo llamó, y que lloraba. Llega al cráter sin furia (Tsuki, 42).
+- Las dos parejas se separan para que vuelva el sol.
+
+## Qué cierra el Tomo V
+- **Quién gastó la piedra del medio:** la niña de la manta, hermana de Nekros.
+- **Qué es la pared:** su manta.
+- **La regla** tenía una segunda mitad, y deja juntas a las dos parejas.
+- Los de Sunny ven morir a Gorgoroth y vuelven a sentir (Tsuki, 49).
+- Nekros recibe el recado de su hermana y mira al sol (Tsuki, 58).
+- Las dos Crónicas se juntan: la chispa y el hilo suben del mismo cuarto.
+- El último capítulo habla de tú: es la trascendencia de quien mira.
+
+## Hilos que quedan abiertos
+- Quién escribió la regla y arregló la manta, y a quién esperaba.
+- El nombre de Nekros en Asobi. No se le dice al lector.
+- La niña del capítulo 2 se parece a la hermana de Nekros, pero la primera chispa
+  subió eras antes que él. El creador decide si es la misma o si esa escena se
+  repite desde siempre.
+- La cara de Kitsune, que solo vio Afelio.
+
+## Lo que sigue
+- La pantalla de la pared blanca para leer esta Crónica en la app.
+- El diseño de Afelio, y su Lazo o duelo con Celes y con Thanatos.

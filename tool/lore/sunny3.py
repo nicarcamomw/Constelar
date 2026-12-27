@@ -28,10 +28,9 @@ T = {'numeral': 'III', 'title': 'La órbita más cercana', 'subtitle': 'La guerr
  ]),
  ('La cadena', [
   "Los tumultos nunca se habían quedado quietos. Giran, y al girar se acercan un poco y se alejan un poco, y por eso hasta el más frío de todos tenía algunos días de calor al año. La gente del borde los esperaba. Sacaban la ropa a secar, abrían las ventanas, invitaban a los vecinos. A nadie se le había ocurrido que aquello pudiera acabarse.",
-  "Gorgoroth forjó la cadena en nueve noches. Cada eslabón era tan ancho como una puerta. Después de la guerra de la luna se había prometido una cosa, una sola, que era preguntar. Así que preguntó.",
-  "«¿Para qué es?»",
-  "«Para que nada se mueva», dijo Midas.",
-  "A Gorgoroth le pareció una respuesta honrada. Lo era. Cobró la mitad por adelantado.",
+  "Gorgoroth forjó la cadena en nueve noches. Cada eslabón era tan ancho como una puerta. Desde la guerra de la luna llevaba una pregunta atravesada en la garganta, y esa vez estuvo a punto de hacerla. Abrió la boca. Midas puso el dinero sobre el yunque.",
+  "«Es para que nada se mueva», le dijo, sin que nadie se lo preguntara.",
+  "A Gorgoroth le pareció una respuesta honrada, y lo era. Cobró la mitad por adelantado y se guardó la pregunta para otro día.",
   "Con la cadena, Midas ató entre sí los siete tumultos de la Primera Órbita, para que no volvieran a alejarse de la luz. Le faltaba clavarla en un sitio firme. El mejor era un globo de tierra pequeño, el último antes de la Línea, donde había una piedra con una bufanda roja atada. Ahí vivía Basilio.",
   "Era el más viejo de todos. Había subido cuando los tumultos se contaban con los dedos de una mano. Tenía una silla, una cuerda larga y un cuchillo sin filo, y todas las mañanas salía a la orilla, miraba la luz de frente y decía su nombre en voz alta para comprobar que lo seguía teniendo. Después esperaba a los nuevos. Todo el que llegaba a Sunny pasaba tarde o temprano por esa orilla, porque la luz llama, y él los hacía detenerse.",
   "«Dime cómo te llamas», les pedía.",
