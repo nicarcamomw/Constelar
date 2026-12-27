@@ -97,21 +97,29 @@ class _FichaScope extends InheritedWidget {
 /// The ficha's cover, shrinking toward the top as the page goes down and
 /// fading on the way, as if into the bar. Only its scale and fade follow
 /// the finger: the cover itself isn't redrawn.
-class ShrinkAway extends StatelessWidget {
+class ShrinkAway extends StatefulWidget {
   const ShrinkAway({super.key, required this.child});
   final Widget child;
 
   @override
+  State<ShrinkAway> createState() => _ShrinkAwayState();
+}
+
+class _ShrinkAwayState extends State<ShrinkAway> {
+  /// The picture is the very same one with nothing around it (at rest) as
+  /// on its way: it was made anew as the page began to scroll.
+  final _kept = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
     final scope = FichaScroll._of(context);
+    final child = KeyedSubtree(key: _kept, child: widget.child);
     if (scope == null) return child;
     return ValueListenableBuilder<double>(
       valueListenable: scope.gone,
       child: child,
       builder: (context, p, child) {
-        // The same around it at rest as on the way (both cost nothing then):
-        // taken off and put back, the picture was made anew as the page
-        // began to scroll.
+        if (p == 0) return child!;
         final fade = 1 - const Interval(0.35, 0.9).transform(p);
         return Transform.scale(
           scale: 1 - 0.28 * Curves.easeOut.transform(p),
