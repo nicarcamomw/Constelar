@@ -122,6 +122,11 @@ class _PeekArtState extends State<PeekArt> {
   /// The still is fetched the first time it's asked for, then kept.
   var _wanted = false;
 
+  /// The picture stays the very same one when its still comes (often while
+  /// it's flying in from the page before) and more is put around it: made
+  /// anew, it blinked, and going back right then lost its way.
+  final _art = GlobalKey();
+
   void _toggle() {
     HapticFeedback.selectionClick();
     // In a scope the page holds whether it's hidden: the picture can be
@@ -143,7 +148,8 @@ class _PeekArtState extends State<PeekArt> {
   @override
   Widget build(BuildContext context) {
     final still = widget.still;
-    if (still == null) return widget.child;
+    final art = KeyedSubtree(key: _art, child: widget.child);
+    if (still == null) return art;
     final l = context.l;
     if (PeekScope.maybeOf(context) case final scope?) {
       // The picture steps back where it is (the page doesn't move), and
@@ -151,7 +157,7 @@ class _PeekArtState extends State<PeekArt> {
       // it back. Made again hidden, it starts hidden: no flash.
       return ValueListenableBuilder<bool>(
         valueListenable: scope,
-        child: widget.child,
+        child: art,
         builder: (context, peeking, child) => Semantics(
           button: true,
           label: peeking ? l.posterUnpeek : l.posterPeek,
@@ -196,7 +202,7 @@ class _PeekArtState extends State<PeekArt> {
           crossFadeState: _peeking
               ? CrossFadeState.showSecond
               : CrossFadeState.showFirst,
-          firstChild: widget.child,
+          firstChild: art,
           secondChild: !_wanted
               ? SizedBox(width: width, height: height)
               : CoverGlow(

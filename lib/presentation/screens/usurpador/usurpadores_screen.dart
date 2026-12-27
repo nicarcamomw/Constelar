@@ -145,9 +145,7 @@ class UsurpadoresScreen extends ConsumerWidget {
                   AppSpacing.page,
                   MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                 ),
-                sliver: const SliverToBoxAdapter(
-                  child: SizedBox(height: 140, child: ComingTile()),
-                ),
+                sliver: const SliverToBoxAdapter(child: ComingTile()),
               ),
             ],
           ),

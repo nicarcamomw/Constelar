@@ -72,21 +72,29 @@ class TravesiasScreen extends ConsumerWidget {
             trailing: end == null
                 ? null
                 : list.every((t) => t.isDone)
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.check_circle_rounded,
-                        size: 14,
-                        color: AppColors.terminado,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '${context.l.travesiasAllDone} · '
-                        '${context.l.timeLeft(end, now)}',
-                        style: AppFonts.label(color: AppColors.terminado),
-                      ),
-                    ],
+                // With big letters, on two lines: never past the edge.
+                ? ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          size: 14,
+                          color: AppColors.terminado,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Text(
+                            '${context.l.travesiasAllDone} · '
+                            '${context.l.timeLeft(end, now)}',
+                            style: AppFonts.label(color: AppColors.terminado),
+                          ),
+                        ),
+                      ],
+                    ),
                   )
                 : Text(
                     context.l.timeLeft(end, now),

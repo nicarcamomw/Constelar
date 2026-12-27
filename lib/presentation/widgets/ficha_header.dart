@@ -109,7 +109,9 @@ class ShrinkAway extends StatelessWidget {
       valueListenable: scope.gone,
       child: child,
       builder: (context, p, child) {
-        if (p == 0) return child!;
+        // The same around it at rest as on the way (both cost nothing then):
+        // taken off and put back, the picture was made anew as the page
+        // began to scroll.
         final fade = 1 - const Interval(0.35, 0.9).transform(p);
         return Transform.scale(
           scale: 1 - 0.28 * Curves.easeOut.transform(p),

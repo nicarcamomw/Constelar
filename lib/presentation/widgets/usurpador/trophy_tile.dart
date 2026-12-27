@@ -115,8 +115,11 @@ class ComingTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: const Color(0x26BFD6FF)),
       ),
+      // Taller only when big letters need it.
+      constraints: const BoxConstraints(minHeight: 140),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(

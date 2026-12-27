@@ -986,7 +986,7 @@ class _BodyState extends ConsumerState<_Body> {
           #cast,
           [d.cast],
           () => AfterArrival(
-            placeholder: const SizedBox(height: _Cast.height),
+            placeholder: SizedBox(height: _Cast.heightOf(context)),
             child: _Cast(cast: d.cast),
           ),
         ),
@@ -2489,14 +2489,18 @@ class _Cast extends StatelessWidget {
 
   // Portraits like posters: as tall as the titles' rows, name under.
   static const width = 96.0;
-  static const height = width * 3 / 2 + 52;
+  // The two lines grow with the letters the phone is set to.
+  static double heightOf(BuildContext context) =>
+      width * 3 / 2 +
+      AppSpacing.xs +
+      math.max(48, MediaQuery.textScalerOf(context).scale(12) * 4);
 
   @override
   Widget build(BuildContext context) {
     // The items alone don't learn of a new language: read it here.
     final l = context.l;
     return Bleed(
-      height: height,
+      height: heightOf(context),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         // The next screenful built ahead: its covers are on their way before

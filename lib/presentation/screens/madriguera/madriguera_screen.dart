@@ -385,7 +385,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
               dpr,
             ),
             context,
-          ).catchError((Object _) {}),
+            // One that doesn't come is drawn without it: not a fault to tell.
+            onError: (_, _) {},
+          ),
     ];
     await Future.wait([
       _routeSettled.future,
