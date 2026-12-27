@@ -38,8 +38,8 @@ void main() {
     });
   });
 
-  testWidgets('the day comes with light, the night with shade ahead and stars '
-      'behind', (tester) async {
+  testWidgets('the day comes with light, the night with shade ahead, both '
+      'with dust behind', (tester) async {
     const origin = Offset(206, 112);
     Future<ByteData> tide(Ambiente to, double v, {double after = 0}) => drawn(
       (canvas) => AmbientTide.paint(
@@ -58,14 +58,24 @@ void main() {
       expect(at(day, 206, 598, 0), greaterThan(0x10 + 40));
       final night = await tide(Ambiente.tsuki, 0.6);
       expect(at(night, 206, 625, 2), lessThan(0x30 - 8));
-      // Stars all the way down to it, not only by the switch.
-      var lit = 0;
-      for (var y = 300; y < 580; y++) {
-        for (var x = 0; x < 412; x++) {
-          if (at(night, x, y, 0) > 150) lit++;
+      // Dust left all the way down to it, not only by the switch, and many
+      // fine grains of it, no few big dots.
+      for (final sky in [day, night]) {
+        for (final top in [330, 420, 510]) {
+          var lit = 0;
+          for (var y = top; y < top + 70; y++) {
+            for (var x = 1; x < 411; x++) {
+              // Brighter than what's on either side of it.
+              final here = at(sky, x, y, 1);
+              if (here > at(sky, x - 1, y, 1) + 5 &&
+                  here >= at(sky, x + 1, y, 1) + 5) {
+                lit++;
+              }
+            }
+          }
+          expect(lit, greaterThan(25), reason: 'from $top');
         }
       }
-      expect(lit, greaterThan(20));
       // Set off from where a finger let go: nothing yet, and nothing once
       // it's done.
       for (final (v, after) in [(0.5, 0.5), (1.0, 0.0)]) {

@@ -31,7 +31,7 @@ import '../sunny/movies/movie_visuals.dart' show MoviePoster, movieGenreName;
 
 /// Sunny's Explorar: what's on this week up top, then rows to wander
 /// through (what goes with the time of the year, the week's movies and
-/// series, what's coming, what streams on the Controller's services, the
+/// series, the animated ones, what's coming, what streams on the Controller's services, the
 /// decade's best, the classics). What's already in the library is left out.
 class SunnyExploreScreen extends ConsumerStatefulWidget {
   const SunnyExploreScreen({super.key});
@@ -68,6 +68,17 @@ class SunnyExploreScreen extends ConsumerStatefulWidget {
       ),
     ),
     (
+      'cartoons',
+      Icons.castle_rounded,
+      (
+        trending: false,
+        series: false,
+        filters: MovieFilters(cartoons: true),
+        genre: 'animacion',
+        like: null,
+      ),
+    ),
+    (
       'upcoming',
       Icons.event_rounded,
       (
@@ -81,6 +92,17 @@ class SunnyExploreScreen extends ConsumerStatefulWidget {
   ];
 
   static const _late = <(String, IconData, SunnyShelf)>[
+    (
+      'cartoonsBest',
+      Icons.auto_fix_high_rounded,
+      (
+        trending: false,
+        series: false,
+        filters: MovieFilters(cartoons: true, sort: GameSort.rating),
+        genre: 'animacion',
+        like: null,
+      ),
+    ),
     (
       'decade',
       Icons.auto_awesome_rounded,
@@ -323,6 +345,8 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
   static String _title(AppLocalizations l, String id) => switch (id) {
     'movies' => l.exploreMoviesNow,
     'series' => l.exploreSeriesNow,
+    'cartoons' => l.exploreCartoons,
+    'cartoonsBest' => l.exploreCartoonsBest,
     'upcoming' => l.exploreUpcomingMovies,
     'decade' => l.exploreDecadeBest,
     _ => l.exploreClassics,

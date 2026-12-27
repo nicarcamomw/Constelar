@@ -20,6 +20,7 @@ import {
 import { isSaga, sagaMovies } from './sagas.js';
 import type { Limiter } from './rate_limit.js';
 import { numeralTwin } from './browse.js';
+import { companiesNamed, companyIdsOf, STUDIOS, type Studios } from './studios.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
 import { correct, Dictionary, found, type Known } from './fuzzy.js';
 import { keywordIdsOf, keywordNamed, type Occasion, OCCASION_MOVIES } from './occasion.js';
@@ -659,6 +660,41 @@ async function occasionKeywords(occasion: Occasion, deps: TmdbDeps): Promise<num
   return ids;
 }
 
+/**
+ * TMDB's ids for a group of [studios], found by name and kept a week. None
+ * if they can't be had: the titles are then those of any studio, for a
+ * little while.
+ */
+async function studioCompanies(studios: Studios, deps: TmdbDeps): Promise<number[]> {
+  const key = `st1:${studios}`;
+  const cached = deps.cache.get(key);
+  if (cached) return cached.body as number[];
+  try {
+    const found = await Promise.all(
+      STUDIOS[studios].map(async (name) =>
+        companiesNamed(await tmdbGet(deps.fetch, deps.credential(), '/search/company', { query: name }), name),
+      ),
+    );
+    const ids = [...new Set(found.flat())];
+    const ttl = ids.length ? TTL.keywords : TTL.partial;
+    deps.cache.set(key, { status: 200, body: ids, maxAge: ttl }, ttl);
+    return ids;
+  } catch (err) {
+    deps.log?.('tmdb companies failed', err);
+    return [];
+  }
+}
+
+/** The companies behind one title, kept a week (a search can't filter by them). */
+async function companiesOf(kind: Kind, id: number, deps: TmdbDeps): Promise<number[]> {
+  const key = `co1:${kind}:${id}`;
+  const cached = deps.cache.get(key);
+  if (cached) return cached.body as number[];
+  const ids = companyIdsOf(await tmdbGet(deps.fetch, deps.credential(), `/${kind}/${id}`, {}));
+  deps.cache.set(key, { status: 200, body: ids, maxAge: TTL.keywords }, TTL.keywords);
+  return ids;
+}
+
 /** The keywords of one title, kept a week (a search can't filter by them). */
 async function keywordsOf(kind: Kind, id: number, deps: TmdbDeps): Promise<number[]> {
   const key = `ki1:${kind}:${id}`;
@@ -688,13 +724,14 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     let results: MovieResult[] = [];
     let totalPages = 1;
     const festive = f.occasion ? await occasionKeywords(f.occasion, deps) : [];
+    const makers = f.studios ? await studioCompanies(f.studios, deps) : [];
     if (kinds.length === 0 || (f.occasion && festive.length === 0)) {
       // A genre series don't have, asked for series only; or an occasion
       // TMDB has no word for.
     } else if (!f.q) {
       const lists = await Promise.all(
         kinds.map(async (k) => {
-          const body = await get(`/discover/${k}`, discoverParams(f, k, region, now, festive));
+          const body = await get(`/discover/${k}`, discoverParams(f, k, region, now, festive, makers));
           return { total: totalOf(body), rows: rowsOf(body).map((r) => toMovie(r, k)).filter((m): m is MovieResult => m !== null) };
         }),
       );
@@ -736,13 +773,19 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         const on = await Promise.all(results.map((m) => keywordsOf(m.kind, m.id, deps).catch(() => [] as number[])));
         results = results.filter((_, i) => on[i]!.some((k) => festive.includes(k)));
       }
+      if (makers.length) {
+        const by = await Promise.all(results.map((m) => companiesOf(m.kind, m.id, deps).catch(() => [] as number[])));
+        results = results.filter((_, i) => by[i]!.some((c) => makers.includes(c)));
+      }
       results = sortSearched(results, f.sort, popularity);
       // Past the first page, a page left empty by the filters isn't the end.
       totalPages = Math.min(Math.floor(MAX_PAGES / SEARCH_CHUNK), Math.ceil(total / SEARCH_CHUNK));
     }
     let corrected: string | null = null;
-    // An occasion no keyword was found for is asked again soon.
-    let ttl = f.occasion && festive.length === 0 ? TTL.partial : TTL.browse;
+    // An occasion no keyword was found for, or studios not found, are asked
+    // again soon.
+    const missing = (f.occasion && festive.length === 0) || (f.studios && makers.length === 0);
+    let ttl = missing ? TTL.partial : TTL.browse;
     // Words that found nothing like them, on the first page: perhaps a typo.
     if (fix && f.q && f.page === 1) {
       const m = await meant(f.q, results, language, deps).catch(() => null);

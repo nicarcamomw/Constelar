@@ -1,6 +1,7 @@
 import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/catalog/platform_family.dart';
 import 'package:constelar/domain/sunny/movie.dart';
+import 'package:constelar/domain/sunny/movie_filters.dart';
 import 'package:constelar/domain/sunny/movie_result.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
@@ -79,6 +80,53 @@ void main() {
     await _settle(tester);
     expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/buscar');
     expect(c.read(gameFiltersProvider).isEmpty, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the animated films have a row, and the whole of it is in Buscar '
+      'with a filter that can be taken off', (tester) async {
+    final c = await _open(tester, 'sunny');
+    await tester.tap(find.text('Explorar'));
+    await _settle(tester, 20);
+    final row = find.byKey(const ValueKey('cartoons'));
+    await tester.scrollUntilVisible(
+      row,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(SunnyExploreScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await _settle(tester);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text('Animadas: Disney, Pixar y más'),
+      ),
+      findsOneWidget,
+    );
+    for (final t in tester.widgetList<MovieTile>(
+      find.descendant(of: row, matching: find.byType(MovieTile)),
+    )) {
+      expect(t.result.genres, contains('animacion'));
+      expect(t.result.isSeries, isFalse);
+    }
+
+    await tester.ensureVisible(row);
+    await _settle(tester);
+    await tester.tap(
+      find.descendant(of: row, matching: find.text('Ver todo')).first,
+    );
+    await _settle(tester);
+    expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/buscar');
+    expect(c.read(movieFiltersProvider).cartoons, isTrue);
+    expect(c.read(movieFiltersProvider).toQuery(), {'studios': 'animation'});
+    expect(find.text('Disney, Pixar y más'), findsOneWidget);
+    c.read(movieFiltersProvider.notifier).set(const MovieFilters());
+    c.read(movieExploreGenreProvider.notifier).set(null);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

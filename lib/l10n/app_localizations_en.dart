@@ -4681,6 +4681,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exploreClassics => 'Classics';
 
   @override
+  String get exploreCartoons => 'Animated: Disney, Pixar and more';
+
+  @override
+  String get exploreCartoonsBest => 'The best animated films ever';
+
+  @override
+  String get movieFilterCartoons => 'Disney, Pixar and more';
+
+  @override
   String get exploreWorldsNow => 'Shining this year';
 
   @override

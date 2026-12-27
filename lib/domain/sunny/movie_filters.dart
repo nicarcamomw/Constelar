@@ -42,11 +42,12 @@ bool sameService(String provider, String service) {
 }
 
 /// Sunny's Buscar filters, besides the kind and the genre: when it came
-/// out, a festivity, the order, the least rating and where it streams.
+/// out, a festivity, the great animation studios, the order, the least rating and where it streams.
 class MovieFilters {
   const MovieFilters({
     this.era,
     this.festivity,
+    this.cartoons = false,
     this.sort,
     this.minRating,
     this.streamers = const {},
@@ -60,6 +61,10 @@ class MovieFilters {
   /// What belongs to a time of the year (Christmas, Halloween).
   final Festivity? festivity;
 
+  /// Only what the great animation studios made (Disney, Pixar, DreamWorks
+  /// and the like: functions/src/studios.ts). Explorar's rows ask it.
+  final bool cartoons;
+
   /// Null: relevance with words, the most popular without.
   final GameSort? sort;
 
@@ -72,6 +77,7 @@ class MovieFilters {
   bool get isEmpty =>
       era == null &&
       festivity == null &&
+      !cartoons &&
       sort == null &&
       minRating == null &&
       streamers.isEmpty;
@@ -79,11 +85,13 @@ class MovieFilters {
   /// How many are on (the services count as one).
   int get count =>
       [era, festivity, sort, minRating].where((x) => x != null).length +
+      (cartoons ? 1 : 0) +
       (streamers.isEmpty ? 0 : 1);
 
   MovieFilters copyWith({
     GameEra? era,
     Festivity? festivity,
+    bool? cartoons,
     GameSort? sort,
     int? minRating,
     Set<Streamer>? streamers,
@@ -94,6 +102,7 @@ class MovieFilters {
   }) => MovieFilters(
     era: clearEra ? null : era ?? this.era,
     festivity: clearFestivity ? null : festivity ?? this.festivity,
+    cartoons: cartoons ?? this.cartoons,
     sort: clearSort ? null : sort ?? this.sort,
     minRating: clearRating ? null : minRating ?? this.minRating,
     streamers: streamers ?? this.streamers,
@@ -104,6 +113,7 @@ class MovieFilters {
   Map<String, String> toQuery() => {
     if (era != null) 'era': era!.wire,
     if (festivity != null) 'occasion': festivity!.wire,
+    if (cartoons) 'studios': 'animation',
     if (sort != null) 'sort': sort!.name,
     if (minRating != null) 'min': '$minRating',
     if (streamers.isNotEmpty)
@@ -111,7 +121,7 @@ class MovieFilters {
   };
 
   /// Whether [r] fits, as far as the phone can tell (the demo catalog;
-  /// where it streams, and what time of the year it's for, it can't: with a
+  /// where it streams, who made it, and what time of the year it's for, it can't: with a
   /// festivity asked, none does).
   bool admits(MovieResult r, int nowYear) {
     if (festivity != null) return false;
@@ -126,6 +136,7 @@ class MovieFilters {
       other is MovieFilters &&
       other.era == era &&
       other.festivity == festivity &&
+      other.cartoons == cartoons &&
       other.sort == sort &&
       other.minRating == minRating &&
       other.streamers.length == streamers.length &&
@@ -135,6 +146,7 @@ class MovieFilters {
   int get hashCode => Object.hash(
     era,
     festivity,
+    cartoons,
     sort,
     minRating,
     Object.hashAllUnordered(streamers),

@@ -7110,6 +7110,24 @@ abstract class AppLocalizations {
   /// **'Clásicos'**
   String get exploreClassics;
 
+  /// No description provided for @exploreCartoons.
+  ///
+  /// In es, this message translates to:
+  /// **'Animadas: Disney, Pixar y más'**
+  String get exploreCartoons;
+
+  /// No description provided for @exploreCartoonsBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Las mejores animadas de siempre'**
+  String get exploreCartoonsBest;
+
+  /// No description provided for @movieFilterCartoons.
+  ///
+  /// In es, this message translates to:
+  /// **'Disney, Pixar y más'**
+  String get movieFilterCartoons;
+
   /// No description provided for @exploreWorldsNow.
   ///
   /// In es, this message translates to:

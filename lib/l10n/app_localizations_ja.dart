@@ -4338,6 +4338,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exploreClassics => '名作';
 
   @override
+  String get exploreCartoons => 'アニメーション：ディズニー、ピクサーほか';
+
+  @override
+  String get exploreCartoonsBest => '歴代アニメーション映画のベスト';
+
+  @override
+  String get movieFilterCartoons => 'ディズニー、ピクサーほか';
+
+  @override
   String get exploreWorldsNow => '今年輝く世界';
 
   @override

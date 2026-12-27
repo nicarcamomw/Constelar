@@ -10,13 +10,22 @@ import '../sky/glow_batch.dart';
 
 /// What each world brings with its wave as it opens over the other: toward
 /// Sunny the day breaks (the old night warms ahead of the rim, light floods
-/// in behind it in long rays, embers rise off it); toward Tsuki night falls
-/// (a shade goes ahead over the old day, and the stars light one by one as
-/// the rim passes over them).
+/// in behind it in long rays); toward Tsuki night falls (a shade goes ahead
+/// over the old day). Either way the rim stirs the dust of the sky it
+/// brings: fine grains in wisps, swept along and left curling behind it.
 ///
-/// One mesh and two or three atlas calls on a frame, from buffers made
-/// once: no gradient over the screen, no layer.
+/// Two meshes on a frame, from buffers made once: no gradient over the
+/// screen, no layer.
 abstract final class AmbientTide {
+  /// Its dust and its rays, worked out ahead of the first wave: never on
+  /// the touch that opens it.
+  static void warm() {
+    _dust;
+    _rays;
+    _quads;
+    _stamp;
+  }
+
   /// Painted under the rim: [r] is where it is now, out of [reach], at [v]
   /// (0..1) of the opening, which was let go of at [after] (0 if touched).
   static void paint(
@@ -35,11 +44,10 @@ abstract final class AmbientTide {
     switch (to) {
       case Ambiente.sunny:
         _dawn(canvas, origin, reach * v, v, fade);
-        _embers(canvas, origin, reach, v, after);
       case Ambiente.tsuki:
         _dusk(canvas, origin, reach * v, fade);
-        _stars(canvas, size, origin, reach, v, after);
     }
+    _stir(canvas, size, origin, reach, v, after, to);
   }
 
   // ── The light and the shade ──
@@ -154,120 +162,200 @@ abstract final class AmbientTide {
     _mesh(canvas, _night.length, _nightOrder, _dark);
   }
 
-  // ── What each leaves behind ──
+  // ── The dust ──
 
-  /// Embers the day sheds: born on the rim, then rising as they cool.
-  static final _shed = () {
-    final rnd = math.Random(17);
-    return List.generate(
-      34,
-      (_) => (
-        angle: rnd.nextDouble() * math.pi * 2,
-        born: 0.05 + rnd.nextDouble() * 0.68,
-        life: 0.2 + rnd.nextDouble() * 0.18,
-        rise: 26 + rnd.nextDouble() * 54,
-        sway: (rnd.nextDouble() - 0.5) * 26,
-        size: 0.7 + rnd.nextDouble() * 1.1,
-      ),
-    );
-  }();
-  static final _emberGlows = GlowBatch(_shed.length);
-  static final _emberCores = GlowBatch(
-    _shed.length,
-    sprite: () => CoreSprite.image,
-  );
+  /// Grains of dust, and the soft clouds of it they thicken into.
+  static const _grains = 2400, _clouds = 22, _all = _grains + _clouds;
 
-  static void _embers(
-    Canvas canvas,
-    Offset o,
-    double reach,
-    double v,
-    double after,
-  ) {
-    for (final (i, e) in _shed.indexed) {
-      final age = (v - e.born) / e.life;
-      if (age <= 0 || age >= 1 || e.born < after) {
-        _emberGlows.set(i, 0, 0, 0, 0, 0);
-        _emberCores.set(i, 0, 0, 0, 0, 0);
-        continue;
-      }
-      final x =
-          o.dx +
-          math.cos(e.angle) * reach * e.born +
-          e.sway * math.sin(age * math.pi * 0.8);
-      final y =
-          o.dy + math.sin(e.angle) * reach * e.born - e.rise * age * (2 - age);
-      final a = math.sin(math.pi * math.pow(age, 0.6)) * (1 - age * 0.3);
-      final rgb = rgbOf(
-        Color.lerp(SunnyColors.corazon, SunnyColors.solDeep, age)!,
-      );
-      _emberGlows.set(i, x, y, e.size * 6.5, rgb, 0.55 * a);
-      _emberCores.set(i, x, y, e.size * 1.5, rgb, 0.95 * a);
-    }
-    _emberGlows.draw(canvas);
-    _emberCores.draw(canvas);
-  }
-
-  /// The stars that light as the night passes over them: spread over the
-  /// screen, one to each patch of it so none is left empty.
-  static const _across = 6, _down = 9;
-  static final _lit = () {
-    final rnd = math.Random(41);
-    return [
-      for (var row = 0; row < _down; row++)
-        for (var col = 0; col < _across; col++)
-          (
-            x: (col + 0.12 + rnd.nextDouble() * 0.76) / _across,
-            y: (row + 0.12 + rnd.nextDouble() * 0.76) / _down,
-            size: 0.9 + math.pow(rnd.nextDouble(), 2.0).toDouble() * 1.7,
-            life: 0.3 + rnd.nextDouble() * 0.28,
-            warm: rnd.nextDouble() < 0.2,
-          ),
+  /// Where each lies, as fractions of the screen, and what it's like.
+  /// Gathered in wisps, as real dust is: thick here, none there.
+  ///
+  /// All in one flat list, [_told] numbers each: thousands are read on every
+  /// frame of a wave.
+  static const _told = 7;
+  static final _dust = () {
+    final rnd = math.Random(7);
+    // Smooth noise over the screen, two sizes of it.
+    final waves = [
+      for (var i = 0; i < 7; i++)
+        (
+          x: (rnd.nextDouble() - 0.5) * (i < 4 ? 14 : 30),
+          y: (rnd.nextDouble() - 0.5) * (i < 4 ? 26 : 52),
+          at: rnd.nextDouble() * 2 * math.pi,
+          most: i < 4 ? 1.0 : 0.55,
+        ),
     ];
-  }();
-  static final _starGlows = GlowBatch(_lit.length);
-  static final _starCores = GlowBatch(
-    _lit.length,
-    sprite: () => CoreSprite.image,
-  );
-  static final _starSpikes = GlowBatch(
-    _lit.length,
-    sprite: () => StarSprite.image,
-  );
+    double thick(double x, double y) {
+      var sum = 0.0;
+      for (final w in waves) {
+        sum += w.most * math.sin(w.x * x + w.y * y + w.at);
+      }
+      // Bright where the waves cross zero: threads, not blots.
+      return math.exp(-sum * sum * 3.2);
+    }
 
-  static void _stars(
+    final all = Float32List(_all * _told);
+    for (var i = 0; i < _all; i++) {
+      final cloud = i >= _grains;
+      var x = 0.0, y = 0.0;
+      for (var tries = 0; tries < 16; tries++) {
+        x = rnd.nextDouble() * 1.08 - 0.04;
+        y = rnd.nextDouble() * 1.04 - 0.02;
+        if (rnd.nextDouble() < 0.012 + thick(x, y)) break;
+      }
+      // Most of it is fine and faint; a grain in twenty catches light.
+      final near = math.pow(rnd.nextDouble(), 5).toDouble();
+      final tint = rnd.nextDouble();
+      all.setAll(i * _told, [
+        x,
+        y,
+        // Its size, how bright, and how long it lives once stirred.
+        cloud ? 26 + rnd.nextDouble() * 34 : 1.35 + near * 3.4,
+        cloud
+            ? 0.13 + rnd.nextDouble() * 0.1
+            : 0.36 + rnd.nextDouble() * 0.34 + near * 0.3,
+        cloud ? 0.42 + rnd.nextDouble() * 0.2 : 0.3 + rnd.nextDouble() * 0.36,
+        // How far it's carried: the nearer, the further.
+        14 + rnd.nextDouble() * 26 + near * 44,
+        // Which of its world's tints. Its clouds never white: the light of
+        // the sky they're in.
+        (cloud ? 2 + (tint * 2).floor() : (tint * tint * 4).floor()).toDouble(),
+      ]);
+    }
+    return all;
+  }();
+
+  /// Each one's way out from the origin and when the rim reaches it: worked
+  /// out once for a wave.
+  static final _ways = Float32List(_all * 3);
+  static (Size, Offset, double)? _waysFor;
+
+  static final _corners = Float32List(_all * 8);
+  static final _cut = Float32List(_all * 8);
+  static final _shades = Int32List(_all * 4);
+  static final _quads = () {
+    final order = Uint16List(_all * 6);
+    for (var i = 0, k = 0; i < _all; i++) {
+      for (final p in const [0, 1, 2, 2, 1, 3]) {
+        order[k++] = i * 4 + p;
+      }
+    }
+    return order;
+  }();
+
+  /// The one soft grain all are stamped from.
+  static final _stamp = Paint()
+    ..blendMode = BlendMode.plus
+    ..shader = ui.ImageShader(
+      GlowSprite.image,
+      TileMode.clamp,
+      TileMode.clamp,
+      Matrix4.identity().storage,
+      // Mostly drawn far smaller than it is.
+      filterQuality: FilterQuality.medium,
+    );
+
+  static const _moondust = [0xFFFFFF, 0xCFE0FF, 0x8FBBFF, 0xA99BFF];
+  static const _sundust = [0xFFF6E2, 0xFFD58A, 0xFFA04D, 0xFF8E86];
+
+  /// The rim goes through the dust: each grain is swept out with it, drawn
+  /// long by its speed, then left behind to curl away and go out.
+  static void _stir(
     Canvas canvas,
     Size size,
     Offset o,
     double reach,
     double v,
     double after,
+    Ambiente to,
   ) {
-    for (final (i, s) in _lit.indexed) {
-      final x = s.x * size.width, y = s.y * size.height;
-      final born = (Offset(x, y) - o).distance / reach;
-      final age = (v - born) / s.life;
-      if (age <= 0 || age >= 1 || born < after) {
-        _starGlows.set(i, 0, 0, 0, 0, 0);
-        _starCores.set(i, 0, 0, 0, 0, 0);
-        _starSpikes.set(i, 0, 0, 0, 0, 0);
-        continue;
+    if (_waysFor != (size, o, reach)) {
+      _waysFor = (size, o, reach);
+      for (var i = 0; i < _all; i++) {
+        final way =
+            Offset(
+              _dust[i * _told] * size.width,
+              _dust[i * _told + 1] * size.height,
+            ) -
+            o;
+        final far = math.max(way.distance, 1.0);
+        _ways[i * 3] = way.dx / far;
+        _ways[i * 3 + 1] = way.dy / far;
+        _ways[i * 3 + 2] = far / reach;
       }
-      // Struck at once, then dying down to where the sky's own stars are,
-      // with a flicker on the way.
-      final struck = math.min(1.0, age / 0.12);
-      final a =
-          struck *
-          math.pow(1 - age, 1.25) *
-          (0.86 + 0.14 * math.sin(age * 26 + i)) *
-          math.min(1.0, (1 - v) * 14);
-      final rgb = s.warm ? 0xFFE3BE : 0xBFD6FF;
-      _starGlows.set(i, x, y, s.size * 9, rgb, 0.5 * a);
-      _starCores.set(i, x, y, s.size * 1.7, 0xFFFFFF, a);
-      _starSpikes.set(i, x, y, s.size * (7 + 11 * (1 - age)), rgb, 0.9 * a);
     }
-    _starGlows.draw(canvas);
-    _starSpikes.draw(canvas);
-    _starCores.draw(canvas);
+    final sunny = to == Ambiente.sunny;
+    final tints = sunny ? _sundust : _moondust;
+    final end = math.min(1.0, (1 - v) * 9);
+    const side = GlowSprite.side;
+    final dust = _dust, ways = _ways;
+    var n = 0;
+    for (var i = 0; i < _all; i++) {
+      final born = ways[i * 3 + 2];
+      if (born < after || born >= v) continue;
+      final d = i * _told;
+      final age = (v - born) / dust[d + 4];
+      if (age >= 1) continue;
+      final left = 1 - age;
+      final cloud = i >= _grains;
+      final fx = dust[d], fy = dust[d + 1], carried = dust[d + 5];
+      // Swept off at the rim's pace, slowing at once.
+      final slowed = 1 - left * left * left;
+      final wx = ways[i * 3], wy = ways[i * 3 + 1];
+      final out = carried * slowed;
+      // Curling aside as it slows: its neighbours much the same way.
+      final curl =
+          math.sin(fx * 9 + fy * 13 + age * 2.6) * carried * 0.55 * slowed;
+      final x = fx * size.width + wx * out - wy * curl;
+      final y =
+          fy * size.height +
+          wy * out +
+          wx * curl -
+          // Warm air rises.
+          (sunny ? 22 * age * age : 0);
+      // Along its way, longer the faster it goes.
+      final long = cloud ? 1.0 : 1 + 2.2 * left * left * left * left;
+      final half = dust[d + 2] * (cloud ? 0.7 + 0.5 * slowed : 1);
+      final ax = wx * half * long, ay = wy * half * long;
+      final bx = -wy * half, by = wx * half;
+      final lit =
+          dust[d + 3] *
+          math.min(1.0, age * 11) *
+          left *
+          (cloud ? 1 : 0.8 + 0.2 * math.sin(i + age * 11)) *
+          end;
+      if (lit < 0.004) continue;
+      final k = n * 8;
+      _corners[k] = x - ax - bx;
+      _corners[k + 1] = y - ay - by;
+      _corners[k + 2] = x + ax - bx;
+      _corners[k + 3] = y + ay - by;
+      _corners[k + 4] = x - ax + bx;
+      _corners[k + 5] = y - ay + by;
+      _corners[k + 6] = x + ax + bx;
+      _corners[k + 7] = y + ay + by;
+      _cut[k] = 0;
+      _cut[k + 1] = 0;
+      _cut[k + 2] = side;
+      _cut[k + 3] = 0;
+      _cut[k + 4] = 0;
+      _cut[k + 5] = side;
+      _cut[k + 6] = side;
+      _cut[k + 7] = side;
+      final tint = tints[dust[d + 6].toInt()];
+      final argb = ((math.min(1.0, lit) * 255).round() << 24) | tint;
+      _shades.fillRange(n * 4, n * 4 + 4, argb);
+      n++;
+    }
+    if (n == 0) return;
+    final mesh = ui.Vertices.raw(
+      VertexMode.triangles,
+      Float32List.sublistView(_corners, 0, n * 8),
+      textureCoordinates: Float32List.sublistView(_cut, 0, n * 8),
+      colors: Int32List.sublistView(_shades, 0, n * 4),
+      indices: Uint16List.sublistView(_quads, 0, n * 6),
+    );
+    canvas.drawVertices(mesh, BlendMode.modulate, _stamp);
+    mesh.dispose();
   }
 }
