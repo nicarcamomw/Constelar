@@ -271,7 +271,8 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, from, to) async {
+    onCreate: (m) => _whole(schemaVersion, m.createAll),
+    onUpgrade: (m, from, to) => _whole(to, () async {
       if (from < 2) {
         await m.createTable(seronEntries);
         await m.createIndex(seronEntriesKey);
@@ -320,6 +321,15 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 9 && from < 17) {
         await m.addColumn(movies, movies.capsule);
       }
-    },
+    }),
   );
+
+  /// All of [change], and the version it leaves, or none of it. Drift does
+  /// neither: with the app closed halfway (an update installed, the battery
+  /// out), what was already there made every next opening fail, for good.
+  Future<void> _whole(int version, Future<void> Function() change) =>
+      transaction(() async {
+        await change();
+        await customStatement('PRAGMA user_version = $version');
+      });
 }
