@@ -1214,6 +1214,122 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String storySealedPared(int number, int level) {
+    return 'Sunnyでの日々は、白い壁の第$number章が灯る（SunnyのLv.$level）と読める。';
+  }
+
+  @override
+  String storyFromPared(int number) {
+    return '白い壁の第$number章';
+  }
+
+  @override
+  String get claseLabel => 'クラス';
+
+  @override
+  String get poderLabel => '力';
+
+  @override
+  String get linajeLabel => '血筋';
+
+  @override
+  String claseOf(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'nekros': '原初',
+      'valthor': '獄炎の騎士',
+      'astraeus': '大魔導士',
+      'thanatos': '刈り手',
+      'celes': '魔術師',
+      'aurelia': '暁の聖騎士',
+      'lyra': '星の神官',
+      'caelum': '吟遊詩人',
+      'malakor': '死霊術師',
+      'kargoth': '戦の王',
+      'ignis_vrak': '巨像',
+      'lilith': '魔女',
+      'valkan': '堕ちた聖騎士',
+      'vaelor': '血の神官',
+      'ignis_umbra': '双面の暗殺者',
+      'kaelen': '暗殺者',
+      'kitsune': '幻術師',
+      'vectron': '番人',
+      'midas': '探求者',
+      'kurogane': '拳の僧',
+      'pyros': '妖術師',
+      'gorgoroth': '戦の鍛冶師',
+      'anselmo': '剛力',
+      'ironclad': '守護者',
+      'ragnar': '狂戦士',
+      'akane': '扇の舞い手',
+      'ares_x': '番人',
+      'jadkar': '槍使い',
+      'kael': '技術魔導士',
+      'kaida': 'ドルイド',
+      'khora': '細工師',
+      'nerida': '海の魔女',
+      'ren': '浪人',
+      'sora': '神秘家',
+      'vanguard': '射手',
+      'vespera': '暗殺者',
+      'vulkan': '狂戦士',
+      'amaya': '守りの巫女',
+      'tatsu': '武闘家',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String poderName(String poder) {
+    String _temp0 = intl.Intl.selectLogic(poder, {
+      'cosmico': '宇宙',
+      'infernal': '獄炎',
+      'necromancia': '死霊術',
+      'abismo': '深淵',
+      'sangre': '血',
+      'sagrado': '聖',
+      'sombra': '影',
+      'tecnomancia': '技術魔導',
+      'naturaleza': '自然',
+      'bestial': '獣',
+      'ilusion': '幻',
+      'forja': '鍛造',
+      'memoria': '記憶',
+      'jade': '翡翠',
+      'inframundo': '冥界',
+      'fin': '終焉',
+      'reliquia': '形見',
+      'trueque': '取引',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String linajeName(String linaje) {
+    String _temp0 = intl.Intl.selectLogic(linaje, {
+      'humano': '人間',
+      'astral': '星の民',
+      'cornudo': '角の民',
+      'escamado': '鱗の民',
+      'driade': '樹の民',
+      'bestial': '獣の民',
+      'forjado': '鋼の民',
+      'draconido': '竜の民',
+      'cristalino': '水晶の民',
+      'infernal': '獄炎の民',
+      'alado': '翼',
+      'noMuerto': '不死',
+      'sombrio': '影の身',
+      'dual': '二身',
+      'sangriento': '血の身',
+      'oni': '半鬼',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get cronicaGoesOn => '物語はここから続く';
 
   @override
@@ -1230,6 +1346,58 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cronicaSpanishOnly => '年代記は現在スペイン語のみです。';
+
+  @override
+  String get paredTitle => '白い壁';
+
+  @override
+  String get paredIntro =>
+      '座って見つめた者たちが語る、Sunnyの年代記。Sunnyのレベルが上がるたびに、少しずつ照らされる。';
+
+  @override
+  String paredProgress(int count, int total) {
+    return '$total章中$count章が点灯';
+  }
+
+  @override
+  String paredNext(int number, int level, String solen) {
+    return '第$number章はSunnyのLv.$levelで点灯:あと$solen Solen';
+  }
+
+  @override
+  String paredLocked(int count) {
+    return 'SunnyのLv.$countで点灯';
+  }
+
+  @override
+  String get paredSit => '座って見る';
+
+  @override
+  String get paredGoOn => '続きを見る';
+
+  @override
+  String get paredAgain => 'もう一度見る';
+
+  @override
+  String get paredLightDown => '明かりを落とす';
+
+  @override
+  String get paredLightUp => '明かりを上げる';
+
+  @override
+  String get paredToCronica => 'もう半分はTsukiのステンドグラスで語られる';
+
+  @override
+  String get paredReadLast => '「真ん中の石」を読む';
+
+  @override
+  String get cronicaToPared => 'もう半分はSunnyの白い壁で語られる';
+
+  @override
+  String get chapterUnread => '未読';
+
+  @override
+  String get levelGiftPared => '白い壁に一章が灯った';
 
   @override
   String get lazosTitle => '絆';

@@ -174,6 +174,12 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('LA ÚLTIMA CARTA'), findsOneWidget);
+    // The one about Sunny waits for the white wall.
+    await tester.scrollUntilVisible(
+      find.textContaining('de la pared blanca, en el Nv.'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     // The closing one waits for the Crónica, and says so without its title.
     final closing = UsurpadorCatalog.akane.story.last;
     final from = Cronica.chapters[closing.after! - 1];
@@ -202,9 +208,10 @@ void main() {
       ProviderScope(
         overrides: [
           ...store.overrides,
-          seronStandingProvider.overrideWithValue(
-            SeronStanding(SeronStanding.levelStart(SeronStanding.maxLevel)),
-          ),
+          for (final standing in [seronStandingProvider, solenStandingProvider])
+            standing.overrideWithValue(
+              SeronStanding(SeronStanding.levelStart(SeronStanding.maxLevel)),
+            ),
         ],
         child: MaterialApp(
           locale: const Locale('es'),
@@ -215,6 +222,16 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
+    // First the one about Sunny, opened by the white wall.
+    final house = UsurpadorCatalog.akane.story.firstWhere(
+      (ch) => ch.afterSunny != null,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Capítulo ${house.afterSunny} de la pared blanca'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text(house.title.toUpperCase()), findsOneWidget);
     final closing = UsurpadorCatalog.akane.story.last;
     await tester.scrollUntilVisible(
       find.text('Capítulo ${closing.after} de la Crónica'),

@@ -2164,6 +2164,54 @@ abstract class AppLocalizations {
   /// **'Capítulo {number} de la Crónica'**
   String storyFromCronica(int number);
 
+  /// No description provided for @storySealedPared.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que vivió en Sunny se lee cuando se ilumine el capítulo {number} de la pared blanca, en el Nv. {level} de Sunny.'**
+  String storySealedPared(int number, int level);
+
+  /// No description provided for @storyFromPared.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo {number} de la pared blanca'**
+  String storyFromPared(int number);
+
+  /// No description provided for @claseLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Clase'**
+  String get claseLabel;
+
+  /// No description provided for @poderLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Poder'**
+  String get poderLabel;
+
+  /// No description provided for @linajeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Linaje'**
+  String get linajeLabel;
+
+  /// No description provided for @claseOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{id, select, nekros{Primigenio} valthor{Caballero infernal} astraeus{Archimago} thanatos{Segador} celes{Hechicero} aurelia{Paladina del alba} lyra{Clériga astral} caelum{Bardo} malakor{Nigromante} kargoth{Señor de la guerra} ignis_vrak{Coloso} lilith{Bruja} valkan{Paladín caído} vaelor{Clérigo de sangre} ignis_umbra{Asesino doble} kaelen{Asesino} kitsune{Ilusionista} vectron{Centinela} midas{Buscador} kurogane{Monje de puño} pyros{Brujo} gorgoroth{Herrero de guerra} anselmo{Bruto} ironclad{Guardián} ragnar{Bárbaro} akane{Danzarina del abanico} ares_x{Centinela} jadkar{Lancero} kael{Tecnomaga} kaida{Druida} khora{Artificiera} nerida{Bruja del mar} ren{Ronin} sora{Mística} vanguard{Tirador} vespera{Asesina} vulkan{Bárbaro} amaya{Mística guardiana} tatsu{Artista marcial} other{}}'**
+  String claseOf(String id);
+
+  /// No description provided for @poderName.
+  ///
+  /// In es, this message translates to:
+  /// **'{poder, select, cosmico{Cósmico} infernal{Infernal} necromancia{Necromancia} abismo{Abismo} sangre{Sangre} sagrado{Sagrado} sombra{Sombra} tecnomancia{Tecnomancia} naturaleza{Naturaleza} bestial{Bestial} ilusion{Ilusión} forja{Forja} memoria{Memoria} jade{Jade} inframundo{Inframundo} fin{Fin} reliquia{Reliquia} trueque{Trueque} other{}}'**
+  String poderName(String poder);
+
+  /// No description provided for @linajeName.
+  ///
+  /// In es, this message translates to:
+  /// **'{linaje, select, humano{Humano} astral{Astral} cornudo{Cornudo} escamado{Escamado} driade{Dríade} bestial{Bestial} forjado{Forjado} draconido{Dracónido} cristalino{Cristalino} infernal{Infernal} alado{Alado} noMuerto{No muerto} sombrio{Sombrío} dual{Dual} sangriento{Sangriento} oni{Medio oni} other{}}'**
+  String linajeName(String linaje);
+
   /// No description provided for @cronicaGoesOn.
   ///
   /// In es, this message translates to:
@@ -2199,6 +2247,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La Crónica todavía está solo en español.'**
   String get cronicaSpanishOnly;
+
+  /// No description provided for @paredTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La pared blanca'**
+  String get paredTitle;
+
+  /// No description provided for @paredIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'La Crónica de Sunny, contada por quienes se sentaron a mirar. Cada nivel de Sunny ilumina un poco más.'**
+  String get paredIntro;
+
+  /// No description provided for @paredProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} capítulos iluminados'**
+  String paredProgress(int count, int total);
+
+  /// No description provided for @paredNext.
+  ///
+  /// In es, this message translates to:
+  /// **'El capítulo {number} se ilumina en el Nv. {level} de Sunny: te faltan {solen} Solen'**
+  String paredNext(int number, int level, String solen);
+
+  /// No description provided for @paredLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ilumina en el Nv. {count} de Sunny'**
+  String paredLocked(int count);
+
+  /// No description provided for @paredSit.
+  ///
+  /// In es, this message translates to:
+  /// **'Sentarse a mirar'**
+  String get paredSit;
+
+  /// No description provided for @paredGoOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir mirando'**
+  String get paredGoOn;
+
+  /// No description provided for @paredAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a mirar'**
+  String get paredAgain;
+
+  /// No description provided for @paredLightDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar la luz'**
+  String get paredLightDown;
+
+  /// No description provided for @paredLightUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir la luz'**
+  String get paredLightUp;
+
+  /// No description provided for @paredToCronica.
+  ///
+  /// In es, this message translates to:
+  /// **'La otra mitad se cuenta en los vitrales de Tsuki'**
+  String get paredToCronica;
+
+  /// No description provided for @paredReadLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer «La piedra del medio»'**
+  String get paredReadLast;
+
+  /// No description provided for @cronicaToPared.
+  ///
+  /// In es, this message translates to:
+  /// **'La otra mitad se cuenta en la pared blanca de Sunny'**
+  String get cronicaToPared;
+
+  /// No description provided for @chapterUnread.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin leer'**
+  String get chapterUnread;
+
+  /// No description provided for @levelGiftPared.
+  ///
+  /// In es, this message translates to:
+  /// **'Se iluminó un capítulo en la pared blanca'**
+  String get levelGiftPared;
 
   /// No description provided for @lazosTitle.
   ///

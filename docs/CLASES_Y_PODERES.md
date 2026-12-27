@@ -8,7 +8,10 @@ Nadie sabe qué es: se sabe lo que hace. De cómo se despierta salen los
 clase, porque cada uno es un ser único, hecho con un propósito por alguien
 que nadie conoce.
 
-> Propuesta armada mirando las 39 imágenes. Todo se puede cambiar.
+> Propuesta armada mirando las 39 imágenes. Todo se puede cambiar. La app la
+> muestra en la ficha de cada Usurpador ganado
+> (`lib/domain/usurpadores/naturaleza.dart` y los textos `claseOf`,
+> `poderName` y `linajeName`).
 
 ## 1. El Seron, la base de todo
 - **Dormido**: el Fuego primero. Seron sin recuerdos, el calor con que nació
@@ -36,6 +39,8 @@ que nadie conoce.
 | **Memoria** | Palabras, cartas, vitrales: Seron con forma de recuerdo | Multicolor | Sora, Akane, Caelum, Pyros |
 | **Jade / Oni** | La corteza empapada del fuego del rey | Verde jade | Jadkar, Amaya |
 | **Inframundo** | Seron propio hilado hacia los pliegues sin luz | Rojo oscuro | Lilith |
+| **Reliquia** | El que sigue vivo en una cosa que alguien quiso | Azul tenue | Khora (la bombilla y todo lo que arregla), Ren (la espada que subió intacta) |
+| **Trueque** | El que cambia de manos cuando se da una palabra | Oro | Midas |
 | **Fin** | Lo que hace que el cambio ocurra (la segunda ley) | Violeta y blanco | Thanatos |
 
 Los poderes se pueden mezclar y cambiar: Valkan era **Sagrado** y la puerta lo
@@ -94,7 +99,8 @@ ellos y no forman pueblo.
 | **Forjado** | Cuerpo de metal | Gorgoroth, Ares-X, Vanguard, Vectron, Anselmo, Thanatos | Sí | Los Forjados, en la órbita y los talleres de chatarra |
 | **Dracónido** | Alas, cola, piel de escoria | Ignis-Vrak | Sí | Los Dracónidos, en los mundos de escoria |
 | **Cristalino** | Piel de vidrio | Sora | Sí (raro) | Unos pocos Cristalinos al pie de la torre |
-| **Infernal** | Armadura fundida con el cuerpo, cuernos de brasa | Valthor, Ironclad, Valkan, Kargoth, Kurogane | Sí | Los Infernales, junto a los Cornudos |
+| **Infernal** | Armadura fundida con el cuerpo, piel de brasa | Valthor, Ironclad, Valkan, Kargoth, Kurogane, Pyros (piedra y lava bajo la capucha) | Sí | Los Infernales, junto a los Cornudos |
+| **Medio oni** | Una cara que cambia, líneas verdes | Jadkar (la máscara se le estaba volviendo de verdad) | No | — |
 | **Alado** | Alas de Seron dorado prestadas | Aurelia | No (son un préstamo) | — |
 | **No-muerto** | Hueso y Seron verde | Malakor | No | — |
 | **Sombrío** | Cuerpo de sombra | Nekros | No (es único) | — |
@@ -124,12 +130,9 @@ mencionan en la historia sin personajes propios.
   nacido de un cometa.
 
 **Linajes que faltan:**
-- **Mestizo de oni**: lo que les está pasando a Ragnar y Jadkar.
 - **Hijos de Asobi**: Controladores que trascienden sin perder nada humano. Muy raros.
 
 **Para la app:**
-- Mostrar en la ficha de cada Usurpador su **clase**, **poder** y **linaje**,
-  con el color de su Seron.
 - Filtros en la vitrina por clase o por poder.
 - Travesías temáticas: "cruza 3 mundos de terror" para despertar el poder
   infernal, etc.

@@ -155,9 +155,10 @@ void main() {
 
     await store.movies.save(alien.withStatus(MovieStatus.vista, now));
     // One night, all three: the one kept, the classic and the month's genre.
-    // Each is told in its turn.
+    // Each is told in its turn, with the levels they pay for in between:
+    // those that light a chapter of the white wall stay longer.
     final told = <String>{};
-    for (var i = 0; i < 140; i++) {
+    for (var i = 0; i < 240 && told.length < 3; i++) {
       await tester.pump(const Duration(milliseconds: 100));
       told.addAll([
         for (final t in tester.widgetList<Text>(

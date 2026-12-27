@@ -117,6 +117,8 @@ actualizado: 2026-12-07
 - **Lazos** entre Usurpadores (`/lazo/:id`).
 - **Mapa de lazos** (`/lazos`): los 39 como una constelación, los de Sunny arriba y los de Tsuki abajo, unidos por líneas del color de lo que los ata. Una línea se enciende al tener a los dos. Se puede filtrar por tipo, y tocar a uno muestra todo lo que lo une al resto. En la misma pantalla están los **Duelos** (`/duelo/:id`, por qué pelean, cómo fue y quién ganó, si alguien ganó) y las **Hermandades** (`/hermandad/:id`, grupos que se abren al tenerlos a todos). Lo que adelanta la Crónica espera su capítulo. Se entra desde la Crónica, la vitrina y cada ficha, que además dice si pertenece a Tsuki o a Sunny.
 - **Crónica de Constelar** (`/cronica`): 10 tomos. Cada nivel enciende un capítulo.
+- **La pared blanca** (`/pared`): la Crónica de Sunny, 5 tomos y 30 capítulos que ilumina el nivel de Sunny. La pared recuerda por dónde ibas, la fila de piedras se va llenando y la luz se puede bajar para leer de noche.
+- **Clase, poder y linaje** en la ficha de cada Usurpador ganado.
 - **Cielo de Asobi** (`/cielo`)
   - Cada juego terminado es una estrella; cada género, una constelación.
   - Zoom.
@@ -304,7 +306,7 @@ actualizado: 2026-12-07
 - [ ] **TRANSCEND_CONTACT**: definir el contacto y verificar las solicitudes con la cuenta (que no se puedan falsificar).
 - [ ] **Nombres de los rangos del Controlador** (Viajero, Cartógrafo, Archivista, Astrónomo, Heraldo, Usurpador). Siguen como propuesta.
 - [ ] **Personajes nuevos** (las máscaras pasan a ser personajes): catálogo, arte, rarezas, etiquetas de categoría para los especiales, tintes, secretos con acertijo.
-- [ ] **La Crónica de Sunny** (5 tomos; el I escrito, `docs/sunny/`): leerla, terminarla, ponerla en la app y mover a su casa las historias de los que viven ahí.
+- [x] **La Crónica de Sunny** en la app (`/pared`), con un capítulo de su casa para cada uno de los 18.
 - [ ] **Historias de los Usurpadores** en inglés y japonés (hoy solo en español).
 - [ ] **Traducir las dos Crónicas** a inglés y japonés (cuando la de Sunny esté lista).
 - [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.

@@ -291,7 +291,7 @@ El Vacío llega a Sunny como una voz amable: «¿Y a mí qué?». La gente deja 
 
 ## 9. Los 39 Usurpadores y Afelio
 
-Entre paréntesis: casa · clase · poder · linaje. «—» quiere decir que todavía no está definido.
+Entre paréntesis: casa · clase · poder · linaje. La app los muestra en la ficha de cada uno al ganarlo.
 
 ### UL · Los que sostienen el universo
 
@@ -327,7 +327,7 @@ Entre paréntesis: casa · clase · poder · linaje. «—» quiere decir que to
 - **Quiere:** el Trono, hasta que lo tiene cerca.
 - **Termina:** entrega el pedazo y encuentra debajo su propia cara, con una cicatriz en la ceja. Camina con Umbra y tiene un hermano en Sunny: Afelio.
 
-**Aurelia, la Guardiana del Alba** (Sunny · Paladina · Alba · Alada)
+**Aurelia, la Guardiana del Alba** (Sunny · Paladina · Sagrado · Alada)
 - **En Asobi:** le gustaban los mundos que empiezan de madrugada.
 - **Arriba:** enciende la primera luz del día con unas alas prestadas. Ama a Elyon por carta.
 - **Quiere:** saber qué alumbra lo que ella enciende.
@@ -407,7 +407,7 @@ Entre paréntesis: casa · clase · poder · linaje. «—» quiere decir que to
 - **Quiere:** la quietud de antes de la luz.
 - **Termina:** su armadura se lo traga. Adentro queda un cuarto muy pequeño, con una astilla verde de Ares-X que no se apaga.
 
-**Midas, el Buscador de Oro** (Sunny · Ladrón · — · Humano)
+**Midas, el Buscador de Oro** (Sunny · Buscador · Trueque · Humano)
 - **En Asobi:** buscaba tesoros para contarlos.
 - **Arriba:** le quitó la aureola a Thessar. En Sunny puso precio a las órbitas y encargó la cadena.
 - **Quiere:** todo, y por eso nunca gana nada.
@@ -419,7 +419,7 @@ Entre paréntesis: casa · clase · poder · linaje. «—» quiere decir que to
 - **Quiere:** un rival a su altura.
 - **Termina:** baja la mano delante de la armadura y se queda a enseñarle a cerrar el puño al que esté adentro.
 
-**Pyros, el Invocador de la Lava** (Sunny · Brujo · Memoria e infernal · —)
+**Pyros, el Invocador de la Lava** (Sunny · Brujo · Infernal y memoria · Infernal)
 - **En Asobi:** leía lo que el mundo le advertía que no leyera.
 - **Arriba:** lee en voz alta y la tierra se abre. Quemó el bosque de Kaida por un libro.
 - **Quiere:** leerlo todo, menos un nombre que hay en un margen.
@@ -459,7 +459,7 @@ Entre paréntesis: casa · clase · poder · linaje. «—» quiere decir que to
 - Su núcleo verde es un mundo entero que nadie volvió a abrir. No se apartó de la puerta, porque su comandante le enseñó que no lo hiciera ni aunque fuera él.
 - **Termina:** Khora lo rehace con armas rotas. Hace guardia en la puerta del taller.
 
-**Jadkar, el Portador de la Lanza de Jade** (Sunny · Lancero · Jade · —)
+**Jadkar, el Portador de la Lanza de Jade** (Sunny · Lancero · Jade · Medio oni)
 - Lleva una máscara de oni por costumbre, y la máscara se le está volviendo de verdad.
 - **Termina:** Ren se la corta de un tajo. Con la lanza calma a los onis jóvenes en el borde y visita la veta cada luna nueva.
 
@@ -471,7 +471,7 @@ Entre paréntesis: casa · clase · poder · linaje. «—» quiere decir que to
 - Donde pisa crecen árboles, y les da un poco de su voz. Pyros quemó su bosque.
 - **Termina:** los árboles que plantó después resultan ser el camino por donde sube el Seron cuando los hilos se cortan. Le dice a Pyros dos palabras: «más despacio».
 
-**Khora, la Chatarrera** (Sunny · Artificiera · — · Humana)
+**Khora, la Chatarrera** (Sunny · Artificiera · Reliquia · Humana)
 - Recoge lo que nadie quiere. Lleva una bombilla con una chispa que cayó del camino a la luna. Ama a Ren.
 - **Termina:** esa bombilla salva a Ragnar y, en su ventana, hace una Penumbra del tamaño de una cocina donde Ren puede quedarse.
 
@@ -479,7 +479,7 @@ Entre paréntesis: casa · clase · poder · linaje. «—» quiere decir que to
 - Su mar es la tristeza de un dios. Esconde el segundo pedazo bajo el coral y le dice que no a Midas dos veces.
 - **Termina:** le da el pedazo a Astraeus y el mar se vuelve dulce. Canta su nombre para que él no se olvide de volver.
 
-**Ren, el Ronin de la Chatarra** (Tsuki · Ronin · — · Humano)
+**Ren, el Ronin de la Chatarra** (Tsuki · Ronin · Reliquia · Humano)
 - Su espada es lo único que subió intacto de Asobi. Dice que se mella para tener una excusa. En Sunny olvida nombres: el de su madre, Rosa, y el de su calle, la del Molino.
 - **Termina:** grita el nombre de Valkan en el momento justo. Vive en el taller, con una chapa de cobre que le recuerda cómo se llama.
 
@@ -734,8 +734,8 @@ En los duelos nadie muere, pero en la historia algunos sí. En la app **todos co
 | Rango Usurpador | Constelar empieza a tratarlo de tú |
 | Nv. 1000 en los dos mundos | Trascender y recibir un Usurpador propio |
 
-**Ya está en la app:** la Crónica de Tsuki, las 39 historias, los Lazos, los duelos y las hermandades. Lo más nuevo, solo en español por ahora.
-**Todavía no:** la Crónica de Sunny y la historia de Afelio.
+**Ya está en la app:** las dos Crónicas (la de Tsuki en los vitrales y la de Sunny en la pared blanca, que se ilumina con el nivel de Sunny), las 39 historias, los Lazos, los duelos y las hermandades. Los 18 de Sunny tienen además un capítulo sobre su casa, que se abre desde la pared. Lo más nuevo, solo en español por ahora.
+**Todavía no:** la historia propia de Afelio.
 
 ---
 
@@ -748,9 +748,10 @@ Estas ideas nacieron al escribir los tomos IV y V de Sunny y se pueden cambiar:
 4. **El carácter de Afelio**: amable y curioso, no un villano.
 5. **Kitsune escribió su línea también por Sunny**, y Afelio le vio la cara.
 
+Esto ya quedó decidido, y también se puede cambiar:
+- **La niña del capítulo 2** no es la hermana de Nekros: es otra, eras antes. La escena se repite desde siempre, con otros hermanos y otra lámpara, y por eso se parecen. La historia no lo aclara a propósito.
+- **Dos poderes nuevos:** *Reliquia* (Khora y Ren), el Seron que sigue vivo en una cosa que alguien quiso, y *Trueque* (Midas), el que cambia de manos cuando se da una palabra. Pyros es Infernal y Jadkar, medio oni.
+
 Y esto sigue pendiente:
-- **La niña del capítulo 2.** Se parece mucho a la hermana de Nekros, y la historia deja pensar que es ella. Pero la primera chispa subió eras antes que él. Hay que elegir: que sea la misma, o que esa escena se repita desde siempre con otros hermanos.
 - **El diseño de Afelio.**
-- **El linaje de Jadkar y Pyros, y el poder de Midas, Khora y Ren.** Son los únicos huecos en las fichas.
 - **Un duelo o Lazo entre Celes y Afelio**, y uno entre **Thanatos y Afelio**.
-- **Las historias propias de los 18 de Sunny**, que casi no nombran su casa.

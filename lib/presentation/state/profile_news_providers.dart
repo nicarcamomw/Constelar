@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/lore/cronica.dart';
+import '../../domain/lore/cronica_sunny.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
-/// What Profile holds that can be new: Usurpadores earned, Crónica chapters
-/// lit, and the Trascendencia open.
+/// What Profile holds that can be new: Usurpadores earned, chapters lit in
+/// both halves of the Crónica, and the Trascendencia open.
 class ProfileMarks {
   const ProfileMarks({
     required this.trophies,
@@ -50,7 +51,7 @@ final profileMarksProvider = Provider<ProfileMarks?>((ref) {
   final sunny = ref.watch(solenStandingProvider).level;
   return ProfileMarks(
     trophies: trophies.value!.length,
-    chapters: Cronica.openAt(tsuki),
+    chapters: Cronica.openAt(tsuki) + CronicaSunny.openAt(sunny),
     transcend: tsuki >= Cronica.finalLevel && sunny >= Cronica.finalLevel,
   );
 });

@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/lore/cronica.dart';
+import '../../../domain/lore/cronica_sunny.dart';
 import '../../../domain/lore/duelos.dart';
 import '../../../domain/lore/hermandades.dart';
 import '../../../domain/lore/lazos.dart';
+import '../../../domain/usurpadores/naturaleza.dart';
 import '../../../domain/usurpadores/casa.dart';
 import '../../../domain/usurpadores/requirement.dart';
 import '../../../domain/usurpadores/usurpador.dart';
@@ -264,6 +266,68 @@ class _WearPortrait extends ConsumerWidget {
   }
 }
 
+/// Their class, their power and their lineage, side by side; one under the
+/// other when the letters don't leave room.
+class _What extends StatelessWidget {
+  const _What({required this.id, required this.what});
+  final String id;
+  final Naturaleza what;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    Widget one(String label, String said) => MergeSemantics(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label.toUpperCase(),
+            textAlign: TextAlign.center,
+            style: AppFonts.label(color: AppColors.lunaFaint),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            said,
+            textAlign: TextAlign.center,
+            style: AppFonts.ui(
+              size: AppFontSize.body,
+              weight: FontWeight.w600,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
+    );
+    final all = [
+      one(l.claseLabel, l.claseOf(id)),
+      one(
+        l.poderLabel,
+        what.poderes.map((p) => l.poderName(p.name)).join(' · '),
+      ),
+      one(l.linajeLabel, l.linajeName(what.linaje.name)),
+    ];
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Column(
+        children: [
+          for (final (i, w) in all.indexed) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.md),
+            w,
+          ],
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, w) in all.indexed) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.sm),
+          Expanded(child: w),
+        ],
+      ],
+    );
+  }
+}
+
 class _Title extends ConsumerWidget {
   const _Title({required this.usurpador, required this.earnedAt});
   final Usurpador usurpador;
@@ -314,6 +378,10 @@ class _Title extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             CasaTag(u.casa),
+            if (Naturaleza.of[u.id] case final what?) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _What(id: u.id, what: what),
+            ],
           ] else ...[
             Text(
               context.l.unknownUsurpador,
@@ -367,12 +435,27 @@ class _Chapter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final after = chapter.after;
-    // The closing chapter waits for the Crónica to tell its part first.
-    final from = after == null ? null : Cronica.chapters[after - 1];
-    final sealed =
-        from != null && !from.openAt(ref.watch(seronStandingProvider).level);
-    if (sealed) return _SealedChapter(number: number, from: from, color: color);
+    // The closing chapter waits for the Crónica to tell its part first; the
+    // one about a house in Sunny, for the white wall.
+    final onWall = chapter.afterSunny != null;
+    final from = switch (chapter) {
+      StoryChapter(:final after?) => Cronica.chapters[after - 1],
+      StoryChapter(:final afterSunny?) => CronicaSunny.chapters[afterSunny - 1],
+      _ => null,
+    };
+    if (from != null) {
+      final standing = ref.watch(
+        onWall ? solenStandingProvider : seronStandingProvider,
+      );
+      if (!from.openAt(standing.level)) {
+        return _SealedChapter(
+          number: number,
+          from: from,
+          onWall: onWall,
+          color: color,
+        );
+      }
+    }
     return GlassCard(
       reading: true,
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -408,14 +491,18 @@ class _Chapter extends ConsumerWidget {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
-                onPressed: () => context.push('/cronica/${from.index}'),
-                icon: const Icon(
-                  Icons.auto_stories_rounded,
+                onPressed: () => context.push(
+                  '${onWall ? '/pared' : '/cronica'}/${from.index}',
+                ),
+                icon: Icon(
+                  onWall ? Icons.wb_sunny_rounded : Icons.auto_stories_rounded,
                   size: 16,
                   color: AppColors.lunaDim,
                 ),
                 label: Text(
-                  context.l.storyFromCronica(from.index + 1),
+                  onWall
+                      ? context.l.storyFromPared(from.index + 1)
+                      : context.l.storyFromCronica(from.index + 1),
                   style: AppFonts.ui(color: AppColors.lunaDim),
                 ),
               ),
@@ -427,22 +514,26 @@ class _Chapter extends ConsumerWidget {
   }
 }
 
-/// The closing chapter while the Crónica hasn't got there: what it waits
+/// A chapter while its half of the Crónica hasn't got there: what it waits
 /// for, without its title, which would already say too much.
 class _SealedChapter extends StatelessWidget {
   const _SealedChapter({
     required this.number,
     required this.from,
+    required this.onWall,
     required this.color,
   });
   final String number;
   final CronicaChapter from;
+
+  /// [from] is on Sunny's white wall, not in Sora's vitrales.
+  final bool onWall;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      onTap: () => context.push('/cronica'),
+      onTap: () => context.push(onWall ? '/pared' : '/cronica'),
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Row(
         children: [
@@ -456,7 +547,9 @@ class _SealedChapter extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              context.l.storySealed(from.index + 1, from.level),
+              onWall
+                  ? context.l.storySealedPared(from.index + 1, from.level)
+                  : context.l.storySealed(from.index + 1, from.level),
               style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
             ),
           ),

@@ -86,11 +86,9 @@ se sigue.
 ## Hilos que quedan abiertos
 - Quién escribió la regla y arregló la manta, y a quién esperaba.
 - El nombre de Nekros en Asobi. No se le dice al lector.
-- La niña del capítulo 2 se parece a la hermana de Nekros, pero la primera chispa
-  subió eras antes que él. El creador decide si es la misma o si esa escena se
-  repite desde siempre.
+- La niña del capítulo 2 y la hermana de Nekros se parecen, y son dos: la escena
+  se repite desde siempre. No se aclara en el texto.
 - La cara de Kitsune, que solo vio Afelio.
 
 ## Lo que sigue
-- La pantalla de la pared blanca para leer esta Crónica en la app.
 - El diseño de Afelio, y su Lazo o duelo con Celes y con Thanatos.

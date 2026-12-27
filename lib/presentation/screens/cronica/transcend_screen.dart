@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
 import '../../../domain/lore/cronica.dart';
+import '../../../domain/lore/cronica_sunny.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
@@ -151,11 +152,21 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
                 ],
                 const SizedBox(height: AppSpacing.md),
                 TextButton(
-                  onPressed: () =>
-                      context.push('/cronica/${Cronica.chapters.length - 1}'),
+                  // Each world's Crónica ends talking to who got this far.
+                  onPressed: () => context.push(
+                    _source == TranscendSource.tsuki
+                        ? '/cronica/${Cronica.chapters.length - 1}'
+                        : '/pared/${CronicaSunny.chapters.length - 1}',
+                  ),
                   child: Text(
-                    l.transcendReadChapter,
-                    style: AppFonts.ui(color: AppColors.astral),
+                    _source == TranscendSource.tsuki
+                        ? l.transcendReadChapter
+                        : l.paredReadLast,
+                    style: AppFonts.ui(
+                      color: _source == TranscendSource.tsuki
+                          ? AppColors.astral
+                          : SunnyColors.sol,
+                    ),
                   ),
                 ),
               ] else

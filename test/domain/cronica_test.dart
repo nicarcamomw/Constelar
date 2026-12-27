@@ -1,7 +1,11 @@
 import 'package:constelar/domain/lore/cronica.dart';
+import 'package:constelar/domain/lore/cronica_sunny.dart';
 import 'package:constelar/domain/lore/lazos.dart';
+import 'package:constelar/domain/lore/lore_texts.dart';
+import 'package:constelar/domain/usurpadores/naturaleza.dart';
 import 'package:constelar/domain/usurpadores/usurpador.dart';
 import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
+import 'package:constelar/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -36,13 +40,53 @@ void main() {
       expect(Cronica.openAt(fifth), 5);
       expect(Cronica.chapters[4].openAt(fifth - 1), isFalse);
       expect(Cronica.chapters[4].openAt(fifth), isTrue);
-      expect(Cronica.litAt(fifth)?.index, 4);
-      expect(Cronica.litAt(Cronica.finalLevel - 1), isNull);
       expect(Cronica.openAt(Cronica.finalLevel - 1), 59);
       expect(Cronica.openAt(Cronica.finalLevel), 60);
-      expect(Cronica.litAt(Cronica.finalLevel)?.chapter.title, 'Trascender');
+      expect(Cronica.chapters.last.chapter.title, 'Trascender');
     },
   );
+
+  test("Sunny's half: five tomes on Sunny's own level, up to the top", () {
+    expect(CronicaSunny.tomos, hasLength(5));
+    expect(CronicaSunny.chapters, hasLength(30));
+    final levels = [for (final c in CronicaSunny.chapters) c.level];
+    expect(levels.first, 1);
+    expect(levels.last, Cronica.finalLevel);
+    for (var i = 1; i < levels.length; i++) {
+      expect(levels[i], greaterThan(levels[i - 1]), reason: '${i + 1}');
+    }
+    // The first tome before Nv. 50: a few movies, not a year.
+    expect(CronicaSunny.openAt(50), greaterThanOrEqualTo(6));
+    expect(
+      CronicaSunny.chapters[CronicaSunny.blackWall].chapter.title,
+      'La pared negra',
+    );
+    for (final c in CronicaSunny.chapters) {
+      for (final t in [c.chapter.title, ...c.chapter.paragraphs]) {
+        expect(forbidden.hasMatch(t), isFalse, reason: 'chapter ${c.index}');
+      }
+    }
+  });
+
+  test('a translation without a half of the lore leaves it in Spanish', () {
+    const lore = LoreTexts.translated({
+      'sunny': [
+        {
+          'title': 'The light that is watched',
+          'chapters': [
+            ['The white wall', 'One.'],
+          ],
+        },
+      ],
+    });
+    expect(lore.tomoTitle(CronicaSunny.tomos[0]), 'The light that is watched');
+    expect(lore.chapter(CronicaSunny.chapters[0]).title, 'The white wall');
+    expect(
+      lore.chapter(CronicaSunny.chapters[1]).title,
+      CronicaSunny.chapters[1].chapter.title,
+    );
+    expect(lore.tomoTitle(Cronica.tomos[0]), Cronica.tomos[0].title);
+  });
 
   test('Lazos tie two different Usurpadores, open with both, and never talk about playing', () {
     final ids = {for (final u in UsurpadorCatalog.all) u.id};
@@ -92,6 +136,41 @@ void main() {
       }
     }
   });
+
+  test('each of the 18 of Sunny has a chapter about their house there, '
+      'before the closing one, opened by the white wall', () {
+    final home = {
+      for (final u in UsurpadorCatalog.all)
+        if (u.story.any((ch) => ch.afterSunny != null)) u.id: u,
+    };
+    expect(home, hasLength(18));
+    for (final u in home.values) {
+      final at = u.story.indexWhere((ch) => ch.afterSunny != null);
+      expect(at, u.story.length - 2, reason: u.id);
+      expect(u.story[at].afterSunny, inInclusiveRange(1, 30));
+      for (final t in [u.story[at].title, ...u.story[at].paragraphs]) {
+        expect(forbidden.hasMatch(t), isFalse, reason: '${u.id}: $t');
+      }
+    }
+  });
+
+  test(
+    'every Usurpador has a class, a power and a lineage, in each language',
+    () {
+      expect(Naturaleza.of.keys, {for (final u in UsurpadorCatalog.all) u.id});
+      for (final lang in AppLocalizations.supportedLocales) {
+        final l = lookupAppLocalizations(lang);
+        for (final MapEntry(key: id, value: what) in Naturaleza.of.entries) {
+          expect(l.claseOf(id), isNotEmpty, reason: '$lang $id');
+          expect(l.linajeName(what.linaje.name), isNotEmpty, reason: id);
+          expect(what.poderes, isNotEmpty);
+          for (final p in what.poderes) {
+            expect(l.poderName(p.name), isNotEmpty, reason: '$lang $p');
+          }
+        }
+      }
+    },
+  );
 
   test('nobody is only a trophy: every Usurpador takes part in the Crónica, more than once', () {
     for (final u in UsurpadorCatalog.all) {

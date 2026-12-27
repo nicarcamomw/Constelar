@@ -14,6 +14,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/logic/seron.dart';
 import '../../../domain/lore/cronica.dart';
+import '../../../domain/lore/cronica_sunny.dart';
 import '../../../domain/progress/avatar_frame.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../../domain/stats/insights.dart';
@@ -225,7 +226,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       enter(_TrophyRow(earned: earned, progress: progress)),
       const SizedBox(height: AppSpacing.xl),
       enter(SectionLabel(context.l.cronicaTitle)),
-      enter(_CronicaCard(level: standing.level)),
+      // Each ambiente's own half first.
+      enter(sunnyHere ? const _ParedCard() : const _VitralesCard()),
+      const SizedBox(height: AppSpacing.md),
+      enter(sunnyHere ? const _VitralesCard() : const _ParedCard()),
       const SizedBox(height: AppSpacing.md),
       enter(
         _TranscendCard(
@@ -564,7 +568,6 @@ class _TrophyRow extends StatelessWidget {
   }
 }
 
-/// Where the Controller is in the Crónica, and the way in.
 /// The road to Nv. 100 in both worlds, where a Controller transcends.
 class _TranscendCard extends StatelessWidget {
   const _TranscendCard({required this.level, required this.sunnyLevel});
@@ -642,30 +645,86 @@ class _TranscendCard extends StatelessWidget {
   }
 }
 
-class _CronicaCard extends ConsumerWidget {
-  const _CronicaCard({required this.level});
-  final int level;
+/// Tsuki's half of the Crónica: Sora's vitrales.
+class _VitralesCard extends ConsumerWidget {
+  const _VitralesCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final open = Cronica.openAt(level);
-    final latest = open == 0 ? null : Cronica.chapters[open - 1];
+    final open = Cronica.openAt(ref.watch(seronStandingProvider).level);
+    return _CronicaCard(
+      chapters: Cronica.chapters,
+      open: open,
+      icon: Icons.auto_stories_rounded,
+      color: AppColors.astral,
+      path: '/cronica',
+      place: 'Tsuki',
+      progress: context.l.cronicaProgress(open, Cronica.chapters.length),
+    );
+  }
+}
+
+/// Sunny's half: the white wall.
+class _ParedCard extends ConsumerWidget {
+  const _ParedCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final open = CronicaSunny.openAt(ref.watch(solenStandingProvider).level);
+    return _CronicaCard(
+      chapters: CronicaSunny.chapters,
+      open: open,
+      icon: Icons.wb_sunny_rounded,
+      color: SunnyColors.sol,
+      path: '/pared',
+      place: context.l.paredTitle,
+      progress: context.l.paredProgress(open, CronicaSunny.chapters.length),
+    );
+  }
+}
+
+/// Where the Controller is in one half of the Crónica, and the way in.
+class _CronicaCard extends ConsumerWidget {
+  const _CronicaCard({
+    required this.chapters,
+    required this.open,
+    required this.icon,
+    required this.color,
+    required this.path,
+    required this.place,
+    required this.progress,
+  });
+
+  final List<CronicaChapter> chapters;
+
+  /// How many are lit; the first always is.
+  final int open;
+  final IconData icon;
+  final Color color;
+  final String path;
+
+  /// Where it's told, and how much of it is lit, in words.
+  final String place, progress;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final latest = chapters[open - 1];
     return GlassCard(
-      tint: AppColors.astral,
+      tint: color,
       glow: 0.25,
-      onTap: () => context.push('/cronica'),
+      onTap: () => context.push(path),
       child: Row(
         children: [
-          const Icon(Icons.auto_stories_rounded, color: AppColors.astral),
+          Icon(icon, color: color),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(place.toUpperCase(), style: AppFonts.label(color: color)),
+                const SizedBox(height: 2),
                 Text(
-                  latest == null
-                      ? context.l.cronicaTitle
-                      : '${context.l.tomoLabel(latest.tomo.numeral)} · ${loreOf(context, ref).chapter(latest).title}',
+                  '${context.l.tomoLabel(latest.tomo.numeral)} · ${loreOf(context, ref).chapter(latest).title}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(
@@ -675,7 +734,7 @@ class _CronicaCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  context.l.cronicaProgress(open, Cronica.chapters.length),
+                  progress,
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     color: AppColors.lunaDim,
@@ -683,8 +742,8 @@ class _CronicaCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 GlowProgress(
-                  value: open / Cronica.chapters.length,
-                  color: AppColors.astral,
+                  value: open / chapters.length,
+                  color: color,
                   height: 4,
                 ),
               ],

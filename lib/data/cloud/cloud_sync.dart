@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import '../../dev/perf_seed.dart'
     show PerfSeed, markRevoked, readRevoked, revokeUnearned;
@@ -104,6 +105,7 @@ class CloudSync {
     'language',
     'sky_theme',
     metasKey,
+    paredKey,
     'inicio_tsuki',
     'inicio_sunny',
   ];
@@ -114,6 +116,26 @@ class CloudSync {
 
   /// The year goals (see [Metas]): joined, not one phone's or the other's.
   static const metasKey = 'metas';
+
+  /// How far the white wall was read: the phone that got further is right.
+  static const paredKey = 'pared_vistos';
+
+  /// What both phones say of a preference where neither simply wins, or null
+  /// if [key] is one where the last choice does.
+  static String? _joined(String key, String mine, Object? was, String theirs) {
+    if (key == metasKey) {
+      return Metas.join(
+        Metas.parse(mine),
+        Metas.parse(was is String ? was : null),
+        Metas.parse(theirs),
+      ).encode();
+    }
+    if (key == paredKey) {
+      final here = int.tryParse(mine) ?? 0, there = int.tryParse(theirs) ?? 0;
+      return '${math.max(here, there)}';
+    }
+    return null;
+  }
 
   /// Whose data this phone holds (not synced).
   static const ownerKey = 'cloud_owner';
@@ -149,6 +171,9 @@ class CloudSync {
     // What one Controller set out to do isn't the next one's.
     if (await prefs.watch(metasKey).first != null) {
       await prefs.set(metasKey, const Metas().encode());
+    }
+    if (await prefs.watch(paredKey).first != null) {
+      await prefs.set(paredKey, '0');
     }
     // Another account's deletions mean nothing to this one, nor what came
     // back from a file.
@@ -1129,16 +1154,10 @@ class CloudSync {
     for (final key in syncedPrefs) {
       final mine = await prefs.watch(key).first;
       final theirs = remote[key]?['value'];
-      if (key == metasKey &&
-          theirs is String &&
-          mine != null &&
-          !_preferCloudPrefs) {
-        final was = base[key]?['value'];
-        final both = Metas.join(
-          Metas.parse(mine),
-          Metas.parse(was is String ? was : null),
-          Metas.parse(theirs),
-        ).encode();
+      final both = theirs is String && mine != null && !_preferCloudPrefs
+          ? _joined(key, mine, base[key]?['value'], theirs)
+          : null;
+      if (both != null) {
         if (both != mine) await prefs.set(key, both);
         if (both != theirs) {
           push[key] = {

@@ -1365,6 +1365,122 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String storySealedPared(int number, int level) {
+    return 'What they lived in Sunny can be read once chapter $number of the white wall lights up, at Lv. $level of Sunny.';
+  }
+
+  @override
+  String storyFromPared(int number) {
+    return 'Chapter $number of the white wall';
+  }
+
+  @override
+  String get claseLabel => 'Class';
+
+  @override
+  String get poderLabel => 'Power';
+
+  @override
+  String get linajeLabel => 'Lineage';
+
+  @override
+  String claseOf(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'nekros': 'Primordial',
+      'valthor': 'Infernal knight',
+      'astraeus': 'Archmage',
+      'thanatos': 'Reaper',
+      'celes': 'Sorcerer',
+      'aurelia': 'Paladin of the dawn',
+      'lyra': 'Astral cleric',
+      'caelum': 'Bard',
+      'malakor': 'Necromancer',
+      'kargoth': 'Warlord',
+      'ignis_vrak': 'Colossus',
+      'lilith': 'Witch',
+      'valkan': 'Fallen paladin',
+      'vaelor': 'Blood cleric',
+      'ignis_umbra': 'Twin assassin',
+      'kaelen': 'Assassin',
+      'kitsune': 'Illusionist',
+      'vectron': 'Sentinel',
+      'midas': 'Seeker',
+      'kurogane': 'Fist monk',
+      'pyros': 'Warlock',
+      'gorgoroth': 'War smith',
+      'anselmo': 'Brute',
+      'ironclad': 'Guardian',
+      'ragnar': 'Barbarian',
+      'akane': 'Fan dancer',
+      'ares_x': 'Sentinel',
+      'jadkar': 'Lancer',
+      'kael': 'Technomancer',
+      'kaida': 'Druid',
+      'khora': 'Artificer',
+      'nerida': 'Sea witch',
+      'ren': 'Ronin',
+      'sora': 'Mystic',
+      'vanguard': 'Marksman',
+      'vespera': 'Assassin',
+      'vulkan': 'Barbarian',
+      'amaya': 'Guardian mystic',
+      'tatsu': 'Martial artist',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String poderName(String poder) {
+    String _temp0 = intl.Intl.selectLogic(poder, {
+      'cosmico': 'Cosmic',
+      'infernal': 'Infernal',
+      'necromancia': 'Necromancy',
+      'abismo': 'Abyss',
+      'sangre': 'Blood',
+      'sagrado': 'Holy',
+      'sombra': 'Shadow',
+      'tecnomancia': 'Technomancy',
+      'naturaleza': 'Nature',
+      'bestial': 'Beast',
+      'ilusion': 'Illusion',
+      'forja': 'Forge',
+      'memoria': 'Memory',
+      'jade': 'Jade',
+      'inframundo': 'Underworld',
+      'fin': 'Ending',
+      'reliquia': 'Keepsake',
+      'trueque': 'Barter',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String linajeName(String linaje) {
+    String _temp0 = intl.Intl.selectLogic(linaje, {
+      'humano': 'Human',
+      'astral': 'Astral',
+      'cornudo': 'Horned',
+      'escamado': 'Scaled',
+      'driade': 'Dryad',
+      'bestial': 'Beastfolk',
+      'forjado': 'Forged',
+      'draconido': 'Draconic',
+      'cristalino': 'Crystalline',
+      'infernal': 'Infernal',
+      'alado': 'Winged',
+      'noMuerto': 'Undead',
+      'sombrio': 'Shade',
+      'dual': 'Dual',
+      'sangriento': 'Bloodborne',
+      'oni': 'Half oni',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get cronicaGoesOn => 'Their story goes on from here';
 
   @override
@@ -1381,6 +1497,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cronicaSpanishOnly => 'The Chronicle is only in Spanish for now.';
+
+  @override
+  String get paredTitle => 'The white wall';
+
+  @override
+  String get paredIntro =>
+      'The Chronicle of Sunny, told by those who sat down to watch. Each level of Sunny lights a little more.';
+
+  @override
+  String paredProgress(int count, int total) {
+    return '$count of $total chapters lit';
+  }
+
+  @override
+  String paredNext(int number, int level, String solen) {
+    return 'Chapter $number lights at Lv. $level of Sunny: $solen Solen to go';
+  }
+
+  @override
+  String paredLocked(int count) {
+    return 'Lights up at Lv. $count of Sunny';
+  }
+
+  @override
+  String get paredSit => 'Sit down to watch';
+
+  @override
+  String get paredGoOn => 'Keep watching';
+
+  @override
+  String get paredAgain => 'Watch again';
+
+  @override
+  String get paredLightDown => 'Turn the light down';
+
+  @override
+  String get paredLightUp => 'Turn the light up';
+
+  @override
+  String get paredToCronica =>
+      'The other half is told in Tsuki’s stained glass';
+
+  @override
+  String get paredReadLast => 'Read “The stone in the middle”';
+
+  @override
+  String get cronicaToPared => 'The other half is told on Sunny’s white wall';
+
+  @override
+  String get chapterUnread => 'Unread';
+
+  @override
+  String get levelGiftPared => 'A chapter lit up on the white wall';
 
   @override
   String get lazosTitle => 'Bonds';

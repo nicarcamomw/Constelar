@@ -1384,6 +1384,122 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String storySealedPared(int number, int level) {
+    return 'Lo que vivió en Sunny se lee cuando se ilumine el capítulo $number de la pared blanca, en el Nv. $level de Sunny.';
+  }
+
+  @override
+  String storyFromPared(int number) {
+    return 'Capítulo $number de la pared blanca';
+  }
+
+  @override
+  String get claseLabel => 'Clase';
+
+  @override
+  String get poderLabel => 'Poder';
+
+  @override
+  String get linajeLabel => 'Linaje';
+
+  @override
+  String claseOf(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'nekros': 'Primigenio',
+      'valthor': 'Caballero infernal',
+      'astraeus': 'Archimago',
+      'thanatos': 'Segador',
+      'celes': 'Hechicero',
+      'aurelia': 'Paladina del alba',
+      'lyra': 'Clériga astral',
+      'caelum': 'Bardo',
+      'malakor': 'Nigromante',
+      'kargoth': 'Señor de la guerra',
+      'ignis_vrak': 'Coloso',
+      'lilith': 'Bruja',
+      'valkan': 'Paladín caído',
+      'vaelor': 'Clérigo de sangre',
+      'ignis_umbra': 'Asesino doble',
+      'kaelen': 'Asesino',
+      'kitsune': 'Ilusionista',
+      'vectron': 'Centinela',
+      'midas': 'Buscador',
+      'kurogane': 'Monje de puño',
+      'pyros': 'Brujo',
+      'gorgoroth': 'Herrero de guerra',
+      'anselmo': 'Bruto',
+      'ironclad': 'Guardián',
+      'ragnar': 'Bárbaro',
+      'akane': 'Danzarina del abanico',
+      'ares_x': 'Centinela',
+      'jadkar': 'Lancero',
+      'kael': 'Tecnomaga',
+      'kaida': 'Druida',
+      'khora': 'Artificiera',
+      'nerida': 'Bruja del mar',
+      'ren': 'Ronin',
+      'sora': 'Mística',
+      'vanguard': 'Tirador',
+      'vespera': 'Asesina',
+      'vulkan': 'Bárbaro',
+      'amaya': 'Mística guardiana',
+      'tatsu': 'Artista marcial',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String poderName(String poder) {
+    String _temp0 = intl.Intl.selectLogic(poder, {
+      'cosmico': 'Cósmico',
+      'infernal': 'Infernal',
+      'necromancia': 'Necromancia',
+      'abismo': 'Abismo',
+      'sangre': 'Sangre',
+      'sagrado': 'Sagrado',
+      'sombra': 'Sombra',
+      'tecnomancia': 'Tecnomancia',
+      'naturaleza': 'Naturaleza',
+      'bestial': 'Bestial',
+      'ilusion': 'Ilusión',
+      'forja': 'Forja',
+      'memoria': 'Memoria',
+      'jade': 'Jade',
+      'inframundo': 'Inframundo',
+      'fin': 'Fin',
+      'reliquia': 'Reliquia',
+      'trueque': 'Trueque',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String linajeName(String linaje) {
+    String _temp0 = intl.Intl.selectLogic(linaje, {
+      'humano': 'Humano',
+      'astral': 'Astral',
+      'cornudo': 'Cornudo',
+      'escamado': 'Escamado',
+      'driade': 'Dríade',
+      'bestial': 'Bestial',
+      'forjado': 'Forjado',
+      'draconido': 'Dracónido',
+      'cristalino': 'Cristalino',
+      'infernal': 'Infernal',
+      'alado': 'Alado',
+      'noMuerto': 'No muerto',
+      'sombrio': 'Sombrío',
+      'dual': 'Dual',
+      'sangriento': 'Sangriento',
+      'oni': 'Medio oni',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get cronicaGoesOn => 'Su historia sigue aquí';
 
   @override
@@ -1400,6 +1516,60 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cronicaSpanishOnly => 'La Crónica todavía está solo en español.';
+
+  @override
+  String get paredTitle => 'La pared blanca';
+
+  @override
+  String get paredIntro =>
+      'La Crónica de Sunny, contada por quienes se sentaron a mirar. Cada nivel de Sunny ilumina un poco más.';
+
+  @override
+  String paredProgress(int count, int total) {
+    return '$count de $total capítulos iluminados';
+  }
+
+  @override
+  String paredNext(int number, int level, String solen) {
+    return 'El capítulo $number se ilumina en el Nv. $level de Sunny: te faltan $solen Solen';
+  }
+
+  @override
+  String paredLocked(int count) {
+    return 'Se ilumina en el Nv. $count de Sunny';
+  }
+
+  @override
+  String get paredSit => 'Sentarse a mirar';
+
+  @override
+  String get paredGoOn => 'Seguir mirando';
+
+  @override
+  String get paredAgain => 'Volver a mirar';
+
+  @override
+  String get paredLightDown => 'Bajar la luz';
+
+  @override
+  String get paredLightUp => 'Subir la luz';
+
+  @override
+  String get paredToCronica =>
+      'La otra mitad se cuenta en los vitrales de Tsuki';
+
+  @override
+  String get paredReadLast => 'Leer «La piedra del medio»';
+
+  @override
+  String get cronicaToPared =>
+      'La otra mitad se cuenta en la pared blanca de Sunny';
+
+  @override
+  String get chapterUnread => 'Sin leer';
+
+  @override
+  String get levelGiftPared => 'Se iluminó un capítulo en la pared blanca';
 
   @override
   String get lazosTitle => 'Lazos';

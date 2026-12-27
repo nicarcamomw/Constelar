@@ -31,6 +31,7 @@ import '../screens/profile/settings_screen.dart';
 import '../screens/search/result_sheet.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/sky/sky_screen.dart';
+import '../screens/sunny/pared_screen.dart';
 import '../screens/sunny/sun_sky_screen.dart';
 import '../widgets/sky/sky_clock.dart' show SkyRouteObserver;
 import '../screens/stats/stats_screen.dart';
@@ -306,6 +307,21 @@ final appRouter = GoRouter(
         transitionDuration: const Duration(milliseconds: 420),
         reverseTransitionDuration: const Duration(milliseconds: 320),
         transitionsBuilder: _surface,
+      ),
+    ),
+    GoRoute(
+      path: '/pared',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) => _surfaced(state, const ParedScreen()),
+    ),
+    GoRoute(
+      path: '/pared/:index',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (_, state) => _surfaced(
+        state,
+        ParedChapterScreen(
+          index: int.tryParse(state.pathParameters['index'] ?? '') ?? -1,
+        ),
       ),
     ),
     GoRoute(

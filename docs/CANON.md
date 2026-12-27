@@ -258,8 +258,10 @@ tumultos por la órbita más cercana.
 ### La Crónica de Sunny
 La misma historia vista desde el otro lado: cinco tomos de seis capítulos. El
 plan y las reglas propias están en `docs/sunny/PLAN.md`; el texto, en
-`tool/lore/sunny*.py`. Está escrita entera (30 capítulos) y todavía no está en
-la app.
+`tool/lore/sunny*.py`. Está escrita entera (30 capítulos) y en la app se lee
+en la **pared blanca** (`/pared`): la ilumina el nivel de Sunny. Cada uno de los
+18 de Sunny tiene un capítulo sobre su casa (`tool/lore/casas.py`), que se abre
+con su capítulo de la pared.
 
 ## Rangos de los personajes
 - Los Usurpadores tienen cuatro rangos: **R, SR, SSR y UL** (los dioses
@@ -370,7 +372,8 @@ ser **el verdadero**: dicen «ah», se llenan de color y suben.
 ### La niña de la manta
 La hermana pequeña de Nekros. Subió antes que él, sin haber cruzado nada, y por
 eso los vitrales no la cuentan: Nekros sigue siendo el primero **que cruzó** y
-subió. Gastó la piedra del medio esperándolo, y su manta es la pared blanca.
+subió. La niña del capítulo 2 es otra: esa escena se repite desde siempre.
+Gastó la piedra del medio esperándolo, y su manta es la pared blanca.
 Alguien muy alto le arregló la manta y escribió la regla detrás: **no se dice
 quién**. Conoce el nombre que Nekros tenía en Asobi, y ese nombre **nunca se le
 dice al lector**.

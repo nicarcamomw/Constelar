@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/lore/cronica.dart';
+import '../../domain/lore/cronica_sunny.dart';
 import '../../domain/progress/avatar_frame.dart';
 import '../../domain/repositories/seron_repository.dart' show EarnedTrophy;
 import '../../domain/ambiente/ambiente.dart';
@@ -151,8 +152,8 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   bool _transcends(int tsuki, int sunny) =>
       tsuki >= Cronica.finalLevel && sunny >= Cronica.finalLevel;
 
-  /// "Sunny subió al Nv. 12", once per level; at the very top, the way to
-  /// transcend.
+  /// "Sunny subió al Nv. 12", once per level, with the chapter it lit on the
+  /// white wall; at the very top, the way to transcend.
   void _riseSunny(SeronStanding s) {
     if (!_seenSolenRead ||
         !mounted ||
@@ -168,17 +169,35 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     final top = _transcends(tsuki, s.level);
     final l = context.l;
     final star = LevelRewards.giftBetween(seen, s.level) != null;
+    // A movie can bring two levels at once: the last chapter either of them
+    // lit, not only one lit exactly here.
+    final lit = CronicaSunny.openAt(s.level);
+    final chapter = lit > CronicaSunny.openAt(seen) ? lit - 1 : null;
     showGlassSnack(
       _here,
       top ? l.transcendMaxReached : l.solenLevelUp(s.level),
       icon: top
           ? Icons.workspace_premium_rounded
+          : chapter != null
+          ? Icons.menu_book_rounded
           : star
           ? Icons.star_rounded
           : Icons.arrow_upward_rounded,
-      detail: !top && star ? l.levelGiftStar : null,
-      action: top ? context.l.transcendTitle : null,
-      onAction: top ? () => widget.router.push('/trascender') : null,
+      detail: top
+          ? null
+          : chapter != null
+          ? l.levelGiftPared
+          : star
+          ? l.levelGiftStar
+          : null,
+      action: top
+          ? l.transcendTitle
+          : chapter != null
+          ? l.paredTitle
+          : null,
+      actionIcon: !top && chapter != null ? Icons.arrow_forward_rounded : null,
+      onAction: () =>
+          widget.router.push(top ? '/trascender' : '/pared/${chapter ?? 0}'),
       replace: false,
       accent: SunnyColors.sol,
       background: SunnyColors.penumbra,
@@ -228,7 +247,12 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       }
     } else {
       // After whatever is being told (a Travesía that paid for this level).
-      final lit = Cronica.litAt(s.level);
+      // A world can bring several levels at once: the last chapter any of
+      // them lit.
+      final open = Cronica.openAt(s.level);
+      final lit = open > Cronica.openAt(seen.$1)
+          ? Cronica.chapters[open - 1]
+          : null;
       final gift = LevelRewards.giftBetween(seen.$1, s.level);
       final l = context.l;
       final transcends = _transcends(

@@ -1,5 +1,5 @@
-# La Crónica de Sunny, Tomo I. Same shape as ext1.py. Not in the app yet:
-# build.py doesn't read it until the whole Crónica de Sunny is written.
+# La Crónica de Sunny, Tomo I. Same shape as ext1.py. In the app it's
+# read on the white wall (/pared).
 #
 # Who tells it: Sora's windows keep what happened, and only Seron lights
 # them, so Sunny is nowhere in them. This one is told by those who sat down

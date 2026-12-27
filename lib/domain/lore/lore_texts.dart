@@ -1,5 +1,6 @@
 import '../usurpadores/usurpador.dart';
 import 'cronica.dart';
+import 'cronica_sunny.dart';
 import 'duelos.dart';
 import 'hermandades.dart';
 import 'lazos.dart';
@@ -58,9 +59,9 @@ class LoreTexts {
       (_json?[of] as Map?)?[id] as Map<String, dynamic>?;
 
   Map<String, dynamic>? _tomo(Tomo t) {
-    final i = Cronica.tomos.indexOf(t);
-    return (_json?['tomos'] as List?)?.elementAtOrNull(i)
-        as Map<String, dynamic>?;
+    var from = 'tomos', i = Cronica.tomos.indexOf(t);
+    if (i < 0) (from, i) = ('sunny', CronicaSunny.tomos.indexOf(t));
+    return (_json?[from] as List?)?.elementAtOrNull(i) as Map<String, dynamic>?;
   }
 
   Map<String, dynamic>? _usurpador(Usurpador u) =>
@@ -70,6 +71,11 @@ class LoreTexts {
   static StoryChapter _said(Object? raw, StoryChapter original) {
     if (raw is! List || raw.length < 2) return original;
     final words = raw.cast<String>();
-    return StoryChapter(words.first, words.sublist(1), after: original.after);
+    return StoryChapter(
+      words.first,
+      words.sublist(1),
+      after: original.after,
+      afterSunny: original.afterSunny,
+    );
   }
 }

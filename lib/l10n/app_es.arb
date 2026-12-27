@@ -973,12 +973,103 @@
       }
     }
   },
+  "storySealedPared": "Lo que vivió en Sunny se lee cuando se ilumine el capítulo {number} de la pared blanca, en el Nv. {level} de Sunny.",
+  "@storySealedPared": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "storyFromPared": "Capítulo {number} de la pared blanca",
+  "@storyFromPared": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "claseLabel": "Clase",
+  "poderLabel": "Poder",
+  "linajeLabel": "Linaje",
+  "claseOf": "{id, select, nekros{Primigenio} valthor{Caballero infernal} astraeus{Archimago} thanatos{Segador} celes{Hechicero} aurelia{Paladina del alba} lyra{Clériga astral} caelum{Bardo} malakor{Nigromante} kargoth{Señor de la guerra} ignis_vrak{Coloso} lilith{Bruja} valkan{Paladín caído} vaelor{Clérigo de sangre} ignis_umbra{Asesino doble} kaelen{Asesino} kitsune{Ilusionista} vectron{Centinela} midas{Buscador} kurogane{Monje de puño} pyros{Brujo} gorgoroth{Herrero de guerra} anselmo{Bruto} ironclad{Guardián} ragnar{Bárbaro} akane{Danzarina del abanico} ares_x{Centinela} jadkar{Lancero} kael{Tecnomaga} kaida{Druida} khora{Artificiera} nerida{Bruja del mar} ren{Ronin} sora{Mística} vanguard{Tirador} vespera{Asesina} vulkan{Bárbaro} amaya{Mística guardiana} tatsu{Artista marcial} other{}}",
+  "@claseOf": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "poderName": "{poder, select, cosmico{Cósmico} infernal{Infernal} necromancia{Necromancia} abismo{Abismo} sangre{Sangre} sagrado{Sagrado} sombra{Sombra} tecnomancia{Tecnomancia} naturaleza{Naturaleza} bestial{Bestial} ilusion{Ilusión} forja{Forja} memoria{Memoria} jade{Jade} inframundo{Inframundo} fin{Fin} reliquia{Reliquia} trueque{Trueque} other{}}",
+  "@poderName": {
+    "placeholders": {
+      "poder": {
+        "type": "String"
+      }
+    }
+  },
+  "linajeName": "{linaje, select, humano{Humano} astral{Astral} cornudo{Cornudo} escamado{Escamado} driade{Dríade} bestial{Bestial} forjado{Forjado} draconido{Dracónido} cristalino{Cristalino} infernal{Infernal} alado{Alado} noMuerto{No muerto} sombrio{Sombrío} dual{Dual} sangriento{Sangriento} oni{Medio oni} other{}}",
+  "@linajeName": {
+    "placeholders": {
+      "linaje": {
+        "type": "String"
+      }
+    }
+  },
   "cronicaGoesOn": "Su historia sigue aquí",
   "nextChapter": "Siguiente capítulo",
   "previousChapter": "Capítulo anterior",
   "levelGiftStar": "Tu anillo ganó una estrella",
   "levelGiftChapter": "Se encendió un capítulo de la Crónica",
   "cronicaSpanishOnly": "La Crónica todavía está solo en español.",
+  "paredTitle": "La pared blanca",
+  "paredIntro": "La Crónica de Sunny, contada por quienes se sentaron a mirar. Cada nivel de Sunny ilumina un poco más.",
+  "paredProgress": "{count} de {total} capítulos iluminados",
+  "@paredProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "paredNext": "El capítulo {number} se ilumina en el Nv. {level} de Sunny: te faltan {solen} Solen",
+  "@paredNext": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      },
+      "solen": {
+        "type": "String"
+      }
+    }
+  },
+  "paredLocked": "Se ilumina en el Nv. {count} de Sunny",
+  "@paredLocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paredSit": "Sentarse a mirar",
+  "paredGoOn": "Seguir mirando",
+  "paredAgain": "Volver a mirar",
+  "paredLightDown": "Bajar la luz",
+  "paredLightUp": "Subir la luz",
+  "paredToCronica": "La otra mitad se cuenta en los vitrales de Tsuki",
+  "paredReadLast": "Leer «La piedra del medio»",
+  "cronicaToPared": "La otra mitad se cuenta en la pared blanca de Sunny",
+  "chapterUnread": "Sin leer",
+  "levelGiftPared": "Se iluminó un capítulo en la pared blanca",
   "lazosTitle": "Lazos",
   "lazosIntro": "Historias entre dos Usurpadores, fuera de la Crónica. Se abren al tener a los dos.",
   "lazosProgress": "{count} de {total} lazos abiertos",

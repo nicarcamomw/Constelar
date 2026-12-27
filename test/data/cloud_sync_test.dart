@@ -1253,6 +1253,23 @@ void main() {
       expect(await of(b), {films, hours, series});
     });
 
+    test('the white wall goes on where the phone that got further left it; '
+        'another account starts at the beginning', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      const key = CloudSync.paredKey;
+      Future<String?> of(Phone p) => p.prefs.watch(key).first;
+      await a.sync.claim(uid);
+      await a.prefs.set(key, '9');
+      await b.prefs.set(key, '10');
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      expect([await of(a), await of(b)], ['10', '10']);
+      await a.sync.claim('other');
+      await a.sync.syncAll('other');
+      expect(await of(a), '0');
+    });
+
     test(
       'Inicio arranged: Tsuki on one, Sunny on the other, both stay',
       () async {

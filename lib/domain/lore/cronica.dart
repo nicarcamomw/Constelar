@@ -27,48 +27,50 @@ class Tomo {
 
 /// A chapter, with where it sits in the whole Crónica.
 class CronicaChapter {
-  const CronicaChapter(this.index, this.tomo, this.chapter);
+  const CronicaChapter(this.index, this.tomo, this.chapter, this.level);
 
   /// 0-based, across every tome.
   final int index;
   final Tomo tomo;
   final StoryChapter chapter;
 
-  /// The level that lights it (see [Cronica.levelFor]).
-  int get level => Cronica.levelFor(index);
+  /// The level that lights it (see [levelsFor]).
+  final int level;
 
   bool openAt(int level) => level >= this.level;
 }
 
+/// The level that lights each of [count] chapters: the first at Nv. 1 and
+/// the last at the top, where a Controller transcends. Between them they
+/// spread along a curve (t^1.8) that gives the first ones quickly, while a
+/// Controller learns the sky, and the last ones far apart, as the levels
+/// themselves grow dear. Never two on one level.
+List<int> levelsFor(int count) {
+  const top = SeronStanding.maxLevel;
+  final levels = [1];
+  for (var i = 1; i < count; i++) {
+    final at = (top * math.pow(i / (count - 1), 1.8)).round();
+    levels.add(math.min(math.max(levels.last + 1, at), top));
+  }
+  return levels;
+}
+
+/// Every chapter of [tomos] in reading order, each with its level.
+List<CronicaChapter> chaptersOf(List<Tomo> tomos) {
+  final levels = levelsFor(tomos.fold(0, (n, t) => n + t.chapters.length));
+  var i = 0;
+  return List.unmodifiable([
+    for (final t in tomos)
+      for (final c in t.chapters) CronicaChapter(i, t, c, levels[i++]),
+  ]);
+}
+
 abstract final class Cronica {
   /// Every chapter in reading order.
-  static final List<CronicaChapter> chapters = () {
-    final out = <CronicaChapter>[];
-    for (final t in tomos) {
-      for (final c in t.chapters) {
-        out.add(CronicaChapter(out.length, t, c));
-      }
-    }
-    return List<CronicaChapter>.unmodifiable(out);
-  }();
+  static final List<CronicaChapter> chapters = chaptersOf(tomos);
 
   /// The last chapter lights at the level where a Controller transcends.
   static const finalLevel = SeronStanding.maxLevel;
-
-  /// The first chapter lights at Nv. 1 and the last at [finalLevel]; between
-  /// them they spread along a curve (t^1.8) that gives the first ones
-  /// quickly, while a Controller learns the sky, and the last ones far apart,
-  /// as the levels themselves grow dear. Never two on one level.
-  static int levelFor(int index) {
-    final n = tomos.fold(0, (n, t) => n + t.chapters.length);
-    var level = 1;
-    for (var i = 1; i <= index; i++) {
-      final t = i / (n - 1);
-      final at = (finalLevel * math.pow(t, 1.8)).round();
-      level = math.max(level + 1, at);
-    }
-    return math.min(level, finalLevel);
-  }
 
   /// How many chapters a level has lit.
   static int openAt(int level) =>
@@ -77,14 +79,6 @@ abstract final class Cronica {
   /// A paragraph that is only this is the Usurpadores' true name, drawn in
   /// the letters of the Seron (it can't be written with Asobi's).
   static const trueNameMark = '{NOMBRE}';
-
-  /// The chapter that lights up exactly at [level], if any.
-  static CronicaChapter? litAt(int level) {
-    for (final c in chapters) {
-      if (c.level == level) return c;
-    }
-    return null;
-  }
 
   static const tomos = <Tomo>[
     Tomo(

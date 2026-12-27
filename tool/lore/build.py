@@ -1,11 +1,12 @@
 # Regenerates the lore from the texts in this folder:
 #   lib/domain/lore/cronica.dart            <- ext1..ext7.py (the 10 tomes)
-#   lib/domain/usurpadores/usurpador_stories.dart <- usA..usD.py
+#   lib/domain/usurpadores/usurpador_stories.dart <- usA..usD.py, casas.py, cierres.py
 #   lib/domain/lore/lazos.dart              <- lazos.py + lazosD.py
 #   lib/domain/lore/duelos.dart             <- duelos.py
 #   lib/domain/lore/hermandades.dart        <- hermandades.py
 #   docs/HISTORIA.md                        <- all of it, to read
-#   docs/sunny/CRONICA_SUNNY_TOMO_*.md      <- sunny1.py… (not in the app yet)
+#   lib/domain/lore/cronica_sunny.dart      <- sunny1..sunny5.py (its 5 tomes)
+#   docs/sunny/CRONICA_SUNNY_TOMO_*.md      <- the same, to read
 # Run from anywhere:  python3 tool/lore/build.py
 # It refuses any text with "jugar", "juego", "partida" or "jugador".
 import sys,re,runpy,os,subprocess
@@ -16,6 +17,7 @@ _e6=runpy.run_path(f'{L}/ext6.py'); _e7=runpy.run_path(f'{L}/ext7.py')
 tomos+=[_e6['T6'],_e6['T7'],_e7['T8'],_e7['T9'],_e7['T10']]
 LAZOS=[z for f in ('lazos','lazosD','lazosE') for z in runpy.run_path(f'{L}/{f}.py')['L']]
 CIERRES=runpy.run_path(f'{L}/cierres.py')['C']  # id -> (Crónica chapter, title, paragraphs)
+CASAS=runpy.run_path(f'{L}/casas.py')['C']  # id -> (Crónica de Sunny chapter, title, paragraphs)
 bad=re.compile(r'\b(jug\w*|juegos?|partidas?)\b',re.I)
 # Words of one country only: the lore is in neutral Spanish.
 regional=re.compile(r'\b(ampolletas?|chic[oa]s?|vereda|apuro|apurad[oa]s?|prendid[oa]s?|parad[oa]|chuec[oa]s?|pasto|recién entonces|de a un[oa])\b',re.I)
@@ -25,18 +27,21 @@ def check(s):
 def q(s):
     check(s)
     return "'"+s.replace('\\','\\\\').replace("'","\\'").replace('$','\\$')+"'"
-out=[]
-for t in tomos:
-    assert len(t['chapters'])==6
-    out.append(f"    Tomo(\n      numeral: {q(t['numeral'])},\n      title: {q(t['title'])},\n      subtitle: {q(t['subtitle'])},\n      chapters: [")
-    for title,ps in t['chapters']:
-        out.append(f"        StoryChapter({q(title)}, [")
-        out+= [f"          {q(p)}," for p in ps]
-        out.append("        ]),")
-    out.append("      ],\n    ),")
-p='lib/domain/lore/cronica.dart'
-s=open(p).read(); i=s.index('  static const tomos = <Tomo>[')
-open(p,'w').write(s[:i]+'  static const tomos = <Tomo>[\n'+'\n'.join(out)+'\n  ];\n}\n')
+def write_tomos(p,tomos):
+    out=[]
+    for t in tomos:
+        assert len(t['chapters'])==6
+        out.append(f"    Tomo(\n      numeral: {q(t['numeral'])},\n      title: {q(t['title'])},\n      subtitle: {q(t['subtitle'])},\n      chapters: [")
+        for title,ps in t['chapters']:
+            out.append(f"        StoryChapter({q(title)}, [")
+            out+= [f"          {q(x)}," for x in ps]
+            out.append("        ]),")
+        out.append("      ],\n    ),")
+    s=open(p).read(); i=s.index('  static const tomos = <Tomo>[')
+    open(p,'w').write(s[:i]+'  static const tomos = <Tomo>[\n'+'\n'.join(out)+'\n  ];\n}\n')
+write_tomos('lib/domain/lore/cronica.dart',tomos)
+SUNNY=[runpy.run_path(f'{L}/sunny{k}.py')['T'] for k in range(1,6)]
+write_tomos('lib/domain/lore/cronica_sunny.dart',SUNNY)
 
 
 # Usurpador stories from usA/usB/usC.py.
@@ -46,6 +51,7 @@ for f in ('usA','usB','usC','usD'):
 ids=re.findall(r"story: UsurpadorStories\.(\w+)",open('lib/domain/usurpadores/usurpador_catalog.dart').read())
 assert sorted(ids)==sorted(US)==sorted(CIERRES), set(ids)^set(US)^set(CIERRES)
 assert all(1<=c[0]<=60 for c in CIERRES.values())
+assert len(CASAS)==18 and set(CASAS)<set(US) and all(1<=c[0]<=30 for c in CASAS.values())
 d=["// Each Usurpador's own story, woven into the Crónica (lib/domain/lore).","//",
 "// Writing rule (docs/CANON.md): the lore never says \"jugar\", \"juego\",","// \"partida\" or \"jugador\". Every power has an origin (the laws of Seron).",
 "import 'usurpador.dart';","","abstract final class UsurpadorStories {"]
@@ -55,6 +61,11 @@ for k in ids:
         d.append(f"    StoryChapter({q(title)}, [")
         d+=[f"      {q(x)}," for x in ps]
         d.append("    ]),")
+    if k in CASAS:
+        on_wall,title,ps=CASAS[k]
+        d.append(f"    StoryChapter({q(title)}, [")
+        d+=[f"      {q(x)}," for x in ps]
+        d.append(f"    ], afterSunny: {on_wall}),")
     after,title,ps=CIERRES[k]
     d.append(f"    StoryChapter({q(title)}, [")
     d+=[f"      {q(x)}," for x in ps]
@@ -163,7 +174,7 @@ cat=open('lib/domain/usurpadores/usurpador_catalog.dart').read()
 uns=lambda s:s.replace("\\'","'").replace('\\$','$')
 us=[dict(name=uns(m.group(1)),epithet=uns(m.group(2)),rarity=m.group(3),sid=m.group(4)) for m in re.finditer(r"name: '((?:[^'\\]|\\.)*)',\s*epithet: '((?:[^'\\]|\\.)*)',.*?rarity: Rarity\.(\w+).*?story: UsurpadorStories\.(\w+)",cat,re.S)]
 assert len(us)==39
-stories={k:US[k]+[CIERRES[k][1:]] for k in ids}
+stories={k:US[k]+[c[1:] for c in (CASAS.get(k),CIERRES[k]) if c] for k in ids}
 o=['# Constelar · La historia completa','',
 '> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 1000) y las **historias de los 39 Usurpadores**, por rareza, con el nombre completo de cada uno.','',
 '## Constelar','',
@@ -175,7 +186,7 @@ o=['# Constelar · La historia completa','',
 '- **Los Controladores**: los humanos de Asobi, que con cada mundo que cruzan sueltan el Seron que mueve todo.','',
 '> «El Trono pertenece a quien sostenga más Seron. Ningún reinado es eterno.» (La Ley del Trono)','',
 '---','','# Parte I · La Crónica de Constelar','']
-def level_for(index):  # the same curve as Cronica.levelFor
+def level_for(index):  # the same curve as levelsFor (cronica.dart)
     lv=1
     for i in range(1,index+1): lv=max(lv+1,int(1000*(i/59)**1.8+.5))
     return min(lv,1000)
@@ -198,7 +209,9 @@ for r in ['ul','ssr','sr','r']:
     for u in [x for x in us if x['rarity']==r]:
         o+=[f"### {u['name']}, {u['epithet']}",'']
         for i,(title,ps) in enumerate(stories[u['sid']],1):
-            sealed=f" *(se abre con el capítulo {CIERRES[u['sid']][0]} de la Crónica)*" if i==len(stories[u['sid']]) else ''
+            sealed=''
+            if i==len(stories[u['sid']]): sealed=f" *(se abre con el capítulo {CIERRES[u['sid']][0]} de la Crónica)*"
+            elif i==len(US[u['sid']])+1: sealed=f" *(se abre con el capítulo {CASAS[u['sid']][0]} de la Crónica de Sunny)*"
             o+=[f"**{i}. {title}**"+sealed,'']+[p+'\n' for p in ps]
 o+=['---','','# Parte III · Lazos','','> Historias entre dos Usurpadores, fuera de la Crónica. En la app se abren al tener a los dos.','']
 nm={u['sid']:u['name'] for u in us}
@@ -215,11 +228,8 @@ for (hid,title,ms,after,line,ps) in HERMANDADES:
 open('docs/HISTORIA.md','w').write('\n'.join(o))
 print('words',len(' '.join(o).split()))
 
-# The Crónica de Sunny, to read: it isn't in the app yet.
-for k in range(1,6):
-    if not os.path.exists(f'{L}/sunny{k}.py'): break
-    t=runpy.run_path(f'{L}/sunny{k}.py')['T']
-    assert len(t['chapters'])==6
+# The Crónica de Sunny, to read.
+for k,t in enumerate(SUNNY,1):
     r=['# La Crónica de Sunny','',f"## Tomo {t['numeral']} · {t['title']}",f"*{t['subtitle']}*",'']
     for i,(title,ps) in enumerate(t['chapters'],(k-1)*6+1):
         r+=[f'### Capítulo {i} · {title}','']

@@ -16,7 +16,8 @@ enum Rarity {
 
 /// One chapter of a Usurpador's story.
 class StoryChapter {
-  const StoryChapter(this.title, this.paragraphs, {this.after});
+  const StoryChapter(this.title, this.paragraphs, {this.after, this.afterSunny})
+    : assert(after == null || afterSunny == null);
   final String title;
   final List<String> paragraphs;
 
@@ -24,6 +25,10 @@ class StoryChapter {
   /// can be read. A Usurpador's last chapter tells what the war owes them,
   /// and it would spoil it otherwise. Null: readable once they're earned.
   final int? after;
+
+  /// The same, of the Crónica de Sunny: the chapter of the white wall that
+  /// opens it (those of Sunny have one about their house).
+  final int? afterSunny;
 }
 
 /// A Usurpador: a Controller who gathered enough Seron to transcend. They

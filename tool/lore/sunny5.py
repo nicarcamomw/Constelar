@@ -6,8 +6,8 @@
 # - The rule of the two lights had a second half, underground: they can stay
 #   together where someone leaves a light on and someone stays to look at it.
 #   That's Khora's bombilla (Ren ends up living there: his last story).
-# - Who wore the stone in the middle: Nekros's little sister, the girl of
-#   chapter 2. She rose before him and nobody counted her, because the
+# - Who wore the stone in the middle: Nekros's little sister. (The girl of
+#   chapter 2 is another, eras before: that scene keeps happening.) She rose before him and nobody counted her, because the
 #   windows only count those who cross. The wall is her blanket.
 # - Still open, on purpose: who wrote the golden letters behind it. Same hand
 #   as the Celestiales' mark (Tsuki, chapters 32 and 57).
