@@ -125,6 +125,29 @@ void main() {
     expect(find.text('Tres'), findsNothing);
   });
 
+  testWidgets('of those waiting about the same, only the last is told, in the '
+      'place of the first', (tester) async {
+    await pumpApp(tester);
+    showGlassSnack(here, 'Uno');
+    await wait(tester, 100);
+    expect(topNoticeWaiting('nivel'), isFalse);
+    showGlassSnack(here, 'Nv. 3', replace: false, about: 'nivel');
+    showGlassSnack(here, 'Otra cosa', replace: false);
+    expect(topNoticeWaiting('nivel'), isTrue);
+    showGlassSnack(here, 'Nv. 4', replace: false, about: 'nivel');
+    final told = <String>[];
+    for (var t = 0; t < 12000; t += 100) {
+      await tester.pump(const Duration(milliseconds: 100));
+      for (final said in ['Uno', 'Nv. 3', 'Nv. 4', 'Otra cosa']) {
+        if (find.text(said).evaluate().isNotEmpty && !told.contains(said)) {
+          told.add(said);
+        }
+      }
+    }
+    expect(told, ['Uno', 'Nv. 4', 'Otra cosa']);
+    expect(topNoticeWaiting('nivel'), isFalse);
+  });
+
   testWidgets('with animations off it just appears and goes', (tester) async {
     await pumpApp(tester, still: true);
     showGlassSnack(here, 'Quieto');

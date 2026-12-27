@@ -4,6 +4,7 @@ import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/navigation/progress_host.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,6 +110,44 @@ void main() {
     expect(find.textContaining('Subiste'), findsNothing);
     await earn('z');
     expect(find.textContaining('Subiste a Nv.'), findsOneWidget);
+  });
+
+  testWidgets('levels reached while another notice shows are told as one, with '
+      'the chapter the first of them lit', (tester) async {
+    final store = await pump(tester, seron: 100, seen: '2:controlador');
+    showGlassSnack(tester.element(find.text('INICIO')), 'Guardado');
+    await tester.pump(const Duration(milliseconds: 300));
+    for (final key in ['a', 'b', 'c']) {
+      await store.seron.weave([
+        SeronEntry(
+          key: key,
+          source: SeronSource.mundo,
+          amount: 100,
+          title: 'x',
+          at: now,
+        ),
+      ]);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final last = SeronStanding(400).level;
+    final told = <String>{};
+    for (var i = 0; i < 150; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      told.addAll([
+        for (final t in tester.widgetList<Text>(
+          find.textContaining('Subiste a Nv.'),
+        ))
+          t.data!,
+      ]);
+      if (i == 40) {
+        expect(
+          find.text('Se encendió un capítulo de la Crónica'),
+          findsOneWidget,
+        );
+      }
+    }
+    expect(last, greaterThan(3));
+    expect(told, {'Subiste a Nv. $last'});
   });
 
   testWidgets('a new rank shows the frame it opened, ready to wear', (

@@ -666,7 +666,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controllerOfAsobi => 'Controller of Asobi';
 
   @override
-  String get usurpadoresTrophies => 'Usurpers · Trophies';
+  String get usurpadoresTrophies => 'Usurpadores · Trophies';
+
+  @override
+  String get usurpadoresTitle => 'Usurpadores';
 
   @override
   String get skyOfAsobi => 'The sky of Asobi';
@@ -688,7 +691,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreUsurpadores => 'More Usurpers are on their way';
+  String get moreUsurpadores => 'More Usurpadores are on their way';
 
   @override
   String get skyThemes => 'Sky themes';
@@ -733,7 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unknownUsurpador => 'Unknown Usurper';
+  String get unknownUsurpador => 'Unknown Usurpador';
 
   @override
   String trophyEarnedOn(String date) {
@@ -752,7 +755,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get newUsurpador => 'NEW USURPER';
+  String get newUsurpador => 'NEW USURPADOR';
 
   @override
   String get somethingCrosses => 'SOMETHING CROSSES THE SKY';
@@ -4512,7 +4515,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myStreamersBody =>
-      'Mark the ones you have: each title tells you if you can watch it there, and Buscar can look there alone.';
+      'Mark the ones you have: each title tells you if you can watch it there, and Search can look there alone.';
 
   @override
   String watchOnMine(String names) {

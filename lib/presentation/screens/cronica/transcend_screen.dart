@@ -14,6 +14,7 @@ import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
+import '../../widgets/lore/reading_gutter.dart';
 
 /// Where requests to transcend go: a contact the build is given
 /// (`--dart-define=TRANSCEND_CONTACT=...`). Empty means the app only copies
@@ -23,7 +24,7 @@ const transcendContact = String.fromEnvironment('TRANSCEND_CONTACT');
 /// Where a new Usurpador will take power from.
 enum TranscendSource { tsuki, sunny }
 
-/// Nv. 100 in Tsuki and in Sunny: almost no one gets here. The Controller
+/// The last level in Tsuki and in Sunny: almost no one gets here. The Controller
 /// transcends, chooses where their power will come from (stealing Seron in
 /// Tsuki, or orbiting Sunny's fire from a tumulto) and asks for a Usurpador
 /// of their own: a gift for the truly committed.
@@ -77,9 +78,9 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
           const Starfield(seed: 101),
           ListView(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.page,
+              readingGutter(context),
               MediaQuery.paddingOf(context).top + 76,
-              AppSpacing.page,
+              readingGutter(context),
               MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
@@ -185,7 +186,7 @@ class _TranscendScreenState extends ConsumerState<TranscendScreen> {
   }
 }
 
-/// One world's road to Nv. 100.
+/// One world's road to the last level.
 class _WorldBar extends StatelessWidget {
   const _WorldBar({
     required this.label,

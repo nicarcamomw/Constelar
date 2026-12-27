@@ -616,6 +616,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get usurpadoresTrophies => '簒奪者 · トロフィー';
 
   @override
+  String get usurpadoresTitle => '簒奪者';
+
+  @override
   String get skyOfAsobi => 'アソビの空';
 
   @override

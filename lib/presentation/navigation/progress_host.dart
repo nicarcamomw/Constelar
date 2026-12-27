@@ -73,6 +73,17 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   /// Sunny's level last told, the same way.
   static const _seenSolenKey = 'seen_solen_level';
   int? _seenSolen;
+
+  /// Notices of a level, by world: one still waiting its turn as another
+  /// level comes is told as that one.
+  static const _aboutTsuki = 'level-tsuki', _aboutSunny = 'level-sunny';
+
+  /// The level before the one a waiting notice tells of, by its [about].
+  final _risenFrom = <String, int>{};
+
+  /// Where the level notice [about] counts from, having last seen [seen].
+  int _from(String about, int seen) => _risenFrom[about] =
+      topNoticeWaiting(about) ? _risenFrom[about] ?? seen : seen;
   bool _seenSolenRead = false;
 
   /// Midnight, while the app is open; asleep behind others its time stands
@@ -188,11 +199,12 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     final tsuki = ref.read(seronStandingProvider).level;
     final top = _transcends(tsuki, s.level);
     final l = context.l;
-    final star = LevelRewards.giftBetween(seen, s.level) != null;
+    final from = _from(_aboutSunny, seen);
+    final star = LevelRewards.giftBetween(from, s.level) != null;
     // A movie can bring two levels at once: the last chapter either of them
     // lit, not only one lit exactly here.
     final lit = CronicaSunny.openAt(s.level);
-    final chapter = lit > CronicaSunny.openAt(seen) ? lit - 1 : null;
+    final chapter = lit > CronicaSunny.openAt(from) ? lit - 1 : null;
     showGlassSnack(
       _here,
       top ? l.transcendMaxReached : l.solenLevelUp(s.level),
@@ -219,6 +231,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       onAction: () =>
           widget.router.push(top ? '/trascender' : '/pared/${chapter ?? 0}'),
       replace: false,
+      about: _aboutSunny,
       accent: SunnyColors.sol,
       background: SunnyColors.penumbra,
     );
@@ -270,10 +283,11 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       // A world can bring several levels at once: the last chapter any of
       // them lit.
       final open = Cronica.openAt(s.level);
-      final lit = open > Cronica.openAt(seen.$1)
+      final from = _from(_aboutTsuki, seen.$1);
+      final lit = open > Cronica.openAt(from)
           ? Cronica.chapters[open - 1]
           : null;
-      final gift = LevelRewards.giftBetween(seen.$1, s.level);
+      final gift = LevelRewards.giftBetween(from, s.level);
       final l = context.l;
       final transcends = _transcends(
         s.level,
@@ -309,6 +323,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
           transcends ? '/trascender' : '/cronica/${lit?.index ?? 0}',
         ),
         replace: false,
+        about: _aboutTsuki,
       );
     }
   }

@@ -1162,6 +1162,12 @@ abstract class AppLocalizations {
   /// **'Usurpadores · Trofeos'**
   String get usurpadoresTrophies;
 
+  /// No description provided for @usurpadoresTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usurpadores'**
+  String get usurpadoresTitle;
+
   /// No description provided for @skyOfAsobi.
   ///
   /// In es, this message translates to:

@@ -711,6 +711,23 @@ void main() {
     expect((await phone.games.watchAll().first).map((g) => g.title), ['Hades']);
   });
 
+  test('the streaming services one has come to a new phone, and go with the '
+      'account', () async {
+    const mine = '[{"id":8,"name":"Netflix","logo":null}]';
+    final cloud = MemoryCloudStore();
+    final a = Phone(cloud), b = Phone(cloud);
+    await a.sync.claim('ana');
+    await a.prefs.set('my_streamers', mine);
+    await a.sync.syncAll('ana');
+    await b.sync.claim('ana');
+    await b.sync.syncAll('ana');
+    expect(await b.prefs.watch('my_streamers').first, mine);
+    await b.sync.claim('bea');
+    await b.sync.syncAll('bea');
+    expect(await b.prefs.watch('my_streamers').first, isNull);
+    expect(cloud.data['bea/prefs']?['my_streamers'], isNull);
+  });
+
   test('an account with nothing chosen starts with nothing of the last '
       'one\'s', () async {
     final cloud = MemoryCloudStore();

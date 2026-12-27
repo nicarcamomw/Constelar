@@ -109,6 +109,8 @@ class CloudSync {
     cronicaKey,
     'inicio_tsuki',
     'inicio_sunny',
+    // The streaming services they have.
+    'my_streamers',
   ];
 
   /// What's kept on the phone about one Controller, not about the phone:
@@ -124,6 +126,7 @@ class CloudSync {
     cronicaKey,
     'inicio_tsuki',
     'inicio_sunny',
+    'my_streamers',
     // Who they are elsewhere, and what they looked for.
     'steam_user',
     'game_recent',
@@ -150,6 +153,7 @@ class CloudSync {
     'estrenos',
     'llegadas_vistas',
     'llegadas_revisadas',
+    'llegadas_servicios',
   ];
 
   /// How a world's Inicio is arranged (see [HomeLayout]): each on its own,

@@ -28,6 +28,7 @@ import '../cronica/lazo_screen.dart';
 import '../cronica/lazos_screen.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/gone_page.dart';
+import '../../widgets/lore/reading_gutter.dart';
 
 const _numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -136,9 +137,9 @@ class _UsurpadorScreenState extends ConsumerState<UsurpadorScreen> {
           ListView(
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.page,
+              readingGutter(context),
               stageHeight,
-              AppSpacing.page,
+              readingGutter(context),
               MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
@@ -302,7 +303,8 @@ class _What extends StatelessWidget {
       one(l.claseLabel, l.claseOf(id)),
       one(
         l.poderLabel,
-        what.poderes.map((p) => l.poderName(p.name)).join(' · '),
+        // One under the other: a dot between them could end up alone.
+        what.poderes.map((p) => l.poderName(p.name)).join('\n'),
       ),
       one(l.linajeLabel, l.linajeName(what.linaje.name)),
     ];

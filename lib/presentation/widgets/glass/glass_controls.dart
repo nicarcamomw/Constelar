@@ -812,7 +812,7 @@ Future<bool?> askGlass(
 /// A glass notice that drops in from the top, its [icon] at its start (in
 /// a soft pink when it tells of a [trouble]). [replace] hides the one
 /// showing; otherwise this one waits its turn. [news], told once, waits and
-/// isn't lost to what comes in between.
+/// isn't lost to what comes in between. [about]: see [showTopNotice].
 void showGlassSnack(
   BuildContext context,
   String message, {
@@ -826,6 +826,7 @@ void showGlassSnack(
   bool news = false,
   Color? accent,
   Color? background,
+  String? about,
 }) {
   final palette = AmbientPalette.of(context);
   final tint = accent ?? palette.accent;
@@ -919,6 +920,7 @@ void showGlassSnack(
     duration: Duration(seconds: action == null ? 3 : 5),
     replace: replace,
     news: news,
+    about: about,
   );
 }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../lore/reading_gutter.dart';
 
 /// A notice that drops in from the top, under the status bar, over
 /// whatever screen is showing: it slides down and settles with a small
@@ -13,7 +14,9 @@ import '../../../core/theme/tokens.dart';
 ///
 /// One at a time: [replace] takes the place of the one showing; otherwise
 /// it waits its turn. [news] is told once and never again: it waits too,
-/// and what's shown in between doesn't send it away.
+/// and what's shown in between doesn't send it away. [about]: of those that
+/// wait saying the same thing (a level reached, and then the next), only
+/// the last is told, in the place of the first.
 void showTopNotice(
   OverlayState overlay, {
   required Widget content,
@@ -22,17 +25,38 @@ void showTopNotice(
   Duration duration = const Duration(seconds: 3),
   bool replace = true,
   bool news = false,
+  String? about,
 }) {
-  final notice = _Notice(content, tint, ground, duration, news: news);
+  final notice = _Notice(
+    content,
+    tint,
+    ground,
+    duration,
+    news: news,
+    about: about,
+  );
   if (replace && !news) {
     _forgetWaiting();
     _show(overlay, notice, replaces: true);
   } else if (_current == null && !_held) {
     _show(overlay, notice);
   } else {
-    _queue.add((overlay, notice));
+    final same = _waitingAbout(about);
+    if (same < 0) {
+      _queue.add((overlay, notice));
+    } else {
+      _queue[same] = (overlay, notice);
+    }
   }
 }
+
+int _waitingAbout(String? about) => about == null
+    ? -1
+    : _queue.indexWhere((q) => q.$2.about == about && q.$1.mounted);
+
+/// Whether one [about] this waits its turn, not told yet: the next one
+/// takes its place, and should say what it was going to.
+bool topNoticeWaiting(String about) => _waitingAbout(about) >= 0;
 
 /// The ones waiting that can go untold (all of them wait while held).
 void _forgetWaiting() {
@@ -89,12 +113,14 @@ class _Notice {
     this.ground,
     this.duration, {
     required this.news,
+    this.about,
   });
   final Widget content;
   final Color tint;
   final Color ground;
   final Duration duration;
   final bool news;
+  final String? about;
 }
 
 class _Showing {
@@ -261,8 +287,8 @@ class _TopNoticeViewState extends State<_TopNoticeView>
     final top = MediaQuery.paddingOf(context).top;
     return Positioned(
       top: top + AppSpacing.sm,
-      left: AppSpacing.page,
-      right: AppSpacing.page,
+      left: readingGutter(context, column: 560),
+      right: readingGutter(context, column: 560),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onVerticalDragStart: (_) {

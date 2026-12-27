@@ -11,6 +11,7 @@ import '../glass/glass_controls.dart';
 import '../sky/starfield.dart';
 import '../usurpador/usurpador_visuals.dart';
 import 'lore_text.dart';
+import 'reading_gutter.dart';
 
 /// The chapter of the Crónica [story] still waits for at [level], or null
 /// when it holds nothing back.
@@ -75,9 +76,9 @@ class LorePage extends StatelessWidget {
           Starfield(seed: seed),
           ListView(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.page,
+              readingGutter(context),
               MediaQuery.paddingOf(context).top + 76,
-              AppSpacing.page,
+              readingGutter(context),
               MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [

@@ -676,6 +676,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get usurpadoresTrophies => 'Usurpadores · Trofeos';
 
   @override
+  String get usurpadoresTitle => 'Usurpadores';
+
+  @override
   String get skyOfAsobi => 'El cielo de Asobi';
 
   @override

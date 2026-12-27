@@ -26,6 +26,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/sky/sunny_sky.dart';
 import '../cronica/goes_on_with.dart';
 import '../cronica/tomo_card.dart';
+import '../../widgets/lore/reading_gutter.dart';
 import 'movies/movie_visuals.dart' show SunButton;
 
 /// The white wall: the Crónica de Sunny, lit by Sunny's own level. On top,
@@ -57,9 +58,9 @@ class ParedScreen extends ConsumerWidget {
             const SunnySky(seed: 47),
             ListView(
               padding: EdgeInsets.fromLTRB(
-                AppSpacing.page,
+                readingGutter(context),
                 MediaQuery.paddingOf(context).top + 76,
-                AppSpacing.page,
+                readingGutter(context),
                 MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
               ),
               children: [
@@ -263,9 +264,9 @@ class ParedChapterScreen extends ConsumerWidget {
               onEnd: open ? () => markParedSeen(ref, index) : null,
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.page,
+                  readingGutter(context),
                   MediaQuery.paddingOf(context).top + 76,
-                  AppSpacing.page,
+                  readingGutter(context),
                   MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
                 ),
                 children: [

@@ -568,7 +568,7 @@ class _TrophyRow extends StatelessWidget {
   }
 }
 
-/// The road to Nv. 100 in both worlds, where a Controller transcends.
+/// The road to the last level in both worlds, where a Controller transcends.
 class _TranscendCard extends StatelessWidget {
   const _TranscendCard({required this.level, required this.sunnyLevel});
 

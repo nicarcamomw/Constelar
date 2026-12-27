@@ -153,7 +153,7 @@ class UsurpadoresScreen extends ConsumerWidget {
           ),
           const TopScrim(firm: true),
           ScreenTopBar(
-            title: context.l.usurpadoresTrophies,
+            title: context.l.usurpadoresTitle,
             actions: [
               GlassIconButton(
                 icon: Icons.hub_outlined,

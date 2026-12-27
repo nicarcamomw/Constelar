@@ -25,6 +25,7 @@ import '../../widgets/gone_page.dart';
 import '../../widgets/lore/lore_text.dart';
 import '../../widgets/lore/read_to_the_end.dart';
 import '../../widgets/lore/seron_script.dart';
+import '../../widgets/lore/reading_gutter.dart';
 
 /// The Crónica de Constelar: its tomes, lit as levels go up, and the Lazos
 /// outside the main line.
@@ -66,9 +67,9 @@ class CronicaScreen extends ConsumerWidget {
           const Starfield(seed: 83),
           ListView(
             padding: EdgeInsets.fromLTRB(
-              AppSpacing.page,
+              readingGutter(context),
               MediaQuery.paddingOf(context).top + 72,
-              AppSpacing.page,
+              readingGutter(context),
               MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
@@ -281,9 +282,9 @@ class CronicaChapterScreen extends ConsumerWidget {
             onEnd: open ? () => markCronicaRead(ref, index) : null,
             child: ListView(
               padding: EdgeInsets.fromLTRB(
-                AppSpacing.page,
+                readingGutter(context),
                 MediaQuery.paddingOf(context).top + 76,
-                AppSpacing.page,
+                readingGutter(context),
                 MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
               ),
               children: [
