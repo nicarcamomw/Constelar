@@ -294,13 +294,12 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
   }
 
   Future<void> _askHours(BuildContext context, Game game) async {
-    final value = await showGlassSheet<String>(
+    final h = await showGlassSheet<double>(
       context,
       builder: (_) =>
           SingleChildScrollView(child: _HoursSheet(hours: game.hours)),
     );
-    final h = double.tryParse(value?.replaceAll(',', '.') ?? '');
-    if (h != null && h.isFinite && mounted) _editHours((_) => h);
+    if (h != null && mounted) _editHours((_) => h);
   }
 }
 
@@ -322,6 +321,19 @@ class _HoursSheetState extends State<_HoursSheet> {
   static String _written(double h) => h == h.roundToDouble()
       ? '${h.round()}'
       : '${double.parse(h.toStringAsFixed(2))}';
+
+  /// What's written, in hours; null if it isn't a number.
+  static double? _read(String v) {
+    final h = double.tryParse(v.replaceAll(',', '.'));
+    return h != null && h.isFinite ? h : null;
+  }
+
+  /// Nothing written says nothing: it waits for a number, instead of closing
+  /// as if it had been saved.
+  void _save() {
+    final h = _read(_hours.text);
+    if (h != null) Navigator.pop(context, h);
+  }
 
   @override
   void dispose() {
@@ -349,13 +361,21 @@ class _HoursSheetState extends State<_HoursSheet> {
           autofocus: true,
           icon: Icons.schedule_rounded,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onSubmitted: (v) => Navigator.pop(context, v),
+          // A keyboard of the phone's own can still write anything.
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+            LengthLimitingTextInputFormatter(8),
+          ],
+          onSubmitted: (_) => _save(),
         ),
         const SizedBox(height: AppSpacing.xl),
         Center(
-          child: SeronButton(
-            label: context.l.save,
-            onPressed: () => Navigator.pop(context, _hours.text),
+          child: ValueListenableBuilder(
+            valueListenable: _hours,
+            builder: (context, hours, _) => SeronButton(
+              label: context.l.save,
+              onPressed: _read(hours.text) == null ? null : _save,
+            ),
           ),
         ),
       ],

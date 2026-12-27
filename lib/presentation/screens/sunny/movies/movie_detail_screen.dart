@@ -1302,7 +1302,12 @@ class _EpisodesSheetState extends State<_EpisodesSheet> {
     super.dispose();
   }
 
-  void _save() => Navigator.pop(context, int.tryParse(_count.text));
+  /// Nothing written says nothing: it waits for a number, instead of closing
+  /// as if it had been saved.
+  void _save() {
+    final n = int.tryParse(_count.text);
+    if (n != null) Navigator.pop(context, n);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1327,6 +1332,11 @@ class _EpisodesSheetState extends State<_EpisodesSheet> {
             autofocus: true,
             icon: MovieStatus.viendo.icon,
             keyboardType: TextInputType.number,
+            // A keyboard of the phone's own can still write anything.
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(5),
+            ],
             suffix: total == null
                 ? null
                 : Center(
@@ -1343,7 +1353,17 @@ class _EpisodesSheetState extends State<_EpisodesSheet> {
           ),
           const SizedBox(height: AppSpacing.xl),
           Center(
-            child: SunButton(label: l.save, onPressed: _save),
+            child: ValueListenableBuilder(
+              valueListenable: _count,
+              builder: (context, count, _) => AnimatedOpacity(
+                duration: AppMotion.fast,
+                opacity: count.text.isEmpty ? 0.4 : 1,
+                child: SunButton(
+                  label: l.save,
+                  onPressed: count.text.isEmpty ? null : _save,
+                ),
+              ),
+            ),
           ),
         ],
       ),

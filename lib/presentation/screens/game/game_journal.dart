@@ -213,22 +213,39 @@ class _ReviewSheetState extends State<_ReviewSheet> {
     saved: widget.editing?.text,
   );
   // A new one starts from the note the world already has.
-  late double? _rating = widget.editing == null
+  late final double? _was = widget.editing == null
       ? widget.game.rating
       : widget.editing!.rating;
+
+  /// The stars, kept like the words if it's closed without saving: written
+  /// as a number, or [_none] for the ones taken away.
+  late final _stars = WordsController.of(
+    context,
+    'stars:${widget.game.id}:${widget.editing?.id}',
+    saved: _was?.toString(),
+  )..addListener(_starred);
+
+  static const _none = '-';
+
+  double? get _rating => double.tryParse(_stars.text);
+
+  void _starred() => setState(() {});
 
   @override
   void dispose() {
     _text.dispose();
+    _stars.dispose();
     super.dispose();
   }
 
   void _close({bool delete = false}) {
+    final rating = _rating;
     _text.done();
+    _stars.done();
     Navigator.pop<_ReviewResult>(context, (
       delete: delete,
       text: _text.text.trim(),
-      rating: _rating,
+      rating: rating,
     ));
   }
 
@@ -262,12 +279,12 @@ class _ReviewSheetState extends State<_ReviewSheet> {
               size: 32,
               onChanged: (r) {
                 HapticFeedback.lightImpact();
-                setState(() => _rating = r);
+                _stars.text = r?.toString() ?? (_was == null ? '' : _none);
               },
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          KeptWordsLine([_text]),
+          KeptWordsLine([_text, _stars]),
           GlassTextField(
             controller: _text,
             autofocus: editing == null,

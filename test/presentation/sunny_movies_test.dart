@@ -666,7 +666,16 @@ void main() {
     await tester.tap(count);
     await _settle(tester);
     expect(find.text('/ 20'), findsOneWidget);
+    // Letters don't go in, and with no number it waits instead of closing as
+    // if it had saved.
+    await tester.enterText(find.byType(TextField).last, 'ocho');
+    await tester.pump();
+    await tester.tap(find.text('Guardar'), warnIfMissed: false);
+    await _settle(tester);
+    expect(find.text('/ 20'), findsOneWidget);
+    expect((await store.movies.watch('x').first)!.episodesSeen, 3);
     await tester.enterText(find.byType(TextField).last, '8');
+    await tester.pump();
     await tester.tap(find.text('Guardar'));
     await _settle(tester);
     expect((await store.movies.watch('x').first)!.episodesSeen, 8);

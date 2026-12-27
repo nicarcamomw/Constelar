@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'top_notice.dart';
 
@@ -189,7 +190,11 @@ class GlassTextField extends StatelessWidget {
     this.suffix,
     this.glow,
     this.maxLength,
+    this.inputFormatters,
   });
+
+  /// What can be written in it, when not everything can.
+  final List<TextInputFormatter>? inputFormatters;
 
   /// No more letters than this go in; how many are left shows under it as
   /// it fills up.
@@ -243,6 +248,7 @@ class GlassTextField extends StatelessWidget {
                     ),
                   ),
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
       onChanged: onChanged,

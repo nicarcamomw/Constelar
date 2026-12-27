@@ -323,54 +323,64 @@ class SeronButton extends StatelessWidget {
 
   final String label;
   final IconData? icon;
-  final VoidCallback onPressed;
+
+  /// Null: it can't be pressed yet, and it's dim.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Pressable(
-      radius: AppRadius.pill,
-      onTap: onPressed,
-      child: DecoratedBox(
-        decoration: GlowDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          gradient: const LinearGradient(
-            colors: [AppColors.seron, AppColors.seronDeep],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.seron.withValues(alpha: 0.45),
-              blurRadius: 24,
-              spreadRadius: -4,
-            ),
-          ],
-          border: Border.all(color: const Color(0x66FFFFFF), width: 1),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: AppColors.vacio),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.vacio,
-                    fontWeight: FontWeight.w700,
-                    fontSize: AppFontSize.bodyLg,
-                    letterSpacing: 0.3,
-                  ),
-                ),
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: AnimatedOpacity(
+        duration: AppMotion.fast,
+        opacity: onPressed == null ? 0.4 : 1,
+        child: Pressable(
+          radius: AppRadius.pill,
+          onTap: onPressed,
+          child: DecoratedBox(
+            decoration: GlowDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              gradient: const LinearGradient(
+                colors: [AppColors.seron, AppColors.seronDeep],
               ),
-            ],
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.seron.withValues(alpha: 0.45),
+                  blurRadius: 24,
+                  spreadRadius: -4,
+                ),
+              ],
+              border: Border.all(color: const Color(0x66FFFFFF), width: 1),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.md,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: AppColors.vacio),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.vacio,
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppFontSize.bodyLg,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
