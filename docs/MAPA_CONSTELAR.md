@@ -222,6 +222,7 @@ actualizado: 2026-12-07
   - Los rayos de Sunny se pintan una sola vez y los comparten todos sus cielos, aunque midan un poco distinto. Antes, con dos cielos en pantalla (al abrir o cerrar una página), se volvían a pintar en cada cuadro: de 30 a 2 ms por cuadro.
   - Bajo una página que deja ver lo de atrás (revelación, imagen a pantalla completa, tráiler) el cielo descansa, igual que bajo una hoja.
   - En los cielos que se alejan, el sol y la luna se dibujan con los puntos con que se ven (`SkyDetail`): el cielo de Sunny pasa de 26 a 8 ms por cuadro.
+  - La luz que rodea al sol y a la luna se dibuja a la mitad de puntos (no se distingue): el cuadro más caro de Inicio baja de 58 a 25 ms en Sunny, medido sin tarjeta gráfica.
   - Las rocas de la luna se calculan en el teléfono una vez por cuadro, no en cada píxel del shader; los shaders cortan antes en las esquinas vacías. Su aspecto se toma diez veces por segundo en una sola imagen y en cada cuadro solo se ponen en su lugar, todas en una llamada.
   - **El vidrio en un solo dibujo** (`shaders/glass.frag`): velo, relleno, brillo y borde de cada tarjeta; si el teléfono no puede, vuelve a los degradados. Las sombras de color van horneadas (`GlowDecoration`).
   - **Fotosfera precalculada** (`shaders/sunny_grain.frag`): el ruido y los gránulos del sol se dibujan una vez en dos imágenes en vez de calcularse en cada píxel.

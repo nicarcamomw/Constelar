@@ -843,7 +843,7 @@ class CelestialShaderPainter extends CustomPainter {
       t: still,
       live: wave > 0 || (moving && turning),
       odd: extra != null,
-      detail: detail,
+      detail: _Glow.detailOf(size, detail, touched: wave > 0),
       every: moving || Lab.frozen ? _movingEvery : _Glow.restEvery,
     );
     void rocks(bool front) {
@@ -1090,6 +1090,13 @@ class _Glow {
   /// sky. Its light drifts too slowly to tell, and each time is a pass of
   /// its own for the GPU.
   static const restEvery = 1 / 15;
+
+  /// How much of its size it's drawn at: a big body's light is so soft that
+  /// half the points can't be told from all of them, for a quarter of the
+  /// work on the frame that draws it, the dearest of a sky at rest. All of
+  /// them for a small body, and while a touch's thin rings cross it.
+  static double detailOf(Size size, double detail, {required bool touched}) =>
+      touched || size.width < 200 ? detail : detail * 0.5;
 
   final _laid = Paint();
   ui.Vertices? _ring;
