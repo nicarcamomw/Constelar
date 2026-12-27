@@ -1,3 +1,4 @@
+import '../entities/game_filters.dart' show GameEra;
 import '../logic/fuzzy.dart';
 import '../logic/library_query.dart' show normalize;
 import 'movie.dart';
@@ -11,9 +12,23 @@ class MovieQuery {
     this.genres = const {},
     this.series,
     this.again = false,
+    this.maxMinutes,
+    this.era,
     this.search = '',
     this.sort = MovieSort.recientes,
   });
+
+  /// The longest that can be asked for, in minutes.
+  static const lengths = [90, 120, 150];
+
+  /// The ones asked for here: what's still to come has its own place.
+  static const eras = [
+    GameEra.y2020s,
+    GameEra.y2010s,
+    GameEra.y2000s,
+    GameEra.y1990s,
+    GameEra.classic,
+  ];
 
   /// null shows every movie.
   final MovieStatus? status;
@@ -26,8 +41,33 @@ class MovieQuery {
 
   /// Only what's marked to be seen once more.
   final bool again;
+
+  /// Only what takes this many minutes or fewer: a film whole, a series
+  /// what's left of it. One that doesn't say how long it is stays out.
+  final int? maxMinutes;
+
+  /// Only what came out then: one of [eras].
+  final GameEra? era;
   final String search;
   final MovieSort sort;
+
+  /// How many filters are on: not the status, the words nor the order.
+  int get narrowing =>
+      (series == null ? 0 : 1) +
+      (again ? 1 : 0) +
+      (maxMinutes == null ? 0 : 1) +
+      (era == null ? 0 : 1) +
+      genres.length;
+
+  /// Every filter and the order off: the status and the words stay.
+  MovieQuery get cleared => MovieQuery(status: status, search: search);
+
+  bool _fits(Movie m) {
+    final most = maxMinutes;
+    if (most == null) return true;
+    final ahead = m.minutesAhead;
+    return ahead != null && ahead <= most;
+  }
 
   static const _keep = Object();
 
@@ -36,6 +76,8 @@ class MovieQuery {
     Set<String>? genres,
     Object? series = _keep,
     bool? again,
+    Object? maxMinutes = _keep,
+    Object? era = _keep,
     String? search,
     MovieSort? sort,
   }) => MovieQuery(
@@ -43,6 +85,10 @@ class MovieQuery {
     genres: genres ?? this.genres,
     series: identical(series, _keep) ? this.series : series as bool?,
     again: again ?? this.again,
+    maxMinutes: identical(maxMinutes, _keep)
+        ? this.maxMinutes
+        : maxMinutes as int?,
+    era: identical(era, _keep) ? this.era : era as GameEra?,
     search: search ?? this.search,
     sort: sort ?? this.sort,
   );
@@ -55,6 +101,8 @@ class MovieQuery {
             (genres.isEmpty || m.genres.any(genres.contains)) &&
             (series == null || m.isSeries == series) &&
             (!again || m.again) &&
+            _fits(m) &&
+            (era == null || era!.holds(m.year, 9999)) &&
             (needle.isEmpty ||
                 normalize(m.title).contains(needle) ||
                 normalize(m.originalTitle ?? '').contains(needle) ||

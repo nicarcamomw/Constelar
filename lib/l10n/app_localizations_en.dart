@@ -3621,6 +3621,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterEra => 'Era';
 
   @override
+  String get filterTimeLeft => 'Time left';
+
+  @override
+  String get filterLength => 'Length';
+
+  @override
+  String filterUpTo(String time) {
+    return 'Up to $time';
+  }
+
+  @override
+  String foundWorlds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count worlds',
+      one: '1 world',
+      zero: 'No worlds',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String foundTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titles',
+      one: '1 title',
+      zero: 'No titles',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filterSort => 'Order';
 
   @override

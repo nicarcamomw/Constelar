@@ -15,6 +15,8 @@ import '../../widgets/sliver_by_width.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../../domain/catalog/catalog.dart';
+import '../../../domain/catalog/platform_family.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/library_query.dart';
 import '../../../domain/logic/tonight.dart';
@@ -24,6 +26,8 @@ import '../../state/library_providers.dart';
 import '../../state/live_watch.dart';
 import '../../state/library_view_providers.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/game/genre_icons.dart';
+import '../../widgets/game/platform_icons.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../state/search_providers.dart' show searchTextProvider;
@@ -282,7 +286,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   hasScrollBody: false,
                   child: _NoResults(
                     filtered:
-                        query.ownedOnly || (!shelves && query.status != null),
+                        query.narrowing > 0 ||
+                        (!shelves && query.status != null),
                     search: query.search.trim(),
                   ),
                 )
@@ -464,6 +469,25 @@ class _Filters extends ConsumerWidget {
           icon: Icons.shopping_bag_rounded,
           onRemove: () => notifier.setOwnedOnly(false),
         ),
+      if (query.maxHours case final hours?)
+        ActiveFilter(
+          label: l.filterUpTo(formatHours(hours.toDouble())),
+          icon: Icons.hourglass_bottom_rounded,
+          onRemove: () => notifier.toggleMaxHours(hours),
+        ),
+      for (final x in PlatformFamily.values)
+        if (query.families.contains(x))
+          ActiveFilter(
+            label: x.label,
+            icon: Icons.sports_esports_rounded,
+            onRemove: () => notifier.toggleFamily(x),
+          ),
+      for (final g in query.genres)
+        ActiveFilter(
+          label: l.genre(g),
+          icon: genreIcon(g),
+          onRemove: () => notifier.toggleGenre(g),
+        ),
       if (query.sort != LibrarySort.recientes)
         ActiveFilter(
           label: l.sort(query.sort),
@@ -496,10 +520,7 @@ class _Filters extends ConsumerWidget {
                   accent: AppColors.seron,
                   hint: l.filtersTitle,
                   onOpen: open,
-                  onClear: () {
-                    notifier.setOwnedOnly(false);
-                    notifier.setSort(LibrarySort.recientes);
-                  },
+                  onClear: notifier.clearNarrowing,
                   active: active,
                 ),
               ),
@@ -534,10 +555,14 @@ class _Filters extends ConsumerWidget {
   }
 }
 
-/// The library's filters at once: the order, only the ones the Controller
-/// has, and (all together) covers or a list. Each tap shows at once.
+/// The library's filters at once: the order, how long, the consoles, the
+/// genres, only the ones the Controller has, and (all together) covers or a
+/// list. They add up, and each tap shows at once.
 class _RefineSheet extends ConsumerWidget {
-  const _RefineSheet();
+  const _RefineSheet({this.shelf});
+
+  /// The one shelf behind the sheet; none, the whole library.
+  final GameStatus? shelf;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -547,12 +572,21 @@ class _RefineSheet extends ConsumerWidget {
     final shelves = ref.watch(tsukiShelvesProvider);
     final layout = ref.watch(libraryLayoutProvider);
     const accent = AppColors.seron;
+    final kinds = ref.watch(gameKindsProvider);
+    final times = ref.watch(libraryTimesProvider).value ?? const {};
+    // What's behind the sheet, counted as it's shown there.
+    final behind = shelf != null
+        ? query.copyWith(status: shelf, search: '')
+        : shelves
+        ? query.copyWith(status: null)
+        : query;
+    final found = behind
+        .apply(ref.watch(gamesProvider).value ?? const [], times: times)
+        .length;
     return RefineSheet(
-      canClear: query.ownedOnly || query.sort != LibrarySort.recientes,
-      onClear: () {
-        notifier.setOwnedOnly(false);
-        notifier.setSort(LibrarySort.recientes);
-      },
+      canClear: query.narrowing > 0 || query.sort != LibrarySort.recientes,
+      onClear: notifier.clearNarrowing,
+      found: l.foundWorlds(found),
       sections: [
         RefineSection(
           title: l.filterSort,
@@ -571,6 +605,63 @@ class _RefineSheet extends ConsumerWidget {
             ],
           ),
         ),
+        // Only once some time is known: without any, nothing would fit.
+        if (times.isNotEmpty || query.maxHours != null)
+          RefineSection(
+            title: l.filterTimeLeft,
+            icon: Icons.hourglass_bottom_rounded,
+            accent: accent,
+            child: RefineChoices(
+              children: [
+                for (final h in LibraryQuery.lengths)
+                  RefineChip(
+                    label: l.filterUpTo(formatHours(h.toDouble())),
+                    accent: accent,
+                    selected: query.maxHours == h,
+                    onTap: () => notifier.toggleMaxHours(h),
+                  ),
+              ],
+            ),
+          ),
+        // One console or one genre in the whole library is no choice.
+        if (kinds.families.length > 1 || query.families.isNotEmpty)
+          RefineSection(
+            title: l.filterPlatform,
+            icon: Icons.sports_esports_rounded,
+            accent: accent,
+            child: RefineChoices(
+              children: [
+                for (final x in PlatformFamily.values)
+                  if (kinds.families.contains(x) || query.families.contains(x))
+                    RefineChip(
+                      label: x.label,
+                      leading: PlatformGlyph(x, size: 16),
+                      accent: accent,
+                      selected: query.families.contains(x),
+                      onTap: () => notifier.toggleFamily(x),
+                    ),
+              ],
+            ),
+          ),
+        if (kinds.genres.length > 1 || query.genres.isNotEmpty)
+          RefineSection(
+            title: l.filterGenre,
+            icon: Icons.category_rounded,
+            accent: accent,
+            child: RefineChecks(
+              children: [
+                for (final g in Catalog.genres)
+                  if (kinds.genres.contains(g) || query.genres.contains(g))
+                    RefineCheck(
+                      label: l.genre(g),
+                      icon: genreIcon(g),
+                      accent: accent,
+                      checked: query.genres.contains(g),
+                      onTap: () => notifier.toggleGenre(g),
+                    ),
+              ],
+            ),
+          ),
         RefineSection(
           title: l.filterOwned,
           icon: Icons.shopping_bag_rounded,
@@ -1227,9 +1318,7 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
         if (g.status == _status) g,
     ];
     int count(GameStatus s) => kept.where((g) => g.status == s).length;
-    final on =
-        (query.ownedOnly ? 1 : 0) +
-        (query.sort != LibrarySort.recientes ? 1 : 0);
+    final on = query.narrowing + (query.sort != LibrarySort.recientes ? 1 : 0);
     return TabTopPage(
       title: l.statusPlural(_status),
       actions: [
@@ -1238,7 +1327,7 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
           child: FilterSquare(
             count: on,
             accent: AppColors.seron,
-            onTap: () => showRefineSheet(context, const _RefineSheet()),
+            onTap: () => showRefineSheet(context, _RefineSheet(shelf: _status)),
           ),
         ),
       ],
@@ -1264,7 +1353,7 @@ class _GameShelfScreenState extends ConsumerState<GameShelfScreen> {
           if (shown.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: _NoResults(filtered: query.ownedOnly),
+              child: _NoResults(filtered: query.narrowing > 0),
             )
           else
             _gameGrid(

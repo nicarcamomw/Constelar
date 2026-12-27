@@ -22,6 +22,7 @@ import '../../../../domain/ambiente/ambiente.dart';
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import 'movie_filters_bar.dart' show movieEraName;
 import 'movie_grid.dart' show PosterSkeleton, posterColumns;
 import 'movie_visuals.dart';
 import '../../../widgets/search/refine.dart';
@@ -261,10 +262,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
               hasScrollBody: false,
               child: _NoResults(
                 filtered:
-                    query.series != null ||
-                    query.again ||
-                    query.genres.isNotEmpty ||
-                    (!shelves && query.status != null),
+                    query.narrowing > 0 || (!shelves && query.status != null),
                 search: query.search.trim(),
               ),
             )
@@ -460,6 +458,18 @@ class _Filters extends ConsumerWidget {
           icon: Icons.event_repeat_rounded,
           onRemove: () => notifier.setAgain(false),
         ),
+      if (query.maxMinutes case final minutes?)
+        ActiveFilter(
+          label: l.filterUpTo(formatRuntimeShort(l, minutes)),
+          icon: Icons.hourglass_bottom_rounded,
+          onRemove: () => notifier.toggleMaxMinutes(minutes),
+        ),
+      if (query.era case final era?)
+        ActiveFilter(
+          label: movieEraName(l, era),
+          icon: Icons.calendar_month_rounded,
+          onRemove: () => notifier.toggleEra(era),
+        ),
       for (final g in orderedGenres)
         if (query.genres.contains(g))
           ActiveFilter(
@@ -502,12 +512,7 @@ class _Filters extends ConsumerWidget {
                       accent: SunnyColors.sol,
                       hint: l.filtersTitle,
                       onOpen: open,
-                      onClear: () {
-                        notifier.setSeries(null);
-                        notifier.setAgain(false);
-                        notifier.clearGenres();
-                        notifier.setSort(MovieSort.recientes);
-                      },
+                      onClear: notifier.clearNarrowing,
                       active: active,
                     ),
                   ),
@@ -557,7 +562,11 @@ class _LibraryRefineSheet extends ConsumerWidget {
     required this.genres,
     required this.kinds,
     required this.layout,
+    this.shelf,
   });
+
+  /// The one shelf behind the sheet; none, the whole library.
+  final MovieStatus? shelf;
 
   /// All together (not by shelves): posters or spines is a choice.
   final bool layout;
@@ -584,18 +593,20 @@ class _LibraryRefineSheet extends ConsumerWidget {
     };
     // Both ticked shows both; one of them can't be left with neither.
     final films = query.series != true, shows = query.series != false;
+    final eras = ref.watch(movieKindsProvider).eras;
+    // What's behind the sheet, counted as it's shown there.
+    final behind = shelf != null
+        ? query.copyWith(status: shelf, search: '')
+        : layout
+        ? query
+        : query.copyWith(status: null);
+    final found = behind
+        .apply(ref.watch(moviesProvider).value ?? const [])
+        .length;
     return RefineSheet(
-      canClear:
-          query.series != null ||
-          query.again ||
-          query.genres.isNotEmpty ||
-          query.sort != MovieSort.recientes,
-      onClear: () {
-        notifier.setSeries(null);
-        notifier.setAgain(false);
-        notifier.clearGenres();
-        notifier.setSort(MovieSort.recientes);
-      },
+      canClear: query.narrowing > 0 || query.sort != MovieSort.recientes,
+      onClear: notifier.clearNarrowing,
+      found: l.foundTitles(found),
       sections: [
         if (kinds)
           RefineSection(
@@ -658,6 +669,42 @@ class _LibraryRefineSheet extends ConsumerWidget {
             ],
           ),
         ),
+        RefineSection(
+          title: l.filterLength,
+          icon: Icons.hourglass_bottom_rounded,
+          accent: accent,
+          child: RefineChoices(
+            children: [
+              for (final m in MovieQuery.lengths)
+                RefineChip(
+                  label: l.filterUpTo(formatRuntimeShort(l, m)),
+                  accent: accent,
+                  selected: query.maxMinutes == m,
+                  onTap: () => notifier.toggleMaxMinutes(m),
+                ),
+            ],
+          ),
+        ),
+        // All from the same years: no choice to make.
+        if (eras.length > 1 || query.era != null)
+          RefineSection(
+            title: l.filterEra,
+            icon: Icons.history_toggle_off_rounded,
+            accent: accent,
+            child: RefineChoices(
+              children: [
+                for (final e in MovieQuery.eras)
+                  if (eras.contains(e) || query.era == e)
+                    RefineChip(
+                      label: movieEraName(l, e),
+                      icon: Icons.calendar_month_rounded,
+                      accent: accent,
+                      selected: query.era == e,
+                      onTap: () => notifier.toggleEra(e),
+                    ),
+              ],
+            ),
+          ),
         if (layout)
           RefineSection(
             title: l.libraryLayoutSection,
@@ -1340,12 +1387,8 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
       if (m.status == _status) shown.add(m);
     }
     int count(MovieStatus s) => counts[s] ?? 0;
-    final (:genres, :series, again: _) = ref.watch(movieKindsProvider);
-    final on =
-        (query.series != null ? 1 : 0) +
-        (query.again ? 1 : 0) +
-        query.genres.length +
-        (query.sort != MovieSort.recientes ? 1 : 0);
+    final (:genres, :series, eras: _, again: _) = ref.watch(movieKindsProvider);
+    final on = query.narrowing + (query.sort != MovieSort.recientes ? 1 : 0);
     return TabTopPage(
       title: shelfTitle(l, _status),
       actions: [
@@ -1363,6 +1406,7 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
                 ],
                 kinds: series > 0 && series < all.length,
                 layout: false,
+                shelf: _status,
               ),
             ),
           ),
@@ -1391,12 +1435,7 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
           if (shown.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: _NoResults(
-                filtered:
-                    query.series != null ||
-                    query.again ||
-                    query.genres.isNotEmpty,
-              ),
+              child: _NoResults(filtered: query.narrowing > 0),
             )
           else
             ..._grid(context, shown, _arrival, showStatus: false),

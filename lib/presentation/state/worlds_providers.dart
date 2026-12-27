@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/remote/game_search_service.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_result.dart';
-import '../../domain/logic/library_query.dart';
 import 'keep_a_while.dart';
 import 'library_providers.dart';
 import 'search_providers.dart' show gameSearchServiceProvider, noRetry;
@@ -61,10 +60,9 @@ final libraryTimesProvider = FutureProvider<Map<int, TimeToBeat>>((ref) async {
   return const {};
 }, retry: noRetry);
 
-/// The times the library is ordered by: only asked when it's ordered by
-/// what's shortest.
+/// The times the library is ordered or filtered by: only asked when it is.
 final sortTimesProvider = Provider<Map<int, TimeToBeat>>((ref) {
-  final by = ref.watch(libraryQueryProvider.select((q) => q.sort));
-  if (by != LibrarySort.corto) return const {};
+  final needed = ref.watch(libraryQueryProvider.select((q) => q.needsTimes));
+  if (!needed) return const {};
   return ref.watch(libraryTimesProvider).value ?? const {};
 });

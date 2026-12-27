@@ -5556,6 +5556,36 @@ abstract class AppLocalizations {
   /// **'Época'**
   String get filterEra;
 
+  /// No description provided for @filterTimeLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que te queda'**
+  String get filterTimeLeft;
+
+  /// No description provided for @filterLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Duración'**
+  String get filterLength;
+
+  /// No description provided for @filterUpTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {time}'**
+  String filterUpTo(String time);
+
+  /// No description provided for @foundWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún mundo} =1{1 mundo} other{{count} mundos}}'**
+  String foundWorlds(int count);
+
+  /// No description provided for @foundTitles.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún título} =1{1 título} other{{count} títulos}}'**
+  String foundTitles(int count);
+
   /// No description provided for @filterSort.
   ///
   /// In es, this message translates to:

@@ -3333,6 +3333,41 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filterEra => '年代';
 
   @override
+  String get filterTimeLeft => '残り時間';
+
+  @override
+  String get filterLength => '長さ';
+
+  @override
+  String filterUpTo(String time) {
+    return '$time以内';
+  }
+
+  @override
+  String foundWorlds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countの世界',
+      one: '1つの世界',
+      zero: '該当する世界なし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String foundTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count作品',
+      one: '1作品',
+      zero: '該当作品なし',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filterSort => '並び順';
 
   @override

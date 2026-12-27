@@ -783,12 +783,16 @@ class RefineSheet extends StatelessWidget {
     required this.sections,
     required this.onClear,
     required this.canClear,
+    this.found,
     this.done,
   });
 
   final List<Widget> sections;
   final VoidCallback onClear;
   final bool canClear;
+
+  /// How many pass the filters, told again on each tap.
+  final String? found;
 
   /// The button that closes the sheet, in the ambiente's own style. None:
   /// each tap has already filtered, and the sheet closes like any other.
@@ -817,12 +821,28 @@ class RefineSheet extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      l.filtersTitle,
-                      style: AppFonts.display(size: AppFontSize.headline),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.filtersTitle,
+                          style: AppFonts.display(size: AppFontSize.headline),
+                        ),
+                      ),
+                      if (found case final found?)
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            found,
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.lunaDim,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 AnimatedOpacity(

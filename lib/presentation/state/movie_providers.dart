@@ -104,7 +104,6 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
   void clearFilters() =>
       state = MovieQuery(search: state.search, sort: state.sort);
 
-  void clearGenres() => state = state.copyWith(genres: const {});
   void setSeries(bool? series) => state = state.copyWith(series: series);
 
   /// The words in the library's field, once typing pauses
@@ -121,6 +120,18 @@ class MovieQueryNotifier extends Notifier<MovieQuery> {
 
   void setAgain(bool again) => state = state.copyWith(again: again);
   void setSort(MovieSort sort) => state = state.copyWith(sort: sort);
+
+  /// The sheet's "Limpiar": the filters and the order, not the status.
+  void clearNarrowing() => state = state.cleared;
+
+  /// Up to [minutes] long; the one that's on, tapped, is taken off.
+  void toggleMaxMinutes(int minutes) => state = state.copyWith(
+    maxMinutes: state.maxMinutes == minutes ? null : minutes,
+  );
+
+  /// From [era]; the one that's on, tapped, is taken off.
+  void toggleEra(GameEra era) =>
+      state = state.copyWith(era: state.era == era ? null : era);
 }
 
 final movieQueryProvider = NotifierProvider<MovieQueryNotifier, MovieQuery>(
@@ -131,24 +142,23 @@ final movieQueryProvider = NotifierProvider<MovieQueryNotifier, MovieQuery>(
 /// marked to be seen again: what the filters offer. Worked out when the
 /// cinema changes, not again each time a filter or a letter does.
 final movieKindsProvider =
-    Provider<({Set<String> genres, int series, int again})>((ref) {
+    Provider<({Set<String> genres, Set<GameEra> eras, int series, int again})>((
+      ref,
+    ) {
       final all = ref.watch(moviesProvider).value ?? const <Movie>[];
       final genres = <String>{};
+      final eras = <GameEra>{};
       var series = 0, again = 0;
       for (final m in all) {
         if (m.again) again++;
         genres.addAll(m.genres);
+        for (final e in MovieQuery.eras) {
+          if (e.holds(m.year, 9999)) eras.add(e);
+        }
         if (m.isSeries) series++;
       }
-      return (genres: genres, series: series, again: again);
+      return (genres: genres, eras: eras, series: series, again: again);
     });
-
-/// The library as the filters show it.
-final shownMoviesProvider = Provider<List<Movie>>(
-  (ref) => ref
-      .watch(movieQueryProvider)
-      .apply(ref.watch(moviesProvider).value ?? const []),
-);
 
 /// What Buscar lists: movies and series together, one kind, or people.
 enum SearchKind {

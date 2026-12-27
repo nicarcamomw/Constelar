@@ -2495,6 +2495,32 @@
   "filterKind": "Tipo",
   "filterGenre": "Género",
   "filterEra": "Época",
+  "filterTimeLeft": "Lo que te queda",
+  "filterLength": "Duración",
+  "filterUpTo": "Hasta {time}",
+  "@filterUpTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "foundWorlds": "{count, plural, =0{Ningún mundo} =1{1 mundo} other{{count} mundos}}",
+  "@foundWorlds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foundTitles": "{count, plural, =0{Ningún título} =1{1 título} other{{count} títulos}}",
+  "@foundTitles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "filterSort": "Orden",
   "filterHideOwned": "Ocultar los míos",
   "filtersClear": "Limpiar filtros",

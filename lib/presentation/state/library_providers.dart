@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/local/database.dart';
 import '../../data/repositories/drift_game_repository.dart';
 import '../../data/repositories/memory_game_repository.dart';
+import '../../domain/catalog/platform_family.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_result.dart';
@@ -151,6 +152,27 @@ class LibraryQueryNotifier extends Notifier<LibraryQuery> {
       state = LibraryQuery(search: state.search, sort: state.sort);
 
   void setOwnedOnly(bool on) => state = state.copyWith(ownedOnly: on);
+
+  /// The sheet's "Limpiar": the filters and the order, not the status.
+  void clearNarrowing() => state = state.cleared;
+
+  /// Ticks [genre] on, or off if it was.
+  void toggleGenre(String genre) => state = state.copyWith(
+    genres: state.genres.contains(genre)
+        ? ({...state.genres}..remove(genre))
+        : {...state.genres, genre},
+  );
+
+  /// Ticks [family] on, or off if it was.
+  void toggleFamily(PlatformFamily family) => state = state.copyWith(
+    families: state.families.contains(family)
+        ? ({...state.families}..remove(family))
+        : {...state.families, family},
+  );
+
+  /// Up to [hours] ahead; the one that's on, tapped, is taken off.
+  void toggleMaxHours(int hours) =>
+      state = state.copyWith(maxHours: state.maxHours == hours ? null : hours);
 }
 
 final libraryQueryProvider =
@@ -158,12 +180,18 @@ final libraryQueryProvider =
       LibraryQueryNotifier.new,
     );
 
-/// The games the library shows right now, or null while loading.
-final visibleGamesProvider = Provider<List<Game>?>((ref) {
-  final games = ref.watch(gamesProvider).value;
-  if (games == null) return null;
-  return ref.watch(libraryQueryProvider).apply(games);
-});
+/// The genres and consoles in the library: what its filters offer. Worked
+/// out when the library changes, not on each filter or letter.
+final gameKindsProvider =
+    Provider<({Set<String> genres, Set<PlatformFamily> families})>((ref) {
+      final genres = <String>{};
+      final families = <PlatformFamily>{};
+      for (final g in ref.watch(gamesProvider).value ?? const <Game>[]) {
+        genres.addAll(g.genres);
+        if (PlatformFamily.of(g.platform ?? '') case final f?) families.add(f);
+      }
+      return (genres: genres, families: families);
+    });
 
 /// What the home screen shows under "Jugando ahora": every world being
 /// played, in the Controller's own order, else the one played last first.
