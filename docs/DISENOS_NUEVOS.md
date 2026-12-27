@@ -114,8 +114,8 @@ el único del lore que tiene su lugar guardado sin tener cara.
 
 ### Cuando esté listo
 Se guarda en `Usurpadores/UL/` como `Afelio, el Eclipse que no termina.jpg`.
-Con el dibujo se puede hacer lo que falta: su historia propia, su Lazo con
-Celes, su duelo con Thanatos y su lugar en la app.
+Su historia, su Lazo con Celes y su duelo con Thanatos ya están escritos
+([AFELIO.md](sunny/AFELIO.md)): con el dibujo se le da su lugar en la app.
 
 ---
 

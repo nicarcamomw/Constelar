@@ -513,7 +513,11 @@ Entre paréntesis: casa · clase · poder · linaje. La app los muestra en la fi
 - **Cómo creció:** en el fondo de la Mancha, entre historias a la mitad. Aprendió a andar mirando a un hombre que cruzaba un desierto: era su rey. Nunca había visto un final.
 - **Qué puede hacer:** lo que mira deseando que no termine se queda a la mitad. Es lo contrario de Thanatos, y su mejor amigo.
 - **Cómo es:** joven, enorme, amable, con un borde de luz alrededor. Nadie se pone de acuerdo en su cara, a propósito, porque todavía no tiene diseño.
-- **Termina:** guarda el sitio de Thanatos, escucha entera a la niña de la manta y retiene una palabra del Vacío lo justo para que alguien diga «cuidado».
+- **De quién está hecho:** copió el paso del rey, las manos de un panadero, la cabeza ladeada de un perro y los buenos días de un cartero. Nadie le avisó de que ya era suficiente, y por eso es enorme.
+- **Termina:** guarda el sitio de Thanatos, escucha entera a la niña de la manta y retiene una palabra del Vacío lo justo para que alguien diga «cuidado». Después aprende a dejar ir, primero con una sopa y luego con un perro. Hoy baja a la Mancha a esperar a los que caen, y descubre algo que Thanatos no sabía: a veces, en Asobi, alguien vuelve a buscar la historia que dejó.
+- **Con Celes (Lazo, familia):** se ven cuando abren los ojos en el mismo instante. Celes le enseña su propia cara en un cubo de agua, y no es la del rey.
+- **Con Thanatos (duelo, sin ganador):** cien pasos por el prado. En el noventa y nueve, el pie se queda en el aire, y nadie sabe quién detuvo a quién.
+- **Todo lo suyo:** [AFELIO.md](sunny/AFELIO.md).
 
 ---
 
@@ -735,7 +739,7 @@ En los duelos nadie muere, pero en la historia algunos sí. En la app **todos co
 | Nv. 1000 en los dos mundos | Trascender y recibir un Usurpador propio |
 
 **Ya está en la app:** las dos Crónicas (la de Tsuki en los vitrales y la de Sunny en la pared blanca, que se ilumina con el nivel de Sunny), las 39 historias, los Lazos, los duelos y las hermandades. Los 18 de Sunny tienen además un capítulo sobre su casa, que se abre desde la pared. Lo más nuevo, solo en español por ahora.
-**Todavía no:** la historia propia de Afelio.
+**Todavía no:** Afelio. Su historia, su Lazo y su duelo ya están escritos ([AFELIO.md](sunny/AFELIO.md)) y esperan su dibujo.
 
 ---
 
@@ -754,4 +758,3 @@ Esto ya quedó decidido, y también se puede cambiar:
 
 Y esto sigue pendiente:
 - **El diseño de Afelio.** La ficha para dibujarlo está en [DISENOS_NUEVOS.md](DISENOS_NUEVOS.md).
-- **Un duelo o Lazo entre Celes y Afelio**, y uno entre **Thanatos y Afelio**.

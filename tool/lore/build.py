@@ -8,6 +8,7 @@
 #   lib/domain/lore/cronica_sunny.dart      <- sunny1..sunny5.py (its 5 tomes)
 #   docs/sunny/CRONICA_SUNNY_TOMO_*.md      <- the same, to read
 # Run from anywhere:  python3 tool/lore/build.py
+# And docs/sunny/AFELIO.md <- afelio.py, who waits for his drawing.
 # It refuses any text with "jugar", "juego", "partida" or "jugador".
 import sys,re,runpy,os,subprocess
 L=os.path.dirname(os.path.abspath(__file__))
@@ -242,3 +243,20 @@ try:
     subprocess.run(['dart','format','lib/domain/lore','lib/domain/usurpadores/usurpador_stories.dart'],check=True,capture_output=True)
 except Exception as e:
     print('dart format no corrió:', e)
+
+# Afelio: written, and not in the app until he's drawn.
+A=runpy.run_path(f'{L}/afelio.py')
+def say(title,ps,note=''):
+    for x in (title,*ps): check(x)
+    return [f'### {title}',*([f'*{note}*'] if note else []),*ps]
+o=['# Afelio, el Eclipse que no termina (日蝕)',
+'Su historia, su Lazo y su duelo. Todavía no están en la app: esperan su dibujo ([la ficha](../DISENOS_NUEVOS.md)). Sale de `tool/lore/afelio.py`; no se edita aquí.',
+'## Su historia']
+for title,ps in A['S']: o+=say(title,ps)
+o+=say(*A['CASA'][1:],f"Se abrirá con el capítulo {A['CASA'][0]} de la Crónica de Sunny.")
+o+=say(*A['CIERRE'][1:],f"Se abrirá con el capítulo {A['CIERRE'][0]} de la Crónica.")
+o+=['## Su Lazo con Celes']+say(A['LAZO'][1],A['LAZO'][5])
+check(A['DUELO'][6])
+o+=['## Su duelo con Thanatos']+say(A['DUELO'][1],A['DUELO'][7],A['DUELO'][6])
+o.append('*Sin ganador.*')
+open('docs/sunny/AFELIO.md','w').write('\n\n'.join(o)+'\n')

@@ -91,4 +91,5 @@ se sigue.
 - La cara de Kitsune, que solo vio Afelio.
 
 ## Lo que sigue
-- El diseño de Afelio, y su Lazo o duelo con Celes y con Thanatos.
+- El dibujo de Afelio (`docs/DISENOS_NUEVOS.md`). Su historia, su Lazo con Celes y
+  su duelo con Thanatos ya están en `docs/sunny/AFELIO.md`.
