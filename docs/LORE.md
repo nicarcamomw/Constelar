@@ -753,5 +753,5 @@ Esto ya quedó decidido, y también se puede cambiar:
 - **Dos poderes nuevos:** *Reliquia* (Khora y Ren), el Seron que sigue vivo en una cosa que alguien quiso, y *Trueque* (Midas), el que cambia de manos cuando se da una palabra. Pyros es Infernal y Jadkar, medio oni.
 
 Y esto sigue pendiente:
-- **El diseño de Afelio.**
+- **El diseño de Afelio.** La ficha para dibujarlo está en [DISENOS_NUEVOS.md](DISENOS_NUEVOS.md).
 - **Un duelo o Lazo entre Celes y Afelio**, y uno entre **Thanatos y Afelio**.

@@ -1,13 +1,121 @@
 # Constelar · Fichas de diseño para personajes nuevos
 
 Estos personajes **ya existen en la historia** pero **todavía no tienen
-diseño**. Cada ficha sirve para dibujarlos en el mismo estilo que los 32
+diseño**. Cada ficha sirve para dibujarlos en el mismo estilo que los 39
 Usurpadores: ilustración de cuerpo entero, pose de presentación, fondo blanco,
 partículas del color de su Seron alrededor.
 
 Cuando estén listos, se agregan como los demás: carpeta `Usurpadores/<RAREZA>/`
 con el nombre completo (`Nombre, epíteto.jpg`) y se importan con
 `tool/import_usurpador.dart`.
+
+---
+
+## Afelio, el Eclipse que no termina (日蝕) · UL
+
+El más urgente: es el centro de los Tomos IV y V de la Crónica de Sunny, y es
+el único del lore que tiene su lugar guardado sin tener cara.
+
+- **Casa:** Sunny. **Clase:** ninguna; aprendió a pelear mirando (propuesta:
+  «El que mira»). **Poder:** eclipse, lo que mira deseando que no termine se
+  queda a la mitad (propuesta). **Linaje:** ninguno: no nació ni trascendió, es
+  una chispa que aprendió a ser alguien.
+- **Quién es:** la chispa de fuego que saltó del pecho del rey en la Caída.
+  Celes se quedó con el rostro y él con el fuego. Creció en el fondo de la
+  Mancha, entre historias que alguien dejó a la mitad. Es joven, enorme,
+  amable y curioso. No es un villano.
+- **La idea en una frase:** un eclipse con cara de buena persona.
+
+### Cómo es
+- **Cuerpo:** un muchacho muy alto y ancho, de unos dieciocho o veinte años,
+  que todavía no sabe cuánto mide. Hombros un poco encogidos, como quien no
+  quiere romper nada. Descalzo.
+- **Piel:** carbón apagado, casi negra, con grietas finas de fuego naranja. Son
+  las mismas grietas de Celes, porque son del mismo rey. En las mejillas las
+  brasas se notan más: es su forma de ponerse colorado.
+- **El pecho:** en el centro, un sol pequeño tapado por un disco negro. Es la
+  chispa. Se enciende y se apaga con su respiración.
+- **La cara:** descubierta, sin máscara, sin colmillos y sin cuernos. Rasgos
+  jóvenes y suaves, la boca entreabierta, a punto de preguntar «¿y entonces?».
+  Casi todos los demás llevan máscara; él no tiene nada que esconder.
+- **Los ojos:** recién abiertos, muy grandes. Cada iris es un eclipse: el centro
+  negro y un aro dorado muy fino alrededor.
+- **El pelo:** corto y revuelto, negro, con las puntas encendidas como un papel
+  que se empieza a quemar.
+- **El borde de luz:** un contorno dorado muy fino que le recorre todo el
+  cuerpo. Sobre un hombro, un solo punto de luz más fuerte, como el anillo de
+  diamante de los eclipses de verdad.
+
+### Qué lleva
+- **Un manto hecho de mitades**, cosido con hilo de luz por alguien que no sabe
+  coser. Cada pedazo es de una historia que cayó a la Mancha: medio velo de
+  novia, media chaqueta de cartero, un trozo de vela de barco, el forro de un
+  traje de abogado, tela de desierto. Ninguno está entero.
+- **Una cuerda vieja en la cintura.** Es la de Inés, con la que cruzó la luz.
+- **Ningún arma.** Tiene las manos grandes y vacías, y eso es lo que da miedo.
+
+### Qué hace en el dibujo
+- **Pose:** de frente, dando un paso. Una mano abierta hacia adelante, con mucho
+  cuidado, y sobre la palma **una hoja detenida en el aire**. La otra mano, atrás,
+  cerrada a medias, como si fuera a tomar la de alguien.
+- **Alrededor, todo detenido:** gotas de lluvia que no caen, brasas quietas, una
+  taza que se está rompiendo y no termina de romperse, media carta abierta. En
+  los demás dibujos el humo se mueve; en el suyo nada se mueve.
+- **A sus pies:** ceniza en círculos, como las gradas del pozo.
+
+### Paleta
+| Dónde | Color |
+|---|---|
+| Piel y disco del eclipse | negro carbón `#17120F` |
+| Borde de luz y aro de los ojos | dorado `#F2B544` |
+| Grietas y brasas | naranja `#FF6A1F` |
+| Manto | crema viejo `#C9B48F`, vino `#6B2430`, gris ceniza `#6E6761` |
+| Hoja detenida | verde `#7FA650` (el único verde: es lo que se quiere mirar) |
+
+### Lo que no debe pasar
+- **Que se parezca a Nekros.** Nekros ya tiene un aro grande de fuego detrás,
+  esferas de lava y el aire de un dios. Afelio no lleva aro detrás ni esferas:
+  su eclipse es él.
+- **Que dé miedo.** Es enorme, pero al salir del pozo se golpeó un pie y dijo «ay».
+- **Que sea una silueta negra lisa.** La app tiene el fondo oscuro y no se vería.
+  Lo sostienen el borde dorado, las grietas y el manto claro.
+- **Que el borde de luz sea blanco.** Al recortar el dibujo se borra lo casi
+  blanco que toca el fondo, y con él se iría el borde. Dorado, y con línea negra
+  por fuera. Lo mismo con el velo: crema, no blanco.
+
+### Texto para pedir el dibujo a una herramienta de imágenes
+> Full body character illustration, front view, vertical 3:4, the whole figure
+> inside the frame with margin, plain pure white background. Detailed dark
+> fantasy ink illustration with bold black outlines, fine cross-hatching and
+> rich saturated color, trading card character style. A very tall, broad young
+> man about twenty years old, gentle and curious, slightly hunched as if afraid
+> of breaking things, barefoot. Skin like cooled black charcoal with thin
+> glowing orange cracks, embers glowing softly in his cheeks. Uncovered kind
+> youthful face, no mask, no horns, no fangs, lips slightly parted as if about
+> to ask a question. Large wide open eyes, each iris a solar eclipse: black
+> center with a thin golden ring. Short messy black hair with glowing ember
+> tips. In the center of his chest, a small sun covered by a black disc. A thin
+> saturated golden rim of light traces his whole body, with one brighter golden
+> point on one shoulder like the diamond ring of an eclipse, black outline
+> outside the rim. He wears a long patchwork cloak, clumsily sewn with golden
+> thread from mismatched halves of garments: a cream bridal veil, a mail
+> carrier's jacket, old sailcloth, the wine-colored lining of a suit, desert
+> cloth. An old rope tied around his waist. No weapons. He takes one step
+> forward, one large open hand held out with great care, a single green leaf
+> frozen in the air above his palm, the other hand half closed behind him.
+> Around him everything is frozen in time: motionless raindrops, still embers, a
+> teacup caught in the middle of breaking, half a letter. Rings of ash under
+> his feet. Palette: charcoal black, saturated gold, ember orange, old cream,
+> dark wine, ash grey.
+>
+> Avoid: halo or ring of fire behind him, floating lava spheres, armor, mask,
+> horns, crown, wings, angry expression, plain black silhouette, white rim
+> light, text, watermark, cropped feet or hands.
+
+### Cuando esté listo
+Se guarda en `Usurpadores/UL/` como `Afelio, el Eclipse que no termina.jpg`.
+Con el dibujo se puede hacer lo que falta: su historia propia, su Lazo con
+Celes, su duelo con Thanatos y su lugar en la app.
 
 ---
 
