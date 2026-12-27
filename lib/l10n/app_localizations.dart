@@ -841,7 +841,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakActive.
   ///
   /// In es, this message translates to:
-  /// **'Racha de {count} días'**
+  /// **'Racha de {count, plural, =1{1 día} other{{count} días}}'**
   String streakActive(int count);
 
   /// No description provided for @homeWeekTravesias.
@@ -1903,7 +1903,7 @@ abstract class AppLocalizations {
   /// No description provided for @rachaAtRisk.
   ///
   /// In es, this message translates to:
-  /// **'Racha de {count} días: hoy todavía no cuenta'**
+  /// **'Racha de {count, plural, =1{1 día} other{{count} días}}: hoy todavía no cuenta'**
   String rachaAtRisk(int count);
 
   /// No description provided for @rachaMilestoneDays.
@@ -4935,7 +4935,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisoRachaTitle.
   ///
   /// In es, this message translates to:
-  /// **'La racha de {count} días se apaga esta noche'**
+  /// **'La racha de {count, plural, =1{1 día} other{{count} días}} se apaga esta noche'**
   String avisoRachaTitle(int count);
 
   /// No description provided for @avisoRachaBody.
@@ -4947,7 +4947,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisoRachaBestTitle.
   ///
   /// In es, this message translates to:
-  /// **'Tu mejor racha, {count} días, se apaga esta noche'**
+  /// **'Tu mejor racha, {count, plural, =1{1 día} other{{count} días}}, se apaga esta noche'**
   String avisoRachaBestTitle(int count);
 
   /// No description provided for @avisoRachaMilestoneTitle.
@@ -4959,7 +4959,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisoRachaLastTitle.
   ///
   /// In es, this message translates to:
-  /// **'Última hora para salvar tu racha de {count} días'**
+  /// **'Última hora para salvar tu racha de {count, plural, =1{1 día} other{{count} días}}'**
   String avisoRachaLastTitle(int count);
 
   /// No description provided for @avisoRachaBodyBoth.

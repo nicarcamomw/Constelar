@@ -452,7 +452,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String streakActive(int count) {
-    return 'Racha de $count días';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return 'Racha de $_temp0';
   }
 
   @override
@@ -1177,7 +1183,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String rachaAtRisk(int count) {
-    return 'Racha de $count días: hoy todavía no cuenta';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return 'Racha de $_temp0: hoy todavía no cuenta';
   }
 
   @override
@@ -3234,7 +3246,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String avisoRachaTitle(int count) {
-    return 'La racha de $count días se apaga esta noche';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return 'La racha de $_temp0 se apaga esta noche';
   }
 
   @override
@@ -3243,7 +3261,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String avisoRachaBestTitle(int count) {
-    return 'Tu mejor racha, $count días, se apaga esta noche';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return 'Tu mejor racha, $_temp0, se apaga esta noche';
   }
 
   @override
@@ -3253,7 +3277,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String avisoRachaLastTitle(int count) {
-    return 'Última hora para salvar tu racha de $count días';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return 'Última hora para salvar tu racha de $_temp0';
   }
 
   @override

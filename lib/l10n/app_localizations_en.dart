@@ -3213,7 +3213,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String avisoRachaBestTitle(int count) {
-    return 'Your best streak, $count days, goes out tonight';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'Your best streak, $_temp0, goes out tonight';
   }
 
   @override

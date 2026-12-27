@@ -806,7 +806,7 @@
   "avisoRachaChannelBody": "When the streak is about to go out",
   "avisoRachaTitle": "The {count}-day streak goes out tonight",
   "avisoRachaBody": "Progress in a world, or something watched under Sunny, keeps it alive until midnight.",
-  "avisoRachaBestTitle": "Your best streak, {count} days, goes out tonight",
+  "avisoRachaBestTitle": "Your best streak, {count, plural, =1{1 day} other{{count} days}}, goes out tonight",
   "avisoRachaMilestoneTitle": "One day from {milestone}: don't let it go out",
   "avisoRachaLastTitle": "One hour left for your {count}-day streak",
   "avisoRachaBodyBoth": "An hour in {world} or an episode of {series} keeps it alive until midnight.",

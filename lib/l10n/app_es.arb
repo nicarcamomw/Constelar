@@ -281,7 +281,7 @@
   },
   "statHours": "Horas",
   "homeUnharvested": "Seron sin cosechar",
-  "streakActive": "Racha de {count} días",
+  "streakActive": "Racha de {count, plural, =1{1 día} other{{count} días}}",
   "@streakActive": {
     "placeholders": {
       "count": {
@@ -757,7 +757,7 @@
   },
   "rachaWeek": "Últimos 7 días",
   "rachaMilestones": "Hitos",
-  "rachaAtRisk": "Racha de {count} días: hoy todavía no cuenta",
+  "rachaAtRisk": "Racha de {count, plural, =1{1 día} other{{count} días}}: hoy todavía no cuenta",
   "@rachaAtRisk": {
     "placeholders": {
       "count": {
@@ -2202,7 +2202,7 @@
   "avisosSection": "Avisos",
   "avisoRachaChannel": "Racha",
   "avisoRachaChannelBody": "Cuando la racha está por apagarse",
-  "avisoRachaTitle": "La racha de {count} días se apaga esta noche",
+  "avisoRachaTitle": "La racha de {count, plural, =1{1 día} other{{count} días}} se apaga esta noche",
   "@avisoRachaTitle": {
     "placeholders": {
       "count": {
@@ -2211,7 +2211,7 @@
     }
   },
   "avisoRachaBody": "Un avance en un mundo, o algo visto bajo Sunny, la mantiene viva hasta medianoche.",
-  "avisoRachaBestTitle": "Tu mejor racha, {count} días, se apaga esta noche",
+  "avisoRachaBestTitle": "Tu mejor racha, {count, plural, =1{1 día} other{{count} días}}, se apaga esta noche",
   "@avisoRachaBestTitle": {
     "placeholders": {
       "count": {
@@ -2227,7 +2227,7 @@
       }
     }
   },
-  "avisoRachaLastTitle": "Última hora para salvar tu racha de {count} días",
+  "avisoRachaLastTitle": "Última hora para salvar tu racha de {count, plural, =1{1 día} other{{count} días}}",
   "@avisoRachaLastTitle": {
     "placeholders": {
       "count": {

@@ -642,6 +642,10 @@ class _PullToCloseState extends State<PullToClose>
   late final _pull = AnimationController.unbounded(vsync: this);
   var _closing = false;
 
+  /// How tall the sheet is, taken as it's pulled: a scroll can also end while
+  /// the sheet is being laid out, when its size can't be asked for.
+  double _height = 400;
+
   @override
   void dispose() {
     _pull.dispose();
@@ -649,15 +653,13 @@ class _PullToCloseState extends State<PullToClose>
   }
 
   void _settle({double velocity = 0}) {
-    if (_closing) return;
-    final h = context.size?.height ?? 400;
-    if (_pull.value > math.min(140, h * 0.25) ||
+    if (_closing || _pull.value == 0) return;
+    if (_pull.value > math.min(140, _height * 0.25) ||
         (velocity > 700 && _pull.value > 12)) {
       _closing = true;
       Navigator.of(context).maybePop();
       return;
     }
-    if (_pull.value == 0) return;
     _pull.animateTo(0, duration: AppMotion.normal, curve: Curves.easeOutCubic);
   }
 
@@ -668,6 +670,7 @@ class _PullToCloseState extends State<PullToClose>
         n.overscroll < 0) {
       // Past the top: the sheet follows the finger down.
       _pull.stop();
+      if (_pull.value == 0) _height = context.size?.height ?? _height;
       _pull.value = _pull.value - n.overscroll;
     } else if (n is ScrollUpdateNotification &&
         n.dragDetails != null &&

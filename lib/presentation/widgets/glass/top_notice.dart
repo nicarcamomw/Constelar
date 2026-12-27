@@ -289,52 +289,60 @@ class _TopNoticeViewState extends State<_TopNoticeView>
       top: top + AppSpacing.sm,
       left: readingGutter(context, column: 560),
       right: readingGutter(context, column: 560),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onVerticalDragStart: (_) {
-          _stay?.cancel();
-          _back.stop();
-        },
-        onVerticalDragUpdate: (d) => setState(() {
-          final dy = d.delta.dy;
-          // Down, it gives less and less: it only goes up and away.
-          _drag = _drag + (_drag > 0 || dy > 0 ? dy * 0.3 : dy);
-          _drag = _drag.clamp(-200.0, 18.0);
-        }),
-        onVerticalDragEnd: (d) {
-          final v = d.primaryVelocity ?? 0;
-          if (_drag < -28 || v < -300) {
-            leave(velocity: math.max(-v, 600));
-          } else {
-            _from = _drag;
-            _back.forward(from: 0);
-            _stay = Timer(widget.notice.duration, leave);
-          }
-        },
-        child: AnimatedBuilder(
-          animation: _in,
-          builder: (_, child) {
-            final leaving = _c.status == AnimationStatus.reverse;
-            // Flung: quickest as it starts, like the finger let it go.
-            final t = leaving && _flung
-                ? 1 - Curves.easeOutCubic.transform(1 - _c.value)
-                : _in.value;
-            return Transform.translate(
-              offset: Offset(0, -(1 - t) * (top + 96) + _drag),
-              child: Transform.scale(
-                // Grows the last bit as it lands; shrinks a touch going.
-                scale: leaving ? 0.96 + 0.04 * t : 0.94 + 0.06 * t.clamp(0, 1),
-                alignment: Alignment.topCenter,
-                child: Opacity(
-                  opacity: (leaving ? t : t * 1.6).clamp(0.0, 1.0),
-                  child: child,
-                ),
-              ),
-            );
+      // Read as one thing that stays put while it slides: told apart from
+      // the finger's part, and cut by the edge as it left, a screen reader
+      // was given it twice.
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        onDismiss: leave,
+        child: GestureDetector(
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragStart: (_) {
+            _stay?.cancel();
+            _back.stop();
           },
-          child: Semantics(
-            liveRegion: true,
-            container: true,
+          onVerticalDragUpdate: (d) => setState(() {
+            final dy = d.delta.dy;
+            // Down, it gives less and less: it only goes up and away.
+            _drag = _drag + (_drag > 0 || dy > 0 ? dy * 0.3 : dy);
+            _drag = _drag.clamp(-200.0, 18.0);
+          }),
+          onVerticalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0;
+            if (_drag < -28 || v < -300) {
+              leave(velocity: math.max(-v, 600));
+            } else {
+              _from = _drag;
+              _back.forward(from: 0);
+              _stay = Timer(widget.notice.duration, leave);
+            }
+          },
+          child: AnimatedBuilder(
+            animation: _in,
+            builder: (_, child) {
+              final leaving = _c.status == AnimationStatus.reverse;
+              // Flung: quickest as it starts, like the finger let it go.
+              final t = leaving && _flung
+                  ? 1 - Curves.easeOutCubic.transform(1 - _c.value)
+                  : _in.value;
+              return Transform.translate(
+                offset: Offset(0, -(1 - t) * (top + 96) + _drag),
+                child: Transform.scale(
+                  // Grows the last bit as it lands; shrinks a touch going.
+                  scale: leaving
+                      ? 0.96 + 0.04 * t
+                      : 0.94 + 0.06 * t.clamp(0, 1),
+                  alignment: Alignment.topCenter,
+                  child: Opacity(
+                    opacity: (leaving ? t : t * 1.6).clamp(0.0, 1.0),
+                    alwaysIncludeSemantics: true,
+                    child: child,
+                  ),
+                ),
+              );
+            },
             child: Material(
               type: MaterialType.transparency,
               child: DecoratedBox(

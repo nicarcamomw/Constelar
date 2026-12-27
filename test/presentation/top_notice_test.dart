@@ -2,6 +2,7 @@ import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
 import 'package:constelar/presentation/widgets/glass/top_notice.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -155,5 +156,38 @@ void main() {
     expect(find.text('Quieto'), findsOneWidget);
     await wait(tester, 3100);
     expect(find.text('Quieto'), findsNothing);
+  });
+
+  testWidgets('a screen reader gets it whole, still, and can send it away', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester);
+    showGlassSnack(here, 'Guardado en tu cielo');
+    await wait(tester, 100);
+    final arriving = tester.getSemantics(find.text('Guardado en tu cielo'));
+    expect(
+      arriving,
+      isSemantics(
+        label: 'Guardado en tu cielo',
+        isLiveRegion: true,
+        hasDismissAction: true,
+      ),
+    );
+    final (id, rect) = (arriving.id, arriving.rect);
+    await wait(tester, 500);
+    final there = tester.getSemantics(find.text('Guardado en tu cielo'));
+    expect((there.id, there.rect), (id, rect));
+
+    tester.binding.performSemanticsAction(
+      SemanticsActionEvent(
+        type: SemanticsAction.dismiss,
+        viewId: tester.view.viewId,
+        nodeId: id,
+      ),
+    );
+    await wait(tester, 400);
+    expect(find.text('Guardado en tu cielo'), findsNothing);
+    semantics.dispose();
   });
 }
