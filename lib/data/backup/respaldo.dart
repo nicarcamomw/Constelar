@@ -159,4 +159,13 @@ class _OwnNotes implements PrefsRepository {
       await _prefs.set(key, value);
     }
   }
+
+  @override
+  Future<void> remove(String key) async {
+    if (_own.contains(key)) {
+      _notes.remove(key);
+    } else {
+      await _prefs.remove(key);
+    }
+  }
 }

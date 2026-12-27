@@ -85,6 +85,32 @@ void main() {
     expect(await store.prefs.watch('seen_standing').first, '3:controlador');
   });
 
+  testWidgets('another account on the phone hears of its own levels, however '
+      'high the last one got', (tester) async {
+    final store = await pump(tester, seron: 100, seen: '300:archivista');
+    expect(find.textContaining('Subiste'), findsNothing);
+    // What CloudSync.clearLocal does with what the last one was told.
+    await store.prefs.remove('seen_standing');
+    await tester.pump(const Duration(milliseconds: 100));
+    Future<void> earn(String key) async {
+      await store.seron.weave([
+        SeronEntry(
+          key: key,
+          source: SeronSource.mundo,
+          amount: 100,
+          title: 'x',
+          at: now,
+        ),
+      ]);
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    await earn('y'); // Nv. 3: where it stands, only remembered.
+    expect(find.textContaining('Subiste'), findsNothing);
+    await earn('z');
+    expect(find.textContaining('Subiste a Nv.'), findsOneWidget);
+  });
+
   testWidgets('a new rank shows the frame it opened, ready to wear', (
     tester,
   ) async {

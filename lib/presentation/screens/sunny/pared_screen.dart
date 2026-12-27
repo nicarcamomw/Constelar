@@ -20,6 +20,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/gone_page.dart';
 import '../../widgets/lore/lore_text.dart';
+import '../../widgets/lore/read_to_the_end.dart';
 import '../../widgets/lore/white_wall.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/sky/sunny_sky.dart';
@@ -42,7 +43,7 @@ class ParedScreen extends ConsumerWidget {
     final open = CronicaSunny.openAt(level);
     final seen = ref.watch(paredSeenProvider);
     // The first one not read yet; with all of them read, the last one lit.
-    final here = all[math.min(seen ?? 0, open - 1)];
+    final here = all[math.min(seen?.upTo ?? 0, open - 1)];
     final next = open < all.length ? all[open] : null;
     final spanishOnly = Localizations.localeOf(context).languageCode != 'es';
 
@@ -66,9 +67,11 @@ class ParedScreen extends ConsumerWidget {
                   chapter: here,
                   // Not a word until it's known where the reading was left:
                   // the first chapter flashed by before the right one.
-                  ready: seen != null,
-                  read: here.index < (seen ?? 0),
-                  started: (seen ?? 0) > 0,
+                  // Nor before the level is: with the first one alone lit.
+                  ready:
+                      seen != null && ref.watch(solenEntriesProvider).hasValue,
+                  read: seen?.has(here.index) ?? false,
+                  started: !(seen?.isEmpty ?? true),
                 ),
                 WallMeadow(
                   seated: 1 + open * (WallMeadow.maxSeated - 1) ~/ all.length,
@@ -125,7 +128,7 @@ class ParedScreen extends ConsumerWidget {
                     color: SunnyColors.sol,
                     path: '/pared',
                     locked: l.paredLocked,
-                    unseenFrom: seen,
+                    read: seen?.has,
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xl),
@@ -255,7 +258,7 @@ class ParedChapterScreen extends ConsumerWidget {
           fit: StackFit.expand,
           children: [
             const SunnySky(seed: 53),
-            _ReadToTheEnd(
+            ReadToTheEnd(
               key: ValueKey(index),
               onEnd: open ? () => markParedSeen(ref, index) : null,
               child: ListView(
@@ -371,38 +374,4 @@ class ParedChapterScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Tells once when what's inside was scrolled to its end (or fits whole).
-class _ReadToTheEnd extends StatefulWidget {
-  const _ReadToTheEnd({super.key, required this.child, this.onEnd});
-  final Widget child;
-  final VoidCallback? onEnd;
-
-  @override
-  State<_ReadToTheEnd> createState() => _ReadToTheEndState();
-}
-
-class _ReadToTheEndState extends State<_ReadToTheEnd> {
-  var _done = false;
-
-  bool _look(ScrollMetrics m) {
-    // The buttons after the last word don't have to be reached. A list that
-    // hasn't laid out its foot yet only guesses where it ends.
-    if (!_done && widget.onEnd != null && m.extentAfter < 120) {
-      _done = true;
-      widget.onEnd!();
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      NotificationListener<ScrollMetricsNotification>(
-        onNotification: (n) => _look(n.metrics),
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (n) => _look(n.metrics),
-          child: widget.child,
-        ),
-      );
 }

@@ -95,11 +95,31 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     );
     _readSeen();
     _readSeenSolen();
+    // Another account took the phone, or it was emptied: what the last
+    // Controller was told of isn't the next one's.
+    _forgetting = [
+      _whenGone(_seenKey, () => _seen = null),
+      _whenGone(_seenSolenKey, () => _seenSolen = null),
+    ];
+  }
+
+  late final List<StreamSubscription<String?>> _forgetting;
+
+  /// Calls [forget] when what was kept under [key] is taken away.
+  StreamSubscription<String?> _whenGone(String key, VoidCallback forget) {
+    String? last;
+    return ref.read(prefsRepositoryProvider).watch(key).listen((raw) {
+      if (raw == null && last != null) forget();
+      last = raw;
+    }, onError: (Object _) {});
   }
 
   @override
   void dispose() {
     _midnight?.cancel();
+    for (final s in _forgetting) {
+      s.cancel().ignore();
+    }
     _life.dispose();
     super.dispose();
   }

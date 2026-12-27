@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/cloud/cloud_sync.dart' show CloudSync;
-import '../../domain/lore/cronica_sunny.dart';
+import '../../domain/lore/read_chapters.dart';
 import 'sky_providers.dart' show prefsRepositoryProvider;
 
 // Goes with the account: read on one phone, read on the other.
@@ -12,23 +12,21 @@ final _seenRawProvider = StreamProvider<String?>(
   (ref) => ref.watch(prefsRepositoryProvider).watch(_seenKey),
 );
 
-/// How many chapters of the white wall were read to the end: the next one to
-/// read is the one at this index. Null while it's still being looked up.
-final paredSeenProvider = Provider<int?>((ref) {
+/// The chapters of the white wall read to the end. Null while it's still
+/// being looked up.
+final paredSeenProvider = Provider<ReadChapters?>((ref) {
   final raw = ref.watch(_seenRawProvider);
   if (raw.isLoading && !raw.hasValue) return null;
-  return (int.tryParse(raw.value ?? '') ?? 0).clamp(
-    0,
-    CronicaSunny.chapters.length,
-  );
+  return ReadChapters.parse(raw.value);
 });
 
-/// The chapter at [index] was read to its end. Reading an old one again
-/// doesn't take the Controller back.
+/// The chapter at [index] was read to its end. What was kept is asked for
+/// here: a notice leads straight to a chapter, with nobody looking at
+/// [paredSeenProvider] yet.
 Future<void> markParedSeen(WidgetRef ref, int index) async {
-  final seen = ref.read(paredSeenProvider);
-  if (seen == null || index < seen) return;
-  await ref.read(prefsRepositoryProvider).set(_seenKey, '${index + 1}');
+  final prefs = ref.read(prefsRepositoryProvider);
+  final seen = ReadChapters.parse(await prefs.watch(_seenKey).first);
+  if (!seen.has(index)) await prefs.set(_seenKey, seen.add(index).encode());
 }
 
 final _dimRawProvider = StreamProvider<String?>(

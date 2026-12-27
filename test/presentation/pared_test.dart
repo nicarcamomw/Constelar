@@ -121,6 +121,24 @@ void main() {
     expect(find.text('TOMO I · CAPÍTULO 2'), findsOneWidget);
   });
 
+  testWidgets('the newest one read first leaves those skipped unread', (
+    tester,
+  ) async {
+    final store = await pump(
+      tester,
+      solen: SeronStanding.levelStart(30),
+      start: '/pared/3',
+      prefs: {'pared_vistos': '1'},
+    );
+    await tester.scrollUntilVisible(
+      find.text('Capítulo anterior'),
+      400,
+      scrollable: scrollable(),
+    );
+    await wait(tester);
+    expect(await store.prefs.watch('pared_vistos').first, '1+3');
+  });
+
   testWidgets('an old chapter read again does not take the reading back', (
     tester,
   ) async {

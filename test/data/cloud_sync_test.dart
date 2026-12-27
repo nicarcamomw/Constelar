@@ -676,6 +676,10 @@ void main() {
     await phone.sync.claim('ana');
     await phone.sync.syncAll('ana');
     expect(cloud.data['ana/games']!.keys, ['h']);
+    // About her, not about the phone.
+    await phone.prefs.set('steam_user', 'ana76');
+    await phone.prefs.set('seen_standing', '300:archivista');
+    await phone.prefs.set('language', 'es');
 
     // Someone else signs in on this phone.
     final other = Phone(cloud);
@@ -697,10 +701,29 @@ void main() {
       'h',
     ], reason: 'and stay safe in Ana\'s cloud');
 
+    expect(await phone.prefs.watch('steam_user').first, isNull);
+    expect(await phone.prefs.watch('seen_standing').first, isNull);
+    expect(await phone.prefs.watch('language').first, 'es');
+
     // Ana comes back: hers again.
     await phone.sync.claim('ana');
     await phone.sync.syncAll('ana');
     expect((await phone.games.watchAll().first).map((g) => g.title), ['Hades']);
+  });
+
+  test('an account with nothing chosen starts with nothing of the last '
+      'one\'s', () async {
+    final cloud = MemoryCloudStore();
+    final phone = Phone(cloud);
+    await phone.sync.claim('ana');
+    await phone.prefs.set('avatar', 'akane');
+    await phone.prefs.set('sky_theme', 'aurora');
+    await phone.sync.syncAll('ana');
+    await phone.sync.claim('bea');
+    await phone.sync.syncAll('bea');
+    expect(cloud.data['bea/prefs']?['avatar'], isNull);
+    expect(cloud.data['bea/prefs']?['sky_theme'], isNull);
+    expect(cloud.data['ana/prefs']!['avatar']!['value'], 'akane');
   });
 
   test(
@@ -1259,15 +1282,15 @@ void main() {
       const key = CloudSync.paredKey;
       Future<String?> of(Phone p) => p.prefs.watch(key).first;
       await a.sync.claim(uid);
-      await a.prefs.set(key, '9');
+      await a.prefs.set(key, '9+12');
       await b.prefs.set(key, '10');
       for (final p in [a, b, a]) {
         await p.sync.syncAll(uid);
       }
-      expect([await of(a), await of(b)], ['10', '10']);
+      expect([await of(a), await of(b)], ['10+12', '10+12']);
       await a.sync.claim('other');
       await a.sync.syncAll('other');
-      expect(await of(a), '0');
+      expect(await of(a), isNull);
     });
 
     test(

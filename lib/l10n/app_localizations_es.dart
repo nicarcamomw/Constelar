@@ -1500,6 +1500,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get cronicaGoOn => 'Seguir leyendo';
+
+  @override
   String get cronicaGoesOn => 'Su historia sigue aquí';
 
   @override

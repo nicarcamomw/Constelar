@@ -316,13 +316,20 @@ class _What extends StatelessWidget {
         ],
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // A table: each column as wide as its longest word at least, so
+    // "Tecnomancia" isn't cut in two on a narrow phone.
+    return Table(
+      defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
       children: [
-        for (final (i, w) in all.indexed) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.sm),
-          Expanded(child: w),
-        ],
+        TableRow(
+          children: [
+            for (final w in all)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: w,
+              ),
+          ],
+        ),
       ],
     );
   }

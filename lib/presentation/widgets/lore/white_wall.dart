@@ -76,8 +76,10 @@ class _SheetPainter extends CustomPainter {
     final path = outline(size);
     final rect = Offset.zero & size;
     if (!dim) {
-      canvas.drawPath(
-        path,
+      // A plain rounded box: its blur is worked out by a formula, where any
+      // other shape's is done pixel by pixel. A chapter is many screens tall.
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(10)),
         Paint()
           ..color = SunnyColors.sol.withValues(alpha: 0.28)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22),
@@ -94,19 +96,23 @@ class _SheetPainter extends CustomPainter {
               : const [WallColors.lit, WallColors.shade],
         ),
     );
-    // The weave: threads a few points apart, barely there.
-    canvas
-      ..save()
-      ..clipPath(path);
-    final thread = Paint()
-      ..strokeWidth = 0.6
-      ..color = (dim ? Colors.white : const Color(0xFF8A5A2B)).withValues(
-        alpha: dim ? 0.018 : 0.045,
-      );
-    for (var y = 5.0; y < size.height; y += 5) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), thread);
-    }
-    canvas.restore();
+    // The weave: threads a few points apart, barely there. One pattern that
+    // repeats, not a line drawn for each.
+    final thread = (dim ? Colors.white : const Color(0xFF8A5A2B)).withValues(
+      alpha: dim ? 0.018 : 0.045,
+    );
+    final none = thread.withValues(alpha: 0);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          const Offset(0, 5),
+          [none, none, thread, thread],
+          const [0, 0.88, 0.88, 1],
+          TileMode.repeated,
+        ),
+    );
     if (dim) {
       canvas.drawPath(
         path,

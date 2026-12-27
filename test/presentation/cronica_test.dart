@@ -1,5 +1,6 @@
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/logic/seron.dart';
+import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/cronica/cronica_screen.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +59,26 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
+
+  testWidgets('read to its end, the Crónica goes on from the next one', (
+    tester,
+  ) async {
+    await pump(tester, seron: 100); // Nv. 2: two chapters
+    expect(find.textContaining('SEGUIR LEYENDO'), findsNothing);
+    await tester.tap(find.text(Cronica.chapters.first.chapter.title));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.scrollUntilVisible(
+      find.text('Siguiente capítulo'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('SEGUIR LEYENDO · CAPÍTULO 2'), findsOneWidget);
+  });
 
   testWidgets('level 2 lights two chapters; the third says when it lights', (
     tester,

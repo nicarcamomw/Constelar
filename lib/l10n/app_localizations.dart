@@ -2212,6 +2212,12 @@ abstract class AppLocalizations {
   /// **'{linaje, select, humano{Humano} astral{Astral} cornudo{Cornudo} escamado{Escamado} driade{Dríade} bestial{Bestial} forjado{Forjado} draconido{Dracónido} cristalino{Cristalino} infernal{Infernal} alado{Alado} noMuerto{No muerto} sombrio{Sombrío} dual{Dual} sangriento{Sangriento} oni{Medio oni} other{}}'**
   String linajeName(String linaje);
 
+  /// No description provided for @cronicaGoOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir leyendo'**
+  String get cronicaGoOn;
+
   /// No description provided for @cronicaGoesOn.
   ///
   /// In es, this message translates to:

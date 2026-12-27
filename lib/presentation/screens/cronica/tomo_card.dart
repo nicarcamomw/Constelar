@@ -20,7 +20,7 @@ class TomoCard extends ConsumerWidget {
     required this.color,
     required this.path,
     this.locked,
-    this.unseenFrom,
+    this.read,
   });
 
   /// The tome's own, one after the other.
@@ -34,8 +34,9 @@ class TomoCard extends ConsumerWidget {
   /// What a dark chapter says, from its level.
   final String Function(int level)? locked;
 
-  /// Lit chapters from this index on haven't been read: they carry a dot.
-  final int? unseenFrom;
+  /// Whether the chapter at an index was read: the lit ones that weren't
+  /// carry a dot. Null when it isn't told.
+  final bool Function(int index)? read;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,8 +80,7 @@ class TomoCard extends ConsumerWidget {
 
   Widget _row(BuildContext context, String title, CronicaChapter chapter) {
     final open = chapter.openAt(level);
-    final from = unseenFrom;
-    final unseen = open && from != null && chapter.index >= from;
+    final unseen = open && !(read?.call(chapter.index) ?? true);
     return Semantics(
       button: open,
       child: Pressable(

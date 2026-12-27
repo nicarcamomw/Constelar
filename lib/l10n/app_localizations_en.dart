@@ -1481,6 +1481,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get cronicaGoOn => 'Keep reading';
+
+  @override
   String get cronicaGoesOn => 'Their story goes on from here';
 
   @override

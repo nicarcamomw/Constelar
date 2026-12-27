@@ -1330,6 +1330,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get cronicaGoOn => '続きを読む';
+
+  @override
   String get cronicaGoesOn => '物語はここから続く';
 
   @override

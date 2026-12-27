@@ -23,6 +23,10 @@ class DriftPrefsRepository implements PrefsRepository {
   Future<void> set(String key, String value) => _db
       .into(_db.prefs)
       .insertOnConflictUpdate(PrefsCompanion.insert(key: key, value: value));
+
+  @override
+  Future<void> remove(String key) =>
+      (_db.delete(_db.prefs)..where((p) => p.key.equals(key))).go();
 }
 
 /// Prefs in memory: for the web preview and tests.
@@ -42,6 +46,12 @@ class MemoryPrefsRepository implements PrefsRepository {
   @override
   Future<void> set(String key, String value) async {
     _values[key] = value;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> remove(String key) async {
+    _values.remove(key);
     _changes.add(null);
   }
 

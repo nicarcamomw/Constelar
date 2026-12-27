@@ -4,4 +4,7 @@ abstract interface class PrefsRepository {
   Stream<String?> watch(String key);
 
   Future<void> set(String key, String value);
+
+  /// As if [key] had never been set.
+  Future<void> remove(String key);
 }

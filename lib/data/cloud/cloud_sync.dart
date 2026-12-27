@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 
 import '../../dev/perf_seed.dart'
     show PerfSeed, markRevoked, readRevoked, revokeUnearned;
@@ -12,6 +11,7 @@ import '../../domain/logic/seron.dart';
 import '../../domain/logic/rating.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/ambiente/home_layout.dart' show HomeLayout;
+import '../../domain/lore/read_chapters.dart';
 import '../../domain/stats/metas.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
@@ -106,8 +106,50 @@ class CloudSync {
     'sky_theme',
     metasKey,
     paredKey,
+    cronicaKey,
     'inicio_tsuki',
     'inicio_sunny',
+  ];
+
+  /// What's kept on the phone about one Controller, not about the phone:
+  /// it goes when another takes it. How the app looks and what it may do
+  /// (language, notices, animations, views) stays.
+  static const ownPrefs = [
+    // Theirs in the cloud too: brought back when they return.
+    'avatar',
+    'avatar_frame',
+    'sky_theme',
+    metasKey,
+    paredKey,
+    cronicaKey,
+    'inicio_tsuki',
+    'inicio_sunny',
+    // Who they are elsewhere, and what they looked for.
+    'steam_user',
+    'game_recent',
+    'movie_recent',
+    'search_seen_tsuki',
+    'search_seen_sunny',
+    // The world they left lit.
+    'world_session',
+    // What they were told of: with another's levels kept, the new one would
+    // hear of none of theirs until past them.
+    'seen_standing',
+    'seen_solen_level',
+    'seen_profile',
+    'seen_library',
+    'lore_nombre_verdadero',
+    'sunny_ciclo',
+    'sunny_ciclo_celebrado',
+    'metas_invitacion',
+    'semana_cerrada',
+    'racha_encendida_vista',
+    'primer_dia',
+    // Launch days and where things stream: of their titles, not looked at
+    // again for hours.
+    'estrenos',
+    'llegadas_vistas',
+    'llegadas_revisadas',
   ];
 
   /// How a world's Inicio is arranged (see [HomeLayout]): each on its own,
@@ -117,7 +159,10 @@ class CloudSync {
   /// The year goals (see [Metas]): joined, not one phone's or the other's.
   static const metasKey = 'metas';
 
-  /// How far the white wall was read: the phone that got further is right.
+  /// The last chapter of the Crónica read to its end.
+  static const cronicaKey = 'cronica_ultimo';
+
+  /// The chapters of the white wall read (see [ReadChapters]): on either.
   static const paredKey = 'pared_vistos';
 
   /// What both phones say of a preference where neither simply wins, or null
@@ -131,8 +176,7 @@ class CloudSync {
       ).encode();
     }
     if (key == paredKey) {
-      final here = int.tryParse(mine) ?? 0, there = int.tryParse(theirs) ?? 0;
-      return '${math.max(here, there)}';
+      return ReadChapters.parse(mine).join(ReadChapters.parse(theirs)).encode();
     }
     return null;
   }
@@ -168,12 +212,9 @@ class CloudSync {
     await bovedas?.clearAll();
     await movies?.clearAll();
     await travesias?.clearAll();
-    // What one Controller set out to do isn't the next one's.
-    if (await prefs.watch(metasKey).first != null) {
-      await prefs.set(metasKey, const Metas().encode());
-    }
-    if (await prefs.watch(paredKey).first != null) {
-      await prefs.set(paredKey, '0');
+    // Nor is what one Controller chose, read or looked for the next one's.
+    for (final key in ownPrefs) {
+      await prefs.remove(key);
     }
     // Another account's deletions mean nothing to this one, nor what came
     // back from a file.

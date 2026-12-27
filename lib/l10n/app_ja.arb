@@ -352,6 +352,7 @@
   "claseOf": "{id, select, nekros{原初} valthor{獄炎の騎士} astraeus{大魔導士} thanatos{刈り手} celes{魔術師} aurelia{暁の聖騎士} lyra{星の神官} caelum{吟遊詩人} malakor{死霊術師} kargoth{戦の王} ignis_vrak{巨像} lilith{魔女} valkan{堕ちた聖騎士} vaelor{血の神官} ignis_umbra{双面の暗殺者} kaelen{暗殺者} kitsune{幻術師} vectron{番人} midas{探求者} kurogane{拳の僧} pyros{妖術師} gorgoroth{戦の鍛冶師} anselmo{剛力} ironclad{守護者} ragnar{狂戦士} akane{扇の舞い手} ares_x{番人} jadkar{槍使い} kael{技術魔導士} kaida{ドルイド} khora{細工師} nerida{海の魔女} ren{浪人} sora{神秘家} vanguard{射手} vespera{暗殺者} vulkan{狂戦士} amaya{守りの巫女} tatsu{武闘家} other{}}",
   "poderName": "{poder, select, cosmico{宇宙} infernal{獄炎} necromancia{死霊術} abismo{深淵} sangre{血} sagrado{聖} sombra{影} tecnomancia{技術魔導} naturaleza{自然} bestial{獣} ilusion{幻} forja{鍛造} memoria{記憶} jade{翡翠} inframundo{冥界} fin{終焉} reliquia{形見} trueque{取引} other{}}",
   "linajeName": "{linaje, select, humano{人間} astral{星の民} cornudo{角の民} escamado{鱗の民} driade{樹の民} bestial{獣の民} forjado{鋼の民} draconido{竜の民} cristalino{水晶の民} infernal{獄炎の民} alado{翼} noMuerto{不死} sombrio{影の身} dual{二身} sangriento{血の身} oni{半鬼} other{}}",
+  "cronicaGoOn": "続きを読む",
   "cronicaGoesOn": "物語はここから続く",
   "nextChapter": "次の章",
   "previousChapter": "前の章",
