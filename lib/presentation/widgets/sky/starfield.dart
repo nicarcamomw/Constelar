@@ -13,6 +13,7 @@ import 'baked_paint.dart';
 import 'glow_batch.dart';
 import 'moon_phase.dart';
 import 'sky_clock.dart';
+import 'sky_mood.dart';
 import 'sky_parallax.dart';
 import 'sky_palette.dart';
 import 'sky_turns.dart';
@@ -1034,6 +1035,7 @@ class _ShootingClock extends ChangeNotifier {
   double t = 0;
 
   void _check() {
+    if (SkyMoods.now.value != SkyMood.full) return;
     if (!_ticker.isActive && sky.running && _Meteors.flying(sky.t)) {
       _ticker.start();
     }
@@ -1246,14 +1248,15 @@ void _paintMeteor(
   }
 
   // Its train: glowing gas left along the path, that outlasts it, spreads
-  // and is bent by the winds up there into a slow wave.
+  // and barely stirs: bent any further it looked like a star flying in a
+  // curve.
   final reach = travel * u;
   final gone = alive ? 0.0 : (age - m.life) / m.after;
   final fadeTrain = alive
       ? 0.26 * math.min(1, u * 3)
       : 0.26 * math.pow(1 - gone, 1.4).toDouble();
   if (fadeTrain > 0.005) {
-    final bend = 7 * gone;
+    final bend = 1.5 * gone;
     final path = Path();
     const steps = 14;
     for (var i = 0; i <= steps; i++) {
@@ -1263,21 +1266,33 @@ void _paintMeteor(
       i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
     }
     final a = from + m.dir * (reach * 0.15), z = from + m.dir * reach;
-    canvas.drawPath(
-      path,
-      _meteorStroke
-        ..strokeWidth = m.width * (1.1 + 3.2 * gone)
-        ..shader = ui.Gradient.linear(
-          a,
-          z,
-          [
-            m.tint.withValues(alpha: 0),
-            m.tint.withValues(alpha: fadeTrain),
-            m.tint.withValues(alpha: fadeTrain * 0.6),
-          ],
-          const [0, 0.75, 1],
-        ),
-    );
+    // Gas, not a bar: a thread at its heart and wider, fainter veils over
+    // it as it spreads, so it has no edge; gone at both ends once the head
+    // is out (while it flies, the head covers that one).
+    final tip = 0.6 * (1 - gone * 5).clamp(0.0, 1.0);
+    for (final (wide, share) in const [
+      (0.7, 0.4),
+      (1.6, 0.26),
+      (2.8, 0.18),
+      (4.4, 0.1),
+    ]) {
+      final alpha = fadeTrain * share;
+      canvas.drawPath(
+        path,
+        _meteorStroke
+          ..strokeWidth = m.width * (0.5 + (0.5 + 2.2 * gone) * wide)
+          ..shader = ui.Gradient.linear(
+            a,
+            z,
+            [
+              m.tint.withValues(alpha: 0),
+              m.tint.withValues(alpha: alpha),
+              m.tint.withValues(alpha: alpha * tip),
+            ],
+            const [0, 0.7, 1],
+          ),
+      );
+    }
   }
   // Pieces breaking off its last stretch: carried on a little, dimming.
   final rgb = rgbOf(m.tint);

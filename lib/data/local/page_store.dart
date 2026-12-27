@@ -113,7 +113,8 @@ class MemoryPageStore implements PageStore {
 /// request; if that fails, any copy (however old) is better than nothing.
 /// A copy [parse] can't read is ignored, and an answer it can't read is
 /// never kept. One that isn't [whole] (kept before the answer had all it has
-/// now) shows only when the request fails.
+/// now) shows only when the request fails. One younger than [freshFor] is
+/// the answer: nothing is asked.
 Future<T> keptAnswer<T>({
   required PageStore? store,
   required String key,
@@ -122,9 +123,29 @@ Future<T> keptAnswer<T>({
   void Function(T fresh)? onFresh,
   bool Function(String text)? whole,
   Duration keepFor = const Duration(days: 3),
+  Duration? freshFor,
   DateTime Function() now = DateTime.now,
 }) async {
   if (store == null) return parse(await fetch());
+  T? read(String text) {
+    try {
+      return parse(text);
+    } on Object {
+      return null;
+    }
+  }
+
+  if (freshFor != null) {
+    final kept = await store.read(key);
+    if (kept != null && (whole == null || whole(kept.text))) {
+      final age = now().difference(kept.at);
+      // One from the future (the phone's clock was changed) isn't young.
+      if (!age.isNegative && age < freshFor) {
+        final value = read(kept.text);
+        if (value != null) return value;
+      }
+    }
+  }
   // Asked before reading the copy: both at once.
   final fresh = fetch().then((text) {
     final value = parse(text);
@@ -134,14 +155,7 @@ Future<T> keptAnswer<T>({
   // A failure before it's awaited below isn't an uncaught error.
   fresh.then<void>((_) {}, onError: (Object _) {});
   final saved = await store.read(key);
-  T? old;
-  if (saved != null) {
-    try {
-      old = parse(saved.text);
-    } on Object {
-      old = null;
-    }
-  }
+  final old = saved == null ? null : read(saved.text);
   if (old != null &&
       now().difference(saved!.at) < keepFor &&
       (whole == null || whole(saved.text))) {

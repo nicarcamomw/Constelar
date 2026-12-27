@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -7,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../state/explore_providers.dart' show exploreSeenProvider;
+import '../../navigation/hands_off.dart';
 import '../../navigation/tab_carousel.dart';
 import '../arrive.dart' show ArrivalLine;
 import '../loading_block.dart';
@@ -401,12 +404,36 @@ class ExploreShelf extends StatelessWidget {
   }
 }
 
-/// Explorar waits to ask for anything until it's first seen: built ahead
-/// (no blank when its tab opens), it shows its shapes until then. Heard
-/// without depending on it, so switching tabs rebuilds nothing.
+/// How long after it's built, out of sight, Explorar asks for its rows.
+const exploreAheadAfter = Duration(milliseconds: 3500);
+
+/// Explorar asks for nothing while the app opens: built ahead (no blank
+/// when its tab opens), it shows its shapes. Then, with Inicio at rest and
+/// nobody touching the screen ([exploreAheadAfter]), it asks out of sight,
+/// so going to it finds its rows there; or at once if it's gone to before.
+/// Heard without depending on it, so switching tabs rebuilds nothing.
 mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   var awake = false;
   ValueListenable<TickerModeData>? _sight;
+  Timer? _ahead;
+
+  /// Asks after [wait], out of sight: later if the screen is touched
+  /// meanwhile, or the app is away.
+  void _askAhead(Duration wait) {
+    final mark = HandsOff.mark;
+    _ahead?.cancel();
+    _ahead = Timer(wait, () {
+      if (!mounted || awake) return;
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (HandsOff.since(mark) ||
+          (state != null && state != AppLifecycleState.resumed)) {
+        return _askAhead(HandsOff.more);
+      }
+      _sight?.removeListener(_look);
+      setState(() => awake = true);
+      _seen();
+    });
+  }
 
   /// Each row as last made, with what it was made from.
   final _made = <Object, (List<Object?>, Widget)>{};
@@ -449,11 +476,14 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       sight.removeListener(_look);
       awake = true;
       _seen();
+    } else {
+      _askAhead(exploreAheadAfter);
     }
   }
 
   void _look() {
     if (awake || !_sight!.value.enabled) return;
+    _ahead?.cancel();
     _sight!.removeListener(_look);
     // Heard while the tabs change (mid-build): woken on the frame's end,
     // or at once when asked from didChangeDependencies.
@@ -476,6 +506,7 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 
   @override
   void dispose() {
+    _ahead?.cancel();
     _sight?.removeListener(_look);
     super.dispose();
   }

@@ -6174,6 +6174,48 @@ abstract class AppLocalizations {
   /// **'El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.'**
   String get animationsBody;
 
+  /// No description provided for @skyMoodTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cielo'**
+  String get skyMoodTitle;
+
+  /// No description provided for @skyMoodFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Completo'**
+  String get skyMoodFull;
+
+  /// No description provided for @skyMoodCalm.
+  ///
+  /// In es, this message translates to:
+  /// **'Tranquilo'**
+  String get skyMoodCalm;
+
+  /// No description provided for @skyMoodStill.
+  ///
+  /// In es, this message translates to:
+  /// **'Quieto'**
+  String get skyMoodStill;
+
+  /// No description provided for @skyMoodFullBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo encendido. Se calma solo cuando el teléfono ahorra batería.'**
+  String get skyMoodFullBody;
+
+  /// No description provided for @skyMoodCalmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Más discreto y sin estrellas fugaces: gasta menos batería.'**
+  String get skyMoodCalmBody;
+
+  /// No description provided for @skyMoodStillBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Las estrellas, la luna y el sol no se mueven. El resto de la app sí.'**
+  String get skyMoodStillBody;
+
   /// No description provided for @bridgeInSunny.
   ///
   /// In es, this message translates to:

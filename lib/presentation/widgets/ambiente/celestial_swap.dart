@@ -66,9 +66,10 @@ class _CelestialSwapState extends State<CelestialSwap>
   /// Room around a body for its light, in its picture.
   static const _room = 64.0;
 
-  /// A dial turning: slow off the mark, quick through the middle, and a
-  /// touch past at the end before it settles.
-  static const _curve = Cubic(0.48, 0, 0.18, 1.08);
+  /// A heavy dial turning: slow off the mark, quick through the middle, and
+  /// a long, soft stop right in its place. Never past it: a body that went
+  /// over, stood still and slid back a few pixels looked stuck.
+  static const _curve = Cubic(0.45, 0, 0.1, 1);
 
   var _generation = 0;
 

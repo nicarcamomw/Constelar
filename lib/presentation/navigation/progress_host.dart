@@ -15,6 +15,7 @@ import '../../domain/repositories/seron_repository.dart' show EarnedTrophy;
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/stats/metas.dart';
 import '../screens/metas/meta_line.dart' show MetaLook;
+import '../state/motion_providers.dart' show skyMoodKeeperProvider;
 import '../state/metas_providers.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
@@ -465,6 +466,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.watch(progressKeeperProvider);
     ref.watch(homeWidgetKeeperProvider);
     ref.watch(appShortcutsKeeperProvider);
+    ref.watch(skyMoodKeeperProvider);
     ref.watch(rachaRelayKeeperProvider);
     ref.watch(travesiaKeeperProvider);
     // Read as the app opens: there by the time a sheet asks.

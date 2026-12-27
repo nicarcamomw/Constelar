@@ -3703,6 +3703,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get animationsBody => '空が開く動き、日食、飛ぶカバー。静かな方がよければオフに。';
 
   @override
+  String get skyMoodTitle => '空';
+
+  @override
+  String get skyMoodFull => 'フル';
+
+  @override
+  String get skyMoodCalm => 'おだやか';
+
+  @override
+  String get skyMoodStill => '静止';
+
+  @override
+  String get skyMoodFullBody => 'すべての動きを表示。省電力モードでは自動でおだやかになります。';
+
+  @override
+  String get skyMoodCalmBody => '動きを抑え、流れ星もなし。バッテリーにやさしい設定です。';
+
+  @override
+  String get skyMoodStillBody => '星も月も太陽も動きません。アプリのほかの動きはそのままです。';
+
+  @override
   String get bridgeInSunny => 'Sunnyで';
 
   @override

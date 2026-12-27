@@ -144,9 +144,9 @@ class HttpMovieSearch implements MovieSearchService {
   /// The phone's country (CL, MX...): where to watch is asked for it.
   final String region;
 
-  /// Where this week's lists, each genre's first page and each title's
-  /// details are kept between launches: they show at once, then they're
-  /// refreshed.
+  /// Where this week's lists, each genre's first page, Explorar's rows and
+  /// each title's details are kept between launches: they show at once, then
+  /// they're refreshed.
   final PageStore? store;
   final DateTime Function() _now;
   final http.Client _client;
@@ -216,6 +216,10 @@ class HttpMovieSearch implements MovieSearchService {
     );
   }
 
+  /// How long one of Explorar's rows is good without asking again: as long
+  /// as the backend itself keeps it.
+  static const rowsFreshFor = Duration(hours: 3);
+
   @override
   Future<ResultPage<MovieResult>> browse(
     String query, {
@@ -244,6 +248,10 @@ class HttpMovieSearch implements MovieSearchService {
         },
         page,
         occasion: filters.festivity?.wire,
+        // Without words it's one of Explorar's rows (or its "See all"):
+        // there at once the next time the app opens.
+        keepAs: q.isEmpty && page <= 3 ? key : null,
+        freshFor: rowsFreshFor,
       ),
     );
   }
@@ -254,11 +262,19 @@ class HttpMovieSearch implements MovieSearchService {
   Future<List<Streamer>> streamers() {
     final known = _streamers;
     if (known != null) return known;
-    final f = _streamers = _get('/streamers', {'region': region}).then(
-      (body) => [
-        for (final p in body['providers'] as List? ?? const [])
+    // Kept on the phone: three of Explorar's rows wait for it.
+    final f = _streamers = keptAnswer(
+      store: store,
+      key: 'tmdb:streamers:$region',
+      fetch: () => _getText('/streamers', {'region': region}),
+      parse: (text) => [
+        for (final p in _decode(text)['providers'] as List? ?? const [])
           Streamer.fromJson(p as Map<String, dynamic>),
       ],
+      whole: (text) => !text.contains('"providers":[]'),
+      keepFor: const Duration(days: 7),
+      freshFor: const Duration(days: 1),
+      now: _now,
     );
     f.then<void>(
       (_) {},
@@ -410,12 +426,18 @@ class HttpMovieSearch implements MovieSearchService {
   Future<List<MovieResult>> similar(int tmdbId, {bool series = false}) =>
       _similar(
         '${series ? 'tv' : 'movie'}:$tmdbId',
-        () async => _results(
-          await _get('/similar', {
+        () => keptAnswer(
+          store: store,
+          key: 'tmdb:$lang:similar:${series ? 'tv' : 'movie'}:$tmdbId',
+          fetch: () => _getText('/similar', {
             'id': '$tmdbId',
             'limit': '12',
             if (series) 'type': 'tv',
           }),
+          parse: (text) => _results(_decode(text)),
+          keepFor: const Duration(days: 7),
+          freshFor: const Duration(days: 1),
+          now: _now,
         ),
       );
 
@@ -490,6 +512,7 @@ class HttpMovieSearch implements MovieSearchService {
     int page, {
     String? keepAs,
     String? occasion,
+    Duration? freshFor,
   }) {
     final query = {...params, 'limit': '30', if (page > 1) 'page': '$page'};
     ResultPage<MovieResult> parse(String text) {
@@ -507,6 +530,9 @@ class HttpMovieSearch implements MovieSearchService {
       fetch: () => _getText(path, query),
       parse: parse,
       onFresh: (p) => _pages.put(keepAs, p),
+      // One that came empty (the backend half asleep) isn't trusted.
+      whole: (text) => !text.contains('"results":[]'),
+      freshFor: freshFor,
       now: _now,
     );
   }

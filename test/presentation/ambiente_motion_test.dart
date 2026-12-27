@@ -9,6 +9,7 @@ import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
 import 'package:constelar/presentation/widgets/sky/tsuki_moon.dart';
+import 'package:constelar/presentation/widgets/sky/sky_mood.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +70,60 @@ void main() {
     await g.up();
     await _settle(tester);
     expect(await store.prefs.watch('ambiente').first, 'sunny');
+  });
+
+  testWidgets('a touch on the world it is in changes nothing, its rim '
+      'included; on the other half it changes', (tester) async {
+    final store = await open(tester);
+    final pill = tester.getRect(find.byType(AmbienteSwitch));
+    for (final at in [
+      tester.getCenter(find.text('Tsuki')),
+      Offset(pill.left + 60, pill.top + 2),
+    ]) {
+      await tester.tapAt(at);
+      await _settle(tester);
+      expect(await store.prefs.watch('ambiente').first, isNot('sunny'));
+      expect(find.byType(SunnySky), findsNothing);
+    }
+    await tester.tapAt(Offset(pill.right - 60, pill.top + 2));
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+    await tester.tap(find.text('Sunny'));
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+  });
+
+  testWidgets('the sky can be calmed or held still in Ajustes', (tester) async {
+    addTearDown(() => SkyMoods.choose(SkyMood.full));
+    final store = await open(tester);
+    appRouter.go('/inicio/perfil/ajustes');
+    await _settle(tester);
+    final still = find.text('Quieto');
+    await tester.scrollUntilVisible(
+      still,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(SettingsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    // Its row clear of the title above.
+    await tester.drag(find.byType(SettingsScreen), const Offset(0, 250));
+    await _settle(tester);
+    await tester.tap(still);
+    await _settle(tester, 4);
+    expect(await store.prefs.watch('sky_mood').first, 'still');
+    expect(SkyMoods.now.value, SkyMood.still);
+    // Only the sky: the app itself still moves.
+    final context = tester.element(find.byType(SettingsScreen));
+    expect(MediaQuery.disableAnimationsOf(context), isFalse);
+    await tester.tap(find.text('Completo'));
+    await _settle(tester, 4);
+    expect(SkyMoods.now.value, SkyMood.full);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('animations off in Ajustes stills the app', (tester) async {

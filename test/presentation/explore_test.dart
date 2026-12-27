@@ -9,6 +9,8 @@ import 'package:constelar/presentation/screens/explore/sunny_explore_screen.dart
 import 'package:constelar/presentation/screens/explore/tsuki_explore_screen.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_grid.dart'
     show MovieTile;
+import 'package:constelar/presentation/state/explore_providers.dart'
+    show exploreSeenProvider;
 import 'package:constelar/presentation/state/library_providers.dart'
     show clockProvider;
 import 'package:constelar/presentation/state/movie_providers.dart';
@@ -63,6 +65,28 @@ void main() {
     await _settle(tester);
     expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/buscar');
     expect(c.read(movieSearchKindProvider), SearchKind.movies);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('left alone on Inicio, Explorar asks for its rows out of sight, '
+      'and waits while the screen is touched', (tester) async {
+    final c = await _open(tester, 'sunny');
+    expect(c.read(exploreSeenProvider), isFalse, reason: 'not as it opens');
+    // A finger on the screen all along: not under it.
+    final finger = await tester.startGesture(const Offset(200, 700));
+    await _settle(tester, 120);
+    expect(c.read(exploreSeenProvider), isFalse);
+    await finger.up();
+    await _settle(tester, 60);
+    expect(c.read(exploreSeenProvider), isTrue);
+    expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/inicio');
+    // Its rows are there on the very frame it's gone to.
+    expect(
+      find.text('Películas del momento', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.byType(MovieTile, skipOffstage: false), findsWidgets);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

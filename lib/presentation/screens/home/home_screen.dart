@@ -531,7 +531,12 @@ class _TsukiWorld extends ConsumerWidget {
               child: LoadingBlock(height: 96, radius: AppRadius.card),
             )
           else if (!kept)
-            enter(const _FirstWorld()),
+            enter(
+              const Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                child: _FirstWorld(),
+              ),
+            ),
           for (final c in layout.shown)
             if (card(c) case final pieces?) _piece(c, pieces, enter),
           if (kept) enter(const HomeLayoutButton(ambiente: Ambiente.tsuki)),

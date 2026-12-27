@@ -4004,6 +4004,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'The sky opening, the eclipse and the flying covers. Turn them off if you\'d rather everything stayed still.';
 
   @override
+  String get skyMoodTitle => 'Sky';
+
+  @override
+  String get skyMoodFull => 'Full';
+
+  @override
+  String get skyMoodCalm => 'Calm';
+
+  @override
+  String get skyMoodStill => 'Still';
+
+  @override
+  String get skyMoodFullBody =>
+      'Everything on. It calms by itself when the phone saves battery.';
+
+  @override
+  String get skyMoodCalmBody =>
+      'Quieter, with no shooting stars: easier on the battery.';
+
+  @override
+  String get skyMoodStillBody =>
+      'The stars, the moon and the sun hold still. The rest of the app still moves.';
+
+  @override
   String get bridgeInSunny => 'In Sunny';
 
   @override

@@ -334,11 +334,14 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   StatefulNavigationShell get _shell => widget.shell;
 
+  /// How far each tab was last scrolled: the sky's depth on it.
+  final _depths = <int, double>{};
+
   void _select(int i) {
     final again = i == _shell.currentIndex;
     if (!again) HapticFeedback.selectionClick();
-    // Another tab: the sky's layers ease back into line.
-    if (!again) SkyParallax.scroll.value = 0;
+    // Another tab: the sky's layers ease to where that one is scrolled.
+    if (!again) SkyParallax.scroll.value = _depths[i] ?? 0;
     _away.value = false;
     if (again && i == searchTab && !_deeper(i)) {
       // Buscar, tapped again on its own page: up to the field, keyboard open.
@@ -410,11 +413,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (n is ScrollEndNotification) FrameLog.mark('scroll fin ${n.depth}');
     }
     if (n.metrics.axis != Axis.vertical) return false;
-    // Inicio's own scroll gives the sky its depth.
+    // The page's own scroll gives the sky its depth, on every tab.
     if (n.depth == 0 && n is ScrollUpdateNotification) {
-      SkyParallax.scroll.value = _shell.currentIndex == 0
-          ? n.metrics.pixels.clamp(0.0, 2000.0)
-          : 0;
+      SkyParallax.scroll.value = _depths[_shell.currentIndex] = n.metrics.pixels
+          .clamp(0.0, 2000.0);
     }
     bool? away;
     if (n is ScrollUpdateNotification) {

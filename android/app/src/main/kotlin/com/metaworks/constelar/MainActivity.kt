@@ -1,7 +1,11 @@
 package com.metaworks.constelar
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
+import android.os.PowerManager
 import com.metaworks.constelar.widget.ConstelarWidget
 import com.metaworks.constelar.widget.WidgetStore
 import io.flutter.embedding.android.FlutterActivity
@@ -17,6 +21,18 @@ class MainActivity : FlutterActivity() {
     // Where a tap on the widget asked to go, until Flutter asks for it.
     private var route: String? = null
     private var widget: MethodChannel? = null
+
+    // Whether the phone saves battery, told to Flutter as it changes: the
+    // sky calms by itself then.
+    private var power: MethodChannel? = null
+    private val powerSaver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            power?.invokeMethod("saving", savingBattery())
+        }
+    }
+
+    private fun savingBattery(): Boolean =
+        (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Not again when Android brings the activity back from history.
@@ -75,6 +91,16 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        power = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "constelar/power").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "saving") result.success(savingBattery()) else result.notImplemented()
+            }
+        }
+        // Only Android itself sends this one.
+        applicationContext.registerReceiver(
+            powerSaver,
+            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+        )
         // A +1 tapped while the app is open: taken in right away.
         ConstelarWidget.onStep = { widget?.invokeMethod("steps", null) }
     }
@@ -82,6 +108,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         ConstelarWidget.onStep = null
         widget = null
+        runCatching { applicationContext.unregisterReceiver(powerSaver) }
+        power = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

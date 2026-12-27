@@ -4034,6 +4034,30 @@ class AppLocalizationsEs extends AppLocalizations {
       'El cielo que se abre, el eclipse y las portadas que vuelan. Apágalas si prefieres todo quieto.';
 
   @override
+  String get skyMoodTitle => 'Cielo';
+
+  @override
+  String get skyMoodFull => 'Completo';
+
+  @override
+  String get skyMoodCalm => 'Tranquilo';
+
+  @override
+  String get skyMoodStill => 'Quieto';
+
+  @override
+  String get skyMoodFullBody =>
+      'Todo encendido. Se calma solo cuando el teléfono ahorra batería.';
+
+  @override
+  String get skyMoodCalmBody =>
+      'Más discreto y sin estrellas fugaces: gasta menos batería.';
+
+  @override
+  String get skyMoodStillBody =>
+      'Las estrellas, la luna y el sol no se mueven. El resto de la app sí.';
+
+  @override
   String get bridgeInSunny => 'En Sunny';
 
   @override

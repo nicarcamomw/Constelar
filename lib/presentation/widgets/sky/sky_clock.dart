@@ -5,6 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'sky_mood.dart';
+
 /// One clock for the whole sky, at about 60 frames a second while the app
 /// is being used (the cards over it are held as pictures, so a frame of
 /// sky is cheap), 30 once it's been left alone a while. It stops costing
@@ -25,6 +27,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     _ticker = vsync.createTicker(_onTick);
     WidgetsBinding.instance.addObserver(this);
     SkyRouteObserver.top.addListener(_cover);
+    SkyMoods.now.addListener(_sync);
     _sync();
   }
 
@@ -91,11 +94,15 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   static void _ticked(Duration frame) {
     if (frame == _lastArmedFor) return;
     _lastArmedFor = frame;
-    _arm(_sinceTouch.elapsed > _idleAfter ? _idleWakeAfter : _wakeAfter);
+    _arm(
+      _sinceTouch.elapsed > _idleAfter || SkyMoods.now.value == SkyMood.calm
+          ? _idleWakeAfter
+          : _wakeAfter,
+    );
   }
 
-  /// The sky holds still (reduce motion).
-  bool get still => _still;
+  /// The sky holds still (reduce motion, or [SkyMood.still] chosen).
+  bool get still => _still || SkyMoods.now.value == SkyMood.still;
   set still(bool value) {
     if (value == _still) return;
     _still = value;
@@ -156,7 +163,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _sync() {
-    if (_foreground && !_still && !_covered) {
+    if (_foreground && !still && !_covered) {
       if (!_listening) {
         _listening = true;
         // Counting from here, not from its first look.
@@ -178,7 +185,14 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   /// One frame's tick, unless the last one hasn't come yet (a tab that
   /// isn't showing: its ticker is muted and waits).
   void _wake() {
-    if (!_ticker.isActive) _ticker.start();
+    if (!_ticker.isActive) {
+      _ticker.start();
+    } else if (_ticker.muted) {
+      // Out of sight: its time stands still, and it carries on from there.
+      // Caught up instead, a body seen again after a while leapt to where
+      // it would have been, its pictures for that moment not even there.
+      _lastFrame = null;
+    }
   }
 
   void _onTick(Duration _) {
@@ -187,8 +201,8 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     _ticked(now);
     final last = _lastFrame;
     _lastFrame = now;
-    // Back from the background it carries on from where it stood (the beat
-    // forgets the last frame then); a hidden tab catches up.
+    // Back from the background, or from out of sight, it carries on from
+    // where it stood (the last frame is forgotten then).
     if (last != null && now > last) _t += (now - last).inMicroseconds / 1e6;
     notifyListeners();
   }
@@ -203,6 +217,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     SkyRouteObserver.top.removeListener(_cover);
+    SkyMoods.now.removeListener(_sync);
     _awake.remove(this);
     if (_awake.isEmpty) {
       _beat?.cancel();
@@ -248,7 +263,9 @@ class SkyPace extends ChangeNotifier {
     _next?.cancel();
     _next = null;
     if (clock.running) {
-      final resting = SkyClock._sinceTouch.elapsed > _restAfter;
+      final resting =
+          SkyClock._sinceTouch.elapsed > _restAfter ||
+          SkyMoods.now.value == SkyMood.calm;
       _next = Timer(resting ? _restWakeAfter : _wakeAfter, () {
         if (clock.running && !_ticker.isActive) _ticker.start();
       });

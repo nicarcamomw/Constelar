@@ -382,7 +382,13 @@ class CelestialMotion extends ChangeNotifier {
   int _touches = 0;
 
   /// How far it has turned, in radians.
-  double get angle => _now * speed + _spin;
+  double get angle => faceNow * speed + _spin;
+
+  /// The time its face is at: [now], less what it held still for while a
+  /// list moved (see [CelestialShaderPainter.paint]). It goes on turning
+  /// from where it was left, never leaping to where it would have been.
+  double get faceNow => _now - _held;
+  double _held = 0;
 
   /// How far a finger has turned it, apart from its own turning: changes
   /// only under a drag or as it coasts after one.
@@ -420,6 +426,7 @@ class CelestialMotion extends ChangeNotifier {
   void _advance(double t) {
     if (t < _now) return;
     final dt = (t - _last).clamp(0.0, 0.1);
+    if (SkyParallax.scrolling && !_lively) _held += t - _now;
     _last = t;
     _now = t;
     if (_velocity == 0) return;
@@ -784,14 +791,14 @@ class CelestialShaderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = motion.now;
+    final t = motion.now, still = motion.faceNow;
     final a = motion.angle;
     final wave = motion.wave;
     final boosted = math.min(1.0, flow + wave * 0.7);
     shader
       ..setFloat(0, size.width)
       ..setFloat(1, size.height)
-      ..setFloat(2, t)
+      ..setFloat(2, still)
       ..setFloat(3, radius)
       ..setFloat(4, boosted)
       ..setFloat(5, motion.pulse)
@@ -800,7 +807,7 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(8, style)
       ..setFloat(9, motion.origin.dx)
       ..setFloat(10, motion.origin.dy);
-    bind(shader, t);
+    bind(shader, still);
     SolarLoop.restUnseen();
     _paint.shader = shader;
     // A list moving draws the screen on every frame it has, 90 or 120 a
@@ -811,7 +818,10 @@ class CelestialShaderPainter extends CustomPainter {
     // a stutter all along the scroll. The scroll gets the GPU, and nobody
     // sees a body that turns so slowly hold still for a moment. At rest
     // they're drawn straight again: sharp to the last pixel.
-    final moving = clock.running && SkyParallax.moving;
+    // The worlds trading places isn't one of these: there the body coming
+    // in is what's looked at, and held still it arrived as a picture and
+    // only then began to turn.
+    final moving = clock.running && SkyParallax.scrolling;
     // Turned by a finger since the last paint, or coasting after one: then
     // it's drawn anew on every paint, a list moving or not. Spun and left
     // rolling, it keeps rolling as the page scrolls.
@@ -825,19 +835,24 @@ class CelestialShaderPainter extends CustomPainter {
       radius,
       half?.light,
       _paint,
-      t: t,
+      t: still,
       live: wave > 0 || (moving && turning),
       odd: extra != null,
       every: moving || Lab.frozen ? _movingEvery : _Glow.restEvery,
     );
     void rocks(bool front) {
       if (extra == null) return;
-      shader.setFloat(11, 2);
+      // They fly on while a list moves; the rest holds still.
+      shader
+        ..setFloat(11, 2)
+        ..setFloat(2, t);
       extra!(canvas, size.center(Offset.zero), _paint, front);
     }
 
     rocks(false);
-    shader.setFloat(11, 0);
+    shader
+      ..setFloat(11, 0)
+      ..setFloat(2, still);
     final face = _shape(size, radius + 2, half?.face);
     if (moving) {
       _face.lay(

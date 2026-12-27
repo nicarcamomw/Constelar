@@ -20,8 +20,9 @@ import 'ambiente_warmup.dart';
 /// blue, the sun's gold). Its two glyphs are drawn, not borrowed: a crescent
 /// with a star, and a sun whose rays turn a little when it's chosen.
 ///
-/// A touch anywhere on it changes the ambiente, and the new sky opens from
-/// there. Dragged, the thumb follows the finger and the other sky opens as
+/// A touch on the other half changes the ambiente, and the new sky opens
+/// from there; on the lit one nothing happens: it's where the app is.
+/// Dragged, the thumb follows the finger and the other sky opens as
 /// far as it has gone: let go past the middle and it changes, short of it
 /// and the sky closes again. As the thumb crosses, the moon passes over the
 /// sun. A small star on the other half says something waits there, and each
@@ -50,6 +51,8 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
   var _past = false;
 
   void _switch(Ambiente to, Offset? from) {
+    // Already there.
+    if (to == ref.read(ambienteProvider)) return;
     // A new sky still opening: this touch waits for it.
     if (ambienteOpening.value) return;
     HapticFeedback.selectionClick();
@@ -164,13 +167,17 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
       // asks for it (if it wasn't yet).
       child: Listener(
         onPointerDown: (_) => AmbienteWarmup.now(),
-        // The rim around the halves answers too: the whole pill is the
-        // button.
+        // The rim around the halves answers too, each half its own side.
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           // The halves say what they do; a drag is for the finger.
           excludeFromSemantics: true,
-          onTapUp: (d) => _switch(current.other, d.globalPosition),
+          onTapUp: (d) => _switch(
+            d.localPosition.dx < (context.size?.width ?? 0) / 2
+                ? Ambiente.tsuki
+                : Ambiente.sunny,
+            d.globalPosition,
+          ),
           onHorizontalDragStart: _start,
           onHorizontalDragUpdate: _update,
           onHorizontalDragEnd: _end,
@@ -286,7 +293,7 @@ class _Half extends StatelessWidget {
     void go() {
       final box = context.findRenderObject() as RenderBox?;
       final from = box?.localToGlobal(box.size.center(Offset.zero));
-      onSwitch(selected ? ambiente.other : ambiente, from);
+      onSwitch(ambiente, from);
     }
 
     return Semantics(

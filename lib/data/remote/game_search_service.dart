@@ -273,6 +273,9 @@ class HttpGameSearch
     now: _now,
   );
 
+  /// How long one of Explorar's rows is good without asking again.
+  static const rowsFreshFor = Duration(hours: 3);
+
   /// Pages already asked for while the app runs: going back to a search
   /// shows it at once.
   final _pages = <String, Future<GamePage>>{};
@@ -288,10 +291,11 @@ class HttpGameSearch
     final key = Uri(queryParameters: params).query;
     final known = _pages[key];
     if (known != null) return known;
-    final f = _get('/browse', params).then(
+    GamePage parse(String text) {
+      final body = jsonDecode(text) as Map<String, dynamic>;
       // A backend that doesn't know festivities answers as if none had been
       // asked: nothing, rather than any game under "Navidad".
-      (body) => body['occasion'] != filters.festivity?.wire
+      return body['occasion'] != filters.festivity?.wire
           ? const GamePage([])
           : GamePage(
               [
@@ -300,7 +304,22 @@ class HttpGameSearch
               ],
               next: (body['next'] as num?)?.toInt(),
               corrected: body['corrected'] as String?,
-            ),
+            );
+    }
+
+    // Without words it's one of Explorar's rows (or its "See all"): kept on
+    // the phone, there at once the next time the app opens.
+    final row = query.trim().isEmpty && offset < 72;
+    final f = keptAnswer(
+      store: row ? store : null,
+      key: 'igdb:browse:$key',
+      fetch: () => _getText('/browse', params),
+      parse: parse,
+      onFresh: (fresh) => _pages[key] = Future.value(fresh),
+      // One that came empty (the backend half asleep) isn't trusted.
+      whole: (text) => !text.contains('"results":[]'),
+      freshFor: rowsFreshFor,
+      now: _now,
     );
     _pages[key] = f;
     f.catchError((Object _) {
@@ -314,8 +333,16 @@ class HttpGameSearch
   }
 
   @override
-  Future<List<GameResult>> fetchSimilar(int igdbId) =>
-      _list('/similar', {'id': '$igdbId', 'limit': '12'});
+  Future<List<GameResult>> fetchSimilar(int igdbId) => keptAnswer(
+    // Inicio and Explorar show one's on opening: kept on the phone.
+    store: store,
+    key: 'igdb:similar:$igdbId',
+    fetch: () => _getText('/similar', {'id': '$igdbId', 'limit': '12'}),
+    parse: (text) => _results(jsonDecode(text) as Map<String, dynamic>),
+    keepFor: const Duration(days: 7),
+    freshFor: const Duration(days: 1),
+    now: _now,
+  );
 
   @override
   Future<GameResult?> fetchGame(int igdbId) => keptAnswer(

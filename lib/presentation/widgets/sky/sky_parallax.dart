@@ -8,13 +8,16 @@ abstract final class SkyParallax {
   static final scroll = ValueNotifier<double>(0);
 
   static final _time = Stopwatch()..start();
-  static var _until = -1;
+  static var _until = -1, _scrollUntil = -1;
 
   static void _busy(int ms) =>
       _until = math.max(_until, _time.elapsedMilliseconds + ms);
 
   /// A list moved on this frame (under the finger, or carried by a fling).
-  static void moved() => _busy(120);
+  static void moved() {
+    _busy(120);
+    _scrollUntil = _time.elapsedMilliseconds + 120;
+  }
 
   /// Something will move over the whole screen for [length] (Tsuki and
   /// Sunny trading places).
@@ -23,6 +26,10 @@ abstract final class SkyParallax {
   /// Whether the screen is moving now: drawn on every one of its frames
   /// (90, 120 a second), not only on the sky's 30.
   static bool get moving => _time.elapsedMilliseconds < _until;
+
+  /// Whether what moves is a list (not the worlds trading places, where the
+  /// body coming in is what's looked at).
+  static bool get scrolling => _time.elapsedMilliseconds < _scrollUntil;
 }
 
 /// How far the sky's layers reach past the bottom with parallax: their

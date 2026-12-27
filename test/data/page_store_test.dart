@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:constelar/data/local/page_store.dart';
 import 'package:constelar/data/remote/game_search_service.dart';
 import 'package:constelar/data/remote/movie_search_service.dart';
+import 'package:constelar/domain/entities/game_filters.dart';
+import 'package:constelar/domain/sunny/movie_filters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -73,6 +75,33 @@ void main() {
         expect(store.entries['k']!.text, '"fresh"');
       },
     );
+
+    test('one younger than freshFor is the answer, and nothing is asked; '
+        'older, or from the future, it asks', () async {
+      final store = MemoryPageStore()
+        ..entries['k'] = (at: DateTime(2026, 12, 7, 10), text: '"old"');
+      var asked = 0;
+      Future<String> at(DateTime now) => keptAnswer(
+        store: store,
+        key: 'k',
+        fetch: () async {
+          asked++;
+          throw 'offline';
+        },
+        parse: (t) => jsonDecode(t) as String,
+        freshFor: const Duration(hours: 3),
+        now: () => now,
+      );
+      expect(await at(DateTime(2026, 12, 7, 12)), 'old');
+      expect(asked, 0);
+      expect(await at(DateTime(2026, 12, 7, 14)), 'old');
+      expect(asked, 1);
+      expect(await at(DateTime(2026, 12, 7, 9)), 'old');
+      expect(asked, 2);
+      store.entries['k'] = (at: DateTime(2026, 12, 7, 10), text: '{broken');
+      await expectLater(at(DateTime(2026, 12, 7, 11)), throwsA('offline'));
+      expect(asked, 3, reason: 'a broken copy is no answer');
+    });
 
     test(
       'an old copy waits for the answer, but saves the day offline',
@@ -252,5 +281,91 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect((await second.game(7))!.name, 'Hades (fresh)');
     expect(calls, 2);
+  });
+
+  group("Explorar's rows", () {
+    final now = DateTime(2026, 12, 7, 12);
+
+    test('the films come from the phone the next time the app opens; words '
+        'typed do not', () async {
+      final store = MemoryPageStore()..now = () => now;
+      final asked = <String>[];
+      HttpMovieSearch app({String answer = 'Dune'}) => HttpMovieSearch(
+        'https://x.test/tmdb',
+        lang: 'es',
+        store: store,
+        now: () => now,
+        client: MockClient((r) async {
+          asked.add(r.url.path);
+          return answer.isEmpty
+              ? http.Response('{"results":[],"page":1,"totalPages":1}', 200)
+              : _titles(answer);
+        }),
+      );
+      const filters = MovieFilters();
+      expect(
+        (await app().browse('', filters: filters)).items.single.title,
+        'Dune',
+      );
+      await app().similar(7);
+      await Future<void>.delayed(Duration.zero);
+      expect(asked, hasLength(2));
+      // Opened again: nothing asked.
+      final again = app(answer: 'Other');
+      expect(
+        (await again.browse('', filters: filters)).items.single.title,
+        'Dune',
+      );
+      expect((await again.similar(7)).single.title, 'Dune');
+      expect(asked, hasLength(2));
+      await app().browse('dune', filters: filters);
+      await app().browse('dune', filters: filters);
+      expect(asked, hasLength(4));
+    });
+
+    test('one that came empty is asked for again', () async {
+      final store = MemoryPageStore()..now = () => now;
+      var empty = true;
+      HttpMovieSearch app() => HttpMovieSearch(
+        'https://x.test/tmdb',
+        lang: 'es',
+        store: store,
+        now: () => now,
+        client: MockClient(
+          (_) async => empty
+              ? http.Response('{"results":[],"page":1,"totalPages":1}', 200)
+              : _titles('Dune'),
+        ),
+      );
+      const filters = MovieFilters();
+      expect((await app().browse('', filters: filters)).items, isEmpty);
+      await Future<void>.delayed(Duration.zero);
+      empty = false;
+      expect((await app().browse('', filters: filters)).items, hasLength(1));
+    });
+
+    test('the games too', () async {
+      final store = MemoryPageStore()..now = () => now;
+      var asked = 0;
+      HttpGameSearch app() => HttpGameSearch(
+        'https://x.test/igdb',
+        store: store,
+        now: () => now,
+        client: MockClient((_) async {
+          asked++;
+          return http.Response(
+            '{"results":[{"id":1,"name":"Hades","genres":[]}]}',
+            200,
+          );
+        }),
+      );
+      const filters = GameFilters();
+      final first = await app().browse('', filters);
+      await Future<void>.delayed(Duration.zero);
+      expect(asked, 1);
+      final next = await app().browse('', filters);
+      expect(asked, 1);
+      expect(next.results.length, first.results.length);
+    });
   });
 }

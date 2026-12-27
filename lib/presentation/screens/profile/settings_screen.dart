@@ -23,6 +23,7 @@ import '../../widgets/import/import_card.dart';
 import '../../widgets/import/steam_card.dart';
 import '../../widgets/import/respaldo_card.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/sky/sky_mood.dart';
 import '../sunny/movies/my_streamers.dart' show MyStreamersPicker;
 import '../home/home_layout_sheet.dart' show HomeLayoutTile;
 import 'account_card.dart';
@@ -315,6 +316,11 @@ class _MotionCard extends ConsumerWidget {
             value: on,
             onChanged: (v) => setAnimationsOn(ref, v),
           ),
+          // With everything still there's no sky to calm.
+          if (on) ...[
+            const Divider(height: 1, color: Color(0x1AFFFFFF)),
+            const _SkyMoodRow(),
+          ],
           const Divider(height: 1, color: Color(0x1AFFFFFF)),
           _SwitchRow(
             icon: Icons.ac_unit_rounded,
@@ -322,6 +328,77 @@ class _MotionCard extends ConsumerWidget {
             body: l.seasonTouchesBody,
             value: season,
             onChanged: (v) => setSeasonTouches(ref, v),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How alive the sky is: all of it, calmer, or still.
+class _SkyMoodRow extends ConsumerWidget {
+  const _SkyMoodRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final mood = ref.watch(skyMoodProvider);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.nights_stay_rounded,
+                color: AmbientPalette.of(context).accent,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.skyMoodTitle,
+                      style: AppFonts.ui(weight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      switch (mood) {
+                        SkyMood.full => l.skyMoodFullBody,
+                        SkyMood.calm => l.skyMoodCalmBody,
+                        SkyMood.still => l.skyMoodStillBody,
+                      },
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final m in SkyMood.values)
+                GlassChip(
+                  label: switch (m) {
+                    SkyMood.full => l.skyMoodFull,
+                    SkyMood.calm => l.skyMoodCalm,
+                    SkyMood.still => l.skyMoodStill,
+                  },
+                  selected: m == mood,
+                  onTap: () => setSkyMood(ref, m),
+                ),
+            ],
           ),
         ],
       ),

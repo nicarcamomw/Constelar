@@ -217,6 +217,71 @@ void main() {
     expect(seen.every((i) => i.width <= SolarLoop.width), isTrue);
   });
 
+  testWidgets('seen again after a while out of sight, it goes on from where '
+      'it was left, no leap', (tester) async {
+    final seen = ValueNotifier(true);
+    addTearDown(seen.dispose);
+    late CelestialMotion motion;
+    late SkyClock clock;
+    await tester.pumpWidget(
+      ValueListenableBuilder(
+        valueListenable: seen,
+        builder: (context, on, _) => TickerMode(
+          enabled: on,
+          child: _Spinner((c, m) {
+            clock = c;
+            motion = m;
+          }),
+        ),
+      ),
+    );
+    Future<void> run(int frames) async {
+      for (var i = 0; i < frames; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await run(60);
+    expect(clock.t, greaterThan(0.5));
+    seen.value = false;
+    await run(2);
+    final left = motion.angle;
+    await run(600);
+    seen.value = true;
+    await run(2);
+    expect(motion.angle, closeTo(left, 0.1), reason: 'not ten seconds on');
+    final back = motion.angle;
+    await run(30);
+    expect(motion.angle, greaterThan(back + 0.3), reason: 'and it turns');
+  });
+
+  testWidgets('while a list moves its face holds still, and then goes on from '
+      'there; while the worlds trade places it turns', (tester) async {
+    final clock = SkyClock(const TestVSync());
+    final motion = CelestialMotion(clock, speed: 1);
+    Future<void> run(int frames, [VoidCallback? each]) async {
+      for (var i = 0; i < frames; i++) {
+        each?.call();
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    await run(20);
+    final start = motion.angle;
+    await run(60, SkyParallax.moved);
+    expect(motion.angle, closeTo(start, 0.05));
+    // The list at rest (told by a real clock).
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 140)),
+    );
+    await run(2);
+    expect(motion.angle, closeTo(start, 0.1), reason: 'no leap');
+    await run(30, () => SkyParallax.busyFor(const Duration(seconds: 1)));
+    expect(motion.angle, greaterThan(start + 0.35));
+    motion.dispose();
+    clock.dispose();
+  });
+
   testWidgets('spun and left rolling, it keeps rolling as a list scrolls; '
       'left still, it is only laid', (tester) async {
     await tester.runAsync(CelestialShaders.load);
@@ -264,4 +329,34 @@ void main() {
     expect(listEquals(rollA, rollB), isFalse);
     await tester.pump(const Duration(seconds: 5));
   });
+}
+
+/// A body's clock and motion, in the tree: hidden with it.
+class _Spinner extends StatefulWidget {
+  const _Spinner(this.made);
+  final void Function(SkyClock clock, CelestialMotion motion) made;
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner> with TickerProviderStateMixin {
+  late final _clock = SkyClock(this);
+  late final _motion = CelestialMotion(_clock, speed: 1);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.made(_clock, _motion);
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }
