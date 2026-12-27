@@ -25,6 +25,11 @@ void main() {
   }) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    // The screen says that size too: the page's margins go by it.
+    tester.view
+      ..physicalSize = const Size(412, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final at = DateTime(2026, 11, 1);
     final store = MemoryStore(
       seron: MemorySeronRepository([

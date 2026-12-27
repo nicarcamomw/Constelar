@@ -53,6 +53,7 @@ actualizado: 2026-12-07
   - Sol de Sunny y marcos.
   - **Ajustes** (el engranaje de arriba, `/inicio/perfil/ajustes`): cuenta, idioma, avisos, spoilers, movimiento, Buscar, mis plataformas, traer tu historial y respaldo.
 - **Cuenta con Google** y **sincronización con Firestore**. La app funciona sin cuenta y sin internet: los datos se guardan primero en el teléfono y después se mezclan con la nube.
+  - **Otra cuenta en el mismo teléfono** empieza limpia: búsquedas, servicios de streaming, retrato, cielo y niveles ya avisados son de cada Controlador (`CloudSync.ownPrefs`). El idioma y los ajustes del teléfono se quedan.
   - **Login:** la primera vez que se abre la app (con la nube disponible y sin nadie conectado) abre en una pantalla propia: un solo astro partido por una línea de luz, Sunny arriba y Tsuki abajo, con **Ingresar con Google** o **Seguir sin cuenta**. Al abrir, la luna y el sol llegan orbitando con su polvo en estela, se tocan y se funden; la explosión arranca de la luna las piedras que después la rodean. Al ingresar, la línea brilla cada vez más mientras llega el cielo guardado (máximo 6 segundos de espera; el resto sigue llegando adentro) y la pantalla se abre por la línea hacia Inicio. Sale una sola vez; después se entra desde Perfil → Ajustes → Cuenta. Quien ya tiene sesión no la ve.
   - Si entrar falla, dice por qué en pocas palabras (el código de Google o de Firebase, como `network_error`), en el login y en Ajustes, para poder distinguir un fallo de otro.
   - Verificado: la huella SHA-1 de la llave que firma el APK de CI (`d71a1a86…`) es la registrada en Firebase para `com.metaworks.constelar`, y el cliente web de `google-services.json` es el que pide la app.
@@ -61,7 +62,7 @@ actualizado: 2026-12-07
   - Pide Nv. 100 en Tsuki **y** en Sunny.
   - Se elige si el poder se roba en Tsuki o se orbita a Sunny.
   - La solicitud se copia y se envía al contacto definido en `TRANSCEND_CONTACT`.
-- **Avisos dentro de la app:** subir de nivel, rango nuevo, trofeo ganado, Travesía cumplida y nivel máximo.
+- **Avisos dentro de la app:** subir de nivel, rango nuevo, trofeo ganado, Travesía cumplida y nivel máximo. Varios niveles seguidos se dicen en un solo aviso, con el último y el capítulo que se encendió.
 
 ### 1.1.b Explorar
 - **Solo lo que no tienes:** las filas y las tarjetas grandes dejan fuera lo que ya está en la biblioteca. Si casi toda una página es tuya, la fila pide hasta dos más. Lo que guardas desde una fila se queda ahí, con su marca, hasta que sales de Explorar.
@@ -116,7 +117,7 @@ actualizado: 2026-12-07
   - Se pueden usar como avatar.
 - **Lazos** entre Usurpadores (`/lazo/:id`).
 - **Mapa de lazos** (`/lazos`): los 39 como una constelación, los de Sunny arriba y los de Tsuki abajo, unidos por líneas del color de lo que los ata. Una línea se enciende al tener a los dos. Se puede filtrar por tipo, y tocar a uno muestra todo lo que lo une al resto. En la misma pantalla están los **Duelos** (`/duelo/:id`, por qué pelean, cómo fue y quién ganó, si alguien ganó) y las **Hermandades** (`/hermandad/:id`, grupos que se abren al tenerlos a todos). Lo que adelanta la Crónica espera su capítulo. Se entra desde la Crónica, la vitrina y cada ficha, que además dice si pertenece a Tsuki o a Sunny.
-- **Crónica de Constelar** (`/cronica`): 10 tomos. Cada nivel enciende un capítulo.
+- **Crónica de Constelar** (`/cronica`): 10 tomos. Cada nivel enciende un capítulo. «Seguir leyendo» lleva al capítulo que sigue al último leído hasta el final (va con la cuenta).
 - **La pared blanca** (`/pared`): la Crónica de Sunny, 5 tomos y 30 capítulos que ilumina el nivel de Sunny. La pared recuerda por dónde ibas, la fila de piedras se va llenando y la luz se puede bajar para leer de noche.
 - **Clase, poder y linaje** en la ficha de cada Usurpador ganado.
 - **Cielo de Asobi** (`/cielo`)
