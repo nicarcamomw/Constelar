@@ -5,6 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
 
+/// How long a sky takes to pass from one light into the next: a quarter hour
+/// is a breath, but the app may come back hours later.
+const skyTurning = Duration(milliseconds: 1800);
+
 /// What of the real sky a sky shows now (its hour's light, the Moon's):
 /// one for every page wearing that sky, looked at again every few minutes.
 ///

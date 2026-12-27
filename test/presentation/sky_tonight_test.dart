@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:constelar/core/theme/tokens.dart';
 import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/seron_providers.dart';
@@ -67,6 +68,49 @@ void main() {
         tsukiMeteorsOf(42, shower).length,
         tsukiMeteorsOf(42, shower).length,
       );
+    });
+  });
+
+  group("Tsuki's sky wears the hour", () {
+    SkyHour at(int h, [int m = 0]) => SkyHour.at(DateTime(2026, 1, 1, h, m));
+
+    test('dawn, day, dusk and night, each its own light', () {
+      expect(at(6, 45), SkyHour.dawn);
+      expect(at(12), SkyHour.day);
+      expect(at(18, 45), SkyHour.dusk);
+      expect(at(23), SkyHour.night);
+      expect(at(2), SkyHour.night);
+    });
+
+    test('a quarter hour is a small step, and what is written on it reads '
+        'at every one', () {
+      double lit(Color c) =>
+          Color.alphaBlend(c, const Color(0xFF070D1C)).computeLuminance();
+      var prev = at(0);
+      for (var q = 1; q < 96; q++) {
+        final next = at(q ~/ 4, q % 4 * 15);
+        for (final (a, b) in [
+          (prev.top, next.top),
+          (prev.horizon, next.horizon),
+          (prev.haze, next.haze),
+        ]) {
+          expect((a.a - b.a).abs(), lessThan(0.05), reason: '$q');
+        }
+        prev = next;
+        // Both lights at once, where the horizon is brightest.
+        final ground = Color.alphaBlend(
+          next.horizon,
+          Color.alphaBlend(next.haze, const Color(0xFF070D1C)),
+        );
+        for (final (ink, least) in [
+          (AppColors.luna, 7.0),
+          (AppColors.lunaFaint, 3.0),
+        ]) {
+          final contrast =
+              (ink.computeLuminance() + 0.05) / (lit(ground) + 0.05);
+          expect(contrast, greaterThan(least), reason: '$q $ink');
+        }
+      }
     });
   });
 

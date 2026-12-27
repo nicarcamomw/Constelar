@@ -70,6 +70,7 @@ class _SunnySkyState extends State<SunnySky>
         painter: _StillSunnyPainter(widget.seed, _hour),
         cacheKey: ('sunny-still', widget.seed),
         screen: true,
+        turning: skyTurning,
       ),
     );
     final living = RepaintBoundary(
@@ -134,21 +135,22 @@ class SunnyHour {
 
   static const dusk = SunnyHour();
   static const night = SunnyHour(
-    veil: Color(0x1A040108),
-    sun: 0.72,
-    stars: 1.3,
+    veil: Color(0x24040108),
+    low: Color(0x00FF7E9D),
+    sun: 0.66,
+    stars: 1.45,
   );
   static const dawn = SunnyHour(
-    veil: Color(0x08FFB0C0),
-    low: Color(0x14FF7E9D),
-    sun: 0.9,
-    stars: 0.65,
+    veil: Color(0x14FFB0C0),
+    low: Color(0x38FF7E9D),
+    sun: 0.92,
+    stars: 0.8,
   );
   static const day = SunnyHour(
-    veil: Color(0x0CFFC46A),
-    low: Color(0x0AFFB547),
-    sun: 1.22,
-    stars: 0.45,
+    veil: Color(0x1EFFC46A),
+    low: Color(0x18FFB547),
+    sun: 1.45,
+    stars: 0.35,
   );
 
   /// Through the day: when each light is full (hours), eased between.
@@ -156,8 +158,8 @@ class SunnyHour {
     (0.0, night),
     (4.5, night),
     (6.5, dawn),
-    (8.5, day),
-    (16.0, day),
+    (10.0, day),
+    (15.5, day),
     (18.5, dusk),
     (20.5, dusk),
     (22.5, night),
@@ -178,7 +180,7 @@ class SunnyHour {
   }
 
   static SunnyHour lerp(SunnyHour a, SunnyHour b, double t) {
-    if (t <= 0) return a;
+    if (t <= 0 || a == b) return a;
     if (t >= 1) return b;
     double num(double x, double y) => ((x + (y - x) * t) * 100).round() / 100;
     return SunnyHour(

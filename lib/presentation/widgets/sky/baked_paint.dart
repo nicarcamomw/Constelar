@@ -20,7 +20,13 @@ class BakedPaint extends StatefulWidget {
     this.screen = false,
     this.opacity = 1,
     this.stretch = false,
+    this.turning,
   });
+
+  /// Painted anew (the hour's light on a sky), the picture there fades into
+  /// the new one over this long, instead of jumping. Only while it's seen,
+  /// and never with reduced motion.
+  final Duration? turning;
 
   /// Drawn stretched to whatever size its box takes once it has a picture:
   /// for something soft (a glow, a shadow) whose box changes size from
@@ -115,14 +121,57 @@ void layBaked(
   );
 }
 
-class _BakedPaintState extends State<BakedPaint> {
+class _BakedPaintState extends State<BakedPaint>
+    with SingleTickerProviderStateMixin {
   final _own = _Bake();
+
+  /// The picture on its way out ([BakedPaint.turning]), laid over the new
+  /// one less and less. Null the rest of the time.
+  _Leaving? _leaving;
+  AnimationController? _turn;
+
+  void _gone() {
+    _leaving?.image.dispose();
+    _leaving = null;
+  }
+
+  @override
+  void didUpdateWidget(BakedPaint old) {
+    super.didUpdateWidget(old);
+    final turning = widget.turning;
+    final image = _bake.image;
+    if (turning == null ||
+        image == null ||
+        // On its way already: on to the newest from there.
+        _leaving != null ||
+        old.cacheKey != widget.cacheKey ||
+        identical(old.painter, widget.painter) ||
+        !widget.painter.shouldRepaint(old.painter) ||
+        MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.getValuesNotifier(context).value.enabled) {
+      return;
+    }
+    // Its own hold on it: the shared one lets go as the new one is made.
+    _leaving = _Leaving(
+      image.clone(),
+      (Offset.zero & _bake.size!).inflate(_bake.bleed!),
+    );
+    final turn = _turn ??= AnimationController(vsync: this)
+      ..addStatusListener((status) {
+        if (status.isCompleted && mounted) setState(_gone);
+      });
+    turn
+      ..duration = turning
+      ..forward(from: 0);
+  }
 
   _Bake get _bake =>
       widget.cacheKey == null ? _own : BakedPaint._sharedFor(widget.cacheKey!);
 
   @override
   void dispose() {
+    _turn?.dispose();
+    _gone();
     _own.dispose();
     super.dispose();
   }
@@ -176,9 +225,18 @@ class _BakedPaintState extends State<BakedPaint> {
         widget.screen ? MediaQuery.sizeOf(context) : null,
         widget.opacity,
         widget.stretch,
+        _leaving,
+        _leaving == null ? null : _turn,
       ),
     );
   }
+}
+
+/// A picture fading out, and where it lies.
+class _Leaving {
+  _Leaving(this.image, this.rect);
+  final ui.Image image;
+  final Rect rect;
 }
 
 class _Bake {
@@ -250,7 +308,12 @@ class _BakedPainter extends CustomPainter {
     this.screen,
     this.opacity,
     this.stretch,
-  );
+    this.leaving,
+    this.turn,
+  ) : super(repaint: turn);
+
+  final _Leaving? leaving;
+  final Animation<double>? turn;
 
   final double opacity;
   final bool stretch;
@@ -304,6 +367,20 @@ class _BakedPainter extends CustomPainter {
               ..color = Color.fromRGBO(0, 0, 0, opacity.clamp(0.0, 1.0))
               ..colorFilter = ColorFilter.mode(tint!, BlendMode.modulate)),
     );
+    final out = leaving, t = turn?.value ?? 1;
+    if (out == null || t >= 1) return;
+    canvas.drawImageRect(
+      out.image,
+      Offset.zero & Size(out.image.width * 1.0, out.image.height * 1.0),
+      out.rect,
+      _paint
+        ..color = Color.fromRGBO(
+          0,
+          0,
+          0,
+          (opacity * (1 - Curves.easeInOut.transform(t))).clamp(0.0, 1.0),
+        ),
+    );
   }
 
   @override
@@ -315,5 +392,6 @@ class _BakedPainter extends CustomPainter {
       old.opacity != opacity ||
       old.screen != screen ||
       old.stretch != stretch ||
+      old.leaving != leaving ||
       (!identical(old.source, source) && source.shouldRepaint(old.source));
 }

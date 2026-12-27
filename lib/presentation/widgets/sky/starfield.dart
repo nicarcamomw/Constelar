@@ -120,6 +120,7 @@ class _StarfieldState extends State<TsukiStarfield>
         ),
         cacheKey: ('tsuki-still', widget.seed),
         screen: true,
+        turning: skyTurning,
       ),
     );
     final living = RepaintBoundary(
@@ -352,62 +353,97 @@ Color _hue(_Star s, SkyPalette p) => Color(0xFF000000 | _rgbOf(s, p));
 /// deep by day, amber and violet low at dusk. Changes every quarter hour,
 /// and the still sky is painted again only then.
 class SkyHour {
-  const SkyHour(this.top, this.horizon);
+  const SkyHour(this.top, this.horizon, [this.haze = const Color(0x00B4609A)]);
 
-  /// A veil over the top of the sky, and a glow along the bottom.
-  final Color top, horizon;
+  /// A veil over the top of the sky, a glow along the bottom, and the haze
+  /// between that glow and the night.
+  final Color top, horizon, haze;
 
-  static const night = SkyHour(Color(0x00000000), Color(0x00000000));
+  static const night = SkyHour(Color(0x003A5AA8), Color(0x003C6FA0));
+
+  /// Before the sun: the top lifts, a cold light low down.
+  static const _first = SkyHour(
+    Color(0x1E3A5AA8),
+    Color(0x244C7FC0),
+    Color(0x10607AC0),
+  );
+
+  /// Peach on the horizon, rose over it, the first blue up high.
+  static const dawn = SkyHour(
+    Color(0x2A3F66BC),
+    Color(0x4AFF9E7A),
+    Color(0x2EC46A9A),
+  );
+
+  /// The same night, bluer and less deep.
+  static const day = SkyHour(
+    Color(0x343C70C8),
+    Color(0x26438AD6),
+    Color(0x124A78C8),
+  );
+
+  /// Amber low down under a violet sky.
+  static const dusk = SkyHour(
+    Color(0x1C4A3C9A),
+    Color(0x50FF8A4E),
+    Color(0x34A24FA6),
+  );
+
+  /// A last breath of violet near the horizon.
+  static const _after = SkyHour(
+    Color(0x0A3A3C9A),
+    Color(0x228C6CFF),
+    Color(0x146A50C0),
+  );
 
   /// Where the time comes from (tests set it).
   static DateTime Function() clock = DateTime.now;
 
+  /// Through the day: when each light is full (hours), eased between.
+  static const _turns = [
+    (0.0, night),
+    (4.0, night),
+    (5.5, _first),
+    (6.75, dawn),
+    (9.0, day),
+    (16.5, day),
+    (18.75, dusk),
+    (20.5, _after),
+    (22.0, night),
+    (24.0, night),
+  ];
+
   /// The light at [now], in steps of a quarter hour.
   static SkyHour at(DateTime now) {
     final h = now.hour + (now.minute ~/ 15) / 4;
-    Color mix(Color a, Color b, double t) => Color.lerp(a, b, t.clamp(0, 1))!;
-    const none = Color(0x00000000);
-    // Before dawn: the top lifts, a first cold light low down.
-    if (h >= 4 && h < 6) {
-      final t = (h - 4) / 2;
-      return SkyHour(
-        mix(none, const Color(0x0F3A5AA8), t),
-        mix(none, const Color(0x123C6FA0), t),
-      );
-    }
-    // Dawn: rose and peach on the horizon, fading as the morning goes.
-    if (h >= 6 && h < 9) {
-      final t = h < 7 ? (h - 6) : 1 - (h - 7) / 2;
-      return SkyHour(
-        const Color(0x0F3A5AA8),
-        mix(const Color(0x08FFB89A), const Color(0x16FFB89A), t),
-      );
-    }
-    // Day: the same night, a shade less deep.
-    if (h >= 9 && h < 17) {
-      return const SkyHour(Color(0x0C2A3F7A), Color(0x0A2A4F8A));
-    }
-    // Dusk: amber and violet low down, darkening into night.
-    if (h >= 17 && h < 20) {
-      final t = h < 18.5 ? (h - 17) / 1.5 : 1 - (h - 18.5) / 1.5;
-      return SkyHour(
-        mix(const Color(0x0C2A3F7A), none, (h - 17) / 3),
-        mix(const Color(0x08FFA770), const Color(0x16FF9A6A), t),
-      );
-    }
-    // Evening: a last breath of violet near the horizon.
-    if (h >= 20 && h < 22) {
-      return SkyHour(none, mix(const Color(0x0C8C6CFF), none, (h - 20) / 2));
+    for (var i = 1; i < _turns.length; i++) {
+      final (to, b) = _turns[i];
+      if (h > to) continue;
+      final (from, a) = _turns[i - 1];
+      return lerp(a, b, Curves.easeInOut.transform((h - from) / (to - from)));
     }
     return night;
   }
 
-  @override
-  bool operator ==(Object other) =>
-      other is SkyHour && other.top == top && other.horizon == horizon;
+  static SkyHour lerp(SkyHour a, SkyHour b, double t) {
+    if (t <= 0 || a == b) return a;
+    if (t >= 1) return b;
+    return SkyHour(
+      Color.lerp(a.top, b.top, t)!,
+      Color.lerp(a.horizon, b.horizon, t)!,
+      Color.lerp(a.haze, b.haze, t)!,
+    );
+  }
 
   @override
-  int get hashCode => Object.hash(top, horizon);
+  bool operator ==(Object other) =>
+      other is SkyHour &&
+      other.top == top &&
+      other.horizon == horizon &&
+      other.haze == haze;
+
+  @override
+  int get hashCode => Object.hash(top, horizon, haze);
 }
 
 /// A soft elliptical cloud of [color] at [c], [tilt]ed: what both skies'
@@ -545,9 +581,26 @@ class _StillSkyPainter extends CustomPainter {
           ]),
       );
     }
+    if (hour.haze.a > 0) {
+      final r = Rect.fromLTWH(0, h * 0.42, w, h * 0.58);
+      canvas.drawRect(
+        r,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            r.topCenter,
+            r.bottomCenter,
+            [
+              hour.haze.withValues(alpha: 0),
+              hour.haze.withValues(alpha: hour.haze.a * 0.4),
+              hour.haze,
+            ],
+            const [0, 0.5, 1],
+          ),
+      );
+    }
     if (hour.horizon.a > 0) {
       final c = Offset(w * 0.5, h * 1.08);
-      final radius = w * 1.1;
+      final radius = w * 1.3;
       canvas.drawCircle(
         c,
         radius,

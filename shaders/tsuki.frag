@@ -271,7 +271,11 @@ void main() {
   vec3 glowRgb = (auraColor * aura + ASTRAL * haze + SERON * ring +
                   LUNA_LIGHT * echo + ASTRAL * shock) * fade;
   float glowA = clamp((aura + haze + ring + echo + shock) * fade, 0.0, 1.0);
-  fragColor = vec4(toned(glowRgb), glowA);
+  // The hour's tone may push a color past what it covers, and where that's
+  // drawn over white it overflows: it covers as much as it shines.
+  vec3 lit = toned(glowRgb);
+  glowA = clamp(max(glowA, max(lit.r, max(lit.g, lit.b))), 0.0, 1.0);
+  fragColor = vec4(min(lit, vec3(glowA)), glowA);
   return;
   }
 
@@ -282,7 +286,7 @@ void main() {
   // face.
   if (uPart == 2.0) {
   vec4 r = rock(uRock, p, lightView, magic, wave, edge);
-  r.rgb = toned(r.rgb);
+  r.rgb = min(toned(r.rgb), vec3(r.a));
   fragColor = r;
   return;
   }

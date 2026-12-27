@@ -41,12 +41,13 @@ class BodyTone {
     (21.5, BodyTone(1.0, 1.04, 1.12)),
   ];
 
+  // More red than green even at noon: its darker plasma turned olive.
   static const _sun = <(double, BodyTone)>[
     (0, BodyTone(0.92, 0.7, 0.56, 0.06)),
     (5, BodyTone(0.92, 0.7, 0.56, 0.06)),
     (6.75, BodyTone(1.12, 0.82, 0.76)),
-    (9, BodyTone(1.06, 0.99, 0.9)),
-    (13, BodyTone(1.1, 1.1, 1.04, 0.06)),
+    (9, BodyTone(1.18, 0.97, 0.92)),
+    (13, BodyTone(1.32, 1.08, 1.12, 0.1)),
     (17, BodyTone(1.07, 0.92, 0.74)),
     (19.5, BodyTone(1.1, 0.74, 0.55)),
     (21.5, BodyTone(0.92, 0.7, 0.56, 0.06)),

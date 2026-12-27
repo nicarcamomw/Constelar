@@ -23,6 +23,13 @@ void main() {
     expect(night.r, lessThan(1));
   });
 
+  test('the Sun never turns green: always more red than green in it', () {
+    for (var m = 0; m < 24 * 60; m += 10) {
+      final t = BodyTone.sunAt(DateTime(2026, 12, 14, m ~/ 60, m % 60));
+      expect(t.g / t.r, lessThan(0.88), reason: 'minute $m');
+    }
+  });
+
   test('no seams: minute to minute it barely changes, midnight too', () {
     for (final of in [BodyTone.moonAt, BodyTone.sunAt]) {
       var last = of(DateTime(2026, 12, 14, 0, 0));

@@ -260,7 +260,11 @@ void main() {
   }
   glowRgb *= fade;
   glowA = clamp(glowA * fade, 0.0, 1.0);
-  fragColor = vec4(toned(glowRgb), glowA);
+  // The hour's tone may push a color past what it covers, and where that's
+  // drawn over white it overflows: it covers as much as it shines.
+  vec3 lit = toned(glowRgb);
+  glowA = clamp(max(glowA, max(lit.r, max(lit.g, lit.b))), 0.0, 1.0);
+  fragColor = vec4(min(lit, vec3(glowA)), glowA);
   return;
   }
 
