@@ -220,7 +220,7 @@ actualizado: 2026-12-07
   - Bajo una hoja o un diálogo, el cielo de atrás se queda quieto (solo se ve oscurecido y desenfocado, y desenfocar un cielo en movimiento es lo más caro para la GPU). Un cielo dentro de la hoja misma sigue moviéndose.
   - Lo que no se mueve (degradado, brillos, estrellas tenues, aurora, rayos del sol) se dibuja una vez en una imagen y luego solo se copia.
   - Los rayos de Sunny se pintan una sola vez y los comparten todos sus cielos, aunque midan un poco distinto. Antes, con dos cielos en pantalla (al abrir o cerrar una página), se volvían a pintar en cada cuadro: de 30 a 2 ms por cuadro.
-  - Bajo una página que deja ver lo de atrás (revelación, imagen a pantalla completa, tráiler) el cielo descansa, igual que bajo una hoja.
+  - Con dos cielos en pantalla solo se mueve el de arriba: el de abajo descansa bajo una hoja, bajo una página desde que entra hasta que se va, y bajo una que deja ver lo de atrás (revelación, imagen a pantalla completa, tráiler). Abrir una página desde Inicio baja de 7 (Tsuki) y 12 (Sunny) a unos 2 ms por cuadro, medido sin tarjeta gráfica.
   - En los cielos que se alejan, el sol y la luna se dibujan con los puntos con que se ven (`SkyDetail`): el cielo de Sunny pasa de 26 a 8 ms por cuadro.
   - La luz que rodea al sol y a la luna se dibuja a la mitad de puntos (no se distingue): el cuadro más caro de Inicio baja de 58 a 25 ms en Sunny, medido sin tarjeta gráfica.
   - Las rocas de la luna se calculan en el teléfono una vez por cuadro, no en cada píxel del shader; los shaders cortan antes en las esquinas vacías. Su aspecto se toma diez veces por segundo en una sola imagen y en cada cuadro solo se ponen en su lugar, todas en una llamada.

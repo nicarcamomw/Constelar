@@ -118,6 +118,41 @@ void main() {
     expect(page.t, greaterThan(back + 0.2), reason: 'and wakes after');
   });
 
+  testWidgets('under a page it rests from its coming in until it has left', (
+    tester,
+  ) async {
+    late SkyClock under, over;
+    final key = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: key,
+        navigatorObservers: [SkyRouteObserver()],
+        home: _Sky(onClock: (c) => under = c),
+      ),
+    );
+    await run(tester, const Duration(milliseconds: 500));
+    expect(under.t, greaterThan(0.2));
+    key.currentState!.push(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 400),
+        reverseTransitionDuration: const Duration(milliseconds: 400),
+        pageBuilder: (_, _, _) => _Sky(onClock: (c) => over = c),
+      ),
+    );
+    await tester.pump();
+    final covered = under.t;
+    await run(tester, const Duration(milliseconds: 300));
+    expect(under.t, covered, reason: 'still on its way in');
+    expect(over.t, greaterThan(0.1), reason: 'the one on top moves');
+    await run(tester, const Duration(milliseconds: 500));
+
+    key.currentState!.pop();
+    await run(tester, const Duration(milliseconds: 300));
+    expect(under.t, covered, reason: 'still on its way out');
+    await run(tester, const Duration(milliseconds: 800));
+    expect(under.t, greaterThan(covered + 0.3), reason: 'and wakes after');
+  });
+
   testWidgets('two Sunny skies of nearly one height share their rays', (
     tester,
   ) async {

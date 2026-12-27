@@ -21,7 +21,9 @@ import 'sky_mood.dart';
 ///
 /// Under a sheet or a dialog the sky holds still too: it shows only dimmed
 /// and blurred there, and blurring a moving sky is the dearest thing the
-/// GPU does. A sky inside the sheet itself keeps going (see [attach]).
+/// GPU does. A sky inside the sheet itself keeps going (see [attach]). So too
+/// under a page, from the moment it comes in until it has left: with two
+/// skies on screen only the one on top moves.
 class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
   SkyClock(TickerProvider vsync) {
     _ticker = vsync.createTicker(_onTick);
@@ -156,11 +158,16 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
 
   void _cover() {
     final top = SkyRouteObserver.top.value;
-    // A page that lets what's under it through covers it as a sheet does (a
-    // trophy's reveal, a picture full screen, a trailer): the sky went on
-    // being drawn whole under an almost black screen.
-    final over = top is PopupRoute || (top is ModalRoute && !top.opaque);
-    final covered = _home != null && over && top != _home;
+    final home = _home;
+    // Anything over it, sheet or page. A page that comes in or leaves fades
+    // over this sky: its sun, and the light around it, were drawn whole on
+    // every frame of that for a sky half gone. One that lets it through (a
+    // trophy's reveal, a trailer) kept it going under an almost black screen.
+    final covered =
+        home != null &&
+        top != null &&
+        top != home &&
+        top.navigator == home.navigator;
     if (covered == _covered) return;
     _covered = covered;
     _sync();
@@ -302,11 +309,16 @@ class SkyRouteObserver extends NavigatorObserver {
     _changed();
   }
 
-  // On pop the sky wakes as the sheet starts to leave, not after.
+  // On pop the sky wakes as the sheet starts to leave, not after; under a
+  // page, once it has left: until then that page's own sky moves.
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     _stack.remove(route);
-    _changed();
+    if (route is ModalRoute && route.opaque) {
+      route.completed.whenComplete(_changed);
+    } else {
+      _changed();
+    }
   }
 
   @override
