@@ -987,22 +987,31 @@ class CloudSync {
       for (final id in alsoRemove)
         if (!docs.containsKey(id)) id,
     };
-    if (write.isNotEmpty) await store.writePublic(write);
+    if (write.isEmpty && remove.isEmpty) return;
+    if (write.isNotEmpty) {
+      // Noted as up before it goes, what it says still unknown: the cloud may
+      // get it and the answer be lost, and one this phone knows nothing of
+      // would stay open to anyone once its Bóveda is deleted.
+      _published.addAll({for (final id in write.keys) id: ''});
+      await _keepPublished();
+      await store.writePublic(write);
+    }
     if (remove.isNotEmpty) await store.deletePublic(remove);
     _published
       ..removeWhere((id, _) => remove.contains(id))
       ..addAll({for (final id in write.keys) id: encoded[id]!});
-    if (write.isEmpty && remove.isEmpty) return;
-    await mirror?.write(
-      {
-        _public: {
-          for (final MapEntry(key: id, value: doc) in _published.entries)
-            id: {'doc': doc},
-        },
-      },
-      replace: {_public},
-    );
+    await _keepPublished();
   }
+
+  Future<void> _keepPublished() async => mirror?.write(
+    {
+      _public: {
+        for (final MapEntry(key: id, value: doc) in _published.entries)
+          id: {'doc': doc},
+      },
+    },
+    replace: {_public},
+  );
 
   /// Where the mirror keeps the public copies last written.
   static const _public = '_publicas';
