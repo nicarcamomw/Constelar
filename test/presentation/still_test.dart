@@ -151,4 +151,45 @@ void main() {
     await wait(tester, RenderStill.quiet * 3);
     expect(still(tester).holding, isTrue);
   });
+
+  testWidgets('waiting out of sight it takes no picture, nor as it comes '
+      'in: only once it has been seen a while', (tester) async {
+    var away = true;
+    late StateSetter set;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return Offstage(
+              offstage: away,
+              child: const Center(
+                child: Still(
+                  child: SizedBox(width: 200, height: 80, child: Text('Sunny')),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    RenderStill card() => tester.renderObject<RenderStill>(
+      find.byType(Still, skipOffstage: false),
+    );
+    await wait(tester, RenderStill.quiet * 4);
+    set(() => away = false);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(card().holding, isFalse, reason: 'frame $i');
+    }
+    await wait(tester, RenderStill.quiet * 3);
+    expect(card().holding, isTrue);
+    // Away again it's kept: back in sight, it's there as it was.
+    set(() => away = true);
+    await wait(tester, RenderStill.quiet * 3);
+    set(() => away = false);
+    await tester.pump();
+    expect(card().holding, isTrue);
+  });
 }

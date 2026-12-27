@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../perf/lab.dart';
+import 'sky/sky_parallax.dart';
 
 /// Holds [child] as a picture while it stays as it is.
 ///
@@ -110,6 +111,13 @@ class RenderStill extends RenderProxyBox {
   /// Still long enough for a picture.
   bool _ripe = false;
 
+  /// Drawn since it last changed. One waiting out of sight (the other
+  /// world's cards, built ahead) isn't: its wait begins once it's drawn.
+  /// Ready beforehand, all of them took their pictures on the first frames
+  /// of the switch that showed them, one a frame, each drawing the whole
+  /// page over again right as the sky opened.
+  bool _drawn = false;
+
   /// Can't be held as a picture: something inside paints by itself
   /// (its own layer) or looks at what's behind it.
   bool _deep = false;
@@ -140,6 +148,7 @@ class RenderStill extends RenderProxyBox {
   void _changed() {
     _drop();
     _ripe = false;
+    _drawn = false;
     _deep = false;
     _changes++;
     if (attached && _timer == null) _wait();
@@ -153,8 +162,15 @@ class RenderStill extends RenderProxyBox {
   void _check() {
     _timer = null;
     if (!attached) return;
-    // Changed again while waiting, or its page still moving: wait again.
-    if (_changes != _waitedFrom || _moving) return _wait();
+    // Changed again while waiting, or its page still moving, or the worlds
+    // trading places: wait again.
+    if (_changes != _waitedFrom ||
+        _moving ||
+        (SkyParallax.moving && !SkyParallax.scrolling)) {
+      return _wait();
+    }
+    // Not in sight: once it's drawn.
+    if (!_drawn) return;
     if (!Still.enabled || Lab.oldWay) return;
     _ripe = true;
     super.markNeedsPaint();
@@ -196,6 +212,10 @@ class RenderStill extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     final child = this.child;
     if (child == null) return;
+    if (!_drawn && !_taking) {
+      _drawn = true;
+      if (_timer == null && !_ripe) _wait();
+    }
     if (!_ripe ||
         _deep ||
         !Still.enabled ||
