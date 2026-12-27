@@ -371,7 +371,7 @@ class ImdbBadge extends StatelessWidget {
             'IMDb',
             style: AppFonts.ui(
               size: AppFontSize.caption,
-              weight: FontWeight.w800,
+              weight: FontWeight.w700,
               color: Colors.black,
             ),
           ),

@@ -78,6 +78,14 @@ class ReleaseCache {
   ReleaseInfo? forGame(Game g) => items[gameKey(g)];
   ReleaseInfo? forSeries(Movie m) => items[m.id];
 
+  /// The library ids of the worlds and films that come out after [now]'s
+  /// day: kept, but not to be offered for tonight yet.
+  Set<String> comingAfter(DateTime now) => {
+    for (final MapEntry(:key, :value) in items.entries)
+      if (value.date case final date? when _day(date).isAfter(_day(now)))
+        key.startsWith('g:') ? key.substring(2) : key,
+  };
+
   /// The [most] of [list] to ask about now: the ones never asked first, then
   /// those asked longest ago, so in the end every one has its turn.
   List<T> turnOf<T>(

@@ -1,10 +1,12 @@
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/ambiente/ambiente.dart';
+import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/home/home_screen.dart';
 import 'package:constelar/presentation/state/ambiente_providers.dart';
+import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/session_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,5 +122,74 @@ void main() {
     expect(find.textContaining('Travesía cumplida'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _settle(tester, 60);
+  });
+
+  testWidgets('a movie under way is seen from Inicio, and back', (
+    tester,
+  ) async {
+    final store = MemoryStore();
+    await meetTheFirstOfSunny(store);
+    Future<Movie> kept() => store.movies.watch('m1').first.then((m) => m!);
+    await store.movies.save(
+      Movie(
+        id: 'm1',
+        title: 'Arrival',
+        status: MovieStatus.viendo,
+        addedAt: _day,
+        updatedAt: _day,
+      ),
+    );
+    final c = await _open(tester, store);
+    await c.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
+    await _settle(tester, 20);
+
+    final seen = find.bySemanticsLabel('La vi');
+    expect(seen.hitTestable(), findsOneWidget);
+    await tester.tap(seen);
+    await _settle(tester, 6);
+    expect((await kept()).status, MovieStatus.vista);
+    expect((await kept()).viewings, hasLength(1));
+    expect(find.text('Arrival · Vista'), findsOneWidget);
+    expect(seen, findsNothing);
+    await tester.tap(find.text('Deshacer'));
+    await _settle(tester, 6);
+    expect((await kept()).status, MovieStatus.viendo);
+    expect((await kept()).viewings, isEmpty);
+    expect(seen, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await _settle(tester, 60);
+  });
+
+  test('the world to wake is one that is already out', () async {
+    final store = MemoryStore();
+    Game waiting(String id, int day) => Game(
+      id: id,
+      title: id,
+      status: GameStatus.pendiente,
+      addedAt: DateTime(2026, 10, day),
+      updatedAt: DateTime(2026, 10, day),
+    );
+    await store.games.saveAll([waiting('coming', 1), waiting('here', 2)]);
+    await store.prefs.set(
+      'estrenos',
+      ReleaseCache(
+        items: {'g:coming': ReleaseInfo(date: DateTime(2026, 11, 20))},
+      ).encode(),
+    );
+    var now = DateTime(2026, 11, 19, 22);
+    final c = ProviderContainer(
+      overrides: [
+        ...store.overrides,
+        clockProvider.overrideWithValue(() => now),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(sleepingWorldProvider, (_, _) {});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(c.read(sleepingWorldProvider)?.id, 'here');
+    // Its day: it's the one that has waited longest.
+    now = DateTime(2026, 11, 20, 0, 1);
+    c.invalidate(todayProvider);
+    expect(c.read(sleepingWorldProvider)?.id, 'coming');
   });
 }

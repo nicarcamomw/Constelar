@@ -12,6 +12,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/kept_words.dart';
 import '../../widgets/pressable.dart';
 
 /// Keeps [id] (a game, or a title of Sunny's, as [ambiente] says) in one
@@ -56,8 +57,9 @@ class _WordsSheet extends StatefulWidget {
 }
 
 class _WordsSheetState extends State<_WordsSheet> {
-  late final _name = TextEditingController(text: widget.of?.name ?? '');
-  late final _note = TextEditingController(text: widget.of?.note ?? '');
+  late final _of = 'boveda:${widget.of?.id ?? widget.ambiente.name}';
+  late final _name = WordsController('$_of:name', saved: widget.of?.name);
+  late final _note = WordsController('$_of:note', saved: widget.of?.note);
 
   @override
   void dispose() {
@@ -67,6 +69,8 @@ class _WordsSheetState extends State<_WordsSheet> {
   }
 
   void _done() {
+    _name.done();
+    _note.done();
     final note = _note.text.trim();
     Navigator.pop<BovedaWords>(context, (
       name: _name.text,
@@ -91,6 +95,7 @@ class _WordsSheetState extends State<_WordsSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          KeptWordsLine([_name, _note]),
           GlassTextField(
             controller: _name,
             autofocus: !widget.onNote,

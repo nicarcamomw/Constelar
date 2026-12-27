@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import 'boveda/boveda_pieces.dart' show BovedaButton;
 import 'glass/glass.dart';
 import 'glass/glass_controls.dart';
+import 'kept_words.dart';
 
 /// The time capsule on a ficha: a way to write it while the title waits,
 /// closed (its words out of sight) until it's finished, and open from then
@@ -15,6 +16,7 @@ import 'glass/glass_controls.dart';
 class CapsuleCard extends StatelessWidget {
   const CapsuleCard({
     super.key,
+    required this.id,
     required this.capsule,
     required this.open,
     required this.title,
@@ -28,6 +30,9 @@ class CapsuleCard extends StatelessWidget {
 
   /// The title is finished: the capsule can be read.
   final bool open;
+
+  /// The title's, in the library.
+  final String id;
   final String title;
   final Ambiente ambiente;
   final DateTime Function() now;
@@ -39,8 +44,12 @@ class CapsuleCard extends StatelessWidget {
   Future<void> _write(BuildContext context) async {
     final text = await showGlassSheet<String>(
       context,
-      builder: (_) =>
-          _WriteSheet(title: title, text: capsule?.text, ambiente: ambiente),
+      builder: (_) => _WriteSheet(
+        of: 'capsule:$id',
+        title: title,
+        text: capsule?.text,
+        ambiente: ambiente,
+      ),
     );
     if (text == null || text.trim() == (capsule?.text ?? '')) return;
     if (text.trim().isEmpty) {
@@ -199,10 +208,14 @@ Future<void> showOpenedCapsule(
 
 class _WriteSheet extends StatefulWidget {
   const _WriteSheet({
+    required this.of,
     required this.title,
     required this.text,
     required this.ambiente,
   });
+
+  /// Whose words they are.
+  final String of;
   final String title;
   final String? text;
   final Ambiente ambiente;
@@ -212,7 +225,12 @@ class _WriteSheet extends StatefulWidget {
 }
 
 class _WriteSheetState extends State<_WriteSheet> {
-  late final _text = TextEditingController(text: widget.text);
+  late final _text = WordsController(widget.of, saved: widget.text);
+
+  void _close(String text) {
+    _text.done();
+    Navigator.pop(context, text);
+  }
 
   @override
   void dispose() {
@@ -244,6 +262,7 @@ class _WriteSheetState extends State<_WriteSheet> {
             style: AppFonts.ui(color: AppColors.lunaDim),
           ),
           const SizedBox(height: AppSpacing.lg),
+          KeptWordsLine([_text]),
           GlassTextField(
             controller: _text,
             hint: l.capsuleHint,
@@ -258,7 +277,7 @@ class _WriteSheetState extends State<_WriteSheet> {
               if (widget.text != null)
                 Flexible(
                   child: TextButton(
-                    onPressed: () => Navigator.pop(context, ''),
+                    onPressed: () => _close(''),
                     child: Text(
                       l.capsuleDelete,
                       style: AppFonts.ui(color: AppColors.lunaDim),
@@ -270,7 +289,7 @@ class _WriteSheetState extends State<_WriteSheet> {
                 ambiente: widget.ambiente,
                 label: l.capsuleSeal,
                 icon: Icons.lock_clock_rounded,
-                onPressed: () => Navigator.pop(context, _text.text),
+                onPressed: () => _close(_text.text),
               ),
             ],
           ),

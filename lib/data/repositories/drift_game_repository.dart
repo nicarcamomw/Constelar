@@ -4,15 +4,61 @@ import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/repositories/game_repository.dart';
 import '../local/database.dart';
+import 'kept_rows.dart';
 
 class DriftGameRepository implements GameRepository {
   DriftGameRepository(this._db);
 
   final AppDatabase _db;
 
+  late final _kept = KeptById<Game>(
+    _db,
+    _db.games,
+    idOf: (x) => x.id,
+    all: () => _db.select(_db.games).map(_toGame).get(),
+    // The new ones in the order the table has them.
+    some: (ids) =>
+        (_db.select(_db.games)
+              ..where((x) => x.id.isIn(ids))
+              ..orderBy([(x) => OrderingTerm.asc(x.rowId)]))
+            .map(_toGame)
+            .get(),
+  );
+
+  /// The journal of every world, kept too. A new line has no id until it's
+  /// written: it's touched as [_newLine], and is one past the last read.
+  late final _keptEvents = KeptById<GameEvent>(
+    _db,
+    _db.gameEvents,
+    idOf: (e) => '${e.id}',
+    all: () {
+      _lastLine = 0;
+      return _lines((e) => const Constant(true));
+    },
+    some: (ids) => _lines(
+      (e) =>
+          e.id.isBiggerThanValue(_lastLine) |
+          e.id.isIn([for (final id in ids) ?int.tryParse(id)]),
+    ),
+  );
+  static const _newLine = 'new';
+  var _lastLine = 0;
+
+  Future<List<GameEvent>> _lines(
+    Expression<bool> Function($GameEventsTable) which,
+  ) async {
+    final lines =
+        await (_db.select(_db.gameEvents)
+              ..where(which)
+              ..orderBy([(e) => OrderingTerm.asc(e.id)]))
+            .map(_toEvent)
+            .get();
+    if (lines.lastOrNull?.id case final id? when id > _lastLine) _lastLine = id;
+    return lines;
+  }
+
   @override
-  Stream<List<Game>> watchAll() =>
-      _db.select(_db.games).watch().map((rows) => rows.map(_toGame).toList());
+  Stream<List<Game>> watchAll() => _kept.watch();
 
   @override
   Stream<Game?> watch(String id) =>
@@ -21,17 +67,25 @@ class DriftGameRepository implements GameRepository {
           .map((r) => r == null ? null : _toGame(r));
 
   @override
-  Future<void> save(Game game) =>
-      _db.into(_db.games).insertOnConflictUpdate(_toRow(game));
+  Future<void> save(Game game) => _kept.writing([
+    game.id,
+  ], () => _db.into(_db.games).insertOnConflictUpdate(_toRow(game)));
 
   @override
-  Future<void> saveAll(Iterable<Game> games) => _db.batch(
-    (b) => b.insertAllOnConflictUpdate(_db.games, games.map(_toRow).toList()),
-  );
+  Future<void> saveAll(Iterable<Game> games) {
+    final all = [...games];
+    return _kept.writing(
+      [for (final g in all) g.id],
+      () => _db.batch(
+        (b) => b.insertAllOnConflictUpdate(_db.games, [...all.map(_toRow)]),
+      ),
+    );
+  }
 
   @override
-  Future<void> delete(String id) =>
-      (_db.delete(_db.games)..where((g) => g.id.equals(id))).go();
+  Future<void> delete(String id) => _kept.writing([
+    id,
+  ], () => (_db.delete(_db.games)..where((g) => g.id.equals(id))).go());
 
   @override
   Stream<List<GameEvent>> watchEvents(String gameId) =>
@@ -45,41 +99,54 @@ class DriftGameRepository implements GameRepository {
           .map((rows) => rows.map(_toEvent).toList());
 
   @override
-  Stream<List<GameEvent>> watchAllEvents() =>
-      (_db.select(_db.gameEvents)..orderBy([(e) => OrderingTerm.asc(e.id)]))
-          .watch()
-          .map((rows) => rows.map(_toEvent).toList());
+  Stream<List<GameEvent>> watchAllEvents() => _keptEvents.watch();
 
   @override
   Future<GameEvent> addEvent(GameEvent event) async {
-    final id = await _db.into(_db.gameEvents).insert(_toEventRow(event));
+    var id = 0;
+    await _keptEvents.writing([_newLine], () async {
+      id = await _db.into(_db.gameEvents).insert(_toEventRow(event));
+    });
     return event.copyWith(id: id);
   }
 
   @override
-  Future<void> addEvents(Iterable<GameEvent> events) => _db.batch(
-    (b) => b.insertAll(_db.gameEvents, events.map(_toEventRow).toList()),
+  Future<void> addEvents(Iterable<GameEvent> events) {
+    final rows = [...events.map(_toEventRow)];
+    return _keptEvents.writing([
+      _newLine,
+    ], () => _db.batch((b) => b.insertAll(_db.gameEvents, rows)));
+  }
+
+  @override
+  Future<void> updateEvent(GameEvent event) => _keptEvents.writing(
+    ['${event.id}'],
+    () => (_db.update(_db.gameEvents)..where((e) => e.id.equals(event.id!)))
+        .write(
+          GameEventsCompanion(
+            rating: Value(event.rating),
+            body: Value(event.text),
+            editedAt: Value(event.editedAt),
+          ),
+        ),
   );
 
   @override
-  Future<void> updateEvent(GameEvent event) =>
-      (_db.update(_db.gameEvents)..where((e) => e.id.equals(event.id!))).write(
-        GameEventsCompanion(
-          rating: Value(event.rating),
-          body: Value(event.text),
-          editedAt: Value(event.editedAt),
-        ),
-      );
+  Future<void> clearAll() => _kept.writing(
+    null,
+    () => _keptEvents.writing(
+      null,
+      () => _db.transaction(() async {
+        await _db.delete(_db.gameEvents).go();
+        await _db.delete(_db.games).go();
+      }),
+    ),
+  );
 
   @override
-  Future<void> clearAll() => _db.transaction(() async {
-    await _db.delete(_db.gameEvents).go();
-    await _db.delete(_db.games).go();
-  });
-
-  @override
-  Future<void> deleteEvent(int id) =>
-      (_db.delete(_db.gameEvents)..where((e) => e.id.equals(id))).go();
+  Future<void> deleteEvent(int id) => _keptEvents.writing([
+    '$id',
+  ], () => (_db.delete(_db.gameEvents)..where((e) => e.id.equals(id))).go());
 
   static GameEventsCompanion _toEventRow(GameEvent e) =>
       GameEventsCompanion.insert(

@@ -277,7 +277,7 @@ class RarityBadge extends StatelessWidget {
             : context.l.rarityCode(rarity),
         style: AppFonts.ui(
           size: AppFontSize.micro,
-          weight: FontWeight.w800,
+          weight: FontWeight.w700,
           color: c,
           letterSpacing: 1.5,
         ),

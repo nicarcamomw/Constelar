@@ -87,15 +87,16 @@ class GameEvent {
 
   @override
   bool operator ==(Object other) =>
+      identical(this, other) ||
       other is GameEvent &&
-      other.id == id &&
-      other.gameId == gameId &&
-      other.kind == kind &&
-      other.at == at &&
-      other.status == status &&
-      other.rating == rating &&
-      other.text == text &&
-      other.editedAt == editedAt;
+          other.id == id &&
+          other.gameId == gameId &&
+          other.kind == kind &&
+          other.at == at &&
+          other.status == status &&
+          other.rating == rating &&
+          other.text == text &&
+          other.editedAt == editedAt;
 
   @override
   int get hashCode =>

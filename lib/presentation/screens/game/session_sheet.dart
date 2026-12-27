@@ -9,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/kept_words.dart';
 
 /// Writes down a session of [game] ("2 h, yesterday", and a note if there's
 /// something to say), or rewrites (or deletes) [editing]. Its hours go to
@@ -78,7 +79,10 @@ class _SessionSheet extends StatefulWidget {
 }
 
 class _SessionSheetState extends State<_SessionSheet> {
-  late final _note = TextEditingController(text: widget.editing?.note ?? '');
+  late final _note = WordsController(
+    'session:${widget.game.id}:${widget.editing?.id}',
+    saved: widget.editing?.note,
+  );
   late double _hours = widget.editing?.hours ?? 1;
 
   /// How many days ago it was. A written one keeps its day.
@@ -117,12 +121,15 @@ class _SessionSheetState extends State<_SessionSheet> {
     setState(() => _ago += by);
   }
 
-  void _close({bool delete = false}) => Navigator.pop<_SessionResult>(context, (
-    delete: delete,
-    hours: _hours,
-    at: _at,
-    note: _note.text.trim(),
-  ));
+  void _close({bool delete = false}) {
+    _note.done();
+    Navigator.pop<_SessionResult>(context, (
+      delete: delete,
+      hours: _hours,
+      at: _at,
+      note: _note.text.trim(),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +185,7 @@ class _SessionSheetState extends State<_SessionSheet> {
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
+          KeptWordsLine([_note]),
           GlassTextField(
             controller: _note,
             hint: l.sessionNoteHint,

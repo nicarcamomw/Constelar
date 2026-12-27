@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/travesia_repositories.dart';
 import '../../domain/ambiente/ambiente.dart';
+import '../../domain/entities/game.dart';
 import '../../domain/repositories/travesia_repository.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/season_travesias.dart';
 import '../../domain/travesias/sunny_travesias.dart';
 import '../../domain/travesias/travesia.dart';
 import 'cloud_providers.dart' show syncControllerProvider;
+import 'estrenos_providers.dart' show notOutYetProvider;
 import 'library_providers.dart';
 import 'movie_providers.dart' show moviesProvider;
 import 'seron_providers.dart';
@@ -108,6 +110,17 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   if (all == null || games == null) return const [];
   // The cloud's may be on their way, with the ones before that set these.
   if (ref.watch(_arrivingProvider)) return const [];
+  // Nothing asked that only what isn't out yet could cross.
+  final notYet = ref.watch(notOutYetProvider);
+  if (notYet == null) return const [];
+  final outGames = [
+    for (final g in games)
+      if (g.status != GameStatus.pendiente || !notYet.contains(g.id)) g,
+  ];
+  final outMovies = [
+    for (final m in movies)
+      if (m.status != MovieStatus.porVer || !notYet.contains(m.id)) m,
+  ];
   ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   return [
@@ -119,10 +132,10 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
       for (final sunny in [false, if (movies.isNotEmpty) true])
         if (!all.any((t) => t.id.startsWith('${p.keyIn(sunny: sunny)}:')))
           ...p.span == TravesiaSpan.temporada
-              ? SeasonPlanner.plan(p, games, sunny: sunny)
+              ? SeasonPlanner.plan(p, outGames, sunny: sunny)
               : sunny
-              ? SunnyPlanner.plan(p, movies, all)
-              : TravesiaPlanner.plan(p, games, all),
+              ? SunnyPlanner.plan(p, outMovies, all)
+              : TravesiaPlanner.plan(p, outGames, all),
   ];
 });
 

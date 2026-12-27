@@ -14,6 +14,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/kept_words.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/rating_card.dart';
 import '../../widgets/rating_icons.dart';
@@ -206,7 +207,10 @@ class _ReviewSheet extends StatefulWidget {
 }
 
 class _ReviewSheetState extends State<_ReviewSheet> {
-  late final _text = TextEditingController(text: widget.editing?.text ?? '');
+  late final _text = WordsController(
+    'review:${widget.game.id}:${widget.editing?.id}',
+    saved: widget.editing?.text,
+  );
   // A new one starts from the note the world already has.
   late double? _rating = widget.editing == null
       ? widget.game.rating
@@ -218,11 +222,14 @@ class _ReviewSheetState extends State<_ReviewSheet> {
     super.dispose();
   }
 
-  void _close({bool delete = false}) => Navigator.pop<_ReviewResult>(context, (
-    delete: delete,
-    text: _text.text.trim(),
-    rating: _rating,
-  ));
+  void _close({bool delete = false}) {
+    _text.done();
+    Navigator.pop<_ReviewResult>(context, (
+      delete: delete,
+      text: _text.text.trim(),
+      rating: _rating,
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -259,6 +266,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          KeptWordsLine([_text]),
           GlassTextField(
             controller: _text,
             autofocus: editing == null,

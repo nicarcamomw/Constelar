@@ -29,6 +29,7 @@ import '../../../widgets/capsule_card.dart';
 import '../../../state/library_providers.dart' show clockProvider;
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_controls.dart';
+import '../../../widgets/kept_words.dart';
 import '../../../widgets/glass/top_notice.dart';
 import '../../../widgets/glide_rating.dart';
 import '../../../widgets/loading_block.dart';
@@ -491,7 +492,9 @@ class _BodyState extends ConsumerState<_Body> {
   /// shows it, not the pictures, the cast and the rest of TMDB's part.
   final _made = <Object, (List<Object?>, Widget)>{};
 
-  Widget _keep(Object part, List<Object?> from, Widget Function() make) {
+  Widget _keep(Object part, List<Object?> of, Widget Function() make) {
+    // The language too: the phone's can change with the page open.
+    final from = [...of, context.l];
     final had = _made[part];
     if (had != null && _same(had.$1, from)) return had.$2;
     // Keyed: what comes in above it (TMDB's part, landing late) moves it
@@ -949,6 +952,7 @@ class _BodyState extends ConsumerState<_Body> {
                   child: Toned(
                     SunnyColors.sol,
                     builder: (context, tone) => CapsuleCard(
+                      id: m.id,
                       capsule: m.capsule,
                       open: m.status.isSeen,
                       title: m.title,
@@ -2345,6 +2349,7 @@ Future<void> _editReview(BuildContext context, WidgetRef ref, Movie movie) {
     context,
     builder: (_) => SingleChildScrollView(
       child: _WordsSheet(
+        of: 'review:${movie.id}',
         title: movie.title,
         text: movie.review,
         hint: context.l.movieReviewHint,
@@ -2366,6 +2371,7 @@ Future<void> _editViewing(
     context,
     builder: (_) => SingleChildScrollView(
       child: _WordsSheet(
+        of: 'viewing:${movie.id}:${at.toIso8601String()}',
         title: movie.title,
         detail: formatDay(at),
         text: movie.noteOf(at),
@@ -2380,6 +2386,7 @@ Future<void> _editViewing(
 /// A few words on a title: its review, or how one viewing went.
 class _WordsSheet extends StatefulWidget {
   const _WordsSheet({
+    required this.of,
     required this.title,
     required this.text,
     required this.hint,
@@ -2387,6 +2394,9 @@ class _WordsSheet extends StatefulWidget {
     this.detail,
     this.maxLength,
   });
+
+  /// Whose words they are.
+  final String of;
   final String title, hint;
   final String? text, detail;
   final int? maxLength;
@@ -2397,7 +2407,7 @@ class _WordsSheet extends StatefulWidget {
 }
 
 class _WordsSheetState extends State<_WordsSheet> {
-  late final _text = TextEditingController(text: widget.text);
+  late final _text = WordsController(widget.of, saved: widget.text);
 
   @override
   void dispose() {
@@ -2426,6 +2436,7 @@ class _WordsSheetState extends State<_WordsSheet> {
           if (widget.detail case final detail?)
             Text(detail, style: AppFonts.ui(color: AppColors.lunaDim)),
           const SizedBox(height: AppSpacing.md),
+          KeptWordsLine([_text]),
           GlassTextField(
             controller: _text,
             hint: widget.hint,
@@ -2439,6 +2450,7 @@ class _WordsSheetState extends State<_WordsSheet> {
             label: l.movieSave,
             icon: Icons.check_rounded,
             onPressed: () async {
+              _text.done();
               await widget.onSave(_text.text);
               if (context.mounted) popIfShown(context);
             },

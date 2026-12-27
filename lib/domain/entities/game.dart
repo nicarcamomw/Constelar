@@ -151,23 +151,24 @@ class Game {
 
   @override
   bool operator ==(Object other) =>
+      identical(this, other) ||
       other is Game &&
-      other.id == id &&
-      other.title == title &&
-      other.status == status &&
-      _listEq(other.genres, genres) &&
-      other.platform == platform &&
-      other.hours == hours &&
-      other.progress == progress &&
-      other.rating == rating &&
-      other.notes == notes &&
-      other.coverUrl == coverUrl &&
-      other.igdbId == igdbId &&
-      other.addedAt == addedAt &&
-      other.updatedAt == updatedAt &&
-      other.finishedAt == finishedAt &&
-      other.owned == owned &&
-      other.capsule == capsule;
+          other.id == id &&
+          other.title == title &&
+          other.status == status &&
+          _listEq(other.genres, genres) &&
+          other.platform == platform &&
+          other.hours == hours &&
+          other.progress == progress &&
+          other.rating == rating &&
+          other.notes == notes &&
+          other.coverUrl == coverUrl &&
+          other.igdbId == igdbId &&
+          other.addedAt == addedAt &&
+          other.updatedAt == updatedAt &&
+          other.finishedAt == finishedAt &&
+          other.owned == owned &&
+          other.capsule == capsule;
 
   @override
   int get hashCode => Object.hash(

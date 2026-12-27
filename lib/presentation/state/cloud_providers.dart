@@ -16,6 +16,7 @@ import 'racha_relay_providers.dart';
 import 'seron_providers.dart';
 import 'sky_providers.dart';
 import 'travesia_providers.dart' show travesiaRepositoryProvider;
+import 'words_left.dart';
 
 /// Set by main once Firebase is up (the Android app). Off on the web preview
 /// and in tests: there, the cloud simply isn't there.
@@ -235,6 +236,7 @@ class SyncController extends Notifier<SyncState> {
   /// Stops syncing; what's on this phone stays.
   Future<void> signOut() async {
     _run++;
+    wordsLeft.clear();
     _calm();
     final old = _sync;
     _sync = null;
@@ -257,6 +259,7 @@ class SyncController extends Notifier<SyncState> {
     if (user == null) return false;
     if (!await auth.reauthenticate()) return false;
     final run = ++_run;
+    wordsLeft.clear();
     _calm();
     final old = _sync;
     _sync = null;

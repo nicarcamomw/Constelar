@@ -1482,5 +1482,7 @@
   "travHalloweenTsuki": "Nights in the Void",
   "travHalloweenSunny": "Midnight show",
   "travDescSunnyGenreMany": "{genre}: watch or finish {count} movies or series {when}",
-  "homeSeasonTravesia": "{festivity} Journey"
+  "homeSeasonTravesia": "{festivity} Journey",
+  "wordsUnsaved": "What you wrote and didn’t save",
+  "wordsDiscard": "Discard"
 }

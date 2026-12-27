@@ -103,10 +103,11 @@ int _dayOrder(String id, DateTime now) {
 /// next episode, at most two), then what waits to be seen and fits the
 /// time left, the most seen genre and the longest kept ahead. What's marked
 /// to be seen again takes the last place every other day, and the ones left
-/// empty.
+/// empty. [notYet] (not out yet) are left out.
 List<TonightPick<Movie>> tonightMovies(
   List<Movie> movies,
   DateTime now, {
+  Set<String> notYet = const {},
   String? topGenre,
   int count = 3,
 }) {
@@ -141,7 +142,10 @@ List<TonightPick<Movie>> tonightMovies(
   final waiting =
       [
         for (final m in movies)
-          if (m.status == MovieStatus.porVer && fits(m.runtime)) m,
+          if (m.status == MovieStatus.porVer &&
+              !notYet.contains(m.id) &&
+              fits(m.runtime))
+            m,
       ]..sort((a, b) {
         final c = score(b).compareTo(score(a));
         return c != 0

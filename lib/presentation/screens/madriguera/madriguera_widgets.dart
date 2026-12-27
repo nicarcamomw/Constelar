@@ -211,7 +211,7 @@ class _NodeView extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppFonts.ui(
                   size: (focused || node.depth == 0) ? 11 : 9.5,
-                  weight: focused ? FontWeight.w800 : FontWeight.w600,
+                  weight: focused ? FontWeight.w700 : FontWeight.w600,
                   color:
                       (focused
                               ? AppColors.luna
@@ -448,7 +448,8 @@ class _GridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GridPainter old) => old.transform != transform;
+  bool shouldRepaint(covariant _GridPainter old) =>
+      old.transform != transform || old.light != light;
 }
 
 // ---------------------------------------------------------------------------
@@ -877,7 +878,7 @@ class _FocusCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.ui(
                         size: AppFontSize.titleLg,
-                        weight: FontWeight.w800,
+                        weight: FontWeight.w700,
                         height: 1.15,
                       ),
                     ),
@@ -998,7 +999,7 @@ class _FocusAction extends StatelessWidget {
                     label,
                     style: AppFonts.ui(
                       size: AppFontSize.micro,
-                      weight: FontWeight.w800,
+                      weight: FontWeight.w700,
                       color: enabled ? AppColors.luna : AppColors.lunaFaint,
                       letterSpacing: 1,
                     ),

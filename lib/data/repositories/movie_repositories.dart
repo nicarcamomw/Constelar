@@ -1,18 +1,34 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart';
+
 import 'live_stream.dart';
 import '../../domain/repositories/movie_repository.dart';
 import '../../domain/sunny/movie.dart';
 import '../local/database.dart';
+import 'kept_rows.dart';
 
 class DriftMovieRepository implements MovieRepository {
   DriftMovieRepository(this._db);
 
   final AppDatabase _db;
 
+  late final _kept = KeptById<Movie>(
+    _db,
+    _db.movies,
+    idOf: (x) => x.id,
+    all: () => _db.select(_db.movies).map(_toMovie).get(),
+    // The new ones in the order the table has them.
+    some: (ids) =>
+        (_db.select(_db.movies)
+              ..where((x) => x.id.isIn(ids))
+              ..orderBy([(x) => OrderingTerm.asc(x.rowId)]))
+            .map(_toMovie)
+            .get(),
+  );
+
   @override
-  Stream<List<Movie>> watchAll() =>
-      _db.select(_db.movies).watch().map((rows) => rows.map(_toMovie).toList());
+  Stream<List<Movie>> watchAll() => _kept.watch();
 
   @override
   Stream<Movie?> watch(String id) =>
@@ -21,20 +37,29 @@ class DriftMovieRepository implements MovieRepository {
           .map((r) => r == null ? null : _toMovie(r));
 
   @override
-  Future<void> save(Movie movie) =>
-      _db.into(_db.movies).insertOnConflictUpdate(_toRow(movie));
+  Future<void> save(Movie movie) => _kept.writing([
+    movie.id,
+  ], () => _db.into(_db.movies).insertOnConflictUpdate(_toRow(movie)));
 
   @override
-  Future<void> saveAll(Iterable<Movie> movies) => _db.batch(
-    (b) => b.insertAllOnConflictUpdate(_db.movies, movies.map(_toRow).toList()),
-  );
+  Future<void> saveAll(Iterable<Movie> movies) {
+    final all = [...movies];
+    return _kept.writing(
+      [for (final m in all) m.id],
+      () => _db.batch(
+        (b) => b.insertAllOnConflictUpdate(_db.movies, [...all.map(_toRow)]),
+      ),
+    );
+  }
 
   @override
-  Future<void> delete(String id) =>
-      (_db.delete(_db.movies)..where((m) => m.id.equals(id))).go();
+  Future<void> delete(String id) => _kept.writing([
+    id,
+  ], () => (_db.delete(_db.movies)..where((m) => m.id.equals(id))).go());
 
   @override
-  Future<void> clearAll() => _db.delete(_db.movies).go();
+  Future<void> clearAll() =>
+      _kept.writing(null, () => _db.delete(_db.movies).go());
 
   static Movie _toMovie(MovieRow r) => Movie(
     id: r.id,

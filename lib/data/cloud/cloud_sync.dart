@@ -1482,7 +1482,13 @@ class CloudSync {
       _watchPublic(uid, repo);
     }
     if (movies case final repo?) {
-      _watch<Movie>(_movies, repo.watchAll(), (m) => m.id, movieToDoc);
+      _watch<Movie>(
+        _movies,
+        repo.watchAll(),
+        (m) => m.id,
+        movieToDoc,
+        equalMeansSame: true,
+      );
     }
     if (travesias case final repo?) {
       _watch<Travesia>(

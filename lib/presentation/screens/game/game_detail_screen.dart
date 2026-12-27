@@ -50,7 +50,6 @@ import '../../widgets/glass/status_bar.dart';
 import '../../widgets/peek_art.dart';
 import '../../widgets/unfold.dart';
 
-/// One world, up close: its status, hours, progress, rating and notes.
 /// A scene of the world behind the top of its ficha: IGDB's first
 /// screenshot or artwork, as sharp as the screen and in its own colors
 /// (darkened toward black for the words over it), fading into the page. A
@@ -174,6 +173,7 @@ class _Ground extends StatelessWidget {
   }
 }
 
+/// One world, up close: its status, hours, progress, rating and notes.
 class GameDetailScreen extends ConsumerStatefulWidget {
   const GameDetailScreen({
     super.key,
@@ -535,7 +535,9 @@ class _BodyState extends ConsumerState<_Body> {
   /// the summary and the covers IGDB sent.
   final _made = <Object, (List<Object?>, Widget)>{};
 
-  Widget _keep(Object part, List<Object?> from, Widget Function() make) {
+  Widget _keep(Object part, List<Object?> of, Widget Function() make) {
+    // The language too: the phone's can change with the page open.
+    final from = [...of, context.l];
     final had = _made[part];
     if (had != null && _same(had.$1, from)) return had.$2;
     // Keyed: what comes in above it moves it down the list without its
@@ -658,6 +660,7 @@ class _BodyState extends ConsumerState<_Body> {
           child: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
             child: CapsuleCard(
+              id: game.id,
               capsule: game.capsule,
               open: game.status.isStar,
               title: game.title,

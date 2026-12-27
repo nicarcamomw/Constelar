@@ -1482,5 +1482,7 @@
   "travHalloweenTsuki": "虚無の夜",
   "travHalloweenSunny": "真夜中の上映会",
   "travDescSunnyGenreMany": "{when}{genre}の映画やシリーズを{count}本見終える",
-  "homeSeasonTravesia": "{festivity}の旅路"
+  "homeSeasonTravesia": "{festivity}の旅路",
+  "wordsUnsaved": "保存していない文章",
+  "wordsDiscard": "破棄"
 }

@@ -8,6 +8,7 @@ import '../../../domain/logic/seron.dart';
 import '../../../domain/sunny/movie.dart';
 import '../../../domain/sunny/movie_result.dart';
 import '../../../l10n/l10n.dart';
+import '../../state/estrenos_providers.dart' show notOutYetProvider;
 import '../../state/library_providers.dart' show todayProvider;
 import '../../state/movie_providers.dart';
 import '../../state/seron_providers.dart';
@@ -60,9 +61,11 @@ class CineCard extends ConsumerWidget {
 
     final recent = [...movies]
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    // For tonight: not one that isn't out yet.
+    final notYet = ref.watchLive(notOutYetProvider) ?? const {};
     final toSee = [
       for (final m in movies)
-        if (m.status == MovieStatus.porVer) m,
+        if (m.status == MovieStatus.porVer && !notYet.contains(m.id)) m,
     ];
     final full = loaded != null && movies.isNotEmpty;
 

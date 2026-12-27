@@ -3619,5 +3619,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "wordsUnsaved": "Lo que escribiste y no guardaste",
+  "wordsDiscard": "Descartar"
 }

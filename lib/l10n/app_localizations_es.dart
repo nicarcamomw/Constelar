@@ -5338,4 +5338,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String homeSeasonTravesia(String festivity) {
     return 'Travesía de $festivity';
   }
+
+  @override
+  String get wordsUnsaved => 'Lo que escribiste y no guardaste';
+
+  @override
+  String get wordsDiscard => 'Descartar';
 }

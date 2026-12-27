@@ -15,6 +15,7 @@ import '../../../../domain/sunny/movie_result.dart' show MovieGenres;
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/ambiente_providers.dart';
+import '../../../state/estrenos_providers.dart' show notOutYetProvider;
 import '../../../state/movie_providers.dart';
 import '../../../state/live_watch.dart';
 import '../../../../domain/ambiente/ambiente.dart';
@@ -1123,8 +1124,13 @@ class _ShelfState extends ConsumerState<_Shelf> {
       final ids = {for (final m in all) m.id};
       _tiles.removeWhere((id, _) => !ids.contains(id));
     }
+    final notYet = ref.watch(notOutYetProvider) ?? const {};
     final waiting = widget.status == MovieStatus.porVer
-        ? longestWaiting(movies, (m) => m.addedAt, now)
+        ? longestWaiting(
+            movies.where((m) => !notYet.contains(m.id)),
+            (m) => m.addedAt,
+            now,
+          )
         : null;
     return LibraryShelf(
       title: shelfTitle(l, widget.status),
@@ -1213,7 +1219,12 @@ class _Tonight extends ConsumerWidget {
     // Picked anew each hour: the night shortens what fits.
     ref.watch(hourTurnProvider);
     final now = ref.watch(clockProvider)();
-    final picks = tonightMovies(movies, now, topGenre: topGenre);
+    final picks = tonightMovies(
+      movies,
+      now,
+      notYet: ref.watch(notOutYetProvider) ?? const {},
+      topGenre: topGenre,
+    );
     if (picks.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(

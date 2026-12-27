@@ -8,6 +8,7 @@ import '../../domain/entities/game.dart';
 import '../../domain/sunny/movie.dart';
 import '../../l10n/l10n.dart';
 import '../navigation/from_outside.dart' show tonightRoute;
+import 'estrenos_providers.dart' show notOutYetProvider;
 import 'language_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
@@ -46,6 +47,7 @@ final appShortcutsKeeperProvider = Provider<void>((ref) {
   // The world lit goes before the one that comes first.
   final lit = ref.watch(worldSessionProvider)?.gameId;
   final playing = ref.watch(nowPlayingListProvider);
+  final notYet = ref.watch(notOutYetProvider) ?? const {};
   final items = appShortcuts(
     lookupAppLocalizations(
       resolveLocale(
@@ -57,7 +59,9 @@ final appShortcutsKeeperProvider = Provider<void>((ref) {
         playing.where((g) => g.id == lit).firstOrNull ?? playing.firstOrNull,
     toSee: ref.watch(
       moviesProvider.select(
-        (m) => m.value!.any((m) => m.status == MovieStatus.porVer),
+        (m) => m.value!.any(
+          (m) => m.status == MovieStatus.porVer && !notYet.contains(m.id),
+        ),
       ),
     ),
   );

@@ -39,7 +39,8 @@ import '../../widgets/pressable.dart';
 import '../../widgets/search/refine.dart';
 import 'status_sheet.dart';
 import '../../../l10n/l10n.dart';
-import '../../state/estrenos_providers.dart' show releaseCacheProvider;
+import '../../state/estrenos_providers.dart'
+    show notOutYetProvider, releaseCacheProvider;
 import '../../widgets/estrenos/estrenos_section.dart';
 import '../../widgets/rating_icons.dart';
 
@@ -52,18 +53,6 @@ const _shelfOrder = [
   GameStatus.completo,
   GameStatus.abandonado,
 ];
-
-/// The worlds of [games] that aren't out yet, as of [now].
-Set<String> _notOutYet(WidgetRef ref, List<Game> games, DateTime now) {
-  final cache = ref.watch(releaseCacheProvider);
-  final today = DateUtils.dateOnly(now);
-  return {
-    for (final g in games)
-      if (g.status == GameStatus.pendiente &&
-          (cache.forGame(g)?.date?.isAfter(today) ?? false))
-        g.id,
-  };
-}
 
 void _openGame(BuildContext context, Game g) => context.push('/juego/${g.id}');
 
@@ -1031,7 +1020,7 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
       _tiles.removeWhere((id, _) => !ids.contains(id));
     }
     final now = ref.watch(clockProvider)();
-    final notYet = _notOutYet(ref, games, now);
+    final notYet = ref.watch(notOutYetProvider) ?? const {};
     final waiting = widget.status == GameStatus.pendiente
         ? longestWaiting(
             games.where((g) => !notYet.contains(g.id)),
@@ -1139,7 +1128,11 @@ class _Tonight extends ConsumerWidget {
     final l = context.l;
     ref.watch(hourTurnProvider);
     final now = ref.watch(clockProvider)();
-    final picks = tonightGames(games, now, notYet: _notOutYet(ref, games, now));
+    final picks = tonightGames(
+      games,
+      now,
+      notYet: ref.watch(notOutYetProvider) ?? const {},
+    );
     if (picks.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(

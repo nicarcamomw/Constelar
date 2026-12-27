@@ -6,6 +6,7 @@ import '../../domain/ambiente/ambiente.dart';
 import '../../domain/sunny/movie.dart';
 import '../screens/sunny/movies/tonight_sheet.dart';
 import '../state/ambiente_providers.dart';
+import '../state/estrenos_providers.dart' show notOutYetProvider;
 import '../state/movie_providers.dart';
 import '../state/read_awake.dart';
 import 'router.dart';
@@ -46,11 +47,13 @@ Future<void> _tonight(ProviderContainer c) async {
   final movies = await c
       .readAwake(moviesProvider.future)
       .timeout(const Duration(seconds: 15), onTimeout: () => const []);
+  await WidgetsBinding.instance.endOfFrame;
+  // Read by now: Inicio's cinema card asks for it too.
+  final notYet = c.read(notOutYetProvider) ?? const {};
   final toSee = [
     for (final m in movies)
-      if (m.status == MovieStatus.porVer) m,
+      if (m.status == MovieStatus.porVer && !notYet.contains(m.id)) m,
   ];
-  await WidgetsBinding.instance.endOfFrame;
   final here = appRouter.routerDelegate.navigatorKey.currentContext;
   if (here == null || !here.mounted || toSee.isEmpty) return;
   await showTonightSheet(here, toSee);

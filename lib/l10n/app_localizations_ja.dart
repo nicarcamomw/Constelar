@@ -4938,4 +4938,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String homeSeasonTravesia(String festivity) {
     return '$festivityの旅路';
   }
+
+  @override
+  String get wordsUnsaved => '保存していない文章';
+
+  @override
+  String get wordsDiscard => '破棄';
 }

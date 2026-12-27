@@ -3,20 +3,17 @@ import 'package:drift/drift.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/repositories/seron_repository.dart';
 import '../local/database.dart';
+import 'kept_rows.dart';
 
 class DriftSeronRepository implements SeronRepository {
   DriftSeronRepository(this._db);
 
   final AppDatabase _db;
 
+  late final _kept = _KeptLedger(_db);
+
   @override
-  Stream<List<SeronEntry>> watchEntries() =>
-      (_db.select(_db.seronEntries)..orderBy([
-            (e) => OrderingTerm.desc(e.at),
-            (e) => OrderingTerm.desc(e.id),
-          ]))
-          .watch()
-          .map((rows) => [for (final r in rows) _line(r)]);
+  Stream<List<SeronEntry>> watchEntries() => _kept.watch();
 
   @override
   Future<List<SeronEntry>> credit(List<SeronCredit> credits) {
@@ -97,6 +94,54 @@ class DriftSeronRepository implements SeronRepository {
   Future<void> forget(Set<String> keys) async {
     if (keys.isEmpty) return;
     await (_db.delete(_db.seronEntries)..where((e) => e.key.isIn(keys))).go();
+  }
+}
+
+/// The ledger, kept: its lines are only ever added or taken away, never
+/// changed, and an id is never used twice. So the ones after the last one
+/// read are the new ones, and if they make up the count, none was taken.
+class _KeptLedger extends KeptRows<SeronEntry> {
+  _KeptLedger(AppDatabase db) : super(db, db.seronEntries);
+
+  /// The last id read.
+  var _last = 0;
+
+  Future<List<SeronRow>> _after(int id) =>
+      (db.select(db.seronEntries)
+            ..where((e) => e.id.isBiggerThanValue(id))
+            ..orderBy([
+              (e) => OrderingTerm.desc(e.at),
+              (e) => OrderingTerm.desc(e.id),
+            ]))
+          .get();
+
+  @override
+  Future<List<SeronEntry>> read(List<SeronEntry>? now) async {
+    if (now != null) {
+      final news = await _after(_last);
+      final count = await db.seronEntries.count().getSingle();
+      if (count == now.length + news.length) {
+        return news.isEmpty ? now : _joined(now, news);
+      }
+    }
+    final rows = await _after(0);
+    _last = rows.fold(0, (m, r) => r.id > m ? r.id : m);
+    return [for (final r in rows) DriftSeronRepository._line(r)];
+  }
+
+  /// [now] with [news] in their places, newest first.
+  List<SeronEntry> _joined(List<SeronEntry> now, List<SeronRow> news) {
+    final out = <SeronEntry>[];
+    var i = 0;
+    for (final r in news) {
+      // A new line has the higher id: at the same moment, it goes first.
+      while (i < now.length && now[i].at.isAfter(r.at)) {
+        out.add(now[i++]);
+      }
+      out.add(DriftSeronRepository._line(r));
+      if (r.id > _last) _last = r.id;
+    }
+    return out..addAll(now.skip(i));
   }
 }
 

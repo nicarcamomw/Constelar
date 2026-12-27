@@ -27,6 +27,14 @@ final releaseCacheProvider = Provider<ReleaseCache>(
   (ref) => ReleaseCache.parse(ref.watch(_cacheRawProvider).value),
 );
 
+/// The library ids of what isn't out yet; null until it's been read.
+final notOutYetProvider = Provider<Set<String>?>((ref) {
+  if (ref.watch(_cacheRawProvider).isLoading) return null;
+  // At midnight, what comes out today is out.
+  final today = ref.watch(todayProvider);
+  return ref.watch(releaseCacheProvider).comingAfter(today);
+});
+
 /// What the Controller was waiting for and just came out, newest first.
 final estrenosProvider = Provider<List<Estreno>>((ref) {
   final games = ref.watch(gamesProvider).value;

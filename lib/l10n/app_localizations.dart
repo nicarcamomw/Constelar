@@ -8099,6 +8099,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Travesía de {festivity}'**
   String homeSeasonTravesia(String festivity);
+
+  /// No description provided for @wordsUnsaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que escribiste y no guardaste'**
+  String get wordsUnsaved;
+
+  /// No description provided for @wordsDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get wordsDiscard;
 }
 
 class _AppLocalizationsDelegate

@@ -92,12 +92,13 @@ class SeronEntry {
 
   @override
   bool operator ==(Object other) =>
+      identical(this, other) ||
       other is SeronEntry &&
-      other.key == key &&
-      other.source == source &&
-      other.amount == amount &&
-      other.title == title &&
-      other.at == at;
+          other.key == key &&
+          other.source == source &&
+          other.amount == amount &&
+          other.title == title &&
+          other.at == at;
 
   @override
   int get hashCode => Object.hash(key, source, amount, title, at);

@@ -20,6 +20,7 @@ import 'home_layout_sheet.dart';
 import 'memory_card.dart';
 import 'tsuki_card.dart';
 import '../../../domain/ambiente/home_layout.dart';
+import '../../state/estrenos_providers.dart' show notOutYetProvider;
 import '../../state/home_layout_providers.dart';
 import '../../../domain/logic/body_tone.dart';
 import '../../widgets/sky/hour_tone.dart';
@@ -353,6 +354,23 @@ class _NowWatching extends ConsumerWidget {
     );
   }
 
+  /// The movie being watched, seen: one more viewing, with the way back.
+  void _seen(BuildContext context, WidgetRef ref) {
+    HapticFeedback.mediumImpact();
+    final l = context.l;
+    final actions = ref.read(movieActionsProvider);
+    final before = movie;
+    final moved = before.seenAgain(ref.read(clockProvider)());
+    actions.seenAgain(before);
+    showGlassSnack(
+      context,
+      '${before.title} · ${l.movieStatusVista}',
+      icon: Icons.check_rounded,
+      action: l.undo,
+      onAction: () => actions.takeBack(before, moved),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
@@ -378,8 +396,20 @@ class _NowWatching extends ConsumerWidget {
       accent: SunnyColors.sol,
       compact: compact,
       label: l.homeNowWatching,
-      action: compact || !m.isSeries
+      action: compact
           ? null
+          : !m.isSeries
+          ? NowAction(
+              color: SunnyColors.sol,
+              caption: l.movieMarkSeen,
+              semantics: l.movieMarkSeen,
+              onTap: () => _seen(context, ref),
+              child: const Icon(
+                Icons.check_rounded,
+                size: 24,
+                color: SunnyColors.sol,
+              ),
+            )
           : NowAction(
               color: SunnyColors.sol,
               caption: l.homeEpisode,
@@ -709,13 +739,16 @@ class _WeekTravesias extends ConsumerWidget {
   }
 }
 
-/// The pending game that has waited longest: the one to wake next.
+/// The pending game that has waited longest: the one to wake next. Not one
+/// that isn't out yet: there's nothing to wake until its day.
 final sleepingWorldProvider = Provider<Game?>((ref) {
-  final pending = [
-    for (final g in ref.watch(gamesProvider).value ?? const <Game>[])
-      if (g.status == GameStatus.pendiente) g,
-  ]..sort((a, b) => a.addedAt.compareTo(b.addedAt));
-  return pending.firstOrNull;
+  final notYet = ref.watch(notOutYetProvider) ?? const {};
+  Game? oldest;
+  for (final g in ref.watch(gamesProvider).value ?? const <Game>[]) {
+    if (g.status != GameStatus.pendiente || notYet.contains(g.id)) continue;
+    if (oldest == null || g.addedAt.isBefore(oldest.addedAt)) oldest = g;
+  }
+  return oldest;
 });
 
 /// Inicio's top: the name of the world, the greeting of the hour, the
