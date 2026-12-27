@@ -284,7 +284,12 @@ void main() {
 
   testWidgets('spun and left rolling, it keeps rolling as a list scrolls; '
       'left still, it is only laid', (tester) async {
-    await tester.runAsync(CelestialShaders.load);
+    // Its pictures too: without them the sun is the drawn one, which moves on
+    // every frame.
+    await tester.runAsync(() async {
+      await CelestialShaders.load();
+      await SolarLoop.of(SunnyLook.dorado).prime();
+    });
     if (CelestialShaders.sunny == null) return;
     await tester.pumpWidget(
       const MaterialApp(
