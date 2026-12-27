@@ -13,6 +13,7 @@ import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/settled_fade.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/sky/baked_paint.dart';
@@ -387,6 +388,7 @@ class _WearButton extends ConsumerWidget {
     final wearing = ref.watch(avatarUsurpadorProvider)?.id == usurpador.id;
     final c = usurpador.rarity.color;
     return AnimatedSwitcher(
+      transitionBuilder: SettledFade.switching,
       duration: AppMotion.normal,
       child: TextButton.icon(
         key: ValueKey(wearing),

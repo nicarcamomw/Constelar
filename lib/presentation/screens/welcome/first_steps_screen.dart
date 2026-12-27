@@ -326,6 +326,7 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
         SizedBox(
           height: 54,
           child: AnimatedSwitcher(
+            transitionBuilder: SettledFade.switching,
             duration: AppMotion.normal,
             switchInCurve: AppMotion.enter,
             switchOutCurve: AppMotion.exit,

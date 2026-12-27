@@ -19,6 +19,7 @@ import '../../../widgets/hero_flight.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/opens_at.dart';
 import '../../../widgets/pressable.dart';
+import '../../../widgets/settled_fade.dart';
 import 'movie_visuals.dart';
 
 /// Rows of titles on a movie's (or series') ficha: the rest of its sagas, and
@@ -181,6 +182,7 @@ class _Arriving extends StatelessWidget {
     curve: AppMotion.move,
     alignment: Alignment.topCenter,
     child: AnimatedSwitcher(
+      transitionBuilder: SettledFade.switching,
       duration: AppMotion.normal,
       layoutBuilder: (current, previous) => Stack(
         // Each as wide as it'd be alone (not shrunk to its words).

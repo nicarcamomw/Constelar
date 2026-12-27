@@ -414,6 +414,7 @@ class ScreenTopBar extends StatelessWidget {
               onceScrolled ? _gone : null,
               // Not there at all until it shows: the page says it already.
               builder: (context, past) => AnimatedSwitcher(
+                transitionBuilder: SettledFade.switching,
                 duration: AppMotion.fast,
                 layoutBuilder: (child, leaving) => Stack(
                   alignment: AlignmentDirectional.centerStart,

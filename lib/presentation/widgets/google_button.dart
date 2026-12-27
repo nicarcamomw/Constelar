@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import 'pressable.dart';
+import 'settled_fade.dart';
 
 /// "Ingresar con Google" in the app's glass: Google's G in its own colors on
 /// a clear pill, lit from above. The glass is only drawn (no blur behind it),
@@ -67,6 +68,7 @@ class GoogleButton extends StatelessWidget {
               SizedBox.square(
                 dimension: 20,
                 child: AnimatedSwitcher(
+                  transitionBuilder: SettledFade.switching,
                   duration: AppMotion.fast,
                   child: busy
                       ? const Padding(
@@ -86,6 +88,7 @@ class GoogleButton extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Flexible(
                 child: AnimatedSwitcher(
+                  transitionBuilder: SettledFade.switching,
                   duration: AppMotion.fast,
                   child: Text(
                     label,

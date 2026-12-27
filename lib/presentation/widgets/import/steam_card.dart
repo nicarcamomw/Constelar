@@ -11,6 +11,7 @@ import '../game/platform_icons.dart';
 import '../glass/glass.dart';
 import '../glass/glass_controls.dart';
 import '../pressable.dart';
+import '../settled_fade.dart';
 import 'import_missing.dart';
 
 /// Where a Steam library comes in: its profile, then what it holds in
@@ -80,6 +81,7 @@ class _SteamCardState extends ConsumerState<SteamCard> {
           curve: AppMotion.enter,
           alignment: Alignment.topCenter,
           child: AnimatedSwitcher(
+            transitionBuilder: SettledFade.switching,
             duration: AppMotion.normal,
             child: KeyedSubtree(key: ValueKey(face), child: body),
           ),

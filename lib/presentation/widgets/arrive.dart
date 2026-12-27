@@ -364,6 +364,7 @@ class _AfterArrivalState extends State<AfterArrival> {
       curve: AppMotion.move,
       alignment: Alignment.topCenter,
       child: AnimatedSwitcher(
+        transitionBuilder: SettledFade.switching,
         duration: AppMotion.normal,
         switchInCurve: AppMotion.enter,
         switchOutCurve: AppMotion.exit,

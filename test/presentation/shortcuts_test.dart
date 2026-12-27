@@ -92,4 +92,43 @@ void main() {
     await settle();
     expect(appRouter.state.uri.path, '/inicio');
   });
+
+  testWidgets('a notice for a tab, tapped with a page open, goes to the tab', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> settle() async {
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    appRouter.go('/inicio');
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await settle();
+    appRouter.push('/metas');
+    await settle();
+    // Pushed on top it was the whole app a second time, over itself: every
+    // page broke from there.
+    openRoute('/biblioteca');
+    await settle();
+    expect(tester.takeException(), isNull);
+    expect(appRouter.state.uri.path, '/biblioteca');
+    expect(appRouter.canPop(), isFalse);
+    // Twice on the same page: not a second one on it.
+    openRoute('/metas');
+    await settle();
+    openRoute('/metas');
+    await settle();
+    appRouter.pop();
+    await settle();
+    expect(appRouter.state.uri.path, '/biblioteca');
+    expect(tester.takeException(), isNull);
+  });
 }

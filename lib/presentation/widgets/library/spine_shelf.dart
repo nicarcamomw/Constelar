@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../arrive.dart';
+import '../settled_fade.dart';
 import '../sliver_by_width.dart';
 import 'status_arc.dart';
 
@@ -268,6 +269,7 @@ class _Row<T> extends StatelessWidget {
                       surface: shelf.surface,
                       accent: row[at].$2.color,
                       child: AnimatedSwitcher(
+                        transitionBuilder: SettledFade.switching,
                         duration: AppMotion.fast,
                         layoutBuilder: (current, previous) => Stack(
                           alignment: Alignment.topLeft,

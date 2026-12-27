@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../settled_fade.dart';
 
 /// One screen per ambiente in the same place (a tab of the nav bar): Tsuki's
 /// or Sunny's, crossfading when the switch turns. Only the one shown is
@@ -70,6 +71,7 @@ class _PorAmbienteState extends State<PorAmbiente> {
     if (_shown != null && _shown != a && (!visible || _arriving)) _quiet++;
     final shown = _shown = a;
     return AnimatedSwitcher(
+      transitionBuilder: SettledFade.switching,
       key: ValueKey(_quiet),
       duration: AppMotion.slow,
       switchInCurve: AppMotion.enter,

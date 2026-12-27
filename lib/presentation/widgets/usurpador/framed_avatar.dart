@@ -12,6 +12,7 @@ import '../../../domain/logic/month_sky.dart';
 import '../../../domain/progress/avatar_frame.dart';
 import '../../../domain/progress/level_rewards.dart';
 import '../../state/seron_providers.dart';
+import '../settled_fade.dart';
 import '../sky/baked_paint.dart';
 import '../sky/sky_clock.dart';
 import 'usurpador_visuals.dart';
@@ -194,6 +195,7 @@ class FramedAvatar extends ConsumerWidget {
           Positioned.fill(
             child: IgnorePointer(
               child: AnimatedSwitcher(
+                transitionBuilder: SettledFade.switching,
                 duration: const Duration(milliseconds: 700),
                 child: mood == AvatarMood.lit && live
                     ? _Sparks(r: size / 2, color: color, light: light)

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/logic/body_tone.dart';
+import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/hour_tone.dart';
 import '../../widgets/sky/eclipse_body.dart';
 import '../../state/library_providers.dart'
@@ -52,6 +53,7 @@ class _SunnyBodyState extends ConsumerState<SunnyBody> {
           now: now,
           tone: tone,
           builder: (context, tone) => AnimatedSwitcher(
+            transitionBuilder: SettledFade.switching,
             duration: const Duration(milliseconds: 700),
             switchInCurve: Curves.easeOut,
             switchOutCurve: Curves.easeIn,

@@ -1687,6 +1687,7 @@ class _SeasonsState extends ConsumerState<_Seasons> {
             curve: AppMotion.move,
             alignment: Alignment.topCenter,
             child: AnimatedSwitcher(
+              transitionBuilder: SettledFade.switching,
               duration: AppMotion.normal,
               switchInCurve: AppMotion.enter,
               switchOutCurve: AppMotion.exit,
@@ -2334,6 +2335,7 @@ class _ReviewCard extends ConsumerWidget {
             curve: AppMotion.move,
             alignment: Alignment.topCenter,
             child: AnimatedSwitcher(
+              transitionBuilder: SettledFade.switching,
               duration: AppMotion.normal,
               layoutBuilder: (current, previous) => Stack(
                 fit: StackFit.passthrough,

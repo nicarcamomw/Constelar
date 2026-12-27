@@ -20,12 +20,19 @@ const _tabs = {'/inicio', '/biblioteca', '/buscar', '/explorar'};
 /// or the shortcuts of the app's icon.
 void goFromOutside(ProviderContainer c, String? route) {
   if (route == null || route.isEmpty) return;
+  if (route != tonightRoute) return openRoute(route);
+  WidgetsBinding.instance
+    ..addPostFrameCallback((_) => _tonight(c).ignore())
+    ..scheduleFrame();
+}
+
+/// Opens [route] once the app is drawing, whatever is open and whoever asks
+/// for it (a phone notice, a link shared from another app, the widget; also
+/// when that is what launched the app). A tab is gone to, never put on top:
+/// that would be the whole app a second time, over itself.
+void openRoute(String route) {
   WidgetsBinding.instance
     ..addPostFrameCallback((_) {
-      if (route == tonightRoute) {
-        _tonight(c).ignore();
-        return;
-      }
       if (_tabs.contains(route)) return appRouter.go(route);
       // Tapped again with its page already open: not a second one on it.
       // By its parts: 'tv%3A1' opened inside is 'tv:1' from the widget.

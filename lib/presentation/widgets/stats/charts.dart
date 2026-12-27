@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/stats/insights.dart';
 import '../../../l10n/l10n.dart';
+import '../settled_fade.dart';
 
 /// A big number with its name: for what is one figure, not a chart.
 class StatTile extends StatelessWidget {
@@ -266,6 +267,7 @@ class _MonthColumnsState extends State<MonthColumns> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AnimatedSwitcher(
+            transitionBuilder: SettledFade.switching,
             duration: AppMotion.fast,
             child: Text(
               header,

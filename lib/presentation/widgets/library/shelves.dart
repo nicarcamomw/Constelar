@@ -293,6 +293,7 @@ class LibraryShelf extends StatelessWidget {
             key: anchor == null ? null : anchors?.keyFor(anchor!),
             height: tileHeight(context, tile),
             child: AnimatedSwitcher(
+              transitionBuilder: SettledFade.switching,
               duration: AppMotion.fast,
               child: ListView.separated(
                 key: ValueKey(rowKey),

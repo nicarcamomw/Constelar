@@ -26,6 +26,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/boveda/boveda_pieces.dart' show BovedaButton;
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
 import 'burrow.dart';
 import '../../../l10n/l10n.dart';

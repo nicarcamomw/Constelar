@@ -687,6 +687,7 @@ class _BottomPanel extends StatelessWidget {
           ],
           if (node != null)
             AnimatedSwitcher(
+              transitionBuilder: SettledFade.switching,
               duration: AppMotion.fast,
               child: _FocusCard(
                 key: ValueKey(node.id),

@@ -16,6 +16,13 @@ class SettledFade extends SingleChildRenderObjectWidget {
 
   final Animation<double> opacity;
 
+  /// For an [AnimatedSwitcher]'s `transitionBuilder`. Flutter's own names
+  /// each fade after its child: what's shown going back to what it was before
+  /// the fade is over (a status tapped away and back) left two by one name,
+  /// and the page broke there.
+  static Widget switching(Widget child, Animation<double> animation) =>
+      SettledFade(opacity: animation, child: child);
+
   @override
   RenderSettledFade createRenderObject(BuildContext context) =>
       RenderSettledFade(opacity);

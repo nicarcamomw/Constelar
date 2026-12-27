@@ -15,6 +15,7 @@ import '../../widgets/cover_tone.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
+import '../../widgets/settled_fade.dart';
 import 'session_sheet.dart';
 
 /// Lighting the world while it's lived: the time counts on its own, with
@@ -40,6 +41,7 @@ class WorldSessionCard extends ConsumerWidget {
       ),
       onTap: here ? null : () => lightWorld(context, ref, game),
       child: AnimatedSwitcher(
+        transitionBuilder: SettledFade.switching,
         duration: AppMotion.fast,
         switchInCurve: AppMotion.enter,
         switchOutCurve: AppMotion.exit,

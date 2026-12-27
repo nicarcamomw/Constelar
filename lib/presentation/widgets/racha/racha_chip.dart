@@ -589,6 +589,7 @@ class RachaSheet extends ConsumerWidget {
           _Ember(racha: r, ember: ember),
           const SizedBox(height: AppSpacing.md),
           AnimatedSwitcher(
+            transitionBuilder: SettledFade.switching,
             duration: AppMotion.normal,
             child: Text(
               l.rachaDaysInARow(r.length),
@@ -598,6 +599,7 @@ class RachaSheet extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           AnimatedSwitcher(
+            transitionBuilder: SettledFade.switching,
             duration: AppMotion.normal,
             child: Text(
               r.today
@@ -620,6 +622,7 @@ class RachaSheet extends ConsumerWidget {
             curve: AppMotion.move,
             alignment: Alignment.topCenter,
             child: AnimatedSwitcher(
+              transitionBuilder: SettledFade.switching,
               duration: AppMotion.normal,
               switchInCurve: AppMotion.enter,
               switchOutCurve: AppMotion.exit,

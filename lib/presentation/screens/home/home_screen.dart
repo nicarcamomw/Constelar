@@ -1142,6 +1142,7 @@ class _Greeting extends ConsumerWidget {
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
       child: AnimatedSwitcher(
+        transitionBuilder: SettledFade.switching,
         duration: AppMotion.slow,
         switchInCurve: AppMotion.enter,
         layoutBuilder: (current, previous) => Stack(

@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/ambiente/ambiente.dart';
@@ -8,7 +7,7 @@ import '../../domain/share/shared_link.dart';
 import '../state/ambiente_providers.dart';
 import '../state/movie_providers.dart';
 import '../state/search_providers.dart';
-import 'router.dart';
+import 'from_outside.dart';
 
 /// What other apps share with Constelar (Android's share sheet): a link or
 /// a title, looked for in its ambiente, or its page opened when the link
@@ -38,11 +37,7 @@ abstract final class ShareInbox {
     );
     if (link == null) return;
     final route = await prepare(c, link);
-    WidgetsBinding.instance
-      ..addPostFrameCallback(
-        (_) => route == '/buscar' ? appRouter.go(route) : appRouter.push(route),
-      )
-      ..scheduleFrame();
+    openRoute(route);
   }
 
   /// Moves to the link's ambiente and leaves its words in that search;

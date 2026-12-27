@@ -8,6 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/import_providers.dart';
 import '../glass/glass.dart';
 import '../pressable.dart';
+import '../settled_fade.dart';
 import 'import_missing.dart';
 
 /// Where the films seen elsewhere come in: a Letterboxd export, chosen
@@ -68,6 +69,7 @@ class ImportCard extends ConsumerWidget {
         curve: AppMotion.enter,
         alignment: Alignment.topCenter,
         child: AnimatedSwitcher(
+          transitionBuilder: SettledFade.switching,
           duration: AppMotion.normal,
           child: KeyedSubtree(key: ValueKey(p.phase), child: body),
         ),

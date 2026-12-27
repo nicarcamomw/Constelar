@@ -21,38 +21,39 @@ import 'data/cloud/crash_reports.dart';
 import 'data/cloud/firebase_config.dart';
 import 'data/cloud/racha_relay.dart';
 import 'data/notifications/notification_service.dart';
+import 'data/repositories/memory_game_repository.dart';
+import 'data/repositories/memory_seron_repository.dart';
+import 'data/repositories/movie_repositories.dart';
+import 'dev/perf_seed.dart';
+import 'domain/ambiente/ambiente.dart';
 import 'l10n/l10n.dart';
-import 'presentation/state/motion_providers.dart';
-import 'presentation/widgets/glass/glass_snapshot.dart';
+import 'presentation/navigation/from_outside.dart';
 import 'presentation/navigation/launch_cover.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
 import 'presentation/navigation/share_inbox.dart';
 import 'presentation/screens/profile/login_screen.dart';
-import 'domain/ambiente/ambiente.dart';
-import 'presentation/state/ambiente_providers.dart';
-import 'presentation/state/home_layout_providers.dart';
-import 'presentation/state/ciclo_providers.dart';
 import 'presentation/screens/sunny/ciclo_picker.dart' show CicloLook;
+import 'presentation/state/ambiente_providers.dart';
 import 'presentation/state/avisos_providers.dart';
-import 'presentation/state/session_providers.dart' show sessionNoticeProvider;
-import 'presentation/state/llegadas_providers.dart';
-import 'presentation/state/read_awake.dart';
+import 'presentation/state/ciclo_providers.dart';
 import 'presentation/state/cloud_providers.dart';
+import 'presentation/state/home_layout_providers.dart';
 import 'presentation/state/home_widget_providers.dart';
 import 'presentation/state/language_providers.dart';
 import 'presentation/state/library_providers.dart';
 import 'presentation/state/library_view_providers.dart';
+import 'presentation/state/llegadas_providers.dart';
+import 'presentation/state/motion_providers.dart';
 import 'presentation/state/movie_providers.dart';
+import 'presentation/state/read_awake.dart';
 import 'presentation/state/seron_providers.dart';
+import 'presentation/state/session_providers.dart' show sessionNoticeProvider;
 import 'presentation/state/travesia_providers.dart';
+import 'presentation/widgets/glass/glass_snapshot.dart';
 import 'presentation/widgets/sky/celestial.dart';
 import 'presentation/widgets/usurpador/framed_avatar.dart';
 import 'presentation/widgets/usurpador/usurpador_visuals.dart';
-import 'data/repositories/memory_game_repository.dart';
-import 'data/repositories/memory_seron_repository.dart';
-import 'data/repositories/movie_repositories.dart';
-import 'dev/perf_seed.dart';
 
 /// How much room decoded pictures have while the app is seen, and while
 /// it's behind other apps.
@@ -172,7 +173,7 @@ Future<void> main() async {
   // buttons and the plan read the library awake.
   final avisos = container.listen(avisosSchedulerProvider, (_, _) {}).read();
   final notices = await LocalNotifications.start(
-    onOpen: _openFromNotice,
+    onOpen: openRoute,
     // The streak's buttons light the day as the app opens; the lit
     // world's puts it out.
     onAction: (action) async {
@@ -331,17 +332,6 @@ void _logFrameTimes() {
     raster.clear();
     since = now;
   });
-}
-
-/// Opens a notice's page once the app is drawing (also when the notice is
-/// what launched it).
-void _openFromNotice(String route) {
-  WidgetsBinding.instance
-    ..addPostFrameCallback(
-      // Inicio is already there, under whatever was open.
-      (_) => route == '/inicio' ? appRouter.go(route) : appRouter.push(route),
-    )
-    ..scheduleFrame();
 }
 
 Future<void> _startCloud() async {

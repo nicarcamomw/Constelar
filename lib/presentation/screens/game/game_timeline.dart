@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/status_spans.dart';
 import '../../../l10n/l10n.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/settled_fade.dart';
 
 /// "3 semanas", "2 meses": how long a stretch lasted, rounded as said.
 String spanLength(AppLocalizations l, Duration d) {
@@ -162,6 +163,7 @@ class _StatusTimelineState extends State<StatusTimeline>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AnimatedSwitcher(
+              transitionBuilder: SettledFade.switching,
               duration: AppMotion.fast,
               layoutBuilder: (current, previous) => Stack(
                 alignment: Alignment.centerLeft,

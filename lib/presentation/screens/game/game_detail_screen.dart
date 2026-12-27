@@ -27,6 +27,7 @@ import '../../widgets/game/genre_icons.dart';
 import '../../widgets/media_carousel.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
 import 'game_journal.dart';
@@ -869,6 +870,7 @@ class _Title extends ConsumerWidget {
               ? Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: AnimatedSwitcher(
+                    transitionBuilder: SettledFade.switching,
                     duration: AppMotion.normal,
                     switchInCurve: AppMotion.enter,
                     switchOutCurve: AppMotion.exit,
