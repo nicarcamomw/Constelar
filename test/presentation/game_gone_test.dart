@@ -125,6 +125,50 @@ void main() {
     expect(y('Escribiste una reseña'), lessThan(y('Pasó a Terminado')));
   });
 
+  testWidgets('a session is written down at the hour of the tap, however long '
+      'the page has been open', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final game = Game(
+      id: 'h',
+      title: 'Hades',
+      status: GameStatus.jugando,
+      addedAt: at,
+      updatedAt: at,
+    );
+    final games = MemoryGameRepository([game]);
+    var now = DateTime(2026, 11, 30, 22);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...MemoryStore(games: games).overrides,
+          clockProvider.overrideWithValue(() => now),
+        ],
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(child: HistoryCard(game: game)),
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+    // Played past midnight, the page left open.
+    now = DateTime(2026, 12, 1, 0, 30);
+    await tester.tap(find.byTooltip('Anotar una sesión'));
+    await _settle(tester);
+    await tester.tap(find.text('Guardar'));
+    await _settle(tester);
+    final session = (await games.watchEvents('h').first).singleWhere(
+      (e) => e.kind == GameEventKind.session,
+    );
+    expect(session.at, now);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('two quick saves close the sheet, not the page under it', (
     tester,
   ) async {

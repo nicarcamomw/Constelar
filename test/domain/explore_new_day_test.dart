@@ -119,4 +119,62 @@ void main() {
     expect(searching(), 800);
     expect(c.read(feed).error, isNull);
   });
+
+  test('the rows that did not come are asked for again once the tab is left, '
+      'not tomorrow', () async {
+    var online = false;
+    final asked = <String>[];
+    final client = MockClient((q) async {
+      asked.add(q.url.path);
+      if (!online) throw http.ClientException('Failed host lookup');
+      return http.Response(
+        jsonEncode({
+          'results': [
+            for (var i = 0; i < 9; i++) {'id': 700 + i, 'name': 'M'},
+          ],
+        }),
+        200,
+      );
+    });
+    final c = ProviderContainer(
+      overrides: [
+        ...MemoryStore().overrides,
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 7, 9)),
+        gameSearchServiceProvider.overrideWithValue(
+          HttpGameSearch('https://x', client: client),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+    const best = GameFilters(sort: GameSort.rating);
+    final rows = [
+      tsukiShelfProvider(null),
+      tsukiShelfProvider(best),
+      tsukiSimilarShelfProvider(7),
+    ];
+    for (final p in rows) {
+      c.listen(p, (_, _) {}, onError: (_, _) {});
+    }
+    Future<void> rest() async {
+      for (var i = 0; i < 20; i++) {
+        await pumpEventQueue();
+      }
+    }
+
+    await rest();
+    for (final p in rows) {
+      expect(c.read(p).hasError, isTrue);
+    }
+    online = true;
+    c.read(exploreMissedProvider).askAgain();
+    await rest();
+    for (final p in rows) {
+      expect(c.read(p).value, isNotEmpty);
+    }
+    // All there: nothing more to ask.
+    final before = asked.length;
+    c.read(exploreMissedProvider).askAgain();
+    await rest();
+    expect(asked, hasLength(before));
+  });
 }

@@ -55,6 +55,19 @@ void main() {
     expect(picks[1].why, TonightWhy.fits);
   });
 
+  test('a series seen whole and back to Viendo has no next episode', () {
+    Movie serie(int seen) => _m(
+      'serie',
+      series: true,
+      status: MovieStatus.viendo,
+      seen: seen,
+      runtime: 45,
+    ).copyWith(episodes: 10);
+    final at = DateTime(2026, 12, 14, 21);
+    expect(tonightMovies([serie(10)], at), isEmpty);
+    expect(tonightMovies([serie(9)], at).single.n, 10);
+  });
+
   test('what is wanted again takes the last place every other day, or the '
       'ones left', () {
     final again = _m(

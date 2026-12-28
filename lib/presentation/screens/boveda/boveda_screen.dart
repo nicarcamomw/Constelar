@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/boveda.dart';
 import '../../../l10n/l10n.dart';
+import '../../navigation/pop_if_shown.dart';
 import '../../state/boveda_providers.dart';
 import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/gone_page.dart';
@@ -273,16 +274,23 @@ class BovedaScreen extends ConsumerWidget {
           confirmColor: const Color(0xFFFF8A9A),
         );
         if (!ok || !context.mounted) return;
-        await actions.delete(boveda);
-        if (!context.mounted) return;
-        Navigator.pop(context);
+        var kept = false;
         showGlassSnack(
           context,
           l.bovedaDeleted(boveda.name),
           icon: Icons.delete_outline_rounded,
           action: l.undo,
-          onAction: () => actions.restore(boveda),
+          onAction: () {
+            kept = true;
+            actions.restore(boveda);
+          },
         );
+        // Out of sight first: taken out under it, the page said it was gone
+        // while it slid away.
+        final gone = ModalRoute.of(context)?.completed;
+        popIfShown(context);
+        await gone;
+        if (!kept) await actions.delete(boveda);
     }
   }
 }

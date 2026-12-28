@@ -159,39 +159,40 @@ void main() {
     expect(tester.getSize(find.byType(MonthColumns)).height, lessThan(60));
   });
 
-  testWidgets("the week's notice says it when the phone allows none", (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(412, 3200));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final store = MemoryStore();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          ...store.overrides,
-          avisosEnabledProvider.overrideWithValue(false),
-          avisosSchedulerProvider.overrideWith(_Refused.new),
-        ],
-        child: const MaterialApp(
-          locale: Locale('es'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: SettingsScreen()),
+  for (final on in [false, true]) {
+    testWidgets("the week's notice says it when the phone allows none, the "
+        "notices' own switch ${on ? 'on' : 'off'}", (tester) async {
+      await tester.binding.setSurfaceSize(const Size(412, 3200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = MemoryStore();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...store.overrides,
+            avisosEnabledProvider.overrideWithValue(on),
+            avisosSchedulerProvider.overrideWith(_Refused.new),
+          ],
+          child: const MaterialApp(
+            locale: Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: SettingsScreen()),
+          ),
         ),
-      ),
-    );
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await tester.tap(find.text('Aviso de Tu semana'));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.textContaining('Activa las notificaciones'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 6));
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 2));
-  });
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.text('Aviso de Tu semana'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.textContaining('Activa las notificaciones'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 2));
+    });
+  }
 }
 
 /// The phone's own settings say no.

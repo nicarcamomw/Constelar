@@ -314,7 +314,7 @@ class BovedaButton extends StatelessWidget {
   });
   final Ambiente ambiente;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final IconData? icon;
 
   @override

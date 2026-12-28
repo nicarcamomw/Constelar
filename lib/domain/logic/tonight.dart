@@ -120,8 +120,10 @@ List<TonightPick<Movie>> tonightMovies(
     for (final m in movies)
       // One whose length TMDB doesn't say goes all the same: an episode
       // rarely fills a night, and it's what they're watching.
+      // Seen whole and put back to Viendo, it has no next one.
       if (m.isSeries &&
           m.status == MovieStatus.viendo &&
+          (m.episodes == null || m.episodesSeen < m.episodes!) &&
           (m.runtime == null || fits(m.runtime)))
         m,
   ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));

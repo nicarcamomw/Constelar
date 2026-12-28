@@ -160,7 +160,16 @@ void _show(OverlayState overlay, _Notice notice, {bool replaces = false}) {
   showing = _Showing(entry, overlay, notice, replaces: replaces);
   _current = showing;
   // The one before leaves at once, under the new one.
-  if (old != null) old.state?.leave(fast: true);
+  if (old != null) {
+    if (old.state case final state?) {
+      state.leave(fast: true);
+    } else {
+      // Not even drawn yet (both told on the same frame): never shown, or
+      // the two would sit one on the other. News waits its turn again.
+      old.entry.remove();
+      if (old.notice.news) _queue.insert(0, (old.overlay, old.notice));
+    }
+  }
   overlay.insert(entry);
 }
 
