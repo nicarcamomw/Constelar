@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:constelar/data/local/page_store.dart';
 import 'package:constelar/data/remote/game_search_service.dart';
 import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/entities/game_filters.dart';
@@ -20,7 +21,9 @@ void main() {
       'day, and once in it', () async {
     var now = DateTime(2026, 12, 7, 9);
     final asked = <String>[];
+    var online = true;
     final client = MockClient((q) async {
+      if (!online) throw http.ClientException('Failed host lookup');
       asked.add(q.url.path);
       final n = now.day;
       return http.Response(
@@ -36,15 +39,23 @@ void main() {
       );
     });
     DateTime clock() => now;
+    // As on the phone: what came is kept there too.
+    final pages = MemoryPageStore()..now = clock;
     final c = ProviderContainer(
       overrides: [
         ...MemoryStore().overrides,
         clockProvider.overrideWithValue(clock),
         gameSearchServiceProvider.overrideWithValue(
-          HttpGameSearch('https://x', client: client, now: clock),
+          HttpGameSearch('https://x', client: client, now: clock, store: pages),
         ),
         movieSearchServiceProvider.overrideWithValue(
-          HttpMovieSearch('https://y', lang: 'es', client: client, now: clock),
+          HttpMovieSearch(
+            'https://y',
+            lang: 'es',
+            client: client,
+            now: clock,
+            store: pages,
+          ),
         ),
       ],
     );
@@ -80,6 +91,13 @@ void main() {
     expect(await first(), [700, 700, 700]);
     expect(asked, hasLength(before), reason: 'the same day: nothing asked');
 
+    now = now.add(const Duration(days: 1));
+    c.invalidate(todayProvider);
+    await c.pump();
+    expect(await first(), [800, 800, 800]);
+
+    // Another day, with no internet: the last known, not an error.
+    online = false;
     now = now.add(const Duration(days: 1));
     c.invalidate(todayProvider);
     await c.pump();

@@ -225,7 +225,10 @@ mixin _ListMemory {
   static const _keep = 40;
 
   Future<List<GameResult>> fetchSearch(String query);
-  Future<List<GameResult>> fetchTrending();
+
+  /// [again]: the one shown is no longer good; today's is waited for, not
+  /// the copy kept on the phone.
+  Future<List<GameResult>> fetchTrending({bool again = false});
 
   Future<List<GameResult>> search(String query) {
     final key = query.trim().toLowerCase();
@@ -249,7 +252,7 @@ mixin _ListMemory {
     final known = _trending;
     if (known != null && _young(_trendingSince, _now(), _good)) return known;
     _trendingSince = _now();
-    final f = _trending = fetchTrending();
+    final f = _trending = fetchTrending(again: known != null);
     f.catchError((Object _) {
       if (identical(_trending, f)) _trending = null;
       return const <GameResult>[];
@@ -293,12 +296,13 @@ class HttpGameSearch
       _list('/search', {'q': query, 'limit': '24'});
 
   @override
-  Future<List<GameResult>> fetchTrending() => keptAnswer(
+  Future<List<GameResult>> fetchTrending({bool again = false}) => keptAnswer(
     store: store,
     key: 'igdb:trending',
     fetch: () => _getText('/trending', {'limit': '18'}),
     parse: (text) => _results(jsonDecode(text) as Map<String, dynamic>),
     onFresh: (fresh) => _trending = Future.value(fresh),
+    keepFor: again ? Duration.zero : const Duration(days: 3),
     now: _now,
   );
 
@@ -351,6 +355,9 @@ class HttpGameSearch
       // One that came empty (the backend half asleep) isn't trusted.
       whole: (text) => !text.contains('"results":[]'),
       freshFor: rowsFreshFor,
+      // The app awake for hours: what was shown is on the screen still, so
+      // it waits for today's (the copy, only if nobody answers).
+      keepFor: known != null ? Duration.zero : const Duration(days: 3),
       now: _now,
     );
     _pages[key] = f;

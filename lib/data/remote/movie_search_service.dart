@@ -128,6 +128,10 @@ class _Memo<K, V> {
     return f;
   }
 
+  /// Whether [key] had an answer that's no longer good: whoever asks again
+  /// wants today's, not the copy kept on the phone.
+  bool outdated(K key) => _map.containsKey(key) && _old(key);
+
   bool _old(K key) {
     final good = this.good, since = _since[key];
     if (good == null || since == null) return false;
@@ -186,8 +190,15 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
 
   final _similar = _Memo<String, List<MovieResult>>();
   final _sagas = _Memo<String, List<MovieResult>>();
-  final _details = _Memo<String, MovieResult?>();
-  final _seasons = _Memo<String, List<EpisodeInfo>>();
+
+  /// How long a title's page is good while the app runs: past it, its next
+  /// opening asks again (new episodes, where to watch it).
+  static const _pageGood = Duration(hours: 12);
+  late final _details = _Memo<String, MovieResult?>(good: _pageGood, now: _now);
+  late final _seasons = _Memo<String, List<EpisodeInfo>>(
+    good: _pageGood,
+    now: _now,
+  );
   final _people = _Memo<int, PersonWorks?>();
 
   /// Pages already seen, for as long as a row is good: going back to one
@@ -222,6 +233,8 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
   Future<ResultPage<MovieResult>> trending({bool? series, int page = 1}) {
     final type = _type(series);
     final key = 't:${type ?? 'all'}:$page';
+    // Looked at before the memory takes it as asked.
+    final again = _pages.outdated(key);
     return _pages(
       key,
       () => _page(
@@ -229,6 +242,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
         {'type': ?type},
         page,
         keepAs: page == 1 ? key : null,
+        again: again,
       ),
     );
   }
@@ -241,6 +255,8 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
   }) {
     final type = _type(series);
     final key = 'd:${type ?? 'all'}:$genre:$page';
+    // Looked at before the memory takes it as asked.
+    final again = _pages.outdated(key);
     return _pages(
       key,
       () => _page(
@@ -248,6 +264,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
         {'genre': genre, 'type': ?type},
         page,
         keepAs: page == 1 ? key : null,
+        again: again,
       ),
     );
   }
@@ -271,6 +288,8 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
         'b:${type ?? 'all'}:${genre ?? ''}:'
         '${[for (final e in f.entries) '${e.key}=${e.value}'].join('&')}:'
         '$page:$q';
+    // Looked at before the memory takes it as asked.
+    final again = _pages.outdated(key);
     return _pages(
       key,
       () => _page(
@@ -288,6 +307,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
         // there at once the next time the app opens.
         keepAs: q.isEmpty && page <= 3 ? key : null,
         freshFor: rowsFreshFor,
+        again: again,
       ),
     );
   }
@@ -505,6 +525,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
     String? keepAs,
     String? occasion,
     Duration? freshFor,
+    bool again = false,
   }) {
     final query = {...params, 'limit': '30', if (page > 1) 'page': '$page'};
     ResultPage<MovieResult> parse(String text) {
@@ -516,6 +537,8 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
     }
 
     if (keepAs == null) return _getText(path, query).then(parse);
+    // The app awake for hours: what was shown is on the screen still, so
+    // it waits for today's (the copy, only if nobody answers).
     return keptAnswer(
       store: store,
       key: 'tmdb:$lang:$region:$keepAs',
@@ -525,6 +548,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
       // One that came empty (the backend half asleep) isn't trusted.
       whole: (text) => !text.contains('"results":[]'),
       freshFor: freshFor,
+      keepFor: again ? Duration.zero : const Duration(days: 3),
       now: _now,
     );
   }
