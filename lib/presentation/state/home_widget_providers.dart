@@ -201,6 +201,13 @@ Map<String, Object?> homeWidgetData({
   };
 }
 
+/// The cover of the row [homeWidgetData] shows: a series with none has
+/// none, not the world's.
+@visibleForTesting
+String? widgetCover(RachaKindling kindling) => kindling.series != null
+    ? kindling.series!.posterUrl
+    : kindling.world?.coverUrl;
+
 /// Keeps the home-screen widget in step with the app. Watched once, above
 /// every screen; quiet everywhere but Android.
 final homeWidgetKeeperProvider = Provider<void>((ref) {
@@ -220,7 +227,7 @@ final homeWidgetKeeperProvider = Provider<void>((ref) {
       PlatformDispatcher.instance.locale,
     ),
   );
-  final cover = kindling.series?.posterUrl ?? kindling.world?.coverUrl;
+  final cover = widgetCover(kindling);
   var gone = false;
   ref.onDispose(() => gone = true);
   // A moment after the last change: a burst of edits sends once.

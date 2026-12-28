@@ -173,7 +173,6 @@ class _TrendingState extends ConsumerState<_Trending> {
     AsyncValue<List<GameResult>> results,
     bool consoles,
   ) {
-    final results = ref.watchLive(trendingProvider);
     final fresh = switch (results) {
       AsyncData(:final value) when !results.isLoading => value,
       _ => null,

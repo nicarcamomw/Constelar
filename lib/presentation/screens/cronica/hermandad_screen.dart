@@ -29,21 +29,23 @@ String? _locked(
 }
 
 /// The faces of a brotherhood, those not earned yet as a "?".
-class _Members extends StatelessWidget {
+class _Members extends ConsumerWidget {
   const _Members({required this.members, required this.earned, this.size = 40});
   final List<Usurpador> members;
   final Set<String> earned;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Wrap(
+  Widget build(BuildContext context, WidgetRef ref) => Wrap(
     spacing: AppSpacing.sm,
     runSpacing: AppSpacing.sm,
     children: [
       for (final u in members)
         Semantics(
           button: true,
-          label: earned.contains(u.id) ? u.name : context.l.unknownUsurpador,
+          label: earned.contains(u.id)
+              ? loreOf(context, ref).name(u)
+              : context.l.unknownUsurpador,
           excludeSemantics: true,
           onTap: () => context.push('/usurpador/${u.id}'),
           child: Pressable(

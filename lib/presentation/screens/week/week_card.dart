@@ -39,7 +39,8 @@ class WeekCard extends ConsumerWidget {
     final side = sunny ? weeks.now.sunny : weeks.now.tsuki;
     if (side.isEmpty) return const SizedBox.shrink();
     final start = weeks.now.start;
-    if (ref.watchLive(weekDismissedProvider) == weekKey(start)) {
+    final dismissed = ref.watchLive(weekDismissedProvider);
+    if (!dismissed.hasValue || dismissed.value == weekKey(start)) {
       return const SizedBox.shrink();
     }
     final before = sunny ? weeks.before.sunny : weeks.before.tsuki;
