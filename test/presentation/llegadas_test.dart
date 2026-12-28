@@ -198,5 +198,25 @@ void main() {
     now = now.add(const Duration(hours: 13));
     await watcher.check();
     expect(phone.shown, hasLength(4));
+
+    // A service chosen now, and a title that doesn't answer in that look:
+    // what was on it already isn't told the next time either.
+    where.on[1] = ['Netflix', 'Max', 'Disney+'];
+    await store.prefs.set(
+      'my_streamers',
+      jsonEncode([
+        {'id': 8, 'name': 'Netflix'},
+        {'id': 1899, 'name': 'Max'},
+        {'id': 337, 'name': 'Disney+'},
+      ]),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    where.failing.add(1);
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    where.failing.clear();
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    expect(phone.shown, hasLength(4), reason: 'it was on Disney+ all along');
   });
 }

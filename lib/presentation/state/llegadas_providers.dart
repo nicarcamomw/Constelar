@@ -91,6 +91,11 @@ class LlegadasWatcher {
     ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final looked = kept.take(most).toList();
     final before = _decode(await prefs.watch(_seenKey).first);
+    final raw = await prefs.watch(_servicesKey).first;
+    final services = raw == null ? null : _names(raw);
+    // What was known of a title says nothing of a service chosen since.
+    final sameServices =
+        services != null && mine.every((s) => services.contains(s.name));
     final tmdb = _ref.read(movieSearchServiceProvider);
     final where = <String, List<String>>{};
     var answered = 0;
@@ -104,19 +109,20 @@ class LlegadasWatcher {
                 answered++;
                 where[m.id] = _mine(list, mine);
               },
-              // Not reachable now: what was known of it stays.
+              // Not reachable now: what was known of it stays, or with a new
+              // service it's taken note of anew the next time.
               onError: (Object _) {
+                if (!sameServices) return;
                 if (before?[m.id] case final was?) where[m.id] = was;
               },
             ),
     ]);
     // Nothing answered (no internet): looked at again next time.
     if (answered == 0 && looked.isNotEmpty) return;
-    final services = await prefs.watch(_servicesKey).first;
     final (:seen, :arrived) = compareLlegadas(
       before: before,
       now: where,
-      services: services == null ? null : _names(services),
+      services: services,
     );
     await prefs.set(_servicesKey, jsonEncode([for (final s in mine) s.name]));
     await prefs.set(_seenKey, jsonEncode(seen));
