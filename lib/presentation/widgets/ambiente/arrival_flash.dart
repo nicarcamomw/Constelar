@@ -25,11 +25,6 @@ class ArrivalFlash extends StatefulWidget {
   final double radius;
   final Widget child;
 
-  /// True for the one frame of a change that's hidden whole (see
-  /// CelestialSwap): the light is drawn on it, so that the GPU has done it
-  /// once by the time it's seen.
-  static final makingReady = ValueNotifier(false);
-
   @override
   State<ArrivalFlash> createState() => _ArrivalFlashState();
 }
@@ -108,8 +103,7 @@ class _ArrivalFlashState extends State<ArrivalFlash>
 }
 
 class _FlashPainter extends CustomPainter {
-  _FlashPainter(this.t, this.color, this.radius)
-    : super(repaint: Listenable.merge([t, ArrivalFlash.makingReady]));
+  _FlashPainter(this.t, this.color, this.radius) : super(repaint: t);
 
   final Animation<double> t;
   final Color color;
@@ -117,7 +111,7 @@ class _FlashPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final v = ArrivalFlash.makingReady.value ? 0.3 : t.value;
+    final v = t.value;
     if (v <= 0 || v >= 1) return;
     final c = size.center(Offset.zero);
     // Swells fast, fades slow.
