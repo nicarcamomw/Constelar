@@ -2136,6 +2136,17 @@
       }
     }
   },
+  "releaseQuarter": "{quarter, select, q1{Primer} q2{Segundo} q3{Tercer} other{Cuarto}} trimestre de {year}",
+  "@releaseQuarter": {
+    "placeholders": {
+      "quarter": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "calendarGame": "Mundo",
   "calendarFilm": "Película",
   "calendarEpisode": "Episodio nuevo",

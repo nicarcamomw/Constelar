@@ -2,6 +2,7 @@ import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/avisos.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/logic/racha.dart';
+import 'package:constelar/domain/logic/release_day.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/domain/travesias/travesia.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +51,27 @@ void main() {
     expect(plan.first.route, '/pelicula/tv%3A1');
     expect(plan.last.at, DateTime(2026, 12, 20, gameNoticeHour));
     expect(plan.last.route, '/juego/a');
+  });
+
+  test('no launch is told on a year\'s last day when only the year is '
+      'known', () {
+    final last = DateTime(2026, 12, 31);
+    final plan = planAvisos(
+      games: [game('a'), game('b'), game('c')],
+      movies: const [],
+      cache: ReleaseCache(
+        items: {
+          'g:a': ReleaseInfo(date: last),
+          'g:b': ReleaseInfo(date: last, said: DatePrecision.day),
+          'g:c': ReleaseInfo(
+            date: DateTime(2027, 3, 31),
+            said: DatePrecision.quarter,
+          ),
+        },
+      ),
+      now: now,
+    );
+    expect(plan.map((a) => a.key), ['g:b']);
   });
 
   test('ids are stable and differ per release', () {

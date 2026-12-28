@@ -55,9 +55,11 @@ class ReleaseInfo extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     final date = details.releaseDate;
     final dateText = date != null
-        ? (date.isAfter(now)
-              ? context.l.releaseUpcoming(formatLongDate(date))
-              : formatLongDate(date))
+        ? (!date.isAfter(now)
+              ? formatRelease(context.l, date, details.precision)
+              : details.precision.vague
+              ? vagueDate(context.l, date, details.precision, now: now)
+              : context.l.releaseUpcoming(formatLongDate(date)))
         : details.year?.toString();
     final platforms = details.platformNames.isNotEmpty
         ? details.platformNames
@@ -242,7 +244,7 @@ Future<void> showReleasesSheet(BuildContext context, GameResult details) =>
                     const SizedBox(width: AppSpacing.md),
                     Text(
                       r.date != null
-                          ? formatLongDate(r.date!)
+                          ? formatRelease(context.l, r.date!, r.precision)
                           : (r.label ?? context.l.releaseUnknown),
                       style: AppFonts.ui(
                         size: AppFontSize.body,

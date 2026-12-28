@@ -2,12 +2,14 @@ import 'dart:convert';
 
 import '../entities/game.dart';
 import '../sunny/movie.dart';
+import 'release_day.dart';
 
 /// What the stores last said of one awaited title: a game's launch day, or
 /// a series' latest episode out and the day of the next.
 class ReleaseInfo {
   const ReleaseInfo({
     this.date,
+    this.said,
     this.season,
     this.episode,
     this.next,
@@ -16,6 +18,12 @@ class ReleaseInfo {
 
   /// A game: the day it first comes out. A series: its latest episode's.
   final DateTime? date;
+
+  /// A game: how well the store says [date] is known, if it did.
+  final DatePrecision? said;
+
+  /// A game: how well its launch is known.
+  DatePrecision get gameDay => gamePrecision(date, said);
 
   /// A series: the latest episode's number.
   final int? season;
@@ -30,6 +38,7 @@ class ReleaseInfo {
 
   ReleaseInfo asked(DateTime at) => ReleaseInfo(
     date: date,
+    said: said,
     season: season,
     episode: episode,
     next: next,
@@ -38,6 +47,7 @@ class ReleaseInfo {
 
   Map<String, Object?> toJson() => {
     if (date != null) 'd': _ymd(date!),
+    if (said != null) 'p': said!.name,
     if (season != null) 's': season,
     if (episode != null) 'e': episode,
     if (next != null) 'n': _ymd(next!),
@@ -46,6 +56,7 @@ class ReleaseInfo {
 
   factory ReleaseInfo.fromJson(Map<String, dynamic> j) => ReleaseInfo(
     date: DateTime.tryParse(j['d'] as String? ?? ''),
+    said: DatePrecision.byName(j['p']),
     season: j['s'] as int?,
     episode: j['e'] as int?,
     next: DateTime.tryParse(j['n'] as String? ?? ''),
@@ -79,10 +90,16 @@ class ReleaseCache {
   ReleaseInfo? forSeries(Movie m) => items[m.id];
 
   /// The library ids of the worlds and films that come out after [now]'s
-  /// day: kept, but not to be offered for tonight yet.
+  /// day: kept, but not to be offered for tonight yet. A world of which only
+  /// the year (or the month) is known isn't out for that one ending: it's
+  /// asked about a while longer (see [isAwaited]), until its day is known.
   Set<String> comingAfter(DateTime now) => {
     for (final MapEntry(:key, :value) in items.entries)
-      if (value.date case final date? when _day(date).isAfter(_day(now)))
+      if (value.date case final date?
+          when _day(date).isAfter(_day(now)) ||
+              key.startsWith('g:') &&
+                  value.gameDay.vague &&
+                  _day(now).difference(_day(date)) <= gameNewsFor)
         key.startsWith('g:') ? key.substring(2) : key,
   };
 
@@ -206,6 +223,7 @@ class Upcoming {
     required this.id,
     required this.title,
     required this.date,
+    this.precision = DatePrecision.day,
     this.cover,
   });
 
@@ -219,9 +237,9 @@ class Upcoming {
   /// The game's cover, or the poster's path in TMDB.
   final String? cover;
 
-  /// Only its year is known: the stores say the last day of it then.
-  bool get yearOnly =>
-      kind == UpcomingKind.game && date.month == 12 && date.day == 31;
+  /// How well [date] is known: less than a day, it's the last one of its
+  /// month, quarter or year.
+  final DatePrecision precision;
 
   /// How many days away it is: 0, today.
   int daysFrom(DateTime now) =>
@@ -230,7 +248,7 @@ class Upcoming {
 
 /// What the Controller is waiting for, by day, the soonest first: pending
 /// games, films to see and the next episode of the series they follow.
-/// Those of which only the year is known go last in it.
+/// Those of which only the year (or the month) is known go last in it.
 List<Upcoming> upcoming({
   required List<Game> games,
   required List<Movie> movies,
@@ -247,6 +265,7 @@ List<Upcoming> upcoming({
             id: g.id,
             title: g.title,
             date: date,
+            precision: cache.forGame(g)!.gameDay,
             cover: g.coverUrl,
           ),
     for (final m in movies)
@@ -277,7 +296,8 @@ List<Upcoming> upcoming({
 
 /// What came out lately of what the Controller was waiting for, newest
 /// first. Only what came out after the day they added it: adding something
-/// already out is no news.
+/// already out is no news. Nor is a year ending for a world of which only
+/// that year was known.
 List<Estreno> estrenos({
   required List<Game> games,
   required List<Movie> movies,
@@ -295,7 +315,10 @@ List<Estreno> estrenos({
   final out = <Estreno>[
     for (final g in games)
       if (g.status == GameStatus.pendiente)
-        if (cache.forGame(g)?.date case final date?)
+        if (cache.forGame(g) case ReleaseInfo(
+          :final date?,
+          gameDay: DatePrecision.day,
+        ))
           if (recent(date, g.addedAt, gameNewsFor))
             Estreno(
               kind: EstrenoKind.game,

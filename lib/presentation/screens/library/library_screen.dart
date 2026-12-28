@@ -1388,12 +1388,16 @@ class GameTile extends ConsumerWidget {
     // A game still to come: the day it comes out.
     final release = game.status == GameStatus.pendiente
         ? ref.watchLive(
-            releaseCacheProvider.select((c) => c.forGame(game)?.date),
+            releaseCacheProvider.select((c) {
+              final r = c.forGame(game);
+              return (date: r?.date, precision: r?.gameDay);
+            }),
           )
         : null;
+    final day = release?.date;
     final coming =
-        release != null &&
-        release.isAfter(DateUtils.dateOnly(ref.read(clockProvider)()));
+        day != null &&
+        day.isAfter(DateUtils.dateOnly(ref.read(clockProvider)()));
     return GestureDetector(
       onLongPress: () => showStatusSheet(context, ref, game),
       child: GlassCard(
@@ -1448,7 +1452,13 @@ class GameTile extends ConsumerWidget {
                             StatusPill(game.status, compact: true),
                             if (coming)
                               Text(
-                                context.l.estrenoComing(formatDay(release)),
+                                release!.precision!.vague
+                                    ? vagueDate(
+                                        context.l,
+                                        day,
+                                        release.precision!,
+                                      )
+                                    : context.l.estrenoComing(formatDay(day)),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppFonts.ui(

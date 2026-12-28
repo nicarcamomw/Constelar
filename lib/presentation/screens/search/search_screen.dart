@@ -508,7 +508,11 @@ class ResultTile extends ConsumerWidget {
             LayoutBuilder(
               builder: (context, c) => Row(
                 children: [
-                  if (releaseLine(result.year, result.releaseDate)
+                  if (releaseLine(
+                        result.year,
+                        result.releaseDate,
+                        precision: result.precision,
+                      )
                       case final line?)
                     // A whole date with large letters: never past its cover.
                     ConstrainedBox(

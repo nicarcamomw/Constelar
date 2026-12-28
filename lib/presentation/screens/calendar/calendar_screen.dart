@@ -22,7 +22,7 @@ import '../sunny/movies/movie_visuals.dart' show MoviePoster;
 /// How far off a day is, in words: "Hoy", "Mañana", "En 5 días"; past a
 /// month, the day itself.
 String upcomingWhen(AppLocalizations l, Upcoming u, DateTime now) {
-  if (u.yearOnly) return l.calendarSometime(u.date.year);
+  if (u.precision.vague) return vagueDate(l, u.date, u.precision, now: now);
   return switch (u.daysFrom(now)) {
     0 => l.calendarToday,
     1 => l.calendarTomorrow,
@@ -44,12 +44,12 @@ class CalendarScreen extends ConsumerWidget {
     final now = ref.read(clockProvider)();
     final palette = AmbientPalette.of(context);
 
-    // The week ahead first, then month by month; what only has a year, at
-    // the end of it.
+    // The week ahead first, then month by month; what only has a year or a
+    // month, at the end of it.
     final groups = <String, List<Upcoming>>{};
     for (final u in list) {
-      final name = u.yearOnly
-          ? l.calendarSometime(u.date.year)
+      final name = u.precision.vague
+          ? vagueDate(l, u.date, u.precision, now: now)
           : u.daysFrom(now) <= 7
           ? l.calendarWeek
           : toBeginningOfSentenceCase(formatMonth(u.date, now: now));
@@ -161,7 +161,7 @@ class _Row extends StatelessWidget {
       button: true,
       label:
           '${u.title}. $kind. $when'
-          '${u.yearOnly ? '' : ', ${formatLongDate(u.date)}'}',
+          '${u.precision.vague ? '' : ', ${formatLongDate(u.date)}'}',
       excludeSemantics: true,
       child: GlassCard(
         tint: soon ? color : null,
@@ -174,7 +174,7 @@ class _Row extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 44),
-              child: u.yearOnly
+              child: u.precision.vague
                   ? Icon(Icons.event_rounded, color: color)
                   : Column(
                       children: [
@@ -237,7 +237,7 @@ class _Row extends StatelessWidget {
                       Flexible(
                         child: Text(
                           // Past a month the day beside it already says it.
-                          u.yearOnly || u.daysFrom(now) > 31
+                          u.precision.vague || u.daysFrom(now) > 31
                               ? kind
                               : '$kind · $when',
                           maxLines: 1,

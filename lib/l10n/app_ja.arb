@@ -786,6 +786,7 @@
   "calendarInDays": "あと{n}日",
   "calendarWeek": "7日以内",
   "calendarSometime": "{year}年中",
+  "releaseQuarter": "{year}年第{quarter, select, q1{1} q2{2} q3{3} other{4}}四半期",
   "calendarGame": "ゲーム",
   "calendarFilm": "映画",
   "calendarEpisode": "新しいエピソード",

@@ -5,6 +5,7 @@ import '../domain/entities/game.dart';
 import '../domain/logic/festivity.dart';
 import '../domain/logic/greeting_moment.dart';
 import '../domain/logic/library_query.dart';
+import '../domain/logic/release_day.dart';
 import '../domain/logic/seron.dart';
 import '../domain/progress/avatar_frame.dart';
 import '../domain/sky/sky_map.dart';
@@ -406,14 +407,52 @@ String formatDay(DateTime d, {DateTime? now}) {
 
 /// When a title came out, as a poster's line says it: its year, or the
 /// day itself ("12 mar") while it's still to come.
-String? releaseLine(int? year, DateTime? day, {DateTime? now}) {
+/// One of which only the year or the quarter is known says its year; only
+/// the month, that month.
+String? releaseLine(
+  int? year,
+  DateTime? day, {
+  DatePrecision precision = DatePrecision.day,
+  DateTime? now,
+}) {
   final today = now ?? DateTime.now();
   if (day != null &&
+      precision != DatePrecision.year &&
+      precision != DatePrecision.quarter &&
       day.isAfter(DateTime(today.year, today.month, today.day))) {
-    return formatDay(day, now: today);
+    return precision == DatePrecision.month
+        ? formatMonth(day, now: today)
+        : formatDay(day, now: today);
   }
   return year == null ? null : '$year';
 }
+
+/// A launch still to come of which only the year, the quarter or the month
+/// is known, [d] being the last day of it: "Durante 2027", "Primer trimestre
+/// de 2027", "Marzo de 2027".
+String vagueDate(
+  AppLocalizations l,
+  DateTime d,
+  DatePrecision precision, {
+  DateTime? now,
+}) => switch (precision) {
+  DatePrecision.year => l.calendarSometime(d.year),
+  DatePrecision.quarter => l.releaseQuarter('q${(d.month + 2) ~/ 3}', d.year),
+  DatePrecision.month => toBeginningOfSentenceCase(formatMonth(d, now: now)),
+  DatePrecision.day => formatDay(d, now: now),
+};
+
+/// When a game came out, in full, as far as it's known: "25 de febrero de
+/// 2022", "Marzo de 2020", "1987".
+String formatRelease(AppLocalizations l, DateTime d, DatePrecision precision) =>
+    switch (precision) {
+      DatePrecision.year => '${d.year}',
+      DatePrecision.quarter => vagueDate(l, d, precision),
+      DatePrecision.month => toBeginningOfSentenceCase(
+        DateFormat.yMMMM(Intl.getCurrentLocale()).format(d),
+      ),
+      DatePrecision.day => formatLongDate(d),
+    };
 
 /// A month to say since when: "marzo" this year, "marzo de 2025" before.
 String formatMonth(DateTime d, {DateTime? now}) {

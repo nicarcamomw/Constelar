@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
-import { cleanSearch, type Fetch, foldPorts, unport, gameQuery, mapStores, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
+import { cleanSearch, datePrecision, type Fetch, foldPorts, unport, gameQuery, mapStores, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 
 const res = (status: number, body: unknown) => ({
@@ -92,11 +92,11 @@ describe('launch dates', () => {
 
   it('each platform once, at its earliest day; unknown days last, in IGDB\'s words', () => {
     expect(mapReleases(elden.release_dates)).toEqual([
-      { platform: 'PC (Windows)', date: '2022-02-25', label: null },
-      { platform: 'PlayStation 5', date: '2022-02-25', label: null },
-      { platform: 'Xbox Series S', date: '2022-02-25', label: null },
-      { platform: 'Xbox Series X', date: '2022-02-25', label: null },
-      { platform: 'Nintendo Switch 2', date: null, label: 'TBD' },
+      { platform: 'PC (Windows)', date: '2022-02-25', label: null, precision: 'day' },
+      { platform: 'PlayStation 5', date: '2022-02-25', label: null, precision: 'day' },
+      { platform: 'Xbox Series S', date: '2022-02-25', label: null, precision: null },
+      { platform: 'Xbox Series X', date: '2022-02-25', label: null, precision: null },
+      { platform: 'Nintendo Switch 2', date: null, label: 'TBD', precision: null },
     ]);
   });
 
@@ -106,6 +106,25 @@ describe('launch dates', () => {
     expect(d.platformNames).toEqual(['PC (Windows)', 'PlayStation 5', 'Xbox Series S', 'Xbox Series X', 'Nintendo Switch 2']);
     expect(d.platforms).toEqual(['PC', 'PlayStation 5', 'Xbox Series X', 'Xbox Series S']);
     expect(toDetails({ id: 1, name: 'X' })).toMatchObject({ releaseDate: null, platformNames: [], releases: [] });
+  });
+
+  it('says when only the year, the quarter or the month is known', () => {
+    expect(datePrecision('2026')).toBe('year');
+    expect(datePrecision('Q4 2026')).toBe('quarter');
+    expect(datePrecision('Dec 2026')).toBe('month');
+    expect(datePrecision('Dec 31, 2026')).toBe('day');
+    expect(datePrecision(undefined)).toBeNull();
+    const end = Date.UTC(2026, 11, 31) / 1000;
+    const awaited = (human?: string) =>
+      toDetails({
+        ...elden,
+        first_release_date: end,
+        release_dates: [{ date: end, human, platform: { name: 'PlayStation 5' } }],
+      })!;
+    expect(awaited('2026')).toMatchObject({ releaseDate: '2026-12-31', releasePrecision: 'year' });
+    expect(awaited('2026').releases[0].precision).toBe('year');
+    expect(awaited('Dec 31, 2026').releasePrecision).toBe('day');
+    expect(awaited().releasePrecision).toBeNull();
   });
 
   it('only /game asks IGDB for launch dates', () => {

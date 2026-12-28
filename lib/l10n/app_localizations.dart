@@ -4824,6 +4824,12 @@ abstract class AppLocalizations {
   /// **'Durante {year}'**
   String calendarSometime(int year);
 
+  /// No description provided for @releaseQuarter.
+  ///
+  /// In es, this message translates to:
+  /// **'{quarter, select, q1{Primer} q2{Segundo} q3{Tercer} other{Cuarto}} trimestre de {year}'**
+  String releaseQuarter(String quarter, int year);
+
   /// No description provided for @calendarGame.
   ///
   /// In es, this message translates to:

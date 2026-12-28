@@ -1,19 +1,26 @@
+import '../logic/release_day.dart';
 import 'media.dart';
 
 /// One platform's launch: an exact day, or IGDB's words when it isn't
 /// known yet ("Q4 2026", "TBD").
 class GameRelease {
-  const GameRelease({required this.platform, this.date, this.label});
+  const GameRelease({required this.platform, this.date, this.label, this.said});
 
   /// The platform's real name ("PlayStation 5", "PC (Windows)").
   final String platform;
   final DateTime? date;
   final String? label;
 
+  /// How well the store says [date] is known, if it did.
+  final DatePrecision? said;
+
+  DatePrecision get precision => gamePrecision(date, said);
+
   factory GameRelease.fromJson(Map<String, dynamic> j) => GameRelease(
     platform: j['platform'] as String,
     date: DateTime.tryParse(j['date'] as String? ?? ''),
     label: j['label'] as String?,
+    said: DatePrecision.byName(j['precision']),
   );
 }
 
@@ -54,6 +61,7 @@ class GameResult {
     this.rating,
     this.summary,
     this.releaseDate,
+    this.said,
     this.platformNames = const [],
     this.releases = const [],
     this.screenshots = const [],
@@ -93,6 +101,11 @@ class GameResult {
   /// The day it first came out (asked game by game, see
   /// GameSearchService.game). Null in search lists and while unknown.
   final DateTime? releaseDate;
+
+  /// How well the store says [releaseDate] is known, if it did.
+  final DatePrecision? said;
+
+  DatePrecision get precision => gamePrecision(releaseDate, said);
 
   /// Every platform it's on, by its real name (details only).
   final List<String> platformNames;
@@ -184,6 +197,7 @@ class GameResult {
     rating: (j['rating'] as num?)?.toInt(),
     summary: j['summary'] as String?,
     releaseDate: DateTime.tryParse(j['releaseDate'] as String? ?? ''),
+    said: DatePrecision.byName(j['releasePrecision']),
     platformNames: [
       for (final p in (j['platformNames'] as List? ?? const [])) p as String,
     ],

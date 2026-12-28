@@ -324,7 +324,8 @@ class _Card extends ConsumerWidget {
         if (rating != null && rating > 0) formatPercent(rating),
       ].join(', '),
       meta: [
-        if (releaseLine(r.year, r.releaseDate) case final line?)
+        if (releaseLine(r.year, r.releaseDate, precision: r.precision)
+            case final line?)
           ExploreMeta(line, icon: Icons.event_rounded),
         if (rating != null && rating > 0)
           ExploreMeta(

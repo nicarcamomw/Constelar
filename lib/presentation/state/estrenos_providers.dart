@@ -158,7 +158,10 @@ class EstrenosRefresher {
         answered++;
         final date = r?.releaseDate;
         if (date != null) {
-          items[ReleaseCache.gameKey(g)] = ReleaseInfo(date: date);
+          items[ReleaseCache.gameKey(g)] = ReleaseInfo(
+            date: date,
+            said: r!.said,
+          );
         }
       } on Object {
         // Offline, or IGDB not set up: next round.

@@ -3,6 +3,7 @@ import '../sunny/movie.dart';
 import '../travesias/travesia.dart';
 import 'estrenos.dart';
 import 'racha.dart';
+import 'release_day.dart';
 
 /// What a phone notice tells.
 enum AvisoKind {
@@ -280,7 +281,11 @@ List<Aviso> planAvisos({
           ...planTravesiaAvisos(travesias, now),
           for (final g in games)
             if (g.status == GameStatus.pendiente)
-              if (cache.forGame(g)?.date case final date?)
+              // Only its year known, the last day of it is no launch.
+              if (cache.forGame(g) case ReleaseInfo(
+                :final date?,
+                gameDay: DatePrecision.day,
+              ))
                 Aviso(
                   kind: AvisoKind.game,
                   key: 'g:${g.id}',

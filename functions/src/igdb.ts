@@ -39,7 +39,13 @@ export interface Release {
   date: string | null;
   /** What IGDB says when the day isn't known. */
   label: string | null;
+  /** How well [date] is known (see [datePrecision]); null without one. */
+  precision: DatePrecision | null;
 }
+
+/** IGDB dates a launch of which only the year, the quarter or the month is
+ * known on the last day of it. */
+export type DatePrecision = 'day' | 'month' | 'quarter' | 'year';
 
 /** A trailer or gameplay video, on YouTube. */
 export interface GameVideo {
@@ -52,6 +58,8 @@ export interface GameVideo {
 export interface GameDetails extends GameResult {
   /** YYYY-MM-DD of its first launch, if known. */
   releaseDate: string | null;
+  /** How well that day is known; null when IGDB doesn't say. */
+  releasePrecision: DatePrecision | null;
   /** Every platform it's on, by its real name. */
   platformNames: string[];
   /** Each platform's first launch, earliest first. */
@@ -434,6 +442,30 @@ export function tidyPlatform(name: string): string[] {
   return [name.replace(/^PC \(Microsoft Windows\)$/, 'PC (Windows)')];
 }
 
+/**
+ * How well a launch is known, from IGDB's words for it: "2026" is a year,
+ * "Q4 2026" a quarter, "Dec 2026" a month. Null when it says nothing; any
+ * other words are a day's ("Dec 25, 2026").
+ */
+export function datePrecision(human: unknown): DatePrecision | null {
+  if (typeof human !== 'string' || !human.trim()) return null;
+  const s = human.trim();
+  if (/^\d{4}$/.test(s)) return 'year';
+  if (/^(q[1-4][\s-]*\d{4}|\d{4}[\s-]*q[1-4])$/i.test(s)) return 'quarter';
+  if (/^([a-z]{3,9}\.?[\s-]*\d{4}|\d{4}[\s-]*[a-z]{3,9})$/i.test(s)) return 'month';
+  return 'day';
+}
+
+/** How well the launch on [unix] is known: as the best known of [list]'s on
+ * that date says. */
+function precisionOn(unix: number, list: unknown): DatePrecision | null {
+  if (!Array.isArray(list)) return null;
+  const said = (list as { date?: unknown; human?: unknown }[])
+    .filter((r) => r?.date === unix)
+    .map((r) => datePrecision(r.human));
+  return (['day', 'month', 'quarter', 'year'] as const).find((p) => said.includes(p)) ?? null;
+}
+
 /** Each platform's earliest launch, earliest first; unknown days last. */
 export function mapReleases(list: unknown): Release[] {
   if (!Array.isArray(list)) return [];
@@ -446,13 +478,19 @@ export function mapReleases(list: unknown): Release[] {
       const old = best.get(name);
       // A known day beats an unknown one; an earlier day beats a later one.
       if (!old || (unix !== null && (old.unix === null || unix < old.unix))) {
-        best.set(name, { platform: name, date: unix === null ? null : day(unix), label: unix === null ? label : null, unix });
+        best.set(name, {
+          platform: name,
+          date: unix === null ? null : day(unix),
+          label: unix === null ? label : null,
+          precision: unix === null ? null : datePrecision(label),
+          unix,
+        });
       }
     }
   }
   return [...best.values()]
     .sort((a, b) => (a.unix ?? Infinity) - (b.unix ?? Infinity) || a.platform.localeCompare(b.platform))
-    .map(({ platform, date, label }) => ({ platform, date, label }));
+    .map(({ platform, date, label, precision }) => ({ platform, date, label, precision }));
 }
 
 function imageIds(list: unknown): string[] {
@@ -672,6 +710,8 @@ export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unk
   return {
     ...base,
     releaseDate: typeof raw.first_release_date === 'number' ? day(raw.first_release_date) : null,
+    releasePrecision:
+      typeof raw.first_release_date === 'number' ? precisionOn(raw.first_release_date, raw.release_dates) : null,
     platformNames: [...new Set([...fromReleases, ...listed])],
     releases,
     screenshots: mapScreenshots(raw),

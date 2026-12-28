@@ -1,5 +1,6 @@
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
+import 'package:constelar/domain/logic/release_day.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,6 +59,39 @@ void main() {
     expect(list.map((e) => e.id), ['a']);
     expect(list.single.kind, EstrenoKind.game);
     expect(list.single.key, 'g:a');
+  });
+
+  test('a year ending is no launch for a game of which only that year is '
+      'known: it stays to come; a real day is one', () {
+    final cache = ReleaseCache.parse(
+      ReleaseCache(
+        items: {
+          'g:a': ReleaseInfo(date: DateTime(2026, 12, 31)),
+          'g:b': ReleaseInfo(
+            date: DateTime(2026, 12, 31),
+            said: DatePrecision.day,
+          ),
+          'g:c': ReleaseInfo(
+            date: DateTime(2026, 11, 30),
+            said: DatePrecision.month,
+          ),
+        },
+      ).encode(),
+    );
+    List<String> out(DateTime now) => [
+      for (final e in estrenos(
+        games: [_game('a'), _game('b'), _game('c')],
+        movies: const [],
+        cache: cache,
+        now: now,
+      ))
+        e.id,
+    ];
+    expect(out(DateTime(2026, 12, 31, 12)), ['b']);
+    expect(out(DateTime(2027, 1, 3)), ['b']);
+    expect(cache.comingAfter(DateTime(2026, 12, 31, 12)), {'a'});
+    expect(cache.comingAfter(DateTime(2026, 12, 2)), {'a', 'b', 'c'});
+    expect(cache.comingAfter(DateTime(2027, 2)), isEmpty);
   });
 
   test('a followed series with an episode out this week is news, '
@@ -213,7 +247,12 @@ void main() {
       expect(list.map((u) => u.id), ['b', 'tmdb:3', 'tv:1', 'a']);
       expect(list.map((u) => u.daysFrom(now)).take(3), [0, 3, 5]);
       // The last day of a year is how the stores say "that year".
-      expect(list.map((u) => u.yearOnly), [false, false, false, true]);
+      expect(list.map((u) => u.precision), [
+        DatePrecision.day,
+        DatePrecision.day,
+        DatePrecision.day,
+        DatePrecision.year,
+      ]);
     });
 
     test('films asked about: to see, and not old ones', () {

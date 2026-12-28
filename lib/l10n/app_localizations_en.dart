@@ -3134,6 +3134,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String releaseQuarter(String quarter, int year) {
+    String _temp0 = intl.Intl.selectLogic(quarter, {
+      'q1': 'Q1',
+      'q2': 'Q2',
+      'q3': 'Q3',
+      'other': 'Q4',
+    });
+    return '$_temp0 $year';
+  }
+
+  @override
   String get calendarGame => 'Game';
 
   @override
