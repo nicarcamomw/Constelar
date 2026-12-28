@@ -320,6 +320,22 @@ void main() {
       expect(m.viewings, film.viewings);
     });
 
+    test('seen today, brought before the evening: seen now', () {
+      // Its day has no hour, and is read as that evening's.
+      final today = ImportedTitle(name: 'Dune: Part Two', year: 2024)
+        ..viewings.add(DateTime(2026, 12, 15, 21))
+        ..stars = 4
+        ..review = 'Enorme.';
+      final m = today.toMovie(r, now: now)!;
+      expect(m.status, MovieStatus.vista);
+      expect(m.viewings, [now]);
+      expect((m.rating, m.review), (4, 'Enorme.'));
+      expect(m.updatedAt, now);
+      // Brought again that night: the same viewing, not another.
+      final night = DateTime(2026, 12, 15, 23);
+      expect(today.toMovie(null, owned: m, now: night), isNull);
+    });
+
     test('a day after now is not a viewing', () {
       final ahead = ImportedTitle(name: 'X', year: 2026)
         ..viewings.add(DateTime(2027, 1, 1, 21));

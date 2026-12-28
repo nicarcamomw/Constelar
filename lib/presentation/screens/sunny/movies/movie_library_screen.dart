@@ -283,9 +283,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                       ref.read(sunnyFoldedProvider.notifier).toggle(st.name),
                   pinnedColor: SunnyColors.ocaso.withValues(alpha: 0.94),
                   action: st == MovieStatus.viendo && list.length > 1
-                      ? PriorityButton(
-                          onTap: () => _prioritize(context, ref, list),
-                        )
+                      ? PriorityButton(onTap: () => _prioritize(context, ref))
                       : null,
                   body: () => SliverMainAxisGroup(
                     slivers: together(
@@ -1073,15 +1071,14 @@ String shelfTitle(AppLocalizations l, MovieStatus s) => switch (s) {
   MovieStatus.abandonada => l.movieShelfAbandonadas,
 };
 
-/// One status of the library: its name, how many films and series (each
-/// a filter on this shelf, when it holds both), "Ver todo", what's been
-/// waiting longest (Por ver), and its covers in a row that slides.
-/// The sheet to put what's being watched in the Controller's order.
-void _prioritize(BuildContext context, WidgetRef ref, List<Movie> movies) {
+/// The sheet to put what's being watched in the Controller's order: all of
+/// it, as they have it, whatever the library is filtered or sorted by. Kept
+/// without the ones a filter hides, those would lose their place.
+void _prioritize(BuildContext context, WidgetRef ref) {
   final l = context.l;
   showPrioritySheet<Movie>(
     context,
-    items: movies,
+    items: ref.read(nowWatchingListProvider),
     idOf: (m) => m.id,
     accent: SunnyColors.sol,
     lifted: SunnyColors.penumbra.withValues(alpha: 0.96),
@@ -1094,6 +1091,9 @@ void _prioritize(BuildContext context, WidgetRef ref, List<Movie> movies) {
   );
 }
 
+/// One status of the library: its name, how many films and series (each
+/// a filter on this shelf, when it holds both), "Ver todo", what's been
+/// waiting longest (Por ver), and its covers in a row that slides.
 class _Shelf extends ConsumerStatefulWidget {
   const _Shelf({
     super.key,
@@ -1214,7 +1214,7 @@ class _ShelfState extends ConsumerState<_Shelf> {
               text: l.priorityAction,
               label: l.priorityTitle,
               accent: SunnyColors.sol,
-              onTap: () => _prioritize(context, ref, all),
+              onTap: () => _prioritize(context, ref),
             ),
           ],
         ],

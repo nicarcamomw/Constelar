@@ -309,7 +309,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       pinnedColor: AppColors.vacio.withValues(alpha: 0.94),
                       action: st == GameStatus.jugando && list.length > 1
                           ? PriorityButton(
-                              onTap: () => _prioritize(context, ref, list),
+                              onTap: () => _prioritize(context, ref),
                             )
                           : null,
                       body: () => _together(
@@ -1029,12 +1029,14 @@ class _GamePanel extends StatelessWidget {
   }
 }
 
-/// The sheet to put the worlds being played in the Controller's order.
-void _prioritize(BuildContext context, WidgetRef ref, List<Game> games) {
+/// The sheet to put the worlds being played in the Controller's order: all of
+/// them, as they have them, whatever the library is filtered or sorted by.
+/// Kept without the ones a filter hides, those would lose their place.
+void _prioritize(BuildContext context, WidgetRef ref) {
   final l = context.l;
   showPrioritySheet<Game>(
     context,
-    items: games,
+    items: ref.read(nowPlayingListProvider),
     idOf: (g) => g.id,
     accent: AppColors.seron,
     rowOf: (g) => PriorityRow(
@@ -1170,7 +1172,7 @@ class _GameShelfState extends ConsumerState<_GameShelf> {
                   text: l.priorityAction,
                   label: l.priorityTitle,
                   accent: AppColors.seron,
-                  onTap: () => _prioritize(context, ref, all),
+                  onTap: () => _prioritize(context, ref),
                 ),
               ),
             )

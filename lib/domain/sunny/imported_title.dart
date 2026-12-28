@@ -104,9 +104,11 @@ class ImportedTitle {
   /// (days seen, stars and a review it lacked). Null when the export adds
   /// nothing to it.
   Movie? toMovie(MovieResult? r, {Movie? owned, required DateTime now}) {
+    // An export's days have no hour, and are taken for that evening: today's,
+    // brought before then, is now, not still to come.
     final days = [
       for (final d in seenOn)
-        if (!d.isAfter(now)) d,
+        if (!d.isAfter(now)) d else if (_sameDay(d, now)) now,
     ];
     final seen = days.isNotEmpty;
     if (!seen && !watchlist) return null;
