@@ -124,6 +124,43 @@ void main() {
     await _settle(tester, 60);
   });
 
+  testWidgets('two quick touches, and back: only the last one goes', (
+    tester,
+  ) async {
+    final store = MemoryStore();
+    await meetTheFirstOfSunny(store);
+    await store.movies.save(
+      Movie(
+        id: 'tv:1',
+        tmdbId: 1,
+        title: 'Severance',
+        isSeries: true,
+        status: MovieStatus.viendo,
+        episodes: 9,
+        episodesSeen: 3,
+        addedAt: _day,
+        updatedAt: _day,
+      ),
+    );
+    Future<int> seen() =>
+        store.movies.watch('tv:1').first.then((m) => m!.episodesSeen);
+    final c = await _open(tester, store);
+    await c.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
+    await _settle(tester, 20);
+
+    // The second before the card has heard of the first.
+    final one = find.bySemanticsLabel('+1 episodio');
+    await tester.tap(one);
+    await tester.tap(one);
+    await _settle(tester, 6);
+    expect(await seen(), 5);
+    await tester.tap(find.text('Deshacer').last);
+    await _settle(tester, 6);
+    expect(await seen(), 4);
+    expect(tester.takeException(), isNull);
+    await _settle(tester, 90);
+  });
+
   testWidgets('a movie under way is seen from Inicio, and back', (
     tester,
   ) async {
