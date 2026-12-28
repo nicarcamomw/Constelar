@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/domain/entities/game.dart';
@@ -8,6 +11,7 @@ import 'package:constelar/presentation/state/home_widget_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 import '../helpers/memory_store.dart';
 
@@ -119,5 +123,37 @@ void main() {
     final g = await store.games.watch('h').first;
     expect(g!.hours, 4);
     expect(g.updatedAt, tapped);
+  });
+
+  group("the widget's cover", () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('constelar-widget'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    test('fetched once and kept, only the one shown', () async {
+      var asked = 0;
+      Future<http.Response> get(Uri url) async {
+        asked++;
+        return http.Response.bytes([1, 2, 3], 200);
+      }
+
+      final a = await keptPoster('https://i/w342/a.jpg', dir, get);
+      expect(File(a!).readAsBytesSync(), [1, 2, 3]);
+      expect(await keptPoster('https://i/w342/a.jpg', dir, get), a);
+      expect(asked, 1);
+      final b = await keptPoster('https://i/w342/b.jpg', dir, get);
+      expect(dir.listSync().single.path, b);
+    });
+
+    test('one that never comes is not waited for', () async {
+      final got = await keptPoster(
+        'https://i/w342/a.jpg',
+        dir,
+        (_) => Completer<http.Response>().future,
+        wait: const Duration(milliseconds: 20),
+      );
+      expect(got, isNull);
+      expect(dir.listSync(), isEmpty);
+    });
   });
 }

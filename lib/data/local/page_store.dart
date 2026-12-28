@@ -57,8 +57,23 @@ class FilePageStore implements PageStore {
     }
   }
 
+  /// The last writing asked for under each key, while it goes on.
+  final _writing = <String, Future<void>>{};
+
+  /// One at a time under a key, in the order they were asked for: two at
+  /// once shared the file set aside, and what was kept was a mix of both.
   @override
-  Future<void> write(String key, String text) async {
+  Future<void> write(String key, String text) {
+    late final Future<void> mine;
+    mine = (_writing[key] ?? Future.value())
+        .then((_) => _write(key, text))
+        .whenComplete(() {
+          if (identical(_writing[key], mine)) _writing.remove(key);
+        });
+    return _writing[key] = mine;
+  }
+
+  Future<void> _write(String key, String text) async {
     try {
       final f = await _file(key);
       await f.parent.create(recursive: true);

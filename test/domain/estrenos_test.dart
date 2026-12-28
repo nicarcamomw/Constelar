@@ -105,6 +105,15 @@ void main() {
     expect(isFollowed(_series('1', status: MovieStatus.abandonada)), isFalse);
   });
 
+  test('asked again half a day later, and at once if the clock was ahead', () {
+    final now = DateTime(2026, 12, 7, 20);
+    bool stale(DateTime? at) => ReleaseCache(checkedAt: at).isStale(now);
+    expect(stale(null), isTrue);
+    expect(stale(now.subtract(const Duration(hours: 2))), isFalse);
+    expect(stale(now.subtract(const Duration(hours: 12))), isTrue);
+    expect(stale(DateTime(2027, 6)), isTrue);
+  });
+
   test('the cache keeps its days and when it was asked', () {
     final cache = ReleaseCache(
       checkedAt: DateTime(2026, 12, 7, 8),

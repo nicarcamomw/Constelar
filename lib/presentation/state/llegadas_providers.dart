@@ -72,7 +72,11 @@ class LlegadasWatcher {
     final prefs = _ref.read(prefsRepositoryProvider);
     final now = _ref.read(clockProvider)();
     final last = DateTime.tryParse(await prefs.watch(_atKey).first ?? '');
-    if (last != null && now.difference(last) < every) return;
+    // One from the future (the phone's clock was ahead) doesn't count: it
+    // would look at nothing until that day came.
+    if (last != null && !last.isAfter(now) && now.difference(last) < every) {
+      return;
+    }
     final List<Movie> movies;
     try {
       movies = await _ref

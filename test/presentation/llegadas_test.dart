@@ -185,5 +185,18 @@ void main() {
     now = now.add(const Duration(hours: 13));
     await watcher.check();
     expect(phone.shown.last.title, 'Llegó a Max');
+
+    // Looked at with the phone's clock ahead, then put right: it goes on.
+    final right = now.add(const Duration(hours: 13));
+    now = right.add(const Duration(days: 400));
+    await watcher.check();
+    now = right;
+    where.on[2] = ['Max'];
+    where.on[3] = ['Netflix'];
+    await watcher.check();
+    where.on[3] = ['Max', 'Netflix'];
+    now = now.add(const Duration(hours: 13));
+    await watcher.check();
+    expect(phone.shown, hasLength(4));
   });
 }

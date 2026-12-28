@@ -105,8 +105,12 @@ class ReleaseCache {
   /// Asked again after this long.
   static const fresh = Duration(hours: 12);
 
+  /// One from the future too (the phone's clock was ahead for a while): it
+  /// wouldn't be asked again until that day came.
   bool isStale(DateTime now) =>
-      checkedAt == null || now.difference(checkedAt!) >= fresh;
+      checkedAt == null ||
+      checkedAt!.isAfter(now) ||
+      now.difference(checkedAt!) >= fresh;
 
   String encode() => jsonEncode({
     if (checkedAt != null) 'at': checkedAt!.toIso8601String(),

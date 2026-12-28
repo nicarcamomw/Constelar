@@ -149,6 +149,18 @@ void main() {
     });
   });
 
+  test('the same answer kept twice at once is one of the two, whole', () async {
+    final dir = Directory.systemTemp.createTempSync('constelar-pages');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final store = FilePageStore(Future.value(dir));
+    for (var i = 0; i < 40; i++) {
+      final long = 'a' * 400000, short = 'b' * (1000 + i);
+      await Future.wait([store.write('k', long), store.write('k', short)]);
+      // The last one asked for.
+      expect((await store.read('k'))?.text == short, isTrue, reason: '$i');
+    }
+  });
+
   test('FilePageStore keeps any key in its folder', () async {
     final dir = await Directory.systemTemp.createTemp('pages');
     addTearDown(() => dir.delete(recursive: true));

@@ -245,21 +245,45 @@ final homeWidgetKeeperProvider = Provider<void>((ref) {
 Future<String?> _posterFile(String? url) async {
   if (url == null) return null;
   try {
-    final dir = Directory(
-      '${(await getApplicationSupportDirectory()).path}/widget',
+    return await keptPoster(
+      url,
+      Directory('${(await getApplicationSupportDirectory()).path}/widget'),
+      http.get,
     );
+  } on Object {
+    return null;
+  }
+}
+
+/// How long the widget waits for a cover: past it, it's drawn without one.
+/// The streak doesn't wait for a picture on a bad connection.
+@visibleForTesting
+const posterWait = Duration(seconds: 8);
+
+/// [url]'s cover in [dir], fetched with [get] if it isn't there yet.
+@visibleForTesting
+Future<String?> keptPoster(
+  String url,
+  Directory dir,
+  Future<http.Response> Function(Uri) get, {
+  Duration wait = posterWait,
+}) async {
+  try {
     final name = 'cover_${url.hashCode.toUnsigned(32).toRadixString(16)}.jpg';
     final file = File('${dir.path}/$name');
     if (await file.exists()) return file.path;
     final small = url.replaceFirst('/w342/', '/w154/');
-    final res = await http.get(Uri.parse(small));
+    final res = await get(Uri.parse(small)).timeout(wait);
     if (res.statusCode != 200) return null;
     await dir.create(recursive: true);
     // Only the one shown is kept.
     await for (final old in dir.list()) {
       if (old is File) await old.delete();
     }
-    await file.writeAsBytes(res.bodyBytes);
+    // Set aside first: one cut halfway would stay as the cover for good.
+    final whole = File('${file.path}.tmp');
+    await whole.writeAsBytes(res.bodyBytes, flush: true);
+    await whole.rename(file.path);
     return file.path;
   } on Object {
     return null;
