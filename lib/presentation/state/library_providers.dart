@@ -279,8 +279,21 @@ class LibraryActions {
   /// A world seen before it's kept (its page from IGDB, or one retired
   /// and still in sight), kept now in [status]: a fresh one, with only
   /// what it is (its name, cover, genres, platform).
-  Future<Game> keep(Game seen, GameStatus status) async {
+  ///
+  /// One kept a moment ago (a second touch before the library said so) is
+  /// moved to [status], not kept twice.
+  Future<Game> keep(Game seen, GameStatus status) => _inTurn(() async {
     final now = _now();
+    final here = (await _repo.watchAll().first)
+        .where((g) => _sameWorld(g, seen))
+        .firstOrNull;
+    if (here != null) {
+      if (here.status == status) return here;
+      final moved = here.withStatus(status, now);
+      await _repo.save(moved);
+      await _statusChanged(here.id, status, now);
+      return moved;
+    }
     final game = Game(
       id: newId(now),
       title: seen.title,
@@ -297,7 +310,13 @@ class LibraryActions {
     await _repo.save(game);
     await _arrived(game);
     return game;
-  }
+  });
+
+  /// Whether [kept] is the world [seen] is, as Buscar tells them: by its
+  /// IGDB id, or by its name if it was added by hand.
+  static bool _sameWorld(Game kept, Game seen) => kept.igdbId != null
+      ? kept.igdbId == seen.igdbId
+      : normalize(kept.title) == normalize(seen.title);
 
   /// Brings the worlds of a Steam library ([from]), saved together as one
   /// change. New ones come with their hours; those already here only gain

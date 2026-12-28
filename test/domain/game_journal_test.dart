@@ -128,6 +128,41 @@ void main() {
       expect(reviews.single.text, 'Precioso y difícil');
     },
   );
+
+  test('kept twice in a row, a world is in the library once, as last '
+      'said', () async {
+    final now = DateTime(2026, 12, 28, 12);
+    final repo = MemoryGameRepository(const []);
+    final actions = LibraryActions(repo, () => now);
+    Game seen(String title, int? igdbId) => Game(
+      id: 'igdb:$igdbId',
+      title: title,
+      status: GameStatus.pendiente,
+      igdbId: igdbId,
+      addedAt: now,
+      updatedAt: now,
+    );
+
+    // Two touches before the library says it's there.
+    final [first, second] = await Future.wait([
+      actions.keep(seen('Celeste', 1), GameStatus.pendiente),
+      actions.keep(seen('Celeste', 1), GameStatus.jugando),
+    ]);
+    expect(second.id, first.id);
+    // Another by the same name is another.
+    await actions.keep(seen('Celeste', 2), GameStatus.pendiente);
+
+    final all = await repo.watchAll().first;
+    expect(
+      {for (final g in all) g.igdbId: g.status},
+      {1: GameStatus.jugando, 2: GameStatus.pendiente},
+    );
+    expect(all, hasLength(2));
+    expect(
+      [for (final e in await repo.watchEvents(first.id).first) e.kind],
+      [GameEventKind.added, GameEventKind.status],
+    );
+  });
 }
 
 /// A phone that takes a moment to save.
