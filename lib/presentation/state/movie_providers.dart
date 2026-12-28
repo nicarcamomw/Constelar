@@ -949,9 +949,21 @@ class MovieActions {
 
   /// [by] episodes more (or fewer) than the series has seen as it's saved
   /// right now ([at]: when, if not now: a +1 tapped on the home-screen
-  /// widget counts the day it was tapped).
-  Future<void> stepEpisodes(String id, int by, {DateTime? at}) =>
-      edit(id, (m) => m.withEpisodesSeen(m.episodesSeen + by, at ?? _now()));
+  /// widget counts the day it was tapped). Says what it changed, for its
+  /// undo; null if nothing.
+  Future<({Movie before, Movie moved})?> stepEpisodes(
+    String id,
+    int by, {
+    DateTime? at,
+  }) async {
+    ({Movie before, Movie moved})? step;
+    await edit(id, (m) {
+      final moved = m.withEpisodesSeen(m.episodesSeen + by, at ?? _now());
+      if (moved != m) step = (before: m, moved: moved);
+      return moved;
+    });
+    return step;
+  }
 
   /// A series not in the library yet, started from its episode list: kept
   /// as Viendo, [count] episodes in (or Vista, if that's all of them).

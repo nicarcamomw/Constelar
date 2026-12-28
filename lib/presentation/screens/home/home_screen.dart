@@ -341,9 +341,9 @@ class _NowWatching extends ConsumerWidget {
     final actions = ref.read(movieActionsProvider);
     final before = movie;
     final seen = before.episodesSeen + 1;
-    // Now: by the time it's undone, this card may be gone.
-    final moved = before.withEpisodesSeen(seen, ref.read(clockProvider)());
-    actions.stepEpisodes(before.id, 1);
+    // What it changed, as it was saved: a second touch can come before this
+    // card has heard of the first.
+    final step = actions.stepEpisodes(before.id, 1);
     showGlassSnack(
       context,
       '${before.title} · ${switch (before.episodes) {
@@ -352,7 +352,11 @@ class _NowWatching extends ConsumerWidget {
       }}',
       icon: Icons.live_tv_rounded,
       action: l.undo,
-      onAction: () => actions.takeBack(before, moved),
+      onAction: () async {
+        if (await step case (:final before, :final moved)) {
+          await actions.takeBack(before, moved);
+        }
+      },
     );
   }
 
