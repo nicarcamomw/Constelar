@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../perf/lab.dart';
 import '../sky/home_body.dart';
 import '../sky/sky_parallax.dart';
 import 'ambiente_warmup.dart';
@@ -96,6 +97,7 @@ class _CelestialSwapState extends State<CelestialSwap>
     // Coming back mid-turn: drawn live again at once.
     _snaps[widget.ambiente]!.allowSnapshotting = false;
     if (MediaQuery.disableAnimationsOf(context) ||
+        Lab.wheelless ||
         !TickerMode.getValuesNotifier(context).value.enabled) {
       _turn.value = 1;
       _rest();

@@ -108,7 +108,12 @@ class HomeScreen extends ConsumerWidget {
 
     final shown = sunny ? Ambiente.sunny : Ambiente.tsuki;
     List<Widget> body() => [
-      enter(const Center(child: AmbienteSwitch())),
+      enter(
+        const LabGate(
+          part: LabPart.pill,
+          child: Center(child: AmbienteSwitch()),
+        ),
+      ),
       // The moon and the sun on one wheel: it turns as the ambiente
       // changes, one going out to its side as the other comes in. Under
       // it, each world's own, in its own colors. The one not shown waits

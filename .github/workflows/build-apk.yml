@@ -137,6 +137,7 @@ jobs:
           --dart-define=TMDB_PROXY_URL=${{ vars.TMDB_PROXY_URL }}
           --dart-define=TRANSCEND_CONTACT=${{ vars.TRANSCEND_CONTACT }}
           --dart-define=MEDIR=${{ inputs.medir == true }}
+          --dart-define=BUILD=${{ github.run_number }}
 
       - name: Build AAB
         run: >-

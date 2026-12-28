@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer' show Timeline;
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
@@ -17,7 +18,8 @@ import '../state/ambiente_providers.dart';
 /// or [frozen], the sun and the moon only laid, never drawn again. Of the
 /// wave between worlds: its [dust], its [light], and [uncut], the new screen
 /// drawn whole under the old one's picture, and [unheld], Inicio's cards
-/// drawn live under it instead of as one picture.
+/// drawn live under it instead of as one picture. And [wheel], the sun and
+/// the moon each in its place at once, with no turn; [pill], the switch.
 enum LabPart {
   sky,
   body,
@@ -31,6 +33,8 @@ enum LabPart {
   light,
   uncut,
   unheld,
+  wheel,
+  pill,
 }
 
 /// The measuring build's lab: Inicio drawn whole, then without each of its
@@ -57,6 +61,7 @@ abstract final class Lab {
   static bool get unlit => _without(LabPart.light);
   static bool get uncut => _without(LabPart.uncut);
   static bool get unheld => _without(LabPart.unheld);
+  static bool get wheelless => _without(LabPart.wheel);
 
   /// Running now.
   static final running = ValueNotifier<bool>(false);
@@ -67,29 +72,31 @@ abstract final class Lab {
   /// Inicio's list, to scroll it.
   static final inicio = GlobalKey(debugLabel: 'lab inicio');
 
+  static const _nothing = {LabPart.sky, LabPart.content, LabPart.bar};
   static const _steps = <(String, Set<LabPart>)>[
     ('todo', {}),
-    ('como antes', {LabPart.oldWay}),
-    ('esfera congelada', {LabPart.frozen}),
-    ('sin cielo', {LabPart.sky}),
-    ('sin esfera', {LabPart.body}),
-    ('sin vidrio', {LabPart.glass}),
-    ('sin encabezado', {LabPart.header}),
-    ('sin barra', {LabPart.bar}),
     ('solo cielo', {LabPart.content, LabPart.bar}),
-    ('nada', {LabPart.sky, LabPart.content, LabPart.bar}),
+    ('nada', _nothing),
   ];
 
   /// The wave, whole and without each of its parts: there and back each.
   static const _waves = <(String, Set<LabPart>)>[
-    ('primera', {}),
     ('onda', {}),
-    ('onda sin recorte', {LabPart.uncut}),
-    ('onda sin polvo', {LabPart.dust}),
-    ('onda sin luz', {LabPart.light}),
-    ('onda sin foto', {LabPart.unheld}),
     ('onda sin esfera', {LabPart.body}),
+    ('onda esfera congelada', {LabPart.frozen}),
+    ('onda sin rueda', {LabPart.wheel}),
+    ('onda sin interruptor', {LabPart.pill}),
     ('onda sin cielo', {LabPart.sky}),
+    ('onda sin foto', {LabPart.unheld}),
+  ];
+
+  /// All of [_waves] this many times over, each round starting further
+  /// along: what comes only now and then, or less the longer it runs, isn't
+  /// put down to whatever happened to be measured last.
+  static const _rounds = 3;
+
+  static List<(String, Set<LabPart>)> _round(int r) => [
+    for (var i = 0; i < _waves.length; i++) _waves[(i + r * 3) % _waves.length],
   ];
   static const _wave = Duration(milliseconds: 1100);
   static const _afterWave = Duration(milliseconds: 1000);
@@ -101,8 +108,8 @@ abstract final class Lab {
   /// How long a run takes, about.
   static Duration get length =>
       (_settle + _still + _scroll * 2 + _heardIn * 2) * _steps.length * 2 +
-      (_wave + _heardIn + _afterWave) * _waves.length * 2 +
-      const Duration(seconds: 6);
+      (_wave + _heardIn + _afterWave) * _waves.length * _rounds * 2 +
+      const Duration(seconds: 13);
 
   /// Frame timings come in batches, a little after.
   static const _heardIn = Duration(milliseconds: 400);
@@ -127,23 +134,48 @@ abstract final class Lab {
       final wide = view == null
           ? 360.0
           : view.physicalSize.width / view.devicePixelRatio;
-      for (final (name, parts) in _waves) {
-        off.value = parts;
-        await Future<void>.delayed(_afterWave);
+      // The phone itself first: a screen with nothing on it.
+      off.value = _nothing;
+      await Future<void>.delayed(_settle);
+      lines.add(
+        _line(first, 'base', 'quieto', await _window('base quieto', _still)),
+      );
+      final drawn = <(Ambiente, String), List<ui.FrameTiming>>{};
+      final worst = <(Ambiente, String), List<double>>{};
+      Future<void> change(Ambiente to, String name) async {
+        final frames = await _window(
+          '${to.name} $name',
+          _wave,
+          during: (length) async {
+            final done = Future<void>.delayed(length);
+            await container
+                .read(ambienteActionsProvider)
+                .switchTo(to, from: Offset(wide * 0.6, 80));
+            await done;
+          },
+        );
+        (drawn[(to, name)] ??= []).addAll(frames);
+        (worst[(to, name)] ??= []).add(
+          frames.fold(0, (m, f) => math.max(m, _ms(f.rasterDuration))),
+        );
+      }
+
+      for (var r = 0; r < _rounds; r++) {
+        for (final (name, parts) in _round(r)) {
+          off.value = parts;
+          await Future<void>.delayed(_afterWave);
+          await change(first.other, name);
+          await Future<void>.delayed(_afterWave);
+          await change(first, name);
+        }
+      }
+      for (final (name, _) in _waves) {
         for (final to in [first.other, first]) {
-          final frames = await _window(
-            '${to.name} $name',
-            _wave,
-            during: (length) async {
-              final done = Future<void>.delayed(length);
-              await container
-                  .read(ambienteActionsProvider)
-                  .switchTo(to, from: Offset(wide * 0.6, 80));
-              await done;
-            },
+          final peaks = [for (final w in worst[(to, name)]!) w.round()]
+              .join(' ');
+          lines.add(
+            '${_line(to, name, 'onda', drawn[(to, name)]!)}\tpeores $peaks',
           );
-          lines.add(_line(to, name, 'onda', frames));
-          if (to != first) await Future<void>.delayed(_afterWave);
         }
       }
       off.value = const {};
@@ -241,6 +273,8 @@ abstract final class Lab {
     return found;
   }
 
+  static double _ms(Duration d) => d.inMicroseconds / 1000;
+
   static String _line(
     Ambiente world,
     String name,
@@ -248,9 +282,8 @@ abstract final class Lab {
     List<ui.FrameTiming> frames,
   ) {
     if (frames.isEmpty) return '${world.name}\t$name\t$phase\t0';
-    double ms(Duration d) => d.inMicroseconds / 1000;
-    final raster = [for (final f in frames) ms(f.rasterDuration)]..sort();
-    final build = [for (final f in frames) ms(f.buildDuration)]..sort();
+    final raster = [for (final f in frames) _ms(f.rasterDuration)]..sort();
+    final build = [for (final f in frames) _ms(f.buildDuration)]..sort();
     double avg(List<double> v) => v.reduce((a, b) => a + b) / v.length;
     double p90(List<double> v) => v[((v.length - 1) * 0.9).round()];
     String f1(double v) => v.toStringAsFixed(1);

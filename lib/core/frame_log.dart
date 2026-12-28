@@ -28,6 +28,9 @@ abstract final class FrameLog {
   /// Whether this build measures.
   static const enabled = bool.fromEnvironment('MEDIR');
 
+  /// Which build this is, to tell one measurement from another.
+  static const _build = String.fromEnvironment('BUILD', defaultValue: '?');
+
   static final _pending = StringBuffer();
   static int _origin = 0;
   static int _frames = 0;
@@ -55,7 +58,7 @@ abstract final class FrameLog {
     final size = view?.physicalSize;
     _pending.writeln(
       _header =
-          '# sesión ${DateTime.now().toIso8601String()} · '
+          '# sesión ${DateTime.now().toIso8601String()} · build $_build · '
           '${Platform.operatingSystemVersion} · '
           'pantalla ${size?.width.round()}×${size?.height.round()} '
           'a ${view?.devicePixelRatio.toStringAsFixed(2)} · '
