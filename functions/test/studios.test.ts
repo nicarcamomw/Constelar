@@ -95,4 +95,20 @@ describe('the animation studios', () => {
     const out = await handleTmdb(get({ ...asked, q: 'up' }), deps(fetch));
     expect((out.body as { results: { id: number }[] }).results.map((r) => r.id)).toEqual([1]);
   });
+
+  it('with words, a title that fails to answer is left out only for a little while', async () => {
+    const page = (failing: boolean) =>
+      vi.fn<Fetch>(async (raw) => {
+        const url = new URL(String(raw));
+        if (url.pathname.endsWith('/search/company')) return res(200, { results: [{ id: 30, name: url.searchParams.get('query') }] });
+        if (url.pathname.endsWith('/movie/1')) return failing ? res(401, {}) : res(200, { production_companies: [{ id: 30, name: 'Pixar' }] });
+        return res(200, { results: [movie(1, 'Up')], total_pages: 1 });
+      });
+    const failed = await handleTmdb(get({ ...asked, q: 'up' }), deps(page(true)));
+    expect((failed.body as { results: unknown[] }).results).toEqual([]);
+    expect(failed.maxAge).toBeLessThanOrEqual(600);
+    const fine = await handleTmdb(get({ ...asked, q: 'up' }), deps(page(false)));
+    expect((fine.body as { results: unknown[] }).results).toHaveLength(1);
+    expect(fine.maxAge).toBe(3 * 3600);
+  });
 });

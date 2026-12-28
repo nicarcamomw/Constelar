@@ -202,6 +202,17 @@ describe('GET /adaptations', () => {
     expect(ids(out)).toEqual([1, 3, 2]);
   });
 
+  it('one TMDB fails to answer about is asked again soon, not missing all day', async () => {
+    const d = deps({ uncharted: [row({ id: 335988, title: 'Uncharted', original_title: 'Uncharted' })] }, { 'movie:335988': fromGame });
+    const answers = d.fetch.getMockImplementation()!;
+    d.fetch.mockImplementation(async (url, init) => (url.includes('/keywords') ? res(401, {}) : answers(url, init)));
+    const failed = await handleTmdb(get({ names: 'Uncharted' }), d);
+    expect(ids(failed)).toEqual([]);
+    expect(failed.maxAge).toBe(600);
+    d.fetch.mockImplementation(answers);
+    expect((await handleTmdb(get({ names: 'Uncharted', lang: 'en' }), d)).maxAge).toBe(86400);
+  });
+
   it('remembers what TMDB says, and refuses names too short to mean anything', async () => {
     const d = deps({ uncharted: [row({ id: 335988, title: 'Uncharted', original_title: 'Uncharted' })] }, { 'movie:335988': fromGame });
     await handleTmdb(get({ names: 'Uncharted' }), d);

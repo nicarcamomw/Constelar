@@ -292,6 +292,16 @@ describe('handler', () => {
     expect((await handleTmdb(get('/facts', { items: 'x' }), d)).status).toBe(400);
   });
 
+  it('one title that fails among several: the answer is kept only a little while', async () => {
+    const fetch = vi.fn<Fetch>(async (url) => (String(url).includes('/movie/1') ? res(401, {}) : res(200, { results: {}, number_of_episodes: 62 })));
+    for (const [path, name] of [['/providers', 'providers'], ['/facts', 'facts']] as const) {
+      const out = await handleTmdb(get(path, { items: 'movie:1,tv:2', region: 'CL' }), deps(fetch));
+      expect(Object.keys((out.body as Record<string, object>)[name]!)).toEqual(['tv:2']);
+      expect(out.maxAge).toBe(600);
+      expect((await handleTmdb(get(path, { items: 'tv:2', region: 'CL' }), deps(fetch))).maxAge).toBe(3600);
+    }
+  });
+
   it('searches in the app language, and caches', async () => {
     const fetch = vi.fn<Fetch>(async () => res(200, { results: [dune, { title: 'broken' }] }));
     const d = deps(fetch);

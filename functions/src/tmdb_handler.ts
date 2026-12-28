@@ -481,6 +481,8 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
         // The closest first; only those TMDB says come from a game.
         const near = [...best.values()].sort((a, b) => a.tier - b.tier || b.popularity - a.popularity).slice(0, 10);
         const fromGame = await Promise.all(near.map((c) => comesFromGame(c.movie.kind, c.movie.id, deps)));
+        // One not known now would be missing all day: asked again soon.
+        if (fromGame.includes(null)) ttl = TTL.partial;
         return { results: near.filter((_, i) => fromGame[i]).slice(0, MAX_SHOWN).map((c) => c.movie) };
       };
       break;
@@ -525,6 +527,7 @@ async function providersFor(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbRespo
   const missing = items.filter((i) => !deps.cache.get(`pv1:${region}:${i.kind}:${i.id}`));
   if (missing.length > 0 && !deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
   const out: Record<string, unknown> = {};
+  let maxAge = 3600;
   await Promise.all(
     items.map(async (i) => {
       const key = `pv1:${region}:${i.kind}:${i.id}`;
@@ -539,11 +542,13 @@ async function providersFor(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbRespo
         deps.cache.set(key, { status: 200, body: list, maxAge: TTL.providers }, TTL.providers);
         out[`${i.kind}:${i.id}`] = list;
       } catch (err) {
+        // Left out, and asked again soon: not an hour without its logos.
+        maxAge = TTL.partial;
         deps.log?.('tmdb providers failed', err);
       }
     }),
   );
-  return { status: 200, body: { providers: out }, maxAge: 3600 };
+  return { status: 200, body: { providers: out }, maxAge };
 }
 
 /** A movie's length (minutes) or a series' episodes, of up to 24 titles,
@@ -559,6 +564,7 @@ async function factsFor(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbResponse>
   const missing = items.filter((i) => !deps.cache.get(`fa1:${i.kind}:${i.id}`));
   if (missing.length > 0 && !deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
   const out: Record<string, unknown> = {};
+  let maxAge = 3600;
   await Promise.all(
     items.map(async (i) => {
       const key = `fa1:${i.kind}:${i.id}`;
@@ -574,11 +580,12 @@ async function factsFor(req: TmdbRequest, deps: TmdbDeps): Promise<TmdbResponse>
         deps.cache.set(key, { status: 200, body: fact, maxAge: TTL.movie }, TTL.movie);
         out[`${i.kind}:${i.id}`] = fact;
       } catch (err) {
+        maxAge = TTL.partial;
         deps.log?.('tmdb facts failed', err);
       }
     }),
   );
-  return { status: 200, body: { facts: out }, maxAge: 3600 };
+  return { status: 200, body: { facts: out }, maxAge };
 }
 
 /** IMDb's rating for [imdbId]: from IMDb's dataset, else OMDb (remembered
@@ -607,9 +614,9 @@ async function imdbFor(imdbId: string, deps: TmdbDeps): Promise<ImdbRating> {
   }
 }
 
-/** Whether TMDB marks a title as based on a game, remembered a week. A
- * failed ask is a no, not remembered. */
-async function comesFromGame(kind: Kind, id: number, deps: TmdbDeps): Promise<boolean> {
+/** Whether TMDB marks a title as based on a game, remembered a week. Null
+ * when it couldn't be asked. */
+async function comesFromGame(kind: Kind, id: number, deps: TmdbDeps): Promise<boolean | null> {
   const key = `kw1:${kind}:${id}`;
   const cached = deps.cache.get(key);
   if (cached) return cached.body === true;
@@ -619,7 +626,7 @@ async function comesFromGame(kind: Kind, id: number, deps: TmdbDeps): Promise<bo
     return yes;
   } catch (err) {
     deps.log?.('tmdb keywords failed', err);
-    return false;
+    return null;
   }
 }
 
@@ -723,6 +730,14 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     const kinds = browseKinds(f);
     let results: MovieResult[] = [];
     let totalPages = 1;
+    // Some title couldn't be asked about, and was left out for it.
+    let unsure = false;
+    const known = <T>(ask: Promise<T>, none: T) =>
+      ask.catch((err) => {
+        unsure = true;
+        deps.log?.('tmdb browse: a title failed', err);
+        return none;
+      });
     const festive = f.occasion ? await occasionKeywords(f.occasion, deps) : [];
     const makers = f.studios ? await studioCompanies(f.studios, deps) : [];
     if (kinds.length === 0 || (f.occasion && festive.length === 0)) {
@@ -765,16 +780,16 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         const ids = f.provider;
         const wanted = streamers.filter((s) => ids.includes(s.id)).map((s) => s.name);
         const on = await Promise.all(
-          results.map((m) => streamsOn(m.kind, m.id, region, deps).catch(() => new Set<string>())),
+          results.map((m) => known(streamsOn(m.kind, m.id, region, deps), new Set<string>())),
         );
         results = wanted.length ? results.filter((_, i) => wanted.some((w) => on[i]!.has(w))) : [];
       }
       if (f.occasion) {
-        const on = await Promise.all(results.map((m) => keywordsOf(m.kind, m.id, deps).catch(() => [] as number[])));
+        const on = await Promise.all(results.map((m) => known(keywordsOf(m.kind, m.id, deps), [])));
         results = results.filter((_, i) => on[i]!.some((k) => festive.includes(k)));
       }
       if (makers.length) {
-        const by = await Promise.all(results.map((m) => companiesOf(m.kind, m.id, deps).catch(() => [] as number[])));
+        const by = await Promise.all(results.map((m) => known(companiesOf(m.kind, m.id, deps), [])));
         results = results.filter((_, i) => by[i]!.some((c) => makers.includes(c)));
       }
       results = sortSearched(results, f.sort, popularity);
@@ -782,9 +797,9 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
       totalPages = Math.min(Math.floor(MAX_PAGES / SEARCH_CHUNK), Math.ceil(total / SEARCH_CHUNK));
     }
     let corrected: string | null = null;
-    // An occasion no keyword was found for, or studios not found, are asked
-    // again soon.
-    const missing = (f.occasion && festive.length === 0) || (f.studios && makers.length === 0);
+    // An occasion no keyword was found for, studios not found, or a title
+    // left out for not answering, are asked again soon.
+    const missing = unsure || (f.occasion && festive.length === 0) || (f.studios && makers.length === 0);
     let ttl = missing ? TTL.partial : TTL.browse;
     // Words that found nothing like them, on the first page: perhaps a typo.
     if (fix && f.q && f.page === 1) {
@@ -795,6 +810,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         const again = await browse({ ...req, query: { ...req.query, q: m.title, page: '1' } }, deps, language, false);
         if (again.status === 200) {
           results = mergeTitles((again.body as { results: MovieResult[] }).results, results);
+          ttl = Math.min(ttl, again.maxAge);
           // One page: the next ones would be of the words as typed.
           totalPages = 1;
           corrected = m.title;

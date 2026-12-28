@@ -242,6 +242,15 @@ describe('summaries in the app language', () => {
     expect((en.body as unknown as { game: { timeToBeat: { main: number } } }).game.timeToBeat.main).toBe(27);
   });
 
+  it('without how long it takes, kept only a short while', async () => {
+    const d = deps();
+    const answers = d.fetch.getMockImplementation()!;
+    d.fetch.mockImplementation(async (url, init) => (url.endsWith('/game_time_to_beats') ? res(400, {}) : answers(url, init)));
+    const out = await handleIgdb(get({ id: '14593', lang: 'en' }), d);
+    expect((out.body as Body).game.summary).toBe('A 2D action adventure.');
+    expect(out.maxAge).toBe(600);
+  });
+
   it('with the API off, the summary stays in English, kept only a short while', async () => {
     const log = vi.fn();
     const d = { ...deps(new Translator(translateFetch(403), async () => ({ value: 'tok', seconds: 3600 }))), log };

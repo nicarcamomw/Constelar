@@ -159,6 +159,8 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
         const [game, ttb] = await Promise.all([
           run(gameQuery(id)),
           queryGames(deps.fetch, deps.token, deps.clientId(), timeToBeatQuery(id), 'game_time_to_beats').catch((err) => {
+            // Without it for a little while, not all day.
+            ttl = 600;
             deps.log?.('time to beat failed', err);
             return [];
           }),
