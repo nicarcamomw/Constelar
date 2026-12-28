@@ -144,11 +144,15 @@ final trophiesDueProvider = Provider<List<Usurpador>>((ref) {
   ];
 });
 
-/// The next trophy waiting for its "trofeo ganado" reveal.
+/// The next trophy waiting for its "trofeo ganado" reveal. One this version
+/// doesn't know (earned in a newer one, on another phone of the same
+/// account) waits for the update without holding up the rest.
 final pendingRevealProvider = Provider<Usurpador?>((ref) {
   for (final t
       in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[]) {
-    if (t.seenAt == null) return UsurpadorCatalog.byId(t.id);
+    if (t.seenAt != null) continue;
+    final u = UsurpadorCatalog.byId(t.id);
+    if (u != null) return u;
   }
   return null;
 });
@@ -177,7 +181,8 @@ final avatarUsurpadorProvider = Provider<Usurpador?>((ref) {
       ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[];
   final chosen = ref.watch(_chosenAvatarProvider).value;
   if (chosen != null && earned.any((t) => t.id == chosen)) {
-    return UsurpadorCatalog.byId(chosen);
+    final u = UsurpadorCatalog.byId(chosen);
+    if (u != null) return u;
   }
   for (final t in earned.reversed) {
     final u = UsurpadorCatalog.byId(t.id);
