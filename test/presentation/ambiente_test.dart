@@ -7,6 +7,7 @@ import 'package:constelar/presentation/state/estrenos_providers.dart';
 import 'package:constelar/presentation/state/ambiente_providers.dart'
     show ambienteWave;
 import 'package:constelar/presentation/widgets/ambiente/ambiente_switch.dart';
+import 'package:constelar/presentation/widgets/settled_fade.dart';
 import 'package:constelar/presentation/widgets/sky/starfield.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
@@ -191,6 +192,29 @@ void main() {
     // The tabs behind catch up with the change about now, each on a frame
     // of its own: not on the test's last one.
     await tester.pump(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('under the wave the first card is there from the first frame, '
+      'whole: drawn for the first time under the old picture, not halfway '
+      'through', (tester) async {
+    await open(tester);
+    for (final to in ['Sunny', 'Tsuki', 'Sunny']) {
+      await _settle(tester);
+      await tester.tap(find.text(to));
+      await tester.pump();
+    }
+    expect(ambienteWave.value, isNotNull);
+    final fades = tester.widgetList<SettledFade>(
+      find.ancestor(
+        of: find.byType(SunnyHero),
+        matching: find.byType(SettledFade),
+      ),
+    );
+    expect(fades, isNotEmpty);
+    for (final f in fades) {
+      expect(f.opacity.value, 1);
+    }
+    await _settle(tester, 30);
   });
 
   testWidgets('to a screen reader the lit half is no way back, and the '

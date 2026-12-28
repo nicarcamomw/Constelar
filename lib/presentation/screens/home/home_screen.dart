@@ -36,6 +36,7 @@ import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
 import '../../navigation/warm_tab.dart' show WarmUnderCover;
 import '../profile/profile_screen.dart' show ProfileScreen;
+import '../../state/ambiente_providers.dart' show ambienteWave;
 import '../../state/greeting_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/live_watch.dart';
@@ -631,7 +632,11 @@ class _Shown extends InheritedWidget {
 }
 
 /// A world's first card, coming in again (fading up) each time its world is
-/// switched to.
+/// switched to. Under the wave over the whole screen it's simply there,
+/// inside the circle: the fade was over before the circle got to it, and it
+/// kept the card out of the wave's first frame, the one drawn whole under
+/// the picture of the old screen. Whatever drawing it for the first time
+/// costs then fell halfway through the wave, in sight.
 class _Replay extends StatefulWidget {
   const _Replay({required this.child});
 
@@ -659,7 +664,9 @@ class _ReplayState extends State<_Replay> with SingleTickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final shown = _Shown.of(context);
-    if (shown && _shown == false) _in.forward(from: 0);
+    if (shown && _shown == false) {
+      ambienteWave.value == null ? _in.forward(from: 0) : _in.value = 1;
+    }
     _shown = shown;
   }
 
