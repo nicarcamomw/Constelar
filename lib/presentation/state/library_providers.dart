@@ -459,7 +459,9 @@ class LibraryActions {
     final current = await _repo.watch(id).first;
     if (current == null) return false;
     if (by == 0) return true;
-    final hours = ((current.hours + by) * 10).round() / 10;
+    // To the minute, near enough: rounded to tenths, quarters of an hour
+    // grew at every session, and one taken back left hours of its own.
+    final hours = ((current.hours + by) * 100).round() / 100;
     await _update(current.copyWith(hours: hours.clamp(0, 99999).toDouble()));
     return true;
   }

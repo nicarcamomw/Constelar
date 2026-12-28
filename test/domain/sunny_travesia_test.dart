@@ -236,7 +236,7 @@ void main() {
       // 200 episodes to go: not in a month. 10: yes.
       expect(
         SunnyPlanner.plan(month, only, const [])[1].kind,
-        TravesiaKind.clasico,
+        TravesiaKind.diasSunny,
       );
       expect(
         SunnyPlanner.plan(month, [series('t')], const [])[1].kind,
@@ -256,7 +256,23 @@ void main() {
       );
       expect(
         SunnyPlanner.plan(month, [unknown], const [])[1].kind,
-        TravesiaKind.clasico,
+        TravesiaKind.diasSunny,
+      );
+    });
+
+    test('who only keeps series is asked for series', () {
+      // One a week away from its end: finishing it.
+      expect(
+        SunnyPlanner.plan(week, [series('t')], const []).map((t) => t.kind),
+        [TravesiaKind.horasSunny, TravesiaKind.diasSunny, TravesiaKind.serie],
+      );
+      // None: one movie at most, for a change.
+      final far = [series('s', episodes: 200)];
+      final last = SunnyPlanner.plan(week, far, const []).last;
+      expect((last.kind, last.target), (TravesiaKind.peliculas, 1));
+      expect(
+        SunnyPlanner.plan(month, far, const []).map((t) => t.kind),
+        isNot(contains(TravesiaKind.clasico)),
       );
     });
 

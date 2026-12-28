@@ -187,6 +187,69 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the status sheet\'s review outlives the app closing', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(412, 1400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryStore();
+    final at = DateTime(2026, 12, 1);
+    final game = Game(
+      id: 'g',
+      title: 'Hollow Knight',
+      status: GameStatus.jugando,
+      addedAt: at,
+      updatedAt: at,
+    );
+    await store.games.save(game);
+    // As Android left it: written, with the sheet never closed.
+    await store.prefs.set(
+      'palabras_sin_guardar',
+      '{"status:g":"Hermoso","status-stars:g":"4.0"}',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: store.overrides,
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) {
+                // As the app does from its start.
+                ref.watch(wordsLeftProvider);
+                return TextButton(
+                  onPressed: () => showStatusSheet(context, ref, game),
+                  child: const Text('abrir'),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hermoso'), findsOneWidget);
+    expect(find.text('Descartar'), findsOneWidget);
+    await tester.tap(find.widgetWithText(SeronButton, 'Listo'));
+    await tester.pumpAndSettle();
+    final all = await store.games.watchEvents('g').first;
+    expect((all.last.text, all.last.rating), ('Hermoso', 4));
+    expect(await onPhone(store), isNull);
+
+    // Written and saved once: opened again, nothing's left.
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hermoso'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the hours of a world: only a number is saved', (tester) async {
     tester.view
       ..physicalSize = const Size(412, 900)
