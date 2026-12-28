@@ -16,7 +16,8 @@ import '../state/ambiente_providers.dart';
 /// (the sun and the moon straight on every frame, the glass in layers);
 /// or [frozen], the sun and the moon only laid, never drawn again. Of the
 /// wave between worlds: its [dust], its [light], and [uncut], the new screen
-/// drawn whole under the old one's picture.
+/// drawn whole under the old one's picture, and [unheld], Inicio's cards
+/// drawn live under it instead of as one picture.
 enum LabPart {
   sky,
   body,
@@ -29,6 +30,7 @@ enum LabPart {
   dust,
   light,
   uncut,
+  unheld,
 }
 
 /// The measuring build's lab: Inicio drawn whole, then without each of its
@@ -54,6 +56,7 @@ abstract final class Lab {
   static bool get dustless => _without(LabPart.dust);
   static bool get unlit => _without(LabPart.light);
   static bool get uncut => _without(LabPart.uncut);
+  static bool get unheld => _without(LabPart.unheld);
 
   /// Running now.
   static final running = ValueNotifier<bool>(false);
@@ -84,6 +87,9 @@ abstract final class Lab {
     ('onda sin recorte', {LabPart.uncut}),
     ('onda sin polvo', {LabPart.dust}),
     ('onda sin luz', {LabPart.light}),
+    ('onda sin foto', {LabPart.unheld}),
+    ('onda sin esfera', {LabPart.body}),
+    ('onda sin cielo', {LabPart.sky}),
   ];
   static const _wave = Duration(milliseconds: 1100);
   static const _afterWave = Duration(milliseconds: 1000);

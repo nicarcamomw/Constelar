@@ -48,6 +48,7 @@ import '../../widgets/ambiente/ambient_crossfade.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
 import '../../widgets/ambiente/ambiente_warmup.dart';
 import '../../widgets/ambiente/celestial_swap.dart';
+import '../../widgets/ambiente/held_in_wave.dart';
 import '../../widgets/ambiente/held_look.dart';
 import '../../widgets/sky/home_body.dart';
 import '../../widgets/sky/eclipse_body.dart';
@@ -607,7 +608,12 @@ class _WorldsState extends State<_Worlds> {
                     shown: a == widget.shown,
                     child: FixedLook(
                       ambiente: a,
-                      child: a == Ambiente.sunny ? widget.sunny : widget.tsuki,
+                      // Its cards stand still under the wave: one picture.
+                      child: HeldInWave(
+                        child: a == Ambiente.sunny
+                            ? widget.sunny
+                            : widget.tsuki,
+                      ),
                     ),
                   ),
                 ),

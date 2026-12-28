@@ -197,6 +197,9 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
             padding: const EdgeInsets.all(4),
             child: SizedBox(
               height: 38,
+              // As wide as it can be, said here: the thumb sliding then lays
+              // out only the pill, not all of Inicio around it.
+              width: double.infinity,
               child: Stack(
                 children: [
                   // No overshoot: the thumb never leaves the pill. Under the

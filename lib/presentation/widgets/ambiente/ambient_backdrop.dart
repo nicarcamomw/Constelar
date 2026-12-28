@@ -27,6 +27,7 @@ import '../sky/celestial.dart';
 import '../sky/sky_parallax.dart';
 import 'ambient_tide.dart';
 import 'ambiente_warmup.dart';
+import 'held_in_wave.dart';
 import '../../navigation/launch_cover.dart';
 
 /// The shell's sky. When the ambiente changes, the new sky opens as a circle
@@ -568,6 +569,7 @@ class _AmbientWaveState extends State<AmbientWave>
     _hole.value = wave == null || _open.value <= wave.from || _open.value >= 1
         ? null
         : (origin: wave.origin, v: _open.value);
+    waveCrossing.value = _hole.value != null;
   }
 
   /// Lets go of the shader that draws the old screen: it holds the whole
@@ -634,6 +636,7 @@ class _AmbientWaveState extends State<AmbientWave>
   void _end(AmbienteWave wave) {
     ambienteOpening.value = false;
     _hole.value = null;
+    waveCrossing.value = false;
     // A drag let go into it is over with it.
     ambientePeek.value = null;
     if (identical(ambienteWave.value?.shot, wave.shot)) {
