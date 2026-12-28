@@ -114,6 +114,14 @@ GameStudio? _studioFrom(Map<String, dynamic> body) {
   );
 }
 
+/// A backend that can be asked past what the phone keeps.
+abstract interface class GameNow {
+  /// As [GameSearchService.game], but asked right now: never the copy kept
+  /// on the phone nor the one of this session, and it fails if nobody
+  /// answers. For what has to be today's (launch days).
+  Future<GameResult?> gameNow(int igdbId);
+}
+
 abstract interface class GameBrowser {
   /// [query] may be '' to explore with [filters] alone.
   Future<GamePage> browse(String query, GameFilters filters, {int offset = 0});
@@ -237,7 +245,12 @@ mixin _ListMemory {
 
 class HttpGameSearch
     with _SimilarMemory, _DetailsMemory, _ListMemory
-    implements GameSearchService, GameBrowser, GameWorlds, SteamSource {
+    implements
+        GameSearchService,
+        GameNow,
+        GameBrowser,
+        GameWorlds,
+        SteamSource {
   HttpGameSearch(
     this.baseUrl, {
     this.lang = 'es',
@@ -348,16 +361,33 @@ class HttpGameSearch
   Future<GameResult?> fetchGame(int igdbId) => keptAnswer(
     // Kept on the phone a week: a game opens with everything at once.
     store: store,
-    key: 'igdb:game:$lang:$igdbId',
-    fetch: () => _getText('/game', {'id': '$igdbId', 'lang': lang}),
-    parse: (text) {
-      final g = (jsonDecode(text) as Map<String, dynamic>)['game'];
-      return g == null ? null : GameResult.fromJson(g as Map<String, dynamic>);
-    },
+    key: _gameKey(igdbId),
+    fetch: () => _gameText(igdbId),
+    parse: _parseGame,
     onFresh: (fresh) => _details[igdbId] = Future.value(fresh),
     keepFor: const Duration(days: 7),
     now: _now,
   );
+
+  String _gameKey(int igdbId) => 'igdb:game:$lang:$igdbId';
+
+  Future<String> _gameText(int igdbId) =>
+      _getText('/game', {'id': '$igdbId', 'lang': lang});
+
+  static GameResult? _parseGame(String text) {
+    final g = (jsonDecode(text) as Map<String, dynamic>)['game'];
+    return g == null ? null : GameResult.fromJson(g as Map<String, dynamic>);
+  }
+
+  @override
+  Future<GameResult?> gameNow(int igdbId) async {
+    final text = await _gameText(igdbId);
+    final game = _parseGame(text);
+    // Its page opens with it too.
+    unawaited(store?.write(_gameKey(igdbId), text));
+    if (_details.containsKey(igdbId)) _details[igdbId] = Future.value(game);
+    return game;
+  }
 
   @override
   Future<bool> steamReady() async =>

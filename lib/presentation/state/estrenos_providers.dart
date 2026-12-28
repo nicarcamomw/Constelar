@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/remote/game_search_service.dart' show GameNow;
+import '../../data/remote/movie_search_service.dart' show MovieNow;
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/logic/estrenos.dart';
 import '../../domain/sunny/movie_result.dart';
@@ -122,6 +124,19 @@ class EstrenosRefresher {
   /// At most this many of each, per round: the rest wait for the next.
   static const maxPerRound = 30;
 
+  /// Asked this many at a time: a round is over in a few seconds, before
+  /// the app is likely to be put away, without a crowd of requests.
+  static const _together = 6;
+
+  static Future<void> _each<T>(
+    List<T> list,
+    Future<void> Function(T) ask,
+  ) async {
+    for (var i = 0; i < list.length; i += _together) {
+      await Future.wait(list.skip(i).take(_together).map(ask));
+    }
+  }
+
   Future<void> refreshIfStale() async {
     if (_running) return;
     _running = true;
@@ -149,12 +164,16 @@ class EstrenosRefresher {
       most: maxPerRound,
     );
     final search = _ref.read(gameSearchServiceProvider);
-    for (final g in awaited) {
+    // Past what the phone keeps of each: that's how it was the last time,
+    // up to a week ago, and it answers with no internet too.
+    await _each(awaited, (g) async {
       asked.add(ReleaseCache.gameKey(g));
       try {
-        final r = await search
-            .game(g.igdbId!)
-            .timeout(const Duration(seconds: 15));
+        final r =
+            await (search is GameNow
+                    ? (search as GameNow).gameNow(g.igdbId!)
+                    : search.game(g.igdbId!))
+                .timeout(const Duration(seconds: 15));
         answered++;
         final date = r?.releaseDate;
         if (date != null) {
@@ -166,7 +185,7 @@ class EstrenosRefresher {
       } on Object {
         // Offline, or IGDB not set up: next round.
       }
-    }
+    });
 
     final followed = cache.turnOf(
       movies.where(
@@ -177,14 +196,16 @@ class EstrenosRefresher {
     );
     final tmdb = _ref.read(movieSearchServiceProvider);
     final details = <String, MovieResult>{};
-    for (final m in followed) {
+    await _each(followed, (m) async {
       asked.add(m.id);
       try {
-        final d = await tmdb
-            .movie(m.tmdbId!, series: m.isSeries)
-            .timeout(const Duration(seconds: 15));
+        final d =
+            await (tmdb is MovieNow
+                    ? (tmdb as MovieNow).movieNow(m.tmdbId!, series: m.isSeries)
+                    : tmdb.movie(m.tmdbId!, series: m.isSeries))
+                .timeout(const Duration(seconds: 15));
         answered++;
-        if (d == null) continue;
+        if (d == null) return;
         final last = d.lastAired;
         items[m.id] = m.isSeries
             ? ReleaseInfo(
@@ -198,7 +219,7 @@ class EstrenosRefresher {
       } on Object {
         // Next round.
       }
-    }
+    });
 
     // New episodes also grow the series' count.
     try {

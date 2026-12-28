@@ -86,6 +86,14 @@ abstract interface class MovieSearchService {
   Future<List<EpisodeInfo>> season(int tmdbId, int number);
 }
 
+/// A backend that can be asked past what the phone keeps.
+abstract interface class MovieNow {
+  /// As [MovieSearchService.movie], but asked right now: never the copy
+  /// kept on the phone nor the one of this session, and it fails if nobody
+  /// answers. For what has to be today's (new episodes, launch days).
+  Future<MovieResult?> movieNow(int tmdbId, {bool series = false});
+}
+
 /// Remembers answers for as long as the app runs, sharing one request
 /// between callers asking at once. A failure is forgotten, so it can be
 /// retried.
@@ -118,6 +126,11 @@ class _Memo<K, V> {
     _trim();
   }
 
+  /// The same, only if it had one: what nobody opened isn't remembered.
+  void putIfKnown(K key, V value) {
+    if (_map.containsKey(key)) _map[key] = Future.value(value);
+  }
+
   void _trim() {
     while (_map.length > _keep) {
       _map.remove(_map.keys.first);
@@ -125,7 +138,7 @@ class _Memo<K, V> {
   }
 }
 
-class HttpMovieSearch implements MovieSearchService {
+class HttpMovieSearch implements MovieSearchService, MovieNow {
   HttpMovieSearch(
     this.baseUrl, {
     required this.lang,
@@ -406,17 +419,9 @@ class HttpMovieSearch implements MovieSearchService {
       // Kept on the phone: a title opens with everything at once (where
       // to watch it changes, so the copy is refreshed every time).
       store: store,
-      key: 'tmdb:$lang:$region:${series ? 'tv' : 'movie'}:$tmdbId',
-      fetch: () => _getText(series ? '/tv' : '/movie', {
-        'id': '$tmdbId',
-        'region': region,
-      }),
-      parse: (text) {
-        final m = _decode(text)['movie'];
-        return m == null
-            ? null
-            : MovieResult.fromJson(m as Map<String, dynamic>);
-      },
+      key: _movieKey(tmdbId, series),
+      fetch: () => _movieText(tmdbId, series),
+      parse: _parseMovie,
       onFresh: (fresh) =>
           _details.put('${series ? 'tv' : 'movie'}:$tmdbId', fresh),
       // One kept before sagas were told would hide that it's of one.
@@ -424,6 +429,27 @@ class HttpMovieSearch implements MovieSearchService {
       now: _now,
     ),
   );
+
+  String _movieKey(int tmdbId, bool series) =>
+      'tmdb:$lang:$region:${series ? 'tv' : 'movie'}:$tmdbId';
+
+  Future<String> _movieText(int tmdbId, bool series) =>
+      _getText(series ? '/tv' : '/movie', {'id': '$tmdbId', 'region': region});
+
+  static MovieResult? _parseMovie(String text) {
+    final m = _decode(text)['movie'];
+    return m == null ? null : MovieResult.fromJson(m as Map<String, dynamic>);
+  }
+
+  @override
+  Future<MovieResult?> movieNow(int tmdbId, {bool series = false}) async {
+    final text = await _movieText(tmdbId, series);
+    final movie = _parseMovie(text);
+    // Its page opens with it too.
+    unawaited(store?.write(_movieKey(tmdbId, series), text));
+    _details.putIfKnown('${series ? 'tv' : 'movie'}:$tmdbId', movie);
+    return movie;
+  }
 
   @override
   Future<List<EpisodeInfo>> season(int tmdbId, int number) => _seasons(
