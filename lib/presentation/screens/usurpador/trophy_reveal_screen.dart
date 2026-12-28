@@ -83,7 +83,10 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
   List<String> get _others => [
     for (final t
         in ref.watch(earnedTrophiesProvider).value ?? const <EarnedTrophy>[])
-      if (t.seenAt == null && t.id != widget.id) t.id,
+      if (t.seenAt == null &&
+          t.id != widget.id &&
+          UsurpadorCatalog.byId(t.id) != null)
+        t.id,
   ];
 
   /// Leaving here already counts them all as seen (`ProgressHost`).

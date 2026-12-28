@@ -178,6 +178,44 @@ void main() {
     expect(find.text('la Tejedora de Datos'), findsOneWidget);
   });
 
+  testWidgets('after the phone is emptied for another account, one already '
+      'told is told again, and one from a newer version is left unseen', (
+    tester,
+  ) async {
+    Future<void> wait() async {
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    final store = await pump(
+      tester,
+      [world(GameStatus.terminado, 0)],
+      before: (store) =>
+          store.trophies.earn('de_una_version_nueva', DateTime(2026, 11, 20)),
+    );
+    await wait();
+    expect(find.text('Kael'), findsOneWidget);
+    expect(find.textContaining('en la vitrina'), findsNothing);
+    await tester.tap(find.text('Después'));
+    await wait();
+    expect(find.byType(TrophyRevealScreen), findsNothing);
+    final unknown = (await store.trophies.watchAll().first).singleWhere(
+      (t) => t.id == 'de_una_version_nueva',
+    );
+    expect(unknown.seenAt, isNull);
+
+    await store.games.clearAll();
+    await store.seron.clearAll();
+    await store.trophies.clearAll();
+    await wait();
+    await store.games.save(world(GameStatus.terminado, 0));
+    await wait();
+    expect(find.text('Kael'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('many at once, "Después": home, with no reveal after another, '
       'and all of them in the trophy case', (tester) async {
     final store = await pump(tester, [world(GameStatus.completo, 300)]);

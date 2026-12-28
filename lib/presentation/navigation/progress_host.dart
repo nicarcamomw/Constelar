@@ -19,6 +19,7 @@ import '../state/motion_providers.dart' show skyMoodKeeperProvider;
 import '../state/metas_providers.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../domain/usurpadores/usurpador.dart';
+import '../../domain/usurpadores/usurpador_catalog.dart';
 import '../state/app_shortcuts_providers.dart';
 import '../state/home_widget_providers.dart';
 import '../state/ambiente_providers.dart';
@@ -363,7 +364,9 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   }
 
   /// Trophies already told of: one of them may still read as unseen for a
-  /// moment, until the trophy case hears of it.
+  /// moment, until the trophy case hears of it. One no longer in the case
+  /// (the phone was emptied, or another account took it) is forgotten:
+  /// earned again it's told again, instead of holding up all after it.
   final _told = <String>{};
 
   /// Shows [u]'s reveal, and only that one: however many came at once (a
@@ -390,7 +393,11 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     final others = [
       for (final t
           in ref.read(earnedTrophiesProvider).value ?? const <EarnedTrophy>[])
-        if (t.seenAt == null && !_told.contains(t.id)) t.id,
+        // One only a newer version knows waits for the update.
+        if (t.seenAt == null &&
+            !_told.contains(t.id) &&
+            UsurpadorCatalog.byId(t.id) != null)
+          t.id,
     ];
     _told.addAll(others);
     _showing = null;
@@ -419,7 +426,8 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
   }
 
   /// The goals told since the app opened: one may still read as untold for
-  /// a moment.
+  /// a moment. Once it's saved as told, or gone, it's forgotten: set anew,
+  /// it's told anew.
   final _metasTold = <Meta>{};
 
   /// "Meta cumplida", once per goal.
@@ -471,6 +479,16 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
     ref.watch(travesiaKeeperProvider);
     // Read as the app opens: there by the time a sheet asks.
     ref.watch(wordsLeftProvider);
+    ref.listen(earnedTrophiesProvider, (_, now) {
+      final trophies = now.value;
+      if (trophies == null) return;
+      final there = {for (final t in trophies) t.id};
+      _told.removeWhere((id) => !there.contains(id));
+    });
+    ref.listen(metasProvider, (_, now) {
+      final there = now.all.toSet();
+      _metasTold.removeWhere((m) => !there.contains(m));
+    });
     ref.listen(pendingRevealProvider, (_, u) => _reveal(u));
     ref.listen(seronStandingProvider, (_, s) => _rise(s));
     ref.listen(solenStandingProvider, (_, s) => _riseSunny(s));

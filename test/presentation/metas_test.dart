@@ -154,4 +154,34 @@ void main() {
     expect(find.text('2 de 2'), findsOneWidget);
     await close(tester);
   });
+
+  testWidgets('a goal set anew after it was told is told anew', (tester) async {
+    final now = DateTime(2027, 6, 1, 18);
+    const goal = Meta(2027, MetaKind.peliculas, 2);
+    final wait = film('Dune', now);
+    final seen = wait.withStatus(MovieStatus.vista, now);
+    final store = await open(
+      tester,
+      now: now,
+      movies: [film('Elf', now, seen: true), wait],
+      metas: const Metas().withMeta(goal),
+    );
+    await store.movies.save(seen);
+    await frames(tester);
+    expect((await saved(store)).all.single.told, isTrue);
+    // Unseen again, the goal taken away and set once more.
+    await store.movies.save(wait);
+    await store.prefs.set(CloudSync.metasKey, const Metas().encode());
+    await frames(tester);
+    await store.prefs.set(
+      CloudSync.metasKey,
+      const Metas().withMeta(goal).encode(),
+    );
+    await frames(tester);
+    await store.movies.save(seen);
+    await frames(tester);
+    expect((await saved(store)).all.single.told, isTrue);
+    await tester.pump(const Duration(seconds: 15));
+    await close(tester);
+  });
 }
