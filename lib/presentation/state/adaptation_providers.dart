@@ -28,27 +28,27 @@ final adaptationServiceProvider = Provider<AdaptationService>((ref) {
 
 /// The movies and series made from a game (by its IGDB id): asked with its
 /// name and franchises once its details are in. Empty when there are none,
-/// or when they can't be asked: it's an extra, never an error.
-final gameAdaptationsProvider = FutureProvider.family<List<MovieResult>, int>((
-  ref,
-  igdbId,
-) async {
-  final game = await ref.watch(gameDetailsProvider(igdbId).future);
-  if (game == null) return const [];
-  try {
-    return await ref.watch(adaptationServiceProvider).adaptationsOf([
-      game.name,
-      ...game.franchises,
-    ]);
-  } on Object {
-    return const [];
-  }
-}, retry: noRetry);
+/// or when they can't be asked: it's an extra, never an error. Let go with its
+/// ficha, so one that couldn't be asked is asked again the next time (what did
+/// come, the service remembers).
+final gameAdaptationsProvider = FutureProvider.autoDispose
+    .family<List<MovieResult>, int>((ref, igdbId) async {
+      final game = await ref.watch(gameDetailsProvider(igdbId).future);
+      if (game == null) return const [];
+      try {
+        return await ref.watch(adaptationServiceProvider).adaptationsOf([
+          game.name,
+          ...game.franchises,
+        ]);
+      } on Object {
+        return const [];
+      }
+    }, retry: noRetry);
 
 /// The games a movie or series comes from: only asked when TMDB says it's
-/// made from one.
-final movieOriginalsProvider =
-    FutureProvider.family<List<GameResult>, TitleRef>((ref, t) async {
+/// made from one. Let go with its ficha, as [gameAdaptationsProvider].
+final movieOriginalsProvider = FutureProvider.autoDispose
+    .family<List<GameResult>, TitleRef>((ref, t) async {
       final movie = await ref.watch(movieDetailsProvider(t).future);
       if (movie == null || !movie.basedOnGame) return const [];
       try {
