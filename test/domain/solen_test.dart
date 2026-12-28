@@ -124,6 +124,18 @@ void main() {
       expect(all.status, MovieStatus.vista);
       expect(all.viewings, [t1]);
       expect(all.withEpisodesSeen(61, t1).status, MovieStatus.viendo);
+      // Its only season unmarked: none seen, and TMDB's answer to the page
+      // doesn't mark it whole again.
+      final none = all.withEpisodesSeen(0, t1);
+      expect((none.status, none.episodesSeen), (MovieStatus.porVer, 0));
+      const told = MovieResult(
+        id: 1,
+        title: 'x',
+        isSeries: true,
+        episodes: 62,
+        runtime: 50,
+      );
+      expect((none.enrichedWith(told, t1) ?? none).episodesSeen, 0);
     });
 
     test('marking it finished sees every episode', () {

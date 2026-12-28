@@ -306,7 +306,8 @@ class Movie {
   }
 
   /// A series at [count] episodes seen. The first one starts it (Viendo);
-  /// the last one finishes it (Vista), and going back reopens it.
+  /// the last one finishes it (Vista), and going back reopens it (back to
+  /// none, it waits again: Por ver).
   Movie withEpisodesSeen(int count, DateTime now) {
     final n = math.max(
       0,
@@ -318,6 +319,11 @@ class Movie {
         ? MovieStatus.vista
         : n > 0 && (status == MovieStatus.porVer || status.isSeen)
         ? MovieStatus.viendo
+        // None left of one seen whole: not started. Still "seen" with no
+        // episodes, it would read as one whose count is yet to come
+        // ([enrichedWith]) and be marked whole again.
+        : n == 0 && status.isSeen
+        ? MovieStatus.porVer
         : status;
     return copyWith(
       episodesSeen: n,
