@@ -6,9 +6,11 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../state/ambiente_providers.dart' show ambienteWave;
 import '../sky/home_body.dart';
 import '../sky/sky_parallax.dart';
 import 'ambiente_warmup.dart';
+import 'arrival_flash.dart';
 import '../settled_fade.dart';
 
 /// The moon and the sun on one wheel, turning about a point far below
@@ -71,6 +73,10 @@ class _CelestialSwapState extends State<CelestialSwap>
   /// over, stood still and slid back a few pixels looked stuck.
   static const _curve = Cubic(0.45, 0, 0.1, 1);
 
+  /// A point of the turn with the body coming in all on screen, still
+  /// turned and not quite solid, as it is on its way.
+  static const _madeReadyAt = 0.6;
+
   var _generation = 0;
 
   /// The bodies built. The other one is built soon after the app opens and
@@ -102,11 +108,18 @@ class _CelestialSwapState extends State<CelestialSwap>
       return;
     }
     _leaving = old.ambiente;
-    _turn.value = 0;
+    // Under the wave this frame is hidden whole by the picture of the old
+    // screen: the body coming in is drawn on it once, for real. Left out of
+    // sight, the GPU first drew it when the circle got to it, in the middle
+    // of the wave: a stumble of up to a tenth of a second (measured).
+    final hidden = ambienteWave.value != null;
+    _turn.value = hidden ? _madeReadyAt : 0;
+    ArrivalFlash.makingReady.value = hidden;
     // The frame the ambiente changes is the heavy one: the wheel waits it
     // out and starts on the next, smooth from its first step (as the sky).
     SchedulerBinding.instance.addPostFrameCallback((_) {
       SchedulerBinding.instance.scheduleFrameCallback((_) {
+        ArrivalFlash.makingReady.value = false;
         if (!mounted || gen != _generation) return;
         final leaving = _leaving;
         if (leaving != null) _snaps[leaving]!.allowSnapshotting = true;
