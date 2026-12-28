@@ -831,8 +831,8 @@ class _HeaderState extends ConsumerState<_Header> {
         Semantics(
           button: true,
           label:
-              '${context.l.navProfile}, ${context.l.levelShort(standing.level)}, '
-              '${context.l.toNextLevel(formatSeron(standing.toNextLevel), standing.level + 1)}',
+              '${context.l.navProfile}, ${context.l.levelShort(standing.level)}'
+              '${standing.atTop ? '' : ', ${context.l.toNextLevel(formatSeron(standing.toNextLevel), standing.level + 1)}'}',
           hint: news ? context.l.navProfileNew : null,
           excludeSemantics: true,
           child: Pressable(

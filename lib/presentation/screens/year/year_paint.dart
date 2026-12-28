@@ -116,12 +116,13 @@ class YearBackdrop extends CustomPainter {
     glow(top, size.width * 0.95, b.glow, 0.3 * f);
     glow(low, size.width * 0.8, a.glow2, 0.16 * (1 - f));
     glow(low, size.width * 0.8, b.glow2, 0.16 * f);
-    // Stars, a little slower than the pages: depth.
+    // Stars, a little slower than the pages: depth. As they slide off to
+    // the left, the same field comes in after them.
     final stars = _starsOf(size);
-    final dx = -(page * size.width * 0.12) % size.width;
+    final off = page * size.width * 0.12 % size.width;
     canvas
       ..save()
-      ..translate(dx, 0)
+      ..translate(-off, 0)
       ..drawPicture(stars)
       ..translate(size.width, 0)
       ..drawPicture(stars)
