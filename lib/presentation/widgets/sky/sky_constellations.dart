@@ -144,7 +144,11 @@ class _ConstellationOverlayState extends State<ConstellationOverlay>
   late final _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 5200),
+    // With reduced motion too it stays as long: hurried, it would be gone
+    // in a blink. It's just there, whole, instead of being traced.
+    animationBehavior: AnimationBehavior.preserve,
   );
+  var _still = false;
   RealConstellation? _shown;
   Offset? _at;
   var _next = 0;
@@ -160,11 +164,13 @@ class _ConstellationOverlayState extends State<ConstellationOverlay>
     if (r == null || !mounted) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
+    final still = MediaQuery.disableAnimationsOf(context);
     setState(() {
+      _still = still;
       _at = box.globalToLocal(r.$1);
       _shown = realConstellations[_next++ % realConstellations.length];
     });
-    _c.forward(from: 0);
+    _c.forward(from: still ? _ConstellationPainter.drawn : 0);
   }
 
   @override
@@ -190,6 +196,7 @@ class _ConstellationOverlayState extends State<ConstellationOverlay>
             _c,
             widget.accent,
             Directionality.of(context),
+            still: _still,
           ),
         ),
       ),
@@ -204,8 +211,9 @@ class _ConstellationPainter extends CustomPainter {
     this.at,
     this.t,
     this.accent,
-    this.dir,
-  ) : super(repaint: t);
+    this.dir, {
+    required this.still,
+  }) : super(repaint: t);
 
   final RealConstellation c;
   final String name;
@@ -213,6 +221,12 @@ class _ConstellationPainter extends CustomPainter {
   final Animation<double> t;
   final Color accent;
   final TextDirection dir;
+
+  /// Its stars hold their light instead of twinkling.
+  final bool still;
+
+  /// How far through it's all drawn.
+  static const drawn = 0.3;
 
   static final _glows = GlowBatch(12);
   static final _cores = GlowBatch(12, sprite: () => CoreSprite.image);
@@ -223,7 +237,7 @@ class _ConstellationPainter extends CustomPainter {
     final v = t.value;
     if (v <= 0 || v >= 1) return;
     // Drawn in, held, faded out.
-    final draw = (v / 0.3).clamp(0.0, 1.0);
+    final draw = (v / drawn).clamp(0.0, 1.0);
     final fade = v < 0.78 ? 1.0 : 1 - (v - 0.78) / 0.22;
     final side = math.min(size.shortestSide * 0.62, 260.0);
     final origin = Offset(
@@ -265,7 +279,7 @@ class _ConstellationPainter extends CustomPainter {
     for (var i = 0; i < c.stars.length && i < _glows.length; i++) {
       final on = lit.contains(i) || draw >= 1;
       final b = c.stars[i].$3;
-      final tw = 0.85 + 0.15 * math.sin(v * 40 + i * 1.7);
+      final tw = still ? 1.0 : 0.85 + 0.15 * math.sin(v * 40 + i * 1.7);
       final pi = p(i);
       _glows.set(
         i,
@@ -303,5 +317,9 @@ class _ConstellationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ConstellationPainter old) =>
-      old.c != c || old.name != name || old.at != at || old.accent != accent;
+      old.c != c ||
+      old.name != name ||
+      old.at != at ||
+      old.accent != accent ||
+      old.still != still;
 }

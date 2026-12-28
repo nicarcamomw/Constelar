@@ -116,7 +116,11 @@ class _Stamps {
       _colors = Int32List(length),
       _paint = Paint()
         ..filterQuality = FilterQuality.low
-        ..blendMode = additive ? BlendMode.plus : BlendMode.srcOver;
+        ..blendMode = additive ? BlendMode.plus : BlendMode.srcOver {
+    for (var i = 0; i < length; i++) {
+      hide(i);
+    }
+  }
 
   static const _side = 64.0;
 
@@ -153,7 +157,15 @@ class _Stamps {
     _colors[i] = ((alpha.clamp(0.0, 1.0) * 255).round() << 24) | rgb;
   }
 
-  void hide(int i) => _colors[i] = 0;
+  /// Unseen, but never of no size at all: a stamp scaled to nothing takes
+  /// every one after it with it.
+  void hide(int i) {
+    _colors[i] = 0;
+    _transforms[i * 4] = 1e-3;
+    _transforms[i * 4 + 1] = 0;
+    _rects[i * 4 + 2] = _side;
+    _rects[i * 4 + 3] = _side;
+  }
 
   void draw(Canvas canvas) => canvas.drawRawAtlas(
     _image ??= _bake(),

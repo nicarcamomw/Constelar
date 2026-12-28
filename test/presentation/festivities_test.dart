@@ -21,6 +21,7 @@ import 'package:constelar/presentation/state/season_providers.dart';
 import 'package:constelar/presentation/widgets/search/intent_line.dart';
 import 'package:constelar/presentation/widgets/season/season_sky.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -271,6 +272,35 @@ void main() {
         }
         expect(tester.takeException(), isNull, reason: '$f at $size');
       }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('what waits its turn takes nothing else with it: the first '
+      'fireworks and the embers are there from the start', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view
+      ..physicalSize = const Size(320, 560)
+      ..devicePixelRatio = 1;
+    for (final f in [Festivity.newYear, Festivity.halloween]) {
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: SeasonWeather(key: UniqueKey(), festivity: f),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final lit = await tester.runAsync(() async {
+        final image =
+            await (key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary)
+                .toImage();
+        final data = (await image.toByteData())!.buffer.asUint8List();
+        image.dispose();
+        return data.where((v) => v > 40).length;
+      });
+      expect(lit, greaterThan(100), reason: '$f');
     }
     await tester.pumpWidget(const SizedBox());
   });
