@@ -70,6 +70,15 @@ void main() {
     const best = GameFilters(sort: GameSort.rating);
     c.listen(gamesProvider, (_, _) {});
     c.listen(moviesProvider, (_, _) {});
+    // What Sunny's Buscar shows before typing.
+    final feed = movieFeedPagesProvider((
+      query: '',
+      genre: null,
+      series: null,
+      filters: const MovieFilters(),
+    ));
+    c.listen(feed, (_, _) {});
+    int searching() => c.read(feed).items.first.id;
     for (final p in [
       sunnyShelfProvider(week),
       tsukiShelfProvider(null),
@@ -85,6 +94,7 @@ void main() {
     await c.read(gamesProvider.future);
     await c.read(moviesProvider.future);
     expect(await first(), [700, 700, 700]);
+    expect(searching(), 700);
     final before = asked.length;
     now = now.add(const Duration(hours: 1));
     c.invalidate(todayProvider);
@@ -96,11 +106,17 @@ void main() {
     await c.pump();
     expect(await first(), [800, 800, 800]);
 
+    await pumpEventQueue();
+    expect(searching(), 800);
+
     // Another day, with no internet: the last known, not an error.
     online = false;
     now = now.add(const Duration(days: 1));
     c.invalidate(todayProvider);
     await c.pump();
     expect(await first(), [800, 800, 800]);
+    await pumpEventQueue();
+    expect(searching(), 800);
+    expect(c.read(feed).error, isNull);
   });
 }

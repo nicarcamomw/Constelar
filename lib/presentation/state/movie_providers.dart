@@ -21,7 +21,7 @@ import '../../domain/sunny/movie_result.dart';
 import 'language_providers.dart';
 import 'page_store_provider.dart';
 import 'library_providers.dart'
-    show clockProvider, databaseProvider, searchPause;
+    show clockProvider, databaseProvider, searchPause, todayProvider;
 import 'search_providers.dart'
     show AsTypedNotifier, functionsClientProvider, noRetry;
 import 'library_view_providers.dart' show FoldedNotifier, OrderNotifier;
@@ -443,6 +443,32 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
     _load(s.page + 1, _round);
   }
 
+  /// The first page asked again, with the list as it is until it comes (and
+  /// as it is if it doesn't). Not for one already gone further down: it
+  /// would move under the finger.
+  Future<void> renew() async {
+    if (state.page != 1 || state.loading) return;
+    final round = _round, was = state;
+    try {
+      final p = await fetch(1);
+      // Gone on meanwhile, or asked for anew.
+      if (!ref.mounted || round != _round || !identical(state, was)) return;
+      if (p.items.isEmpty) return;
+      final seen = <Object>{};
+      state = Paged(
+        items: [
+          for (final i in p.items)
+            if (seen.add(keyOf(i))) i,
+        ],
+        page: 1,
+        totalPages: p.totalPages,
+        corrected: p.corrected,
+      );
+    } on Object {
+      // Offline: what's shown stays.
+    }
+  }
+
   /// The failed page, again.
   void retry() {
     if (state.loading || state.error == null) return;
@@ -497,6 +523,11 @@ class MovieFeedNotifier extends PagedNotifier<MovieResult> {
   @override
   Paged<MovieResult> build() {
     _service = ref.watch(movieSearchServiceProvider);
+    // What Buscar shows before typing lives as long as the app: Android may
+    // keep it for days.
+    if (feed.query.isEmpty) {
+      ref.listen(todayProvider, (_, _) => renew());
+    }
     return super.build();
   }
 
