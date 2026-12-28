@@ -170,15 +170,18 @@ class BovedaActions {
   /// titles ticked in a hurry all go in, none over another.
   Future<void> _queue = Future.value();
 
-  Future<void> _edit(Boveda b, Boveda Function(Boveda now) change) {
-    final next = _queue.then((_) async {
-      final all = await _repo.watchAll().first;
-      final kept = all.where((x) => x.id == b.id).firstOrNull;
-      if (kept != null) await _repo.save(change(kept));
-    });
+  Future<void> _inTurn(Future<void> Function() edit) {
+    final next = _queue.then((_) => edit());
     _queue = next.then<void>((_) {}, onError: (Object _) {});
     return next;
   }
+
+  Future<void> _edit(Boveda b, Boveda Function(Boveda now) change) =>
+      _inTurn(() async {
+        final all = await _repo.watchAll().first;
+        final kept = all.where((x) => x.id == b.id).firstOrNull;
+        if (kept != null) await _repo.save(change(kept));
+      });
 
   /// Puts the world in, or takes it out if it's already there.
   Future<void> toggle(Boveda b, String gameId) => _edit(
@@ -217,10 +220,13 @@ class BovedaActions {
     (now) => now.copyWith(gameIds: now.ordered(shown), updatedAt: _now()),
   );
 
-  Future<void> delete(Boveda b) => _repo.delete(b.id);
+  /// After any change still on its way: one that landed later would bring
+  /// the Bóveda back.
+  Future<void> delete(Boveda b) => _inTurn(() => _repo.delete(b.id));
 
   /// Undoes [delete].
-  Future<void> restore(Boveda b) => _repo.save(b.copyWith(updatedAt: _now()));
+  Future<void> restore(Boveda b) =>
+      _inTurn(() => _repo.save(b.copyWith(updatedAt: _now())));
 }
 
 final bovedaActionsProvider = Provider<BovedaActions>(
