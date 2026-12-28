@@ -139,25 +139,20 @@ final travesiasToPlanProvider = Provider<List<Travesia>>((ref) {
   ];
 });
 
-/// Live Travesías whose progress has reached their target but aren't marked
-/// done yet. Empty until the ledger has loaded.
+/// Travesías whose progress has reached their target but aren't marked done
+/// yet, while they can still be paid ([Travesia.canPay]). Empty until the
+/// ledger has loaded.
 final travesiasDueProvider = Provider<List<Travesia>>((ref) {
   if (!ref.watch(seronEntriesProvider).hasValue) return const [];
   if (ref.watch(_arrivingProvider)) return const [];
   ref.watch(todayProvider); // Again when the day changes.
   final now = ref.watch(clockProvider)();
   return [
-    for (final a in Ambiente.values)
-      if (ref.watch(liveTravesiasProvider(a)) case (
-        :final season,
-        :final week,
-        :final month,
-      ))
-        for (final t in [...season, ...week, ...month])
-          if (!t.isDone &&
-              t.isLive(now) &&
-              ref.watch(travesiaProgressProvider(t.id)) >= t.target)
-            t,
+    for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
+      if (!t.isDone &&
+          t.canPay(now) &&
+          ref.watch(travesiaProgressProvider(t.id)) >= t.target)
+        t,
   ];
 });
 

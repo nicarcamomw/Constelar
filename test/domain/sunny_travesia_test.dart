@@ -244,6 +244,22 @@ void main() {
       );
     });
 
+    test('a series of unknown length is not one near its end', () {
+      final unknown = Movie(
+        id: 'tv:9',
+        title: 'Unknown',
+        status: MovieStatus.viendo,
+        addedAt: before,
+        updatedAt: before,
+        isSeries: true,
+        episodesSeen: 4,
+      );
+      expect(
+        SunnyPlanner.plan(month, [unknown], const [])[1].kind,
+        TravesiaKind.clasico,
+      );
+    });
+
     test('three different ones, whatever the library holds', () {
       for (final movies in [
         <Movie>[],

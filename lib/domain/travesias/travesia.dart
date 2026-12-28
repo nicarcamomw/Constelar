@@ -169,6 +169,13 @@ class Travesia {
   bool get isSunny => kind.isSunny;
   bool isLive(DateTime now) => !now.isBefore(start) && now.isBefore(end);
 
+  /// Whether it can still be found done at [now]: while it's on, and the day
+  /// after it ends. What was done on its last night may only be known then
+  /// (the +1 of the home screen, another phone's hours).
+  bool canPay(DateTime now) =>
+      !now.isBefore(start) &&
+      now.isBefore(DateTime(end.year, end.month, end.day + 1));
+
   Travesia completed(DateTime at) => Travesia(
     id: id,
     span: span,

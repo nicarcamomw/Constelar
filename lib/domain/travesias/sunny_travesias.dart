@@ -196,9 +196,13 @@ abstract final class SunnyPlanner {
       for (final m in movies)
         if (m.isSeries && m.status == MovieStatus.viendo) m,
     ];
-    // One that can be finished in a month.
+    // One that can be finished in a month; of one whose length nobody knows
+    // it can't be said.
     final near = watching.any(
-      (m) => (m.episodes ?? 0) - m.episodesSeen <= _nearEpisodes,
+      (m) => switch (m.episodes) {
+        final all? => all - m.episodesSeen <= _nearEpisodes,
+        null => false,
+      },
     );
 
     if (p.span == TravesiaSpan.semana) {
