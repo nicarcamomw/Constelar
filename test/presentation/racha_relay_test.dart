@@ -213,4 +213,43 @@ void main() {
     await _settle();
     expect(relay.told, hasLength(2));
   });
+
+  test('lit with no connection: told once the phone is in step again, and '
+      'never twice at once', () async {
+    final now = DateTime(2026, 12, 14, 19);
+    final store = MemoryStore(
+      seron: MemorySeronRepository([
+        SeronEntry(
+          key: 'vista:14',
+          source: SeronSource.solenVista,
+          amount: 10,
+          title: 'P14',
+          at: now,
+        ),
+      ]),
+    );
+    final relay = _FakeRelay()..answers = false;
+    final container = ProviderContainer(
+      overrides: [
+        ...store.overrides,
+        clockProvider.overrideWithValue(() => now),
+        rachaRelayProvider.overrideWithValue(relay),
+        syncControllerProvider.overrideWith(_InAndOut.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(rachaRelayKeeperProvider, (_, _) {});
+    final sync = container.read(syncControllerProvider.notifier) as _InAndOut;
+    final synced = container.read(syncControllerProvider);
+    await _settle();
+    expect(relay.told, hasLength(1));
+    relay.answers = true;
+    for (var i = 0; i < 2; i++) {
+      sync.put(SyncState(SyncPhase.syncing, user: synced.user));
+      await Future<void>.delayed(Duration.zero);
+      sync.put(synced);
+      await _settle();
+      expect(relay.told, hasLength(2));
+    }
+  });
 }

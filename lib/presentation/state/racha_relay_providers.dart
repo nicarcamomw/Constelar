@@ -68,9 +68,10 @@ final rachaRelayKeeperProvider = Provider<void>((ref) {
     final uid = listed;
     if (uid == null || telling || !ref.read(rachaProvider).today) return;
     final day = ref.read(todayProvider);
-    if (await prefs.watch(_toldKey).first == '$uid@${rachaDay(day)}') return;
+    // From before the look at what was told: two at once were both sent.
     telling = true;
     try {
+      if (await prefs.watch(_toldKey).first == '$uid@${rachaDay(day)}') return;
       if (await relay.lit(uid, day)) {
         await prefs.set(_toldKey, '$uid@${rachaDay(day)}');
       }
@@ -84,9 +85,13 @@ final rachaRelayKeeperProvider = Provider<void>((ref) {
     // same account too), it's put back on it.
     if (next.user == null) listed = null;
     final uid = next.phase == SyncPhase.synced ? next.user?.uid : null;
-    if (uid == null || uid == listed) return;
-    listed = uid;
-    relay.register(uid);
+    if (uid == null) return;
+    if (uid != listed) {
+      listed = uid;
+      relay.register(uid);
+    }
+    // Each time it's in step again: a day lit with no connection is told
+    // once there is one, not only if the app is closed and opened.
     tell();
   }, fireImmediately: true);
   ref.listen(rachaProvider.select((r) => r.today), (_, lit) {
