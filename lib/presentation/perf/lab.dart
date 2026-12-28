@@ -14,8 +14,22 @@ import '../state/ambiente_providers.dart';
 /// A part of Inicio the lab can take away, to see what it costs; or
 /// [oldWay], everything drawn as it was before the lab's first findings
 /// (the sun and the moon straight on every frame, the glass in layers);
-/// or [frozen], the sun and the moon only laid, never drawn again.
-enum LabPart { sky, body, glass, header, bar, content, oldWay, frozen }
+/// or [frozen], the sun and the moon only laid, never drawn again. Of the
+/// wave between worlds: its [dust], its [light], and [uncut], the new screen
+/// drawn whole under the old one's picture.
+enum LabPart {
+  sky,
+  body,
+  glass,
+  header,
+  bar,
+  content,
+  oldWay,
+  frozen,
+  dust,
+  light,
+  uncut,
+}
 
 /// The measuring build's lab: Inicio drawn whole, then without each of its
 /// parts in turn, still and scrolling, in Tsuki and in Sunny, and what
@@ -33,6 +47,13 @@ abstract final class Lab {
 
   /// The sun and the moon never drawn again (see [LabPart.frozen]).
   static bool get frozen => enabled && off.value.contains(LabPart.frozen);
+
+  static bool _without(LabPart part) => enabled && off.value.contains(part);
+
+  /// The wave without its dust, its light, or its cut (see [LabPart]).
+  static bool get dustless => _without(LabPart.dust);
+  static bool get unlit => _without(LabPart.light);
+  static bool get uncut => _without(LabPart.uncut);
 
   /// Running now.
   static final running = ValueNotifier<bool>(false);
@@ -56,14 +77,29 @@ abstract final class Lab {
     ('nada', {LabPart.sky, LabPart.content, LabPart.bar}),
   ];
 
+  /// The wave, whole and without each of its parts: there and back each.
+  static const _waves = <(String, Set<LabPart>)>[
+    ('primera', {}),
+    ('onda', {}),
+    ('onda sin recorte', {LabPart.uncut}),
+    ('onda sin polvo', {LabPart.dust}),
+    ('onda sin luz', {LabPart.light}),
+  ];
+  static const _wave = Duration(milliseconds: 1100);
+  static const _afterWave = Duration(milliseconds: 1000);
+
   static const _settle = Duration(milliseconds: 500);
   static const _still = Duration(milliseconds: 1600);
   static const _scroll = Duration(milliseconds: 900);
 
   /// How long a run takes, about.
   static Duration get length =>
-      (_settle + _still + _scroll * 2) * _steps.length * 2 +
-      const Duration(seconds: 3);
+      (_settle + _still + _scroll * 2 + _heardIn * 2) * _steps.length * 2 +
+      (_wave + _heardIn + _afterWave) * _waves.length * 2 +
+      const Duration(seconds: 6);
+
+  /// Frame timings come in batches, a little after.
+  static const _heardIn = Duration(milliseconds: 400);
 
   static final _timings = <ui.FrameTiming>[];
   static void _heard(List<ui.FrameTiming> t) => _timings.addAll(t);
@@ -80,6 +116,31 @@ abstract final class Lab {
     try {
       appRouter.go('/inicio');
       await Future<void>.delayed(const Duration(milliseconds: 1500));
+      // From where the switch is, as a touch on it.
+      final view = ui.PlatformDispatcher.instance.implicitView;
+      final wide = view == null
+          ? 360.0
+          : view.physicalSize.width / view.devicePixelRatio;
+      for (final (name, parts) in _waves) {
+        off.value = parts;
+        await Future<void>.delayed(_afterWave);
+        for (final to in [first.other, first]) {
+          final frames = await _window(
+            '${to.name} $name',
+            _wave,
+            during: (length) async {
+              final done = Future<void>.delayed(length);
+              await container
+                  .read(ambienteActionsProvider)
+                  .switchTo(to, from: Offset(wide * 0.6, 80));
+              await done;
+            },
+          );
+          lines.add(_line(to, name, 'onda', frames));
+          if (to != first) await Future<void>.delayed(_afterWave);
+        }
+      }
+      off.value = const {};
       for (final world in [first, first.other]) {
         if (container.read(ambienteProvider) != world) {
           await container.read(ambienteActionsProvider).switchTo(world);
@@ -99,6 +160,9 @@ abstract final class Lab {
             ..add(_line(world, name, 'scroll', moving));
         }
         off.value = const {};
+        // All of it back before the next world: what comes back at once is
+        // no part of a change.
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
       }
       if (container.read(ambienteProvider) != first) {
         await container.read(ambienteActionsProvider).switchTo(first);
@@ -127,8 +191,7 @@ abstract final class Lab {
     final from = Timeline.now;
     await (during?.call(length) ?? Future<void>.delayed(length));
     final to = Timeline.now;
-    // Frame timings come in batches, a little after.
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await Future<void>.delayed(_heardIn);
     final frames = [
       for (final t in _timings)
         if (t.timestampInMicroseconds(ui.FramePhase.vsyncStart) case final v
@@ -186,7 +249,8 @@ abstract final class Lab {
     double p90(List<double> v) => v[((v.length - 1) * 0.9).round()];
     String f1(double v) => v.toStringAsFixed(1);
     return '${world.name}\t$name\t$phase\t${frames.length}\t'
-        'gpu ${f1(avg(raster))} p90 ${f1(p90(raster))}\t'
+        'gpu ${f1(avg(raster))} p90 ${f1(p90(raster))} '
+        'max ${f1(raster.last)}\t'
         'dart ${f1(avg(build))} p90 ${f1(p90(build))}';
   }
 }

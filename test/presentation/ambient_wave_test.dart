@@ -113,6 +113,63 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the new screen is drawn only inside the circle, whole again '
+      'once it has opened, and answers touches all along', (tester) async {
+    await open(tester);
+    Rect? cut() {
+      Rect? found;
+      void visit(Layer layer) {
+        if (layer is ClipRRectLayer) found = layer.clipRRect!.outerRect;
+        if (layer is ContainerLayer) {
+          for (Layer? c = layer.firstChild; c != null; c = c.nextSibling) {
+            visit(c);
+          }
+        }
+      }
+
+      visit(tester.binding.renderViews.single.debugLayer!);
+      return found;
+    }
+
+    expect(cut(), isNull);
+    const origin = Offset(150, 20);
+    ambienteWave.value = (shot: ambienteSnapshot!()!, origin: origin, from: 0);
+    set(() => ambiente = Ambiente.sunny);
+    await tester.pump();
+    expect(cut(), isNull, reason: 'made ready whole, under the picture');
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 200));
+    final reach = (const Offset(300, 600) - origin).distance;
+    final r = AmbientWave.curve.transform(0.25) * reach;
+    expect((cut()!.center - origin).distance, lessThan(0.01));
+    expect(cut()!.width / 2, inInclusiveRange(r, r + 8));
+    // Inside, the new screen right up to the picture's edge: no gap.
+    final pixels = await pixelsOf(tester);
+    for (var y = 20; y < 600; y += 3) {
+      expect(pixels.getUint8((y * 300 + 150) * 4 + 3), 255, reason: 'at $y');
+    }
+    final hit = HitTestResult();
+    tester.binding.hitTestInView(
+      hit,
+      const Offset(20, 590),
+      tester.view.viewId,
+    );
+    expect(
+      hit.path.map((e) => e.target),
+      contains(
+        tester.renderObject(
+          find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is _Lines,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(ambienteWave.value, isNull);
+    expect(cut(), isNull);
+  });
+
   testWidgets('the wave pushes the old screen ahead of it, and leaves what is '
       'far from it where it was', (tester) async {
     await open(tester);

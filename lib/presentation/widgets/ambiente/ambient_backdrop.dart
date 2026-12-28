@@ -4,11 +4,19 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
+import 'package:flutter/rendering.dart'
+    show
+        ClipRRectLayer,
+        LayerHandle,
+        OffsetLayer,
+        PipelineOwner,
+        RenderProxyBox,
+        RenderRepaintBoundary;
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../perf/lab.dart';
 import '../../state/ambiente_providers.dart';
 import '../sky/glow_batch.dart';
 import '../sky/sky_constellations.dart';
@@ -413,8 +421,78 @@ class _AmbientScreenState extends State<AmbientScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _Screen(key: _boundary, child: widget.child);
+  Widget build(BuildContext context) => _Revealed(
+    child: _Screen(key: _boundary, child: widget.child),
+  );
+}
+
+/// How far the wave has opened over the new screen, while it opens; null
+/// at rest, and until it sets off.
+final _hole = ValueNotifier<({Offset? origin, double v})?>(null);
+
+/// The new screen under the wave, drawn only inside the circle: the rest of
+/// it lies under the picture of the old one, and drawing that too was most
+/// of what each frame of a wave cost (measured on a phone: 11 ms of the 8.3
+/// a screen of 120 has). Until the wave sets off it's drawn whole, so what
+/// it needs made ready is made ready out of sight.
+class _Revealed extends SingleChildRenderObjectWidget {
+  const _Revealed({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderRevealed();
+}
+
+class _RenderRevealed extends RenderProxyBox {
+  final _clip = LayerHandle<ClipRRectLayer>();
+
+  /// The picture's hole is a many-sided one, and the rim's light lies on
+  /// its edge: a little past it nothing is missed.
+  static const _past = 3.0;
+
+  // Apart from what's around: a frame of the wave only cuts it anew.
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _hole.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _hole.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final hole = _hole.value;
+    if (hole == null || Lab.uncut) {
+      _clip.layer = null;
+      return super.paint(context, offset);
+    }
+    final o = _originIn(size, hole.origin);
+    final r = _reach(size, o) * hole.v + _past;
+    _clip.layer = context.pushClipRRect(
+      needsCompositing,
+      offset,
+      Offset.zero & size,
+      RRect.fromRectAndRadius(
+        Rect.fromCircle(center: o, radius: r),
+        Radius.circular(r),
+      ),
+      super.paint,
+      clipBehavior: Clip.hardEdge,
+      oldLayer: _clip.layer,
+    );
+  }
 }
 
 class _Screen extends SingleChildRenderObjectWidget {
@@ -480,7 +558,16 @@ class _AmbientWaveState extends State<AmbientWave>
   void initState() {
     super.initState();
     ambienteWave.addListener(_onWave);
+    _open.addListener(_cut);
     _stopWarm = whenWarm(AmbientTide.warm);
+  }
+
+  /// Tells the screen under it how much of it shows now.
+  void _cut() {
+    final wave = _wave;
+    _hole.value = wave == null || _open.value <= wave.from || _open.value >= 1
+        ? null
+        : (origin: wave.origin, v: _open.value);
   }
 
   /// Lets go of the shader that draws the old screen: it holds the whole
@@ -546,6 +633,7 @@ class _AmbientWaveState extends State<AmbientWave>
   /// The wave over: what it held let go of.
   void _end(AmbienteWave wave) {
     ambienteOpening.value = false;
+    _hole.value = null;
     // A drag let go into it is over with it.
     ambientePeek.value = null;
     if (identical(ambienteWave.value?.shot, wave.shot)) {

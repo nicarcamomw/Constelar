@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../perf/lab.dart';
 import '../sky/glow_batch.dart';
 
 /// What each world brings with its wave as it opens over the other: toward
@@ -41,12 +42,15 @@ abstract final class AmbientTide {
     final grown = ((v - after) * 6).clamp(0.0, 1.0);
     final fade = grown * math.pow(1 - v, 0.36).toDouble();
     if (fade <= 0) return;
-    switch (to) {
-      case Ambiente.sunny:
-        _dawn(canvas, origin, reach * v, v, fade);
-      case Ambiente.tsuki:
-        _dusk(canvas, origin, reach * v, fade);
+    if (!Lab.unlit) {
+      switch (to) {
+        case Ambiente.sunny:
+          _dawn(canvas, origin, reach * v, v, fade);
+        case Ambiente.tsuki:
+          _dusk(canvas, origin, reach * v, fade);
+      }
     }
+    if (Lab.dustless) return;
     _stir(canvas, size, origin, reach, v, after, to);
   }
 
