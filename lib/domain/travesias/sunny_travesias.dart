@@ -144,6 +144,9 @@ abstract final class SunnyPlanner {
   /// Episodes left with which a series can still be finished in a month.
   static const _nearEpisodes = 30;
 
+  /// And in a week.
+  static const _soonEpisodes = 10;
+
   /// [history]: earlier Travesías of either world, any order.
   static List<Travesia> plan(
     TravesiaPeriod p,
@@ -198,12 +201,14 @@ abstract final class SunnyPlanner {
     ];
     // One that can be finished in a month; of one whose length nobody knows
     // it can't be said.
-    final near = watching.any(
+    bool endsWithin(int episodes) => watching.any(
       (m) => switch (m.episodes) {
-        final all? => all - m.episodesSeen <= _nearEpisodes,
+        final all? => all - m.episodesSeen <= episodes,
         null => false,
       },
     );
+    // Who only keeps series isn't asked for movies.
+    final hasFilms = movies.any((m) => !m.isSeries);
 
     if (p.span == TravesiaSpan.semana) {
       Travesia hours(int slot) {
@@ -235,8 +240,6 @@ abstract final class SunnyPlanner {
         min: 2,
         max: 5,
       );
-      // Who only keeps series isn't asked for movies.
-      final hasFilms = movies.any((m) => !m.isSeries);
       return [
         if (hasFilms) films(0) else hours(0),
         make(1, TravesiaKind.diasSunny, days, 100 + days * 40),
@@ -244,8 +247,11 @@ abstract final class SunnyPlanner {
           make(2, TravesiaKind.guardada, 1, 250)
         else if (hasFilms)
           hours(2)
+        else if (endsWithin(_soonEpisodes))
+          make(2, TravesiaKind.serie, 1, 300)
         else
-          films(2),
+          // Nothing else to ask of them: one, for a change.
+          make(2, TravesiaKind.peliculas, 1, 150),
       ];
     }
 
@@ -255,6 +261,13 @@ abstract final class SunnyPlanner {
       step: 4,
       min: 6,
       max: 60,
+    );
+    final days = next(
+      TravesiaKind.diasSunny,
+      first: 10,
+      step: 2,
+      min: 6,
+      max: 20,
     );
     final genres = {
       for (final m in [...waiting, ...watching]) ?m.genres.firstOrNull,
@@ -268,10 +281,12 @@ abstract final class SunnyPlanner {
     );
     return [
       make(0, TravesiaKind.horasSunny, hours, 400 + hours * 10),
-      if (near)
+      if (endsWithin(_nearEpisodes))
         make(1, TravesiaKind.serie, 1, 700)
+      else if (hasFilms || movies.isEmpty)
+        make(1, TravesiaKind.clasico, 1, 500)
       else
-        make(1, TravesiaKind.clasico, 1, 500),
+        make(1, TravesiaKind.diasSunny, days, 200 + days * 30),
       if (genres.isNotEmpty)
         make(
           2,

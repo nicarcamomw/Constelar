@@ -104,6 +104,16 @@ void main() {
     expect(await hours(), 4.5);
   });
 
+  test('quarters of an hour stay as they are, session after session', () async {
+    final g = await actions.add(title: 'Hades', status: GameStatus.jugando);
+    Future<double> hours() async => (await repo.watch(g.id).first)!.hours;
+    await actions.edit(g.id, (g) => g.copyWith(hours: 2.25));
+    await actions.addSession(g.id, 1, now);
+    expect(await hours(), 3.25);
+    await actions.deleteSession((await actions.lastSession(g.id))!);
+    expect(await hours(), 2.25);
+  });
+
   test(
     'reviews: written as the world is, edited, deleted and undone',
     () async {

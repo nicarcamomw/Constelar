@@ -618,7 +618,10 @@ class _Browse extends ConsumerWidget {
     final paged = ref.watchLive(gameBrowsePagesProvider(feed));
     final notifier = ref.read(gameBrowsePagesProvider(feed).notifier);
     final hide = ref.watchLive(gameSearchHideOwnedProvider);
-    final owned = ref.watchLive(libraryByIgdbProvider);
+    // Only what's hidden depends on the library: each tile hears of its own.
+    final owned = hide
+        ? ref.watchLive(libraryByIgdbProvider)
+        : const <int, Game>{};
     final consoles = ref.watchLive(searchConsolesProvider);
     final query = feed.query;
     // The filters picked (the words may have brought more of their own).

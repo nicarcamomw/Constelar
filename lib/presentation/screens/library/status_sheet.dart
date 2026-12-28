@@ -10,6 +10,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/kept_words.dart';
 import '../../widgets/pressable.dart';
 
 /// The status sheet: the statuses, whether the Controller has it
@@ -33,10 +34,11 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
   double? _dragging;
 
   // The optional review: written here, saved once when the sheet closes
-  // (with "Listo" or a swipe), only if stars or words were given.
-  var _reviewOpen = false;
-  double? _stars;
-  final _words = TextEditingController();
+  // (with "Listo" or a swipe), only if stars or words were given. Kept as
+  // it's written, for when Android closes the app with the sheet open: the
+  // next time, it's there.
+  late final WordsController _words, _stars;
+  late var _reviewOpen = _words.restored.value || _stars.restored.value;
   // Read now: the ref can't be used any more once the sheet is closing.
   late final LibraryActions _actions;
 
@@ -44,15 +46,26 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
   void initState() {
     super.initState();
     _actions = ref.read(libraryActionsProvider);
+    _words = WordsController.of(context, 'status:$_id');
+    _stars = WordsController.of(context, 'status-stars:$_id')
+      ..addListener(_starred);
   }
+
+  void _starred() => setState(() {});
+
+  double? get _rating => double.tryParse(_stars.text);
 
   @override
   void dispose() {
     final text = _words.text.trim();
-    if (_stars != null || text.isNotEmpty) {
-      _actions.reviewNow(widget.initial.id, text: text, rating: _stars);
+    if (_rating != null || text.isNotEmpty) {
+      _actions.reviewNow(_id, text: text, rating: _rating);
     }
-    _words.dispose();
+    for (final c in [_words, _stars]) {
+      c
+        ..done()
+        ..dispose();
+    }
     super.dispose();
   }
 
@@ -261,12 +274,13 @@ class _StatusSheetState extends ConsumerState<_StatusSheet> {
                   const _Rule(),
                   _ReviewPart(
                     open: _reviewOpen,
-                    stars: _stars,
+                    stars: _rating,
+                    kept: KeptWordsLine([_words, _stars]),
                     words: _words,
                     onOpen: () => setState(() => _reviewOpen = !_reviewOpen),
                     onStars: (r) {
                       HapticFeedback.lightImpact();
-                      setState(() => _stars = r);
+                      _stars.text = r?.toString() ?? '';
                     },
                   ),
                 ],
@@ -389,6 +403,7 @@ class _ReviewPart extends StatelessWidget {
   const _ReviewPart({
     required this.open,
     required this.stars,
+    required this.kept,
     required this.words,
     required this.onOpen,
     required this.onStars,
@@ -396,6 +411,9 @@ class _ReviewPart extends StatelessWidget {
 
   final bool open;
   final double? stars;
+
+  /// Says when what's here was left from before.
+  final Widget kept;
   final TextEditingController words;
   final VoidCallback onOpen;
   final ValueChanged<double?> onStars;
@@ -479,6 +497,7 @@ class _ReviewPart extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
+                      kept,
                       GlassTextField(
                         controller: words,
                         hint: l.reviewHint,
