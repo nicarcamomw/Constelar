@@ -16,13 +16,10 @@ final weekSeasonProvider = Provider<bool>((ref) {
   return WeekReview.shownAt(ref.watch(clockProvider)());
 });
 
-final _dismissedRawProvider = StreamProvider<String?>(
-  (ref) => ref.watch(prefsRepositoryProvider).watch(_dismissedKey),
-);
-
 /// The week the Controller swiped away: it doesn't come back that Sunday.
-final weekDismissedProvider = Provider<String?>(
-  (ref) => ref.watch(_dismissedRawProvider).value,
+/// Without a value until it's read: the card waits for it, not to flash by.
+final weekDismissedProvider = StreamProvider<String?>(
+  (ref) => ref.watch(prefsRepositoryProvider).watch(_dismissedKey),
 );
 
 /// What [weekDismissedProvider] holds for the week starting [start].

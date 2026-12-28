@@ -251,6 +251,8 @@ class SunButton extends StatelessWidget {
 
   final String label;
   final IconData? icon;
+
+  /// Null: it can't be pressed yet, and it's dim.
   final VoidCallback? onPressed;
   final Color color;
   final bool filled;
@@ -261,89 +263,93 @@ class SunButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: onPressed != null,
-      child: Pressable(
-        radius: AppRadius.pill,
-        onTap: onPressed,
-        child: AnimatedContainer(
-          duration: AppMotion.fast,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md - 2,
-          ),
-          decoration: GlowDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            gradient: filled
-                ? LinearGradient(
-                    colors: [
-                      color,
-                      // The sun's deepens into amber; a cover's, into itself.
-                      color == SunnyColors.sol
-                          ? Color.lerp(color, SunnyColors.solDeep, 0.6)!
-                          : Color.lerp(color, Colors.black, 0.14)!,
-                    ],
-                  )
-                : null,
-            color: filled ? null : color.withValues(alpha: 0.08),
-            border: Border.all(
-              color: filled
-                  ? const Color(0x66FFFFFF)
-                  : color.withValues(alpha: 0.55),
+      child: AnimatedOpacity(
+        duration: AppMotion.fast,
+        opacity: onPressed == null ? 0.4 : 1,
+        child: Pressable(
+          radius: AppRadius.pill,
+          onTap: onPressed,
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md - 2,
             ),
-            boxShadow: filled
-                ? [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.4),
-                      blurRadius: 22,
-                      spreadRadius: -6,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: filled ? ink : color),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              // A new label ("La vi" to "La vi otra vez"): the button
-              // grows to it as one fades into the other.
-              Flexible(
-                child: AnimatedSize(
-                  duration: AppMotion.normal,
-                  curve: AppMotion.move,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AnimatedSwitcher(
-                    duration: AppMotion.normal,
-                    // The old one gone before the new one shows, both from
-                    // the start: never the two over each other.
-                    transitionBuilder: (child, a) => SettledFade(
-                      opacity: a.drive(
-                        CurveTween(curve: const Interval(0.5, 1)),
+            decoration: GlowDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              gradient: filled
+                  ? LinearGradient(
+                      colors: [
+                        color,
+                        // The sun's deepens into amber; a cover's, into itself.
+                        color == SunnyColors.sol
+                            ? Color.lerp(color, SunnyColors.solDeep, 0.6)!
+                            : Color.lerp(color, Colors.black, 0.14)!,
+                      ],
+                    )
+                  : null,
+              color: filled ? null : color.withValues(alpha: 0.08),
+              border: Border.all(
+                color: filled
+                    ? const Color(0x66FFFFFF)
+                    : color.withValues(alpha: 0.55),
+              ),
+              boxShadow: filled
+                  ? [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.4),
+                        blurRadius: 22,
+                        spreadRadius: -6,
                       ),
-                      child: child,
-                    ),
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: AlignmentDirectional.centerStart,
-                      children: [...previous, ?current],
-                    ),
-                    child: Text(
-                      label,
-                      key: ValueKey(label),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.fade,
-                      style: AppFonts.ui(
-                        size: AppFontSize.bodyLg,
-                        weight: FontWeight.w700,
-                        color: filled ? ink : color,
+                    ]
+                  : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: filled ? ink : color),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                // A new label ("La vi" to "La vi otra vez"): the button
+                // grows to it as one fades into the other.
+                Flexible(
+                  child: AnimatedSize(
+                    duration: AppMotion.normal,
+                    curve: AppMotion.move,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.normal,
+                      // The old one gone before the new one shows, both from
+                      // the start: never the two over each other.
+                      transitionBuilder: (child, a) => SettledFade(
+                        opacity: a.drive(
+                          CurveTween(curve: const Interval(0.5, 1)),
+                        ),
+                        child: child,
+                      ),
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: AlignmentDirectional.centerStart,
+                        children: [...previous, ?current],
+                      ),
+                      child: Text(
+                        label,
+                        key: ValueKey(label),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.fade,
+                        style: AppFonts.ui(
+                          size: AppFontSize.bodyLg,
+                          weight: FontWeight.w700,
+                          color: filled ? ink : color,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

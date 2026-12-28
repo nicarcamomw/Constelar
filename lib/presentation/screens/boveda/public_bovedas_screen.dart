@@ -307,8 +307,25 @@ class PublicBovedaScreen extends ConsumerWidget {
       title: b?.name ?? '',
       named: true,
       child: b == null
-          // Closed, or let go by its owner, since the list was read.
-          ? (all.isLoading ? const SizedBox.expand() : const GoneNote())
+          ? (all.isLoading
+                ? const SizedBox.expand()
+                : all.hasError
+                // Not known: the list didn't come.
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      child: GlassCard(
+                        onTap: () => ref.invalidate(publicBovedasProvider),
+                        child: Text(
+                          l.bovedasPublicError,
+                          textAlign: TextAlign.center,
+                          style: AppFonts.ui(color: AppColors.lunaDim),
+                        ),
+                      ),
+                    ),
+                  )
+                // Closed, or let go by its owner, since the list was read.
+                : const GoneNote())
           : CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(

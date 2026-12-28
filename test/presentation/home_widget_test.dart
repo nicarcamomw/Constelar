@@ -70,6 +70,20 @@ void main() {
     });
   });
 
+  test('its cover is the row\'s own', () {
+    final bare = Movie(
+      id: 'tv:2',
+      title: 'Sin póster',
+      isSeries: true,
+      status: MovieStatus.viendo,
+      addedAt: day,
+      updatedAt: day,
+    );
+    final world = hades.copyWith(coverUrl: 'https://x/hades.jpg');
+    expect(widgetCover((world: world, series: bare)), isNull);
+    expect(widgetCover((world: world, series: null)), 'https://x/hades.jpg');
+  });
+
   test('not lit yet: lit last yesterday; no series: the world', () {
     final d = homeWidgetData(
       racha: racha(4, today: false),

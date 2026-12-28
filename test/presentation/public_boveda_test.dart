@@ -135,8 +135,44 @@ void main() {
     expect(find.text('ficha 115289'), findsOneWidget);
   });
 
+  testWidgets('with no connection it is not said to be gone: it is asked for '
+      'again with a tap', (tester) async {
+    final cloud = _Offline();
+    await cloud.writePublic({
+      'u1_b1': {
+        'ownerUid': 'u1',
+        'name': 'Noche',
+        'count': 1,
+        'games': [
+          {'title': 'Silksong', 'coverUrl': null, 'igdbId': 115289},
+        ],
+        'updatedAt': 0,
+      },
+    });
+    await open(tester, cloud, '/bovedas/publicas/u1_b1');
+    expect(find.text('Esto ya no está en Constelar'), findsNothing);
+    cloud.online = true;
+    final retry = find.text('No se pudieron cargar. Toca para reintentar.');
+    expect(retry, findsOneWidget);
+    await tester.tap(retry);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Silksong'), findsWidgets);
+  });
+
   testWidgets('one no longer public says so', (tester) async {
     await open(tester, MemoryCloudStore(), '/bovedas/publicas/u1_b1');
     expect(find.text('Esto ya no está en Constelar'), findsOneWidget);
   });
+}
+
+class _Offline extends MemoryCloudStore {
+  var online = false;
+
+  @override
+  Future<Map<String, Map<String, Object?>>> readPublic({int limit = 100}) =>
+      online
+      ? super.readPublic(limit: limit)
+      : Future.error(StateError('no signal'));
 }
