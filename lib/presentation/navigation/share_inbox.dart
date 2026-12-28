@@ -48,9 +48,9 @@ abstract final class ShareInbox {
     await c.read(ambienteActionsProvider).switchTo(to);
     if (link.title != null) return '/pelicula/${link.title}';
     if (to == Ambiente.sunny) {
-      c.read(movieSearchTextProvider.notifier).setNow(link.query);
+      c.read(movieSearchTextProvider.notifier).lookFor(link.query);
     } else {
-      c.read(searchTextProvider.notifier).setNow(link.query);
+      c.read(searchTextProvider.notifier).lookFor(link.query);
     }
     return '/buscar';
   }

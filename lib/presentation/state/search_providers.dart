@@ -88,6 +88,14 @@ class SearchTextNotifier extends Notifier<String> {
     final q = value.trim();
     ref.read(searchQueryProvider.notifier).set(q.length < 2 ? '' : q);
   }
+
+  /// Words brought from elsewhere (another app, Biblioteca, the other
+  /// ambiente): looked for with none of the filters left on here, which
+  /// would hide what they name.
+  void lookFor(String value) {
+    ref.read(gameFiltersProvider.notifier).clear();
+    setNow(value);
+  }
 }
 
 final searchTextProvider = NotifierProvider<SearchTextNotifier, String>(

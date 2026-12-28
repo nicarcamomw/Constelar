@@ -1769,7 +1769,7 @@ class _NoResults extends ConsumerWidget {
       onSearch: search.isEmpty
           ? null
           : () {
-              ref.read(searchTextProvider.notifier).setNow(search);
+              ref.read(searchTextProvider.notifier).lookFor(search);
               context.go('/buscar');
             },
     ),

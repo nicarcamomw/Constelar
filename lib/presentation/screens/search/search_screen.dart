@@ -36,8 +36,7 @@ import '../../widgets/search/intent_line.dart';
 import '../../widgets/season/festivity_glyph.dart' show festivityName;
 import '../../state/season_providers.dart';
 import '../../state/ambiente_providers.dart' show ambienteActionsProvider;
-import '../../state/movie_providers.dart'
-    show SearchKind, movieSearchKindProvider, movieSearchTextProvider;
+import '../../state/movie_providers.dart' show movieSearchTextProvider;
 import '../sunny/movies/movie_search_screen.dart' show movieIntentLabel;
 import '../../widgets/cover_glow.dart';
 import '../../widgets/search/search_trouble_notice.dart';
@@ -672,8 +671,7 @@ class _Browse extends ConsumerWidget {
               onTap: () {
                 // The same words, over there.
                 ref.read(searchTextProvider.notifier).setNow('');
-                ref.read(movieSearchKindProvider.notifier).set(SearchKind.all);
-                ref.read(movieSearchTextProvider.notifier).setNow(typed);
+                ref.read(movieSearchTextProvider.notifier).lookFor(typed);
                 ref.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
               },
             ),

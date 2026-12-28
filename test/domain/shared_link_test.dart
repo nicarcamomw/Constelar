@@ -1,6 +1,8 @@
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/domain/ambiente/ambiente.dart';
+import 'package:constelar/domain/entities/game_filters.dart';
 import 'package:constelar/domain/share/shared_link.dart';
+import 'package:constelar/domain/sunny/movie_filters.dart';
 import 'package:constelar/presentation/navigation/share_inbox.dart';
 import 'package:constelar/presentation/state/ambiente_providers.dart';
 import 'package:constelar/presentation/state/movie_providers.dart';
@@ -79,6 +81,22 @@ void main() {
       ),
       (Ambiente.tsuki, "Baldur's Gate 3", null),
     );
+  });
+
+  test('a game is not watched: "Watch Dogs" is its name', () {
+    expect(
+      read(
+        'Save 80% on Watch Dogs: Legion on Steam '
+        'https://store.steampowered.com/app/2239550/Watch_Dogs_Legion/',
+      ),
+      (Ambiente.tsuki, 'Watch Dogs: Legion', null),
+    );
+    expect(read('Check out Watch Dogs 2 on Steam'), (
+      Ambiente.tsuki,
+      'Watch Dogs 2',
+      null,
+    ));
+    expect(read('Watch Dune on Netflix'), (Ambiente.sunny, 'Dune', null));
   });
 
   test('only a link: the title from its slug', () {
@@ -165,4 +183,37 @@ void main() {
       expect(route, '/pelicula/tv:1399');
     },
   );
+
+  test('what is shared is looked for without the filters left on', () async {
+    final c = ProviderContainer(
+      overrides: [
+        prefsRepositoryProvider.overrideWithValue(MemoryPrefsRepository()),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(ambienteProvider, (_, _) {});
+    await c.read(storedAmbienteProvider.future);
+    // Left by Explorar's "Ver todo", or by hand.
+    c.read(movieSearchKindProvider.notifier).set(SearchKind.people);
+    c.read(movieExploreGenreProvider.notifier).set('terror');
+    c
+        .read(movieFiltersProvider.notifier)
+        .set(const MovieFilters(era: GameEra.y1990s));
+    c
+        .read(gameFiltersProvider.notifier)
+        .set(const GameFilters(era: GameEra.y1990s));
+
+    await ShareInbox.prepare(
+      c,
+      SharedLink.parse('https://letterboxd.com/film/past-lives-2023/')!,
+    );
+    expect(c.read(movieSearchTextProvider), 'past lives');
+    expect(c.read(movieSearchKindProvider), SearchKind.all);
+    expect(c.read(movieExploreGenreProvider), isNull);
+    expect(c.read(movieFiltersProvider).isEmpty, isTrue);
+
+    await ShareInbox.prepare(c, SharedLink.parse('Hades on Steam')!);
+    expect(c.read(searchTextProvider), 'Hades');
+    expect(c.read(gameFiltersProvider).isEmpty, isTrue);
+  });
 }

@@ -45,10 +45,13 @@ class SharedLink {
     }
 
     final site = _sites.where((s) => s.matches(host)).firstOrNull;
-    final query = titleOf(words)
-        .ifEmpty(() => site == null ? '' : unslug(site.slug(path)));
+    final ambiente = site?.ambiente ?? _named(words);
+    final query = titleOf(
+      words,
+      game: ambiente == Ambiente.tsuki,
+    ).ifEmpty(() => site == null ? '' : unslug(site.slug(path)));
     if (query.length < 2) return null;
-    return SharedLink(ambiente: site?.ambiente ?? _named(words), query: query);
+    return SharedLink(ambiente: ambiente, query: query);
   }
 
   /// The link's path, decoded. A link badly written (a loose "%") is read
@@ -69,8 +72,9 @@ class SharedLink {
 
   /// The title in what an app writes around a link: "Mira «Dune» en
   /// Netflix", "Save 40% on Hades on Steam", "Dune (2021) – Letterboxd",
-  /// "Dune: Part Two | Official Trailer 3".
-  static String titleOf(String words) {
+  /// "Dune: Part Two | Official Trailer 3". A [game] isn't watched: its
+  /// "Watch Dogs" is its name.
+  static String titleOf(String words, {bool game = false}) {
     var t = words.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (t.isEmpty) return '';
     final quoted =
@@ -86,7 +90,7 @@ class SharedLink {
     }
     t = parts.join(' - ');
     t = t
-        .replaceFirst(_lead, '')
+        .replaceFirst(game ? _gameLead : _lead, '')
         .replaceFirst(_onSite, '')
         .replaceFirst(_trailer, '');
     return _tidy(t);
@@ -133,6 +137,11 @@ class SharedLink {
   static final _lead = RegExp(
     r'^(?:(?:check out|watch|watching|i.?m watching|look at|save \d+% on|'
     r'mira|ve|viendo|estoy viendo|echa un vistazo a|ahorra (?:un )?\d+% en)\s+)+',
+    caseSensitive: false,
+  );
+  static final _gameLead = RegExp(
+    r'^(?:(?:check out|look at|save \d+% on|mira|echa un vistazo a|'
+    r'ahorra (?:un )?\d+% en)\s+)+',
     caseSensitive: false,
   );
   static final _onSite = RegExp(

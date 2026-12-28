@@ -395,7 +395,7 @@ class _TitleResults extends ConsumerWidget {
               onTap: () {
                 // The same words, over there.
                 ref.read(movieSearchTextProvider.notifier).setNow('');
-                ref.read(searchTextProvider.notifier).setNow(typed);
+                ref.read(searchTextProvider.notifier).lookFor(typed);
                 ref.read(ambienteActionsProvider).switchTo(Ambiente.tsuki);
               },
             ),
