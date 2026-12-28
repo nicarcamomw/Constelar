@@ -359,7 +359,7 @@ void main() {
         ),
       ),
     );
-    ui.Shader? light() => tester
+    CelestialPictures pictures() => tester
         .widgetList<CustomPaint>(
           find.descendant(
             of: find.byType(SunnySun),
@@ -369,13 +369,21 @@ void main() {
         .map((p) => p.painter)
         .whereType<CelestialShaderPainter>()
         .single
-        .pictures
-        .light;
+        .pictures;
+    ui.Shader? light() => pictures().light;
     final seen = <ui.Shader>{};
+    var both = 0, bands = 0;
     for (var i = 0; i < 40; i++) {
+      final before = (light(), pictures().bandsDrawn);
       await tester.pump(const Duration(milliseconds: 16));
       if (light() case final l?) seen.add(l);
+      if (i == 0) continue;
+      final drawn = pictures().bandsDrawn - before.$2;
+      bands += drawn;
+      if (drawn > 0 && light() != before.$1) both++;
     }
+    expect(bands, greaterThan(15), reason: 'its face goes on turning');
+    expect(both, 0, reason: 'never its light and its face on one frame');
     expect(seen.length, greaterThan(3), reason: 'it goes on being drawn');
     expect(seen.where((l) => !l.debugDisposed), [light()]);
 

@@ -846,7 +846,7 @@ class CelestialShaderPainter extends CustomPainter {
     final turning = seen != null && spin != seen;
     pictures._spinSeen = spin;
     shader.setFloat(11, 1);
-    pictures._glow.lay(
+    final lit = pictures._glow.lay(
       canvas,
       size,
       radius,
@@ -902,6 +902,10 @@ class CelestialShaderPainter extends CustomPainter {
         pixelRatio,
         spin: motion.spin,
         live: wave > 0,
+        // Its light drawn on this frame, its face waits for the next: both
+        // on one were the dearest frames of Inicio at rest, one in eight of
+        // them late on a screen of 120.
+        wait: lit,
       );
     }
     rocks(true);
@@ -968,6 +972,10 @@ class CelestialPictures {
     _glow.drop();
     _face.drop();
   }
+
+  /// How many times a band of the face has been drawn (for tests).
+  @visibleForTesting
+  int get bandsDrawn => _face._drawn;
 
   /// The light as it's laid now (for tests).
   @visibleForTesting
@@ -1042,12 +1050,14 @@ class _Face {
 
   final _band = List<ui.Image?>.filled(bands, null);
   var _nextBand = 0;
+  var _drawn = 0;
   Rect? _bandsFor;
   double? _bandsSpin;
 
   /// Lays the face, each of its [bands] as last drawn, after drawing one
   /// of them again: all of them if it has none yet, has moved or grown,
-  /// has been turned by a finger since ([spin]), or is [live].
+  /// has been turned by a finger since ([spin]), or is [live]. None of
+  /// them if it can [wait]: another picture is being drawn on this frame.
   void layInBands(
     Canvas canvas,
     Path shape,
@@ -1055,6 +1065,7 @@ class _Face {
     double pixelRatio, {
     required double spin,
     required bool live,
+    bool wait = false,
   }) {
     if (_image != null) {
       _image!.dispose();
@@ -1071,6 +1082,7 @@ class _Face {
     // edges came out half see-through: a dark line across its middle.
     int bottom(int i) => math.min(top(i + 1) + _under, h);
     void draw(int i) {
+      _drawn++;
       final rows = bottom(i) - top(i);
       final recorder = ui.PictureRecorder();
       Canvas(recorder)
@@ -1094,7 +1106,7 @@ class _Face {
       }
       _bandsFor = bounds;
       _bandsSpin = spin;
-    } else if (!Lab.frozen) {
+    } else if (!Lab.frozen && !wait) {
       draw(_nextBand);
       _nextBand = (_nextBand + 1) % bands;
     }
@@ -1150,8 +1162,9 @@ class _Glow {
   /// Lays it on [canvas] around a body of [radius] as it is at [t], drawn
   /// again with [paint] if what it has is old; [live], always. Only the half
   /// toward [side], if given. Two bodies on one screen don't draw theirs
-  /// again on the same frame: one does on the [odd] ones.
-  void lay(
+  /// again on the same frame: one does on the [odd] ones. True if it was
+  /// drawn again.
+  bool lay(
     Canvas canvas,
     Size size,
     double radius,
@@ -1169,7 +1182,8 @@ class _Glow {
       _ringFor = (size, radius, side);
       _ring = _shape(size, radius, side);
     }
-    if (_image == null || live || beat != _at) {
+    final anew = _image == null || live || beat != _at;
+    if (anew) {
       final recorder = ui.PictureRecorder();
       Canvas(recorder)
         ..scale(detail)
@@ -1195,6 +1209,7 @@ class _Glow {
       last?.dispose();
     }
     canvas.drawVertices(_ring!, BlendMode.srcOver, _laid);
+    return anew;
   }
 
   /// Lets go of all it holds.
