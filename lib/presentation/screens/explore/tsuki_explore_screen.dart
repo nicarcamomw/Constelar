@@ -249,6 +249,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
               onRetry: () {
                 ref.invalidate(trendingProvider);
                 ref.invalidate(tsukiShelfProvider);
+                ref.invalidate(tsukiSimilarShelfProvider);
               },
               accent: AppColors.seron,
               unreachable: l.searchUnreachable,

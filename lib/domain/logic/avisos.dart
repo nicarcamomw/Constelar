@@ -61,7 +61,7 @@ class Aviso {
 
   /// Everything the notice shows: when it changes, it's scheduled again.
   String get signature =>
-      '$key=${at.toIso8601String()}x$days${racha?.signature ?? ''}'
+      '$key=${at.toIso8601String()}x$days|$title${racha?.signature ?? ''}'
       '${travesia == null ? '' : '${travesia!.id}:$progress'}';
 
   /// A stable notification id for [key] (FNV-1a, 31 bits).

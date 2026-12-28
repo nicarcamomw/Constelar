@@ -24,7 +24,8 @@ import '../state/cloud_providers.dart' show cloudUserProvider;
 import '../state/avisos_providers.dart';
 import '../state/read_awake.dart';
 import '../state/estrenos_providers.dart';
-import '../state/explore_providers.dart' show exploreKnownProvider;
+import '../state/explore_providers.dart'
+    show exploreKnownProvider, exploreMissedProvider;
 import '../state/library_providers.dart' show gamesProvider;
 import '../state/movie_providers.dart'
     show
@@ -323,11 +324,14 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void didUpdateWidget(AppShell old) {
     super.didUpdateWidget(old);
-    // Explorar left: what was kept there won't be in its rows next time.
+    // Explorar left: what was kept there won't be in its rows next time,
+    // and the rows that didn't come are asked for once more.
     if (old.shell.currentIndex == exploreTab &&
         _shell.currentIndex != exploreTab) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(exploreKnownProvider.notifier).again();
+        if (!mounted) return;
+        ref.read(exploreKnownProvider.notifier).again();
+        ref.read(exploreMissedProvider).askAgain();
       });
     }
   }

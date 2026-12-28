@@ -58,6 +58,22 @@ void main() {
     },
   );
 
+  testWidgets('two told on the same frame never sit one on the other', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    showGlassSnack(here, 'Meta cumplida', news: true);
+    showGlassSnack(here, 'Guardado');
+    await wait(tester, 400);
+    expect(find.text('Guardado'), findsOneWidget);
+    expect(find.text('Meta cumplida'), findsNothing);
+    // News isn't lost: it's told after.
+    await wait(tester, 3600);
+    expect(find.text('Guardado'), findsNothing);
+    expect(find.text('Meta cumplida'), findsOneWidget);
+    await wait(tester, 6000);
+  });
+
   testWidgets('flicked up, it goes at once', (tester) async {
     await pumpApp(tester);
     showGlassSnack(here, 'Hola');

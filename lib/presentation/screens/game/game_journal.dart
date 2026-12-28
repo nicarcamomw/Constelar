@@ -325,11 +325,13 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
   static const _collapsed = 5;
   var _all = false;
 
-  void _session(DateTime now, {GameEvent? editing}) => showSessionSheet(
+  /// Told now, by the clock at the tap: the page may have been open since
+  /// before the session, or since yesterday.
+  void _session({GameEvent? editing}) => showSessionSheet(
     context,
     ref.read(libraryActionsProvider),
     widget.game,
-    now: now,
+    now: ref.read(clockProvider)(),
     editing: editing,
   );
 
@@ -381,7 +383,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
               if (game.status != GameStatus.pendiente)
                 IconButton(
                   tooltip: context.l.sessionLog,
-                  onPressed: () => _session(now),
+                  onPressed: _session,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.edit_calendar_rounded),
                   iconSize: 20,
@@ -404,7 +406,7 @@ class _HistoryCardState extends ConsumerState<HistoryCard> {
               event: e,
               last: i == shown.length - 1,
               onTap: e.kind == GameEventKind.session
-                  ? () => _session(now, editing: e)
+                  ? () => _session(editing: e)
                   : null,
             ),
           if (lines.length > _collapsed)

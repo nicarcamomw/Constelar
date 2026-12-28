@@ -241,83 +241,90 @@ Future<bool?> showDeleteAccountDialog(BuildContext context) {
             type: MaterialType.transparency,
             child: GlassPanel(
               padding: const EdgeInsets.all(AppSpacing.xl),
-              child: StatefulBuilder(
-                builder: (context, setState) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.delete_forever_rounded,
-                          color: AppColors.brasa,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            l.accountDeleteTitle,
-                            style: AppFonts.ui(
-                              size: AppFontSize.titleLg,
-                              weight: FontWeight.w600,
+              // With large letters on a short screen, it scrolls.
+              child: SingleChildScrollView(
+                child: StatefulBuilder(
+                  builder: (context, setState) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.delete_forever_rounded,
+                            color: AppColors.brasa,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l.accountDeleteTitle,
+                              style: AppFonts.ui(
+                                size: AppFontSize.titleLg,
+                                weight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      l.accountDeleteBody,
-                      style: AppFonts.ui(color: AppColors.lunaDim, height: 1.4),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    CheckboxListTile(
-                      value: clearPhone,
-                      onChanged: (v) => setState(() => clearPhone = v ?? false),
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      activeColor: AppColors.brasa,
-                      title: Text(
-                        l.accountDeleteClearPhone,
-                        style: AppFonts.ui(weight: FontWeight.w600),
+                        ],
                       ),
-                      subtitle: Text(
-                        clearPhone
-                            ? l.accountDeleteClearPhoneOn
-                            : l.accountDeleteClearPhoneOff,
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        l.accountDeleteBody,
                         style: AppFonts.ui(
-                          size: AppFontSize.caption,
-                          color: AppColors.lunaFaint,
+                          color: AppColors.lunaDim,
+                          height: 1.4,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text(
-                            l.cancel,
-                            style: AppFonts.ui(
-                              color: AppColors.lunaDim,
-                              weight: FontWeight.w500,
-                            ),
+                      const SizedBox(height: AppSpacing.md),
+                      CheckboxListTile(
+                        value: clearPhone,
+                        onChanged: (v) =>
+                            setState(() => clearPhone = v ?? false),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: AppColors.brasa,
+                        title: Text(
+                          l.accountDeleteClearPhone,
+                          style: AppFonts.ui(weight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          clearPhone
+                              ? l.accountDeleteClearPhoneOn
+                              : l.accountDeleteClearPhoneOff,
+                          style: AppFonts.ui(
+                            size: AppFontSize.caption,
+                            color: AppColors.lunaFaint,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.sm),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context, clearPhone),
-                          child: Text(
-                            l.accountDeleteConfirm,
-                            style: AppFonts.ui(
-                              color: AppColors.brasa,
-                              weight: FontWeight.w700,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: Text(
+                              l.cancel,
+                              style: AppFonts.ui(
+                                color: AppColors.lunaDim,
+                                weight: FontWeight.w500,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: AppSpacing.sm),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, clearPhone),
+                            child: Text(
+                              l.accountDeleteConfirm,
+                              style: AppFonts.ui(
+                                color: AppColors.brasa,
+                                weight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

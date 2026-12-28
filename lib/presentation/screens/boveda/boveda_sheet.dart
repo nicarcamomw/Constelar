@@ -76,7 +76,10 @@ class _WordsSheetState extends State<_WordsSheet> {
     super.dispose();
   }
 
+  /// With no name there's nothing to save: it waits for one, instead of
+  /// closing with the note lost.
   void _done() {
+    if (_name.text.trim().isEmpty) return;
     _name.done();
     _note.done();
     final note = _note.text.trim();
@@ -125,10 +128,13 @@ class _WordsSheetState extends State<_WordsSheet> {
           ),
           const SizedBox(height: AppSpacing.xl),
           Center(
-            child: BovedaButton(
-              ambiente: widget.ambiente,
-              label: widget.of == null ? l.bovedaCreate : l.save,
-              onPressed: _done,
+            child: ValueListenableBuilder(
+              valueListenable: _name,
+              builder: (context, name, _) => BovedaButton(
+                ambiente: widget.ambiente,
+                label: widget.of == null ? l.bovedaCreate : l.save,
+                onPressed: name.text.trim().isEmpty ? null : _done,
+              ),
             ),
           ),
         ],
@@ -220,7 +226,12 @@ class _BovedaSheetState extends ConsumerState<_BovedaSheet> {
                         ),
                       ),
                       Text(
-                        bovedaCount(l, widget.ambiente, b.gameIds.length),
+                        // Those still in the library, as the Bóveda says.
+                        bovedaCount(
+                          l,
+                          widget.ambiente,
+                          ref.watch(bovedaItemsProvider(b.id)).length,
+                        ),
                         style: AppFonts.ui(
                           size: AppFontSize.caption,
                           color: AppColors.lunaFaint,

@@ -41,6 +41,15 @@ void main() {
     expect(movies('pelis para año nuevo')!.festivity, Festivity.newYear);
   });
 
+  test('a genre is read however it is said', () {
+    for (final q in ['películas de historia', 'history movies']) {
+      expect(movies(q)?.genre, 'historia', reason: q);
+    }
+    expect(movies('cine bélico')?.genre, 'belica');
+    expect(movies('series policiacas')?.genre, 'crimen');
+    expect(movies('serie cómica')?.genre, 'comedia');
+  });
+
   test('names stay names', () {
     for (final q in [
       '',
@@ -71,6 +80,7 @@ void main() {
     ]) {
       expect(movies(q), isNull, reason: q);
     }
+    expect(movies('Una historia de Navidad'), isNull);
     // Nothing in particular.
     expect(games('juegos'), isNull);
     expect(games('los mejores juegos'), isNull);

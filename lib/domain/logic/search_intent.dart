@@ -153,6 +153,8 @@ class SearchIntent {
   /// Titles made only of words known here.
   static const _titles = {
     'scary movie',
+    'una historia de navidad',
+    'historia de navidad',
     'horror movie',
     'nintendo switch sports',
     'switch sports',
@@ -323,10 +325,10 @@ class SearchIntent {
         'animated, アニメーション, アニメ': [
       _Genre('animacion'),
     ],
-    'comedia, comedias, comicas, comedy, comedies, funny, risa, reir, コメディ': [
-      _Genre('comedia'),
-    ],
-    'crimen, crimenes, policiales, policial, mafia, crime, 犯罪, クライム': [
+    'comedia, comedias, comicas, comica, comicos, comico, comedy, comedies, funny, risa, reir, コメディ':
+        [_Genre('comedia')],
+    'crimen, crimenes, policiales, policial, policiacas, policiaca, '
+        'policiacos, policiaco, mafia, crime, 犯罪, クライム': [
       _Genre('crimen'),
     ],
     'documental, documentales, documentary, documentaries, ドキュメンタリー': [
@@ -338,7 +340,10 @@ class SearchIntent {
       _Genre('familia'),
     ],
     'fantasia, fantasy, ファンタジー': [_Genre('fantasia')],
-    'historicas, historicos, historical, 歴史': [_Genre('historia')],
+    'historia, historica, historicas, historico, historicos, history, '
+        'historical, 歴史': [
+      _Genre('historia'),
+    ],
     'terror, miedo, horror, scary, ホラー, 怖い': [_Genre('terror')],
     'musicales, musical, musicals, ミュージカル, 音楽': [_Genre('musica')],
     'misterio, mystery, mysteries, ミステリー': [_Genre('misterio')],
@@ -354,7 +359,7 @@ class SearchIntent {
     'suspenso, suspense, thriller, thrillers, スリラー, サスペンス': [
       _Genre('suspenso'),
     ],
-    'guerra, belicas, belica, war, 戦争': [_Genre('belica')],
+    'guerra, belicas, belica, belicos, belico, war, 戦争': [_Genre('belica')],
     'western, westerns, vaqueros, 西部劇': [_Genre('western')],
 
     'netflix, ネットフリックス, ネトフリ': [_Service('Netflix')],

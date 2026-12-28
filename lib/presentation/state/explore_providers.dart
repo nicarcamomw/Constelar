@@ -82,6 +82,41 @@ Future<List<T>> exploreUntilEnough<T, P>(
   return out.values.toList();
 }
 
+/// The rows of Explorar that didn't come (no signal, the backend asleep):
+/// left out of sight as long as they're missing, they're asked for again
+/// each time the tab is left, instead of staying away until tomorrow.
+class ExploreMissed {
+  final _refs = <Ref, void Function()?>{};
+
+  /// What [ask] gives; if it fails, [ref] is remembered, with what else is
+  /// to be asked [again] for it.
+  Future<T> heard<T>(
+    Ref ref,
+    Future<T> Function() ask, {
+    void Function()? again,
+  }) async {
+    try {
+      return await ask();
+    } on Object {
+      if (ref.mounted) _refs[ref] = again;
+      rethrow;
+    }
+  }
+
+  void askAgain() {
+    final missed = {..._refs};
+    _refs.clear();
+    missed.forEach((ref, again) {
+      // Asked anew since (another day): that one answers for itself.
+      if (!ref.mounted) return;
+      again?.call();
+      ref.invalidateSelf();
+    });
+  }
+}
+
+final exploreMissedProvider = Provider<ExploreMissed>((_) => ExploreMissed());
+
 /// One of Sunny's rows in Explorar: this week's ([trending]), what's like
 /// title [like] (a TMDB id, a series when [series] says so), or what TMDB
 /// finds with [filters] and [genre]; only movies or only series when
@@ -97,7 +132,7 @@ typedef SunnyShelf = ({
 /// What a row of Sunny's Explorar holds. Asked once a day while the app
 /// runs (Android may keep it alive for many): back on the tab, it's there.
 final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
-  (ref, shelf) async {
+  (ref, shelf) => ref.read(exploreMissedProvider).heard(ref, () async {
     ref.watch(todayProvider);
     final tmdb = ref.watch(movieSearchServiceProvider);
     if (shelf.like case final id?) {
@@ -121,46 +156,63 @@ final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
       keyOf: (r) => (r.id, r.isSeries),
       isNew: (r) => !known(r),
     );
-  },
+  }),
   retry: noRetry,
 );
 
 /// The services that get a row of their own: the Controller's, or else
 /// the country's biggest.
-final exploreStreamersProvider = FutureProvider<List<Streamer>>((ref) async {
-  final mine = ref.watch(myStreamersProvider);
-  if (mine.isNotEmpty) return mine.take(3).toList();
-  final all = await ref.watch(movieSearchServiceProvider).streamers();
-  return all.take(3).toList();
-}, retry: noRetry);
+final exploreStreamersProvider = FutureProvider<List<Streamer>>(
+  (ref) => ref.read(exploreMissedProvider).heard(ref, () async {
+    final mine = ref.watch(myStreamersProvider);
+    if (mine.isNotEmpty) return mine.take(3).toList();
+    final all = await ref.watch(movieSearchServiceProvider).streamers();
+    return all.take(3).toList();
+  }),
+  retry: noRetry,
+);
 
 /// What a row of Tsuki's Explorar holds: the worlds IGDB finds with
 /// [filters], or this year's shining ones with none.
 final tsukiShelfProvider =
-    FutureProvider.family<List<GameResult>, GameFilters?>((ref, filters) async {
-      // This year's: the very ones Buscar shows before typing, asked once.
-      if (filters == null) return ref.watch(trendingProvider.future);
-      ref.watch(todayProvider);
-      final igdb = ref.watch(gameSearchServiceProvider);
-      final known = ref.read(exploreKnownProvider).world;
-      return exploreUntilEnough(
-        0,
-        (at) async {
-          final page = await browseGames(igdb, '', filters, offset: at);
-          return (page.results, page.next);
+    FutureProvider.family<List<GameResult>, GameFilters?>(
+      (ref, filters) => ref.read(exploreMissedProvider).heard(
+        ref,
+        () async {
+          // This year's: the very ones Buscar shows before typing, asked once.
+          if (filters == null) return ref.watch(trendingProvider.future);
+          ref.watch(todayProvider);
+          final igdb = ref.watch(gameSearchServiceProvider);
+          final known = ref.read(exploreKnownProvider).world;
+          return exploreUntilEnough(
+            0,
+            (at) async {
+              final page = await browseGames(igdb, '', filters, offset: at);
+              return (page.results, page.next);
+            },
+            keyOf: (r) => r.id,
+            isNew: (r) => !known(r),
+          );
         },
-        keyOf: (r) => r.id,
-        isNew: (r) => !known(r),
-      );
-    }, retry: noRetry);
+        // This year's comes from Buscar's own.
+        again: filters == null ? () => ref.invalidate(trendingProvider) : null,
+      ),
+      retry: noRetry,
+    );
 
 /// Worlds like world [igdbId], as IGDB sees them: Explorar's "Porque te
 /// gustó" row.
 final tsukiSimilarShelfProvider = FutureProvider.family<List<GameResult>, int>(
-  (ref, id) async => [
-    for (final g in await ref.watch(gameSearchServiceProvider).similar(id))
-      if (g.id != id) g,
-  ],
+  (ref, id) => ref
+      .read(exploreMissedProvider)
+      .heard(
+        ref,
+        () async => [
+          for (final g
+              in await ref.watch(gameSearchServiceProvider).similar(id))
+            if (g.id != id) g,
+        ],
+      ),
   retry: noRetry,
 );
 
