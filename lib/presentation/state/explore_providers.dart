@@ -94,10 +94,11 @@ typedef SunnyShelf = ({
   int? like,
 });
 
-/// What a row of Sunny's Explorar holds. Asked once while the app runs:
-/// back on the tab, it's there.
+/// What a row of Sunny's Explorar holds. Asked once a day while the app
+/// runs (Android may keep it alive for many): back on the tab, it's there.
 final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
   (ref, shelf) async {
+    ref.watch(todayProvider);
     final tmdb = ref.watch(movieSearchServiceProvider);
     if (shelf.like case final id?) {
       return tmdb.similar(id, series: shelf.series ?? false);
@@ -139,6 +140,7 @@ final tsukiShelfProvider =
     FutureProvider.family<List<GameResult>, GameFilters?>((ref, filters) async {
       // This year's: the very ones Buscar shows before typing, asked once.
       if (filters == null) return ref.watch(trendingProvider.future);
+      ref.watch(todayProvider);
       final igdb = ref.watch(gameSearchServiceProvider);
       final known = ref.read(exploreKnownProvider).world;
       return exploreUntilEnough(

@@ -56,6 +56,14 @@ Future<V> _latest<K, V>(
   return f;
 }
 
+/// Whether what's from [since] is less than [good] old at [now]; one from
+/// the future (the phone's clock was changed) isn't.
+bool _young(DateTime? since, DateTime now, Duration good) {
+  if (since == null) return false;
+  final age = now.difference(since);
+  return !age.isNegative && age < good;
+}
+
 /// Remembers the latest games' similar games while the app runs, and
 /// shares one request between callers asking at once. A failure is
 /// forgotten, so it can be retried.
@@ -207,6 +215,12 @@ mixin _DetailsMemory {
 mixin _ListMemory {
   final _searches = <String, Future<List<GameResult>>>{};
   Future<List<GameResult>>? _trending;
+  DateTime? _trendingSince;
+
+  /// The clock, and how long the trending list is good: Android may keep
+  /// the app alive for days.
+  DateTime Function() get _now;
+  static const _good = Duration(hours: 3);
 
   static const _keep = 40;
 
@@ -233,7 +247,8 @@ mixin _ListMemory {
 
   Future<List<GameResult>> trending() {
     final known = _trending;
-    if (known != null) return known;
+    if (known != null && _young(_trendingSince, _now(), _good)) return known;
+    _trendingSince = _now();
     final f = _trending = fetchTrending();
     f.catchError((Object _) {
       if (identical(_trending, f)) _trending = null;
@@ -263,6 +278,7 @@ class HttpGameSearch
   /// Where the trending list and each game's details are kept between
   /// launches: they show at once, then they're refreshed.
   final PageStore? store;
+  @override
   final DateTime Function() _now;
 
   /// The app's language: /game translates the summary into it.
@@ -289,9 +305,10 @@ class HttpGameSearch
   /// How long one of Explorar's rows is good without asking again.
   static const rowsFreshFor = Duration(hours: 3);
 
-  /// Pages already asked for while the app runs: going back to a search
-  /// shows it at once.
+  /// Pages already asked for, for as long as a row is good: going back to a
+  /// search shows it at once.
   final _pages = <String, Future<GamePage>>{};
+  final _pagesSince = <String, DateTime>{};
 
   @override
   Future<GamePage> browse(String query, GameFilters filters, {int offset = 0}) {
@@ -303,7 +320,9 @@ class HttpGameSearch
     };
     final key = Uri(queryParameters: params).query;
     final known = _pages[key];
-    if (known != null) return known;
+    if (known != null && _young(_pagesSince[key], _now(), rowsFreshFor)) {
+      return known;
+    }
     GamePage parse(String text) {
       final body = jsonDecode(text) as Map<String, dynamic>;
       // A backend that doesn't know festivities answers as if none had been
@@ -335,12 +354,15 @@ class HttpGameSearch
       now: _now,
     );
     _pages[key] = f;
+    _pagesSince[key] = _now();
     f.catchError((Object _) {
       if (identical(_pages[key], f)) _pages.remove(key);
       return const GamePage([]);
     });
     while (_pages.length > 60) {
-      _pages.remove(_pages.keys.first);
+      final first = _pages.keys.first;
+      _pages.remove(first);
+      _pagesSince.remove(first);
     }
     return f;
   }

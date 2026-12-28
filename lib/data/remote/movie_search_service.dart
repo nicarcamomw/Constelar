@@ -98,6 +98,14 @@ abstract interface class MovieNow {
 /// between callers asking at once. A failure is forgotten, so it can be
 /// retried.
 class _Memo<K, V> {
+  _Memo({this.good, this.now = DateTime.now});
+
+  /// How long an answer is good; past it, it's asked again (null: for as
+  /// long as the app runs). Android may keep the app alive for days.
+  final Duration? good;
+  final DateTime Function() now;
+  final _since = <K, DateTime>{};
+
   /// Only the latest answers stay in memory (a long session doesn't hold
   /// every title ever opened); the rest are on the phone (keptAnswer).
   static const _keep = 60;
@@ -106,7 +114,7 @@ class _Memo<K, V> {
 
   Future<V> call(K key, Future<V> Function() ask) {
     final known = _map.remove(key);
-    if (known != null) return _map[key] = known;
+    if (known != null && !_old(key)) return _map[key] = known;
     final f = ask();
     f.then<void>(
       (_) {},
@@ -115,14 +123,23 @@ class _Memo<K, V> {
       },
     );
     _map[key] = f;
+    _since[key] = now();
     _trim();
     return f;
+  }
+
+  bool _old(K key) {
+    final good = this.good, since = _since[key];
+    if (good == null || since == null) return false;
+    final age = now().difference(since);
+    return age.isNegative || age >= good;
   }
 
   /// [value] answers [key] from now on (a fresher copy came).
   void put(K key, V value) {
     _map.remove(key);
     _map[key] = Future.value(value);
+    _since[key] = now();
     _trim();
   }
 
@@ -133,7 +150,9 @@ class _Memo<K, V> {
 
   void _trim() {
     while (_map.length > _keep) {
-      _map.remove(_map.keys.first);
+      final first = _map.keys.first;
+      _map.remove(first);
+      _since.remove(first);
     }
   }
 }
@@ -171,9 +190,12 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
   final _seasons = _Memo<String, List<EpisodeInfo>>();
   final _people = _Memo<int, PersonWorks?>();
 
-  /// Pages already seen, while the app runs: going back to one (or
-  /// switching the kind back) is instant.
-  final _pages = _Memo<String, ResultPage<MovieResult>>();
+  /// Pages already seen, for as long as a row is good: going back to one
+  /// (or switching the kind back) is instant.
+  late final _pages = _Memo<String, ResultPage<MovieResult>>(
+    good: rowsFreshFor,
+    now: _now,
+  );
   final _peoplePages = _Memo<String, ResultPage<PersonResult>>();
 
   static String? _type(bool? series) =>

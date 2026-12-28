@@ -52,10 +52,11 @@ final gameSearchServiceProvider = Provider<GameSearchService>((ref) {
 /// request "loading" forever. A failure shows, with a button to retry.
 Duration? noRetry(int _, Object _) => null;
 
-final trendingProvider = FutureProvider<List<GameResult>>(
-  (ref) => ref.watch(gameSearchServiceProvider).trending(),
-  retry: noRetry,
-);
+/// The year's shining worlds. Asked again each day the app stays alive.
+final trendingProvider = FutureProvider<List<GameResult>>((ref) {
+  ref.watch(todayProvider);
+  return ref.watch(gameSearchServiceProvider).trending();
+}, retry: noRetry);
 
 /// What the search field holds right now. Only the field listens to it:
 /// the results follow [searchQueryProvider], which changes once the
