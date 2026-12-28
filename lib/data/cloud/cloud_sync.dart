@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../../dev/perf_seed.dart'
-    show PerfSeed, markRevoked, readRevoked, revokeUnearned;
+    show PerfSeed, markRevoked, readRevoked, revokeUnearned, revokedTrophiesKey;
 import '../../domain/entities/boveda.dart';
 import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
@@ -159,6 +159,9 @@ class CloudSync {
     'llegadas_vistas',
     'llegadas_revisadas',
     'llegadas_servicios',
+    // The Usurpadores taken back from them: the next one's own were taken
+    // for those, and out of their cloud.
+    revokedTrophiesKey,
   ];
 
   /// How a world's Inicio is arranged (see [HomeLayout]): each on its own,
@@ -620,6 +623,7 @@ class CloudSync {
     // brings them, from the mirror.
     if (changed.isEmpty) return;
     if (collection == _events) return _adoptEvents(changed);
+    if (collection == _prefs) return _adoptPrefs(sent, changed);
     final kept = _kept[collection];
     if (kept == null) return;
     final local = await kept.docs();
@@ -645,6 +649,21 @@ class CloudSync {
       _last[collection]?[id] = jsonEncode(save[id] ?? out);
     }
     if (save.isNotEmpty) await kept.save(save);
+  }
+
+  /// What another phone had added to a choice both make together (the year
+  /// goals): here too. Left out, the next merge would take it for let go of
+  /// on this phone, and out of the cloud with it.
+  Future<void> _adoptPrefs(Docs sent, Docs changed) async {
+    for (final MapEntry(key: id, value: doc) in changed.entries) {
+      final was = sent[id]!['value'], out = doc['value'];
+      if (out is! String || out == was) continue;
+      final mine = await prefs.watch(id).first;
+      if (mine == null || mine == out) continue;
+      // Touched again since it was sent: that stays, over the rest.
+      final next = mine == was ? out : _joined(id, mine, was, out);
+      if (next != null && next != mine) await prefs.set(id, next);
+    }
   }
 
   Future<void> _adoptEvents(Docs changed) async {
@@ -756,6 +775,14 @@ class CloudSync {
         return SeronRules.sameGrowth(both, here)
             ? mine
             : seronToDoc(SeronTotal(both));
+      case _prefs:
+        final a = mine['value'], b = theirs['value'];
+        if (a == b) return theirs;
+        if (a is! String || b is! String) return mine;
+        final both = _joined(id, a, base?['value'], b);
+        if (both == null || both == a) return mine;
+        if (both == b) return theirs;
+        return {'value': both, 'updatedAt': now().millisecondsSinceEpoch};
       case _travesias:
         final a = travesiaFromDoc(id, mine), b = travesiaFromDoc(id, theirs);
         return a == null || b == null

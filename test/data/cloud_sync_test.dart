@@ -1,4 +1,5 @@
 import 'package:constelar/domain/ambiente/ambiente.dart';
+import 'package:constelar/dev/perf_seed.dart' show markRevoked;
 
 import 'dart:async';
 import 'dart:convert';
@@ -1291,6 +1292,59 @@ void main() {
       // The first one's stay in its cloud.
       await b.sync.syncAll(uid);
       expect(await of(b), {films, hours, series});
+    });
+
+    test('a goal set with the app open keeps the one another phone set '
+        'meanwhile', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      const films = Meta(2027, MetaKind.peliculas, 50);
+      const hours = Meta(2027, MetaKind.horas, 200);
+      const series = Meta(2027, MetaKind.series, 6);
+      Future<Set<Meta>> of(Phone p) async =>
+          Metas.parse(await p.prefs.watch(CloudSync.metasKey).first).all
+              .toSet();
+      Future<void> put(Phone p, Metas m) =>
+          p.prefs.set(CloudSync.metasKey, m.encode());
+      await put(a, const Metas().withMeta(films));
+      for (final p in [a, b]) {
+        await p.sync.syncAll(uid);
+        await live(p);
+      }
+      // B's goes up; A, open all along, hasn't heard of it.
+      await put(b, const Metas().withMeta(films).withMeta(series));
+      await settle();
+      await put(a, const Metas().withMeta(films).withMeta(hours));
+      await settle();
+      // Here too at once, and still both once each opens again.
+      expect(await of(a), {films, hours, series});
+      for (final p in [a, b]) {
+        await p.sync.stop();
+      }
+      for (final p in [b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      for (final p in [a, b]) {
+        expect(await of(p), {films, hours, series});
+      }
+    });
+
+    test('Usurpadores taken back from one account say nothing of the next '
+        "one's", () async {
+      final a = Phone(cloud);
+      await cloud.writeAll('other', 'trophies', {
+        'vulkan': CloudSync.trophyToDoc(
+          EarnedTrophy(id: 'vulkan', earnedAt: t0),
+        ),
+      });
+      await a.sync.claim(uid);
+      await markRevoked(a.prefs, {'vulkan': day(9).millisecondsSinceEpoch});
+      await a.sync.claim('other');
+      await a.sync.syncAll('other');
+      expect((await a.trophies.watchAll().first).map((t) => t.id), ['vulkan']);
+      expect(
+        (await cloud.readAll('other', 'trophies'))['vulkan']!['revokedAt'],
+        isNull,
+      );
     });
 
     test('the white wall goes on where the phone that got further left it; '
