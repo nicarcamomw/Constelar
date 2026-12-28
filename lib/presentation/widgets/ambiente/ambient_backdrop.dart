@@ -375,19 +375,19 @@ class _AmbientScreenState extends State<AmbientScreen> {
     final shot = box.lastFrame(0.25);
     if (shot == null) return;
     final recorder = ui.PictureRecorder();
+    final shader = ui.ImageShader(
+      shot,
+      TileMode.clamp,
+      TileMode.clamp,
+      Matrix4.identity().storage,
+      filterQuality: FilterQuality.none,
+    );
     Canvas(recorder).drawPath(
       Path()
         ..fillType = PathFillType.evenOdd
         ..addRect(const Rect.fromLTWH(0, 0, 32, 32))
         ..addOval(const Rect.fromLTWH(8, 8, 16, 16)),
-      Paint()
-        ..shader = ui.ImageShader(
-          shot,
-          TileMode.clamp,
-          TileMode.clamp,
-          Matrix4.identity().storage,
-          filterQuality: FilterQuality.none,
-        ),
+      Paint()..shader = shader,
     );
     final picture = recorder.endRecording();
     picture
@@ -395,6 +395,7 @@ class _AmbientScreenState extends State<AmbientScreen> {
         .then((image) => image.dispose(), onError: (_) {})
         .whenComplete(() {
           picture.dispose();
+          shader.dispose();
           shot.dispose();
         });
   }
@@ -482,10 +483,21 @@ class _AmbientWaveState extends State<AmbientWave>
     _stopWarm = whenWarm(AmbientTide.warm);
   }
 
+  /// Lets go of the shader that draws the old screen: it holds the whole
+  /// picture too, and left to the garbage collector each change of world
+  /// kept a screenful of the GPU's memory for who knows how long. Once
+  /// nothing paints with it any more.
+  void _drop(Paint? paint) {
+    final shader = paint?.shader;
+    paint?.shader = null;
+    shader?.dispose();
+  }
+
   void _onWave() {
     final wave = ambienteWave.value;
     if (!mounted || wave == null || identical(wave.shot, _wave?.shot)) return;
     final gen = ++_gen;
+    _drop(_paint);
     final ratio = 1 / MediaQuery.devicePixelRatioOf(context);
     setState(() {
       _wave = wave;
@@ -524,6 +536,7 @@ class _AmbientWaveState extends State<AmbientWave>
 
   void _done(AmbienteWave wave) {
     _end(wave);
+    _drop(_paint);
     setState(() {
       _wave = null;
       _paint = null;
@@ -546,6 +559,7 @@ class _AmbientWaveState extends State<AmbientWave>
     ambienteWave.removeListener(_onWave);
     final wave = _wave;
     if (wave != null) _end(wave);
+    _drop(_paint);
     _stopWarm?.call();
     _open.dispose();
     super.dispose();

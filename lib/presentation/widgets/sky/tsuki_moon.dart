@@ -91,6 +91,7 @@ class _TsukiMoonState extends State<TsukiMoon>
   // a drag turns her and she stays where she was left.
   late final _motion = widget.motion ?? CelestialMotion(_clock, speed: 0);
   final _shader = CelestialShaders.tsuki?.fragmentShader();
+  final _pictures = CelestialPictures();
   final _rocks = MoonRocks();
   final _burst = Burst(
     colors: const [AppColors.seron, AppColors.luna, AppColors.astral],
@@ -114,6 +115,7 @@ class _TsukiMoonState extends State<TsukiMoon>
     _rocks.dispose();
     _clock.dispose();
     _shader?.dispose();
+    _pictures.dispose();
     super.dispose();
   }
 
@@ -170,6 +172,7 @@ class _TsukiMoonState extends State<TsukiMoon>
                       )
                     : CelestialShaderPainter(
                         shader: shader,
+                        pictures: _pictures,
                         style: widget.look == TsukiLook.magica ? 1 : 0,
                         // One for the State: a rebuild (a new tone)
                         // doesn't paint on its own, the sky's next beat does.

@@ -84,6 +84,35 @@ void main() {
     expect(ambienteWave.value, isNull);
   });
 
+  testWidgets('the wave over, nothing holds the picture of the old screen any '
+      'more', (tester) async {
+    await open(tester);
+    ambienteWave.value = (
+      shot: ambienteSnapshot!()!,
+      origin: const Offset(150, 20),
+      from: 0,
+    );
+    set(() => ambiente = Ambiente.sunny);
+    await tester.pump();
+    final painter = tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(AmbientWave),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .first
+        .painter;
+    final shader = ((painter as dynamic).shot as Paint).shader!;
+    expect(shader.debugDisposed, isFalse);
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(ambienteWave.value, isNull);
+    expect(shader.debugDisposed, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the wave pushes the old screen ahead of it, and leaves what is '
       'far from it where it was', (tester) async {
     await open(tester);

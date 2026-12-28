@@ -743,7 +743,12 @@ class CelestialShaderPainter extends CustomPainter {
     this.tone,
     this.pixelRatio = 1,
     this.detail = 1,
+    required this.pictures,
   }) : super(repaint: Listenable.merge([clock, motion]));
+
+  /// Its light and its face as last drawn: kept by whoever shows it, so a
+  /// rebuild doesn't draw them again.
+  final CelestialPictures pictures;
 
   /// The screen's pixels to each of the painter's: what the face is kept at
   /// while a list moves (see [_Face]).
@@ -779,12 +784,6 @@ class CelestialShaderPainter extends CustomPainter {
   /// at once.
   final Object? tone;
 
-  final _glow = _Glow();
-  final _face = _Face();
-
-  /// [CelestialMotion.spin] at the last paint.
-  double? _spinSeen;
-
   /// Where the body's own floats start, after those every body has.
   static const firstOwnUniform = 12;
 
@@ -798,6 +797,18 @@ class CelestialShaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = motion.now, still = motion.faceNow;
     final a = motion.angle;
+    pictures._keepFor((
+      style,
+      radius,
+      flow,
+      half,
+      inflow,
+      pixelRatio,
+      detail,
+      // A new tone shows with the sky's next beats; held still there are
+      // none, and it's drawn whole at once.
+      clock.running ? null : tone,
+    ));
     final wave = motion.wave;
     final boosted = math.min(1.0, flow + wave * 0.7);
     shader
@@ -831,10 +842,11 @@ class CelestialShaderPainter extends CustomPainter {
     // it's drawn anew on every paint, a list moving or not. Spun and left
     // rolling, it keeps rolling as the page scrolls.
     final spin = motion.spin;
-    final turning = _spinSeen != null && spin != _spinSeen;
-    _spinSeen = spin;
+    final seen = pictures._spinSeen;
+    final turning = seen != null && spin != seen;
+    pictures._spinSeen = spin;
     shader.setFloat(11, 1);
-    _glow.lay(
+    pictures._glow.lay(
       canvas,
       size,
       radius,
@@ -861,7 +873,7 @@ class CelestialShaderPainter extends CustomPainter {
       ..setFloat(2, still);
     final face = _shape(size, radius + 2, half?.face);
     if (moving) {
-      _face.lay(
+      pictures._face.lay(
         canvas,
         face,
         _paint,
@@ -872,7 +884,7 @@ class CelestialShaderPainter extends CustomPainter {
         live: wave > 0 || turning,
       );
     } else if (Lab.oldWay) {
-      _face.drop();
+      pictures._face.drop();
       canvas.drawPath(face, _paint);
     } else {
       // At rest too it's a picture, kept at the screen's own pixels (as
@@ -883,7 +895,7 @@ class CelestialShaderPainter extends CustomPainter {
       // of Inicio together. A face that turns this slowly can't be told
       // from one drawn whole each time; under a finger, or while a touch's
       // wave crosses it, it's drawn whole on every paint.
-      _face.layInBands(
+      pictures._face.layInBands(
         canvas,
         face,
         _paint,
@@ -930,9 +942,42 @@ class CelestialShaderPainter extends CustomPainter {
       old.inflow != inflow ||
       old.burst != burst ||
       old.half != half ||
+      old.pictures != pictures ||
       old.pixelRatio != pixelRatio ||
       old.detail != detail ||
       (old.tone != tone && !clock.running);
+}
+
+/// What a body has drawn of itself: its light and its face. Its State's,
+/// for as long as it lives: with one in each painter, every rebuild around
+/// it drew both whole again, and left the last ones to the garbage
+/// collector, which can't tell how much of the GPU's memory they hold.
+class CelestialPictures {
+  final _glow = _Glow();
+  final _face = _Face();
+
+  /// [CelestialMotion.spin] at the last paint.
+  double? _spinSeen;
+
+  Object? _for;
+
+  /// Drawn for a body as [look] says: another look, and they start over.
+  void _keepFor(Object look) {
+    if (look == _for) return;
+    _for = look;
+    _glow.drop();
+    _face.drop();
+  }
+
+  /// The light as it's laid now (for tests).
+  @visibleForTesting
+  ui.Shader? get light => _glow._laid.shader;
+
+  void dispose() {
+    _glow.drop();
+    _face.drop();
+    _for = null;
+  }
 }
 
 /// A body's face, drawn once into a picture at the screen's own pixels and
@@ -1120,11 +1165,9 @@ class _Glow {
   }) {
     final beat = (t / every + (odd ? 0.62 : 0.12)).floor();
     if (_ringFor != (size, radius, side)) {
+      drop();
       _ringFor = (size, radius, side);
-      _ring?.dispose();
       _ring = _shape(size, radius, side);
-      _image?.dispose();
-      _image = null;
     }
     if (_image == null || live || beat != _at) {
       final recorder = ui.PictureRecorder();
@@ -1139,6 +1182,7 @@ class _Glow {
       );
       picture.dispose();
       _at = beat;
+      final last = _laid.shader;
       _laid.shader = ui.ImageShader(
         image,
         TileMode.clamp,
@@ -1146,8 +1190,23 @@ class _Glow {
         Matrix4.diagonal3Values(1 / detail, 1 / detail, 1).storage,
         filterQuality: FilterQuality.low,
       );
+      // It holds its picture too: left to the garbage collector, each one
+      // of these (fifteen a second) kept its share of the GPU's memory.
+      last?.dispose();
     }
     canvas.drawVertices(_ring!, BlendMode.srcOver, _laid);
+  }
+
+  /// Lets go of all it holds.
+  void drop() {
+    _image?.dispose();
+    _image = null;
+    _ring?.dispose();
+    _ring = null;
+    _ringFor = null;
+    final last = _laid.shader;
+    _laid.shader = null;
+    last?.dispose();
   }
 
   /// A ring from just under the body's rim out to where the light ends:

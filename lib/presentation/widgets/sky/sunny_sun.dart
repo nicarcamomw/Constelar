@@ -85,6 +85,7 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
   late final _motion =
       widget.motion ?? CelestialMotion(_clock, speed: 0.05, pace: _pace);
   final _shader = CelestialShaders.sunny?.fragmentShader();
+  final _pictures = CelestialPictures();
   _SunParts? _parts;
   // The light falling into it takes the color of its Ciclo: warm white for
   // the photosphere, red and orange for the chromosphere, gold for the
@@ -161,6 +162,7 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
     _pace?.dispose();
     _clock.dispose();
     _shader?.dispose();
+    _pictures.dispose();
     _parts?.dispose();
     super.dispose();
   }
@@ -200,6 +202,7 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
               if (shader != null && loop.ready) {
                 painter = CelestialShaderPainter(
                   shader: shader,
+                  pictures: _pictures,
                   style: widget.look == SunnyLook.visible ? 2 : 1,
                   // One for the State: a rebuild (a new tone) doesn't
                   // paint on its own, the sky's next beat does.

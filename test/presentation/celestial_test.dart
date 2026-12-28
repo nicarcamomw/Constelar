@@ -334,6 +334,66 @@ void main() {
     expect(listEquals(rollA, rollB), isFalse);
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('its light lets go of each picture as it draws the next, and a '
+      'rebuild draws nothing again', (tester) async {
+    await tester.runAsync(() async {
+      await CelestialShaders.load();
+      await SolarLoop.of(SunnyLook.dorado).prime();
+    });
+    if (CelestialShaders.sunny == null) return;
+    late StateSetter rebuild;
+    var pad = 0.0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, set) {
+            rebuild = set;
+            return Padding(
+              padding: EdgeInsets.only(top: pad),
+              // Made anew on each build, as Inicio's is.
+              // ignore: prefer_const_constructors
+              child: Center(child: SunnySun(size: 120, dust: false)),
+            );
+          },
+        ),
+      ),
+    );
+    ui.Shader? light() => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(SunnySun),
+            matching: find.byType(CustomPaint),
+          ),
+        )
+        .map((p) => p.painter)
+        .whereType<CelestialShaderPainter>()
+        .single
+        .pictures
+        .light;
+    final seen = <ui.Shader>{};
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (light() case final l?) seen.add(l);
+    }
+    expect(seen.length, greaterThan(3), reason: 'it goes on being drawn');
+    expect(seen.where((l) => !l.debugDisposed), [light()]);
+
+    // Held while a list moves; a rebuild then leaves it as it is.
+    SkyParallax.moved();
+    await tester.pump(const Duration(milliseconds: 16));
+    final held = light();
+    for (var i = 0; i < 3; i++) {
+      SkyParallax.moved();
+      rebuild(() => pad += 1);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(light(), same(held));
+
+    await tester.pumpWidget(const SizedBox());
+    expect(held!.debugDisposed, isTrue, reason: 'gone with the sun');
+    expect(tester.takeException(), isNull);
+  });
 }
 
 /// A body's clock and motion, in the tree: hidden with it.
