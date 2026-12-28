@@ -23,7 +23,8 @@ import '../../widgets/glass/glass_controls.dart';
 class TsukiCard extends ConsumerWidget {
   const TsukiCard({super.key});
 
-  /// What lights a day in the week: a world moved forward, not merely kept.
+  /// What lights a day in the week: a world moved forward, not merely kept
+  /// (nor the hours it already had as it came: the streak's own rule).
   static const _forward = {
     SeronSource.horas,
     SeronSource.estrella,
@@ -40,13 +41,16 @@ class TsukiCard extends ConsumerWidget {
     final stats = ref.watchLive(libraryStatsProvider);
     final today = ref.watch(todayProvider);
     final seron = ref.watchLive(seronEntriesProvider).value ?? const [];
+    final arrivals = ref.watchLive(arrivalsProvider);
 
     var lit = 0, weekSeron = 0;
     for (final e in seron) {
       final d = daysAgo(today, e.at);
       if (d < 0 || d >= worldWeek) continue;
       weekSeron += e.amount;
-      if (_forward.contains(e.source)) lit |= 1 << d;
+      if (_forward.contains(e.source) && !(arrivals?.brought(e) ?? true)) {
+        lit |= 1 << d;
+      }
     }
 
     // The genre of the most stars.

@@ -138,17 +138,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     GlowProgress(value: standing.levelProgress, height: 4),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l.toNextLevel(
-                        formatSeron(standing.toNextLevel),
-                        standing.level + 1,
+                    // At the top there's no next one.
+                    if (!standing.atTop) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        context.l.toNextLevel(
+                          formatSeron(standing.toNextLevel),
+                          standing.level + 1,
+                        ),
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaFaint,
+                        ),
                       ),
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.lunaFaint,
-                      ),
-                    ),
+                    ],
                     // What the stars around the avatar are.
                     if (monthStars > 0) ...[
                       const SizedBox(height: AppSpacing.sm),
@@ -429,14 +432,16 @@ class _SolenCard extends ConsumerWidget {
                   color: SunnyColors.sol,
                   height: 4,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  l.solenToNext(formatSeron(s.toNextLevel), s.level + 1),
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaFaint,
+                if (!s.atTop) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l.solenToNext(formatSeron(s.toNextLevel), s.level + 1),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaFaint,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

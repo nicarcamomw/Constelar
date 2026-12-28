@@ -108,8 +108,8 @@ class _SolenHero extends ConsumerWidget {
     final s = ref.watch(solenStandingProvider);
     return Semantics(
       label:
-          '${l.solenLevelLine(s.level, formatSeron(s.seron))}. '
-          '${l.solenToNext(formatSeron(s.toNextLevel), s.level + 1)}',
+          '${l.solenLevelLine(s.level, formatSeron(s.seron))}.'
+          '${s.atTop ? '' : ' ${l.solenToNext(formatSeron(s.toNextLevel), s.level + 1)}'}',
       excludeSemantics: true,
       // A node of its own: not read together with the card under it.
       container: true,
