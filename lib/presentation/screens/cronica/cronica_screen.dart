@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../widgets/arrive.dart';
 import '../../../domain/lore/cronica.dart';
 import '../../../domain/lore/lazos.dart';
 import '../../../l10n/l10n.dart';
@@ -44,20 +45,7 @@ class CronicaScreen extends ConsumerWidget {
     final earned = ref.watch(earnedByIdProvider).keys.toSet();
     final spanishOnly = Localizations.localeOf(context).languageCode != 'es';
     var i = 0;
-    // Only what the first screen shows: what's below is just there when it
-    // scrolls in, with no wait of its own.
-    Widget enter(Widget w) {
-      final k = i++;
-      if (k > 8) return w;
-      return w
-          .animate(delay: (50 * k).ms)
-          .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-          .slideY(
-            begin: 0.05,
-            duration: AppMotion.slow,
-            curve: AppMotion.enter,
-          );
-    }
+    Widget enter(Widget w) => Settling(index: i++, child: w);
 
     return Scaffold(
       backgroundColor: AppColors.vacio,

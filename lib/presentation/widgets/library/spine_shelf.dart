@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../arrive.dart';
 import '../settled_fade.dart';
 import '../sliver_by_width.dart';
 import 'status_arc.dart';
@@ -48,7 +47,6 @@ class SpineShelf<T> extends StatefulWidget {
     required this.idOf,
     required this.spineOf,
     required this.panelOf,
-    required this.arrival,
     required this.bottom,
     required this.accent,
     this.onHold,
@@ -74,7 +72,6 @@ class SpineShelf<T> extends StatefulWidget {
   /// Held: [face] is the spine as drawn, for the arc to rise from.
   final void Function(T item, Rect from, ArcFinger finger, Widget face)? onHold;
 
-  final ArrivalWindow arrival;
   final Color accent;
 
   /// Kept clear at the end, under the last shelf (the nav bar).
@@ -159,11 +156,8 @@ class _SpineShelfState<T> extends State<SpineShelf<T>> {
           final rows = SpineShelf.rows([for (final s in spines) s.weight], w);
           return SliverList.builder(
             itemCount: rows.length,
-            itemBuilder: (context, r) => Arrive(
+            itemBuilder: (context, r) => KeyedSubtree(
               key: ValueKey(widget.idOf(widget.items[rows[r].first.$1])),
-              play: widget.arrival.open(),
-              delay: Duration(milliseconds: r.clamp(0, 6) * 50),
-              rise: 0.06,
               child: _Row<T>(
                 shelf: widget,
                 open: _open,

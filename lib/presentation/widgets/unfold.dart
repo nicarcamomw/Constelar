@@ -52,7 +52,9 @@ class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
     if (widget.child != null) _last = widget.child;
     if (widget.open == old.open) return;
     _wait?.cancel();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    // Out of sight too: gone to, it's as it should be, not moving yet.
+    if (MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.getValuesNotifier(context).value.enabled) {
       _c.value = widget.open ? 1 : 0;
       return;
     }

@@ -4542,12 +4542,6 @@ abstract class AppLocalizations {
   /// **'Tu cine en números'**
   String get cineStatsTitle;
 
-  /// No description provided for @cineStatsSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Todo lo que Sunny ha visto'**
-  String get cineStatsSubtitle;
-
   /// No description provided for @cineStatsOpen.
   ///
   /// In es, this message translates to:
@@ -4578,11 +4572,17 @@ abstract class AppLocalizations {
   /// **'frente a la pantalla'**
   String get cineStatsHours;
 
-  /// No description provided for @cineStatsRewatches.
+  /// No description provided for @cineStatsDays.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =0{Ninguna repetida todavía} =1{Una vista repetida} other{{count} vistas repetidas}}'**
-  String cineStatsRewatches(int count);
+  /// **'{count, plural, =1{un día entero de cine} other{{count} días enteros de cine}}'**
+  String cineStatsDays(int count);
+
+  /// No description provided for @cineStatsAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{vista repetida} other{vistas repetidas}}'**
+  String cineStatsAgain(int count);
 
   /// No description provided for @cineStatsByMonth.
   ///

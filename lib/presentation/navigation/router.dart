@@ -50,6 +50,7 @@ import '../widgets/ambiente/por_ambiente.dart';
 import '../widgets/gone_page.dart';
 import 'app_shell.dart';
 import 'back_preview.dart';
+import 'page_motion.dart';
 import 'tab_carousel.dart';
 import 'warm_tab.dart';
 import '../widgets/settled_fade.dart';
@@ -87,28 +88,14 @@ final appRouter = GoRouter(
                 // nav bar, back to Inicio.
                 GoRoute(
                   path: 'perfil',
-                  pageBuilder: (context, state) => CustomTransitionPage(
-                    key: state.pageKey,
-                    child: const ProfileScreen(),
-                    transitionDuration: const Duration(milliseconds: 300),
-                    reverseTransitionDuration: const Duration(
-                      milliseconds: 240,
-                    ),
-                    transitionsBuilder: _surfaceInTab,
-                  ),
+                  pageBuilder: (context, state) =>
+                      _inTab(state, const ProfileScreen()),
                   routes: [
                     // Its gear.
                     GoRoute(
                       path: 'ajustes',
-                      pageBuilder: (context, state) => CustomTransitionPage(
-                        key: state.pageKey,
-                        child: const SettingsScreen(),
-                        transitionDuration: const Duration(milliseconds: 300),
-                        reverseTransitionDuration: const Duration(
-                          milliseconds: 240,
-                        ),
-                        transitionsBuilder: _surfaceInTab,
-                      ),
+                      pageBuilder: (context, state) =>
+                          _inTab(state, const SettingsScreen()),
                     ),
                   ],
                 ),
@@ -138,9 +125,9 @@ final appRouter = GoRouter(
                 // same sky and nav bar.
                 GoRoute(
                   path: 'estado/:status',
-                  pageBuilder: (context, state) => CustomTransitionPage(
-                    key: state.pageKey,
-                    child: _AtRest(
+                  pageBuilder: (context, state) => _inTab(
+                    state,
+                    _AtRest(
                       child: MovieShelfScreen(
                         status: MovieStatus.values.firstWhere(
                           (s) => s.name == state.pathParameters['status'],
@@ -148,19 +135,14 @@ final appRouter = GoRouter(
                         ),
                       ),
                     ),
-                    transitionDuration: const Duration(milliseconds: 300),
-                    reverseTransitionDuration: const Duration(
-                      milliseconds: 240,
-                    ),
-                    transitionsBuilder: _surfaceInTab,
                   ),
                 ),
                 // The same in Tsuki: a status's whole shelf of worlds.
                 GoRoute(
                   path: 'mundos/:status',
-                  pageBuilder: (context, state) => CustomTransitionPage(
-                    key: state.pageKey,
-                    child: _AtRest(
+                  pageBuilder: (context, state) => _inTab(
+                    state,
+                    _AtRest(
                       child: GameShelfScreen(
                         status: GameStatus.values.firstWhere(
                           (s) => s.name == state.pathParameters['status'],
@@ -168,11 +150,6 @@ final appRouter = GoRouter(
                         ),
                       ),
                     ),
-                    transitionDuration: const Duration(milliseconds: 300),
-                    reverseTransitionDuration: const Duration(
-                      milliseconds: 240,
-                    ),
-                    transitionsBuilder: _surfaceInTab,
                   ),
                 ),
               ],
@@ -220,13 +197,8 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/juego/:id',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: GameDetailScreen(id: state.pathParameters['id']!),
-        transitionDuration: const Duration(milliseconds: 340),
-        reverseTransitionDuration: const Duration(milliseconds: 260),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) =>
+          _surfaced(state, GameDetailScreen(id: state.pathParameters['id']!)),
     ),
     // A game from IGDB not yet in the library: its own page, like a movie.
     GoRoute(
@@ -236,16 +208,13 @@ final appRouter = GoRouter(
         final args = state.extra is ResultPageArgs
             ? state.extra! as ResultPageArgs
             : null;
-        return CustomTransitionPage(
-          key: state.pageKey,
-          child: GameResultPage(
+        return _surfaced(
+          state,
+          GameResultPage(
             igdbId: int.tryParse(state.pathParameters['igdb']!) ?? 0,
             initial: args?.result,
             similar: args?.similar ?? true,
           ),
-          transitionDuration: const Duration(milliseconds: 340),
-          reverseTransitionDuration: const Duration(milliseconds: 260),
-          transitionsBuilder: _surface,
         );
       },
     ),
@@ -253,61 +222,46 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/estudio/:id',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: StudioScreen(
+      pageBuilder: (context, state) => _surfaced(
+        state,
+        StudioScreen(
           id: int.tryParse(state.pathParameters['id']!) ?? 0,
           name: state.extra is String ? state.extra! as String : null,
         ),
-        transitionDuration: const Duration(milliseconds: 340),
-        reverseTransitionDuration: const Duration(milliseconds: 260),
-        transitionsBuilder: _surface,
       ),
     ),
     // Someone's movies and series (an actor, a director).
     GoRoute(
       path: '/persona/:id',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: PersonScreen(
+      pageBuilder: (context, state) => _surfaced(
+        state,
+        PersonScreen(
           id: int.tryParse(state.pathParameters['id']!) ?? 0,
           initial: state.extra is PersonResult
               ? state.extra! as PersonResult
               : null,
         ),
-        transitionDuration: const Duration(milliseconds: 340),
-        reverseTransitionDuration: const Duration(milliseconds: 260),
-        transitionsBuilder: _surface,
       ),
     ),
     // A movie of Sunny's cinema, full screen too.
     GoRoute(
       path: '/pelicula/:id',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: MovieDetailScreen(
+      pageBuilder: (context, state) => _surfaced(
+        state,
+        MovieDetailScreen(
           id: Uri.decodeComponent(state.pathParameters['id']!),
           initial: state.extra is MovieResult
               ? state.extra! as MovieResult
               : null,
         ),
-        transitionDuration: const Duration(milliseconds: 340),
-        reverseTransitionDuration: const Duration(milliseconds: 260),
-        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
       path: '/cronica',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const CronicaScreen(),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) => _surfaced(state, const CronicaScreen()),
     ),
     GoRoute(
       path: '/pared',
@@ -327,13 +281,8 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/lazo/:id',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: LazoScreen(id: state.pathParameters['id'] ?? ''),
-        transitionDuration: const Duration(milliseconds: 360),
-        reverseTransitionDuration: const Duration(milliseconds: 280),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) =>
+          _surfaced(state, LazoScreen(id: state.pathParameters['id'] ?? '')),
     ),
     GoRoute(
       path: '/lazos',
@@ -388,48 +337,30 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/trascender',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const TranscendScreen(),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) =>
+          _surfaced(state, const TranscendScreen()),
     ),
     GoRoute(
       path: '/cronica/:index',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: CronicaChapterScreen(
+      pageBuilder: (context, state) => _surfaced(
+        state,
+        CronicaChapterScreen(
           index: int.tryParse(state.pathParameters['index'] ?? '') ?? -1,
         ),
-        transitionDuration: const Duration(milliseconds: 360),
-        reverseTransitionDuration: const Duration(milliseconds: 280),
-        transitionsBuilder: _surface,
       ),
     ),
     GoRoute(
       path: '/usurpadores',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const UsurpadoresScreen(),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) =>
+          _surfaced(state, const UsurpadoresScreen()),
     ),
     GoRoute(
       path: '/usurpador/:id',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: UsurpadorScreen(id: state.pathParameters['id']!),
-        transitionDuration: const Duration(milliseconds: 520),
-        reverseTransitionDuration: const Duration(milliseconds: 360),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) =>
+          _surfaced(state, UsurpadorScreen(id: state.pathParameters['id']!)),
     ),
     GoRoute(
       path: '/cielo',
@@ -470,13 +401,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/acerca',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const AboutScreen(),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) => _surfaced(state, const AboutScreen()),
     ),
     // What's to come, by day.
     GoRoute(
@@ -488,53 +413,31 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/cine',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const CineStatsScreen(),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) =>
+          _surfaced(state, const CineStatsScreen()),
     ),
     GoRoute(
       path: '/estadisticas',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: const StatsScreen(),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) => _surfaced(state, const StatsScreen()),
     ),
     GoRoute(
       path: '/metas',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: MetasScreen(
-          year: state.extra is int ? state.extra! as int : null,
-        ),
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
+      pageBuilder: (context, state) => _surfaced(
+        state,
+        MetasScreen(year: state.extra is int ? state.extra! as int : null),
       ),
     ),
     GoRoute(
       path: '/travesias',
       parentNavigatorKey: _rootKey,
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        // A notice opens the world it speaks of, whichever is on.
-        child: switch (Ambiente.values
-            .asNameMap()[state.uri.queryParameters['mundo']]) {
-          final a? => AmbientScope(ambiente: a, child: const TravesiasScreen()),
-          null => const TravesiasScreen(),
-        },
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      // A notice opens the world it speaks of, whichever is on.
+      pageBuilder: (context, state) => _surfaced(state, switch (Ambiente.values
+          .asNameMap()[state.uri.queryParameters['mundo']]) {
+        final a? => AmbientScope(ambiente: a, child: const TravesiasScreen()),
+        null => const TravesiasScreen(),
+      }),
     ),
     // La Madriguera: similar games, from a library world or an IGDB result;
     // in Sunny, similar movies and series, from one or TMDB's
@@ -549,19 +452,13 @@ final appRouter = GoRouter(
               state.extra is MovieResult
           ? null
           : '/inicio',
-      pageBuilder: (context, state) => CustomTransitionPage(
-        key: state.pageKey,
-        child: switch (state.extra) {
-          final Game g => MadrigueraScreen.fromGame(g),
-          final GameResult r => MadrigueraScreen.fromResult(r),
-          final Movie m => MadrigueraScreen.fromMovie(m),
-          final MovieResult r => MadrigueraScreen.fromMovieResult(r),
-          _ => const SizedBox.shrink(),
-        },
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 320),
-        transitionsBuilder: _surface,
-      ),
+      pageBuilder: (context, state) => _surfaced(state, switch (state.extra) {
+        final Game g => MadrigueraScreen.fromGame(g),
+        final GameResult r => MadrigueraScreen.fromResult(r),
+        final Movie m => MadrigueraScreen.fromMovie(m),
+        final MovieResult r => MadrigueraScreen.fromMovieResult(r),
+        _ => const SizedBox.shrink(),
+      }),
     ),
     // "Trofeo ganado": over whatever screen is open, which shows through
     // while the void darkens.
@@ -581,106 +478,60 @@ final appRouter = GoRouter(
   ],
 );
 
-/// How a page comes over another: it fades in while it rises a little,
-/// like something surfacing; it leaves the same way, quicker. Only the page
-/// that moves is drawn apart; the one below stays.
-///
-/// No scale: text drawn at a new size has its letters made again, and a
-/// page growing 3 % made every letter on it again on each frame (15 to 25
-/// ms a frame on a phone on OpenGL ES, the opening of every page stuttered).
-/// A tab's own page: it comes with its tab, and gives way to a page of
-/// its own opened over it (a whole shelf, Perfil), fading out as that one
-/// surfaces, rather than staying under it: the two share the sky, and
-/// what each holds would show through the other.
+/// A tab's own page: it comes with its tab, and gives way to a page of its
+/// own opened over it (a whole shelf, Perfil).
 Page<void> _covered(GoRouterState state, Widget child) => CustomTransitionPage(
   key: state.pageKey,
   child: child,
   transitionDuration: Duration.zero,
   reverseTransitionDuration: Duration.zero,
-  transitionsBuilder: _givingWay,
+  transitionsBuilder: _sharing,
 );
 
-Widget _givingWay(
+/// A page inside a tab, under its bar and over its sky.
+Page<void> _inTab(GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: TabPageMotion.duration,
+  reverseTransitionDuration: TabPageMotion.reverseDuration,
+  transitionsBuilder: _sharing,
+);
+
+/// The pages of a tab share its sky, so they come and give way together.
+Widget _sharing(
   BuildContext context,
   Animation<double> animation,
   Animation<double> secondary,
   Widget child,
-) => SettledFade(opacity: _fadeAway.animate(secondary), child: child);
+) => BackPreview.within(
+  animation: animation,
+  builder: (animation, child) =>
+      TabPageMotion(animation: animation, secondary: secondary, child: child),
+  child: child,
+);
 
-/// Gone in the first part of the other's coming (and back in its last
-/// part of leaving): the two are never half there together for long.
-final _fadeAway = Tween(
-  begin: 1.0,
-  end: 0.0,
-).chain(CurveTween(curve: const Interval(0, 0.45, curve: Curves.easeOut)));
-
+/// A page over the whole screen, tab bar included.
 Page<void> _surfaced(GoRouterState state, Widget child) => CustomTransitionPage(
   key: state.pageKey,
   child: child,
   transitionDuration: const Duration(milliseconds: 340),
   reverseTransitionDuration: const Duration(milliseconds: 260),
-  transitionsBuilder: _surface,
-);
-
-/// A page over the whole screen, tab bar included.
-Widget _surface(
-  BuildContext context,
-  Animation<double> animation,
-  Animation<double> secondary,
-  Widget child,
-) => BackPreview(animation: animation, builder: _surfacing, child: child);
-
-/// The same for a page inside a tab, under its bar and over its sky.
-Widget _surfaceInTab(
-  BuildContext context,
-  Animation<double> animation,
-  Animation<double> secondary,
-  Widget child,
-) =>
-    BackPreview.within(animation: animation, builder: _surfacing, child: child);
-
-Widget _surfacing(Animation<double> animation, Widget child) => Builder(
-  builder: (context) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
-    // Still with the phone's animations off: only the fade.
-    final still = MediaQuery.disableAnimationsOf(context);
-    return SettledFade(
-      opacity: curved,
-      child: SlideTransition(
-        position: still
-            ? const AlwaysStoppedAnimation(Offset.zero)
-            : _rise.animate(curved),
-        child: child,
-      ),
-    );
-  },
+  transitionsBuilder: (context, animation, _, child) => BackPreview(
+    animation: animation,
+    builder: (animation, child) =>
+        SurfaceMotion(animation: animation, child: child),
+    child: child,
+  ),
 );
 
 /// How a sky (or the year) comes: closing in on it from [from] its size.
 RouteTransitionsBuilder _closingIn(double from) =>
     (context, animation, _, child) => BackPreview(
       animation: animation,
-      builder: (animation, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-        return SettledFade(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween(begin: from, end: 1.0).animate(curved),
-            child: child,
-          ),
-        );
-      },
+      builder: (animation, child) =>
+          SurfaceMotion(animation: animation, from: from, child: child),
       child: child,
     );
-
-final _rise = Tween(begin: const Offset(0, 0.03), end: Offset.zero);
 
 /// A tab's page of its own (a whole shelf) shares its covers' flights with
 /// the ficha, but not with the tab's page it opens over: while it comes or

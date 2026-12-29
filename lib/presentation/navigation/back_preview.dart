@@ -175,7 +175,13 @@ class _BackPreviewState extends State<BackPreview> with WidgetsBindingObserver {
         opacity: held
             ? _giving.animate(widget.animation)
             : kAlwaysCompleteAnimation,
-        child: page,
+        // Along with the finger, the way it would go by itself.
+        child: SlideTransition(
+          position: held
+              ? _following.animate(widget.animation)
+              : const AlwaysStoppedAnimation(Offset.zero),
+          child: page,
+        ),
       );
     }
     // Drawn once as a picture, then only that picture moves: a page scaled
@@ -188,8 +194,13 @@ class _BackPreviewState extends State<BackPreview> with WidgetsBindingObserver {
     );
   }
 
-  /// Gone by the time the page under it starts showing.
-  static final _giving = CurveTween(curve: const Interval(0.45, 1));
+  /// All but gone when the page under it starts showing (see
+  /// TabPageMotion.goes): never a sky with neither under the finger.
+  static final _giving = CurveTween(curve: const Interval(0.3, 0.95));
+  static final _following = Tween(
+    begin: const Offset(0.16, 0),
+    end: Offset.zero,
+  );
 }
 
 /// The page held by the finger, as a card over the one it goes back to.

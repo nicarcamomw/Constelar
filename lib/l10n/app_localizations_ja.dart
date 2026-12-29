@@ -2718,9 +2718,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cineStatsTitle => '数字で見るシネマ';
 
   @override
-  String get cineStatsSubtitle => 'Sunnyが観てきたすべて';
-
-  @override
   String get cineStatsOpen => '統計を見る';
 
   @override
@@ -2757,12 +2754,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cineStatsHours => 'スクリーンの前で';
 
   @override
-  String cineStatsRewatches(int count) {
+  String cineStatsDays(int count) {
+    return 'まる$count日分の映画';
+  }
+
+  @override
+  String cineStatsAgain(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '見返し$count回',
-      zero: 'まだ見返しはなし',
+      other: '回の見返し',
     );
     return '$_temp0';
   }

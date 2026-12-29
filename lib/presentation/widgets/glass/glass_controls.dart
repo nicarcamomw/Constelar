@@ -429,6 +429,9 @@ class ScreenTopBar extends StatelessWidget {
                 child: !past
                     ? const SizedBox.shrink()
                     : Semantics(
+                        // Another name (another shelf): one fades into the
+                        // other.
+                        key: ValueKey(title),
                         header: true,
                         child: Text(
                           title,

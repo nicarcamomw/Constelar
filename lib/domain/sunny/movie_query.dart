@@ -51,6 +51,11 @@ class MovieQuery {
   final String search;
   final MovieSort sort;
 
+  /// The filters that are on, as something to compare: the same ones, the
+  /// same id (not the status, the words nor the order).
+  String get filtersId =>
+      [series, again, maxMinutes, era?.name, ...genres].join('|');
+
   /// How many filters are on: not the status, the words nor the order.
   int get narrowing =>
       (series == null ? 0 : 1) +

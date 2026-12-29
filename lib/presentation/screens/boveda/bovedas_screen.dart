@@ -12,6 +12,7 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../state/cloud_providers.dart';
+import '../../widgets/arrive.dart';
 import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -116,7 +117,10 @@ class BovedasScreen extends ConsumerWidget {
               for (final (i, b) in bovedas.indexed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: bovedaArrival(i, BovedaTile(boveda: b)),
+                  child: Settling(
+                    index: i,
+                    child: BovedaTile(boveda: b),
+                  ),
                 ),
               const SizedBox(height: AppSpacing.sm),
               Center(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
@@ -55,11 +54,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  /// Whether the first cards come in with a cascade: decided when Perfil
-  /// is first built and kept. Built out of sight ahead of time, it's just
-  /// there when it's seen.
-  bool? _cascade;
-
   @override
   void initState() {
     super.initState();
@@ -74,9 +68,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cascade = _cascade ??= TickerMode.getValuesNotifier(context)
-        .value
-        .enabled;
     final standing = ref.watch(seronStandingProvider);
     final stats = ref.watch(libraryStatsProvider);
     final earned = ref.watch(earnedByIdProvider);
@@ -90,113 +81,94 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final unlocked = UsurpadorCatalog.all
         .where((u) => earned.containsKey(u.id))
         .length;
-    // A short cascade for what the first screen shows. What's below the
-    // fold is just there when it scrolls in: no animation starting on each
-    // card as it arrives, mid-scroll.
-    var i = 0;
-    Widget enter(Widget w) {
-      final k = i++;
-      if (k > 7 || !cascade) return w;
-      return w
-          .animate(delay: (70 * k).ms)
-          .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-          .slideY(
-            begin: 0.05,
-            duration: AppMotion.slow,
-            curve: AppMotion.enter,
-          );
-    }
-
     // Who the Controller is and what they've earned; then their sky, their
     // numbers and how they show. One under the other, or side by side.
     final first = <Widget>[
-      enter(
-        GlassCard(
-          tint: AppColors.seron,
-          glow: 0.5,
-          child: Row(
-            children: [
-              const FramedAvatar(size: 56, live: true),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l.controllerOfAsobi, style: AppFonts.label()),
-                    const SizedBox(height: 2),
+      GlassCard(
+        tint: AppColors.seron,
+        glow: 0.5,
+        child: Row(
+          children: [
+            const FramedAvatar(size: 56, live: true),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l.controllerOfAsobi, style: AppFonts.label()),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${context.l.rank(standing.rank)} · ${context.l.levelShort(standing.level)}',
+                    style: AppFonts.ui(
+                      size: AppFontSize.titleLg,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
+                    style: AppFonts.ui(color: AppColors.lunaDim),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  GlowProgress(value: standing.levelProgress, height: 4),
+                  // At the top there's no next one.
+                  if (!standing.atTop) ...[
+                    const SizedBox(height: 4),
                     Text(
-                      '${context.l.rank(standing.rank)} · ${context.l.levelShort(standing.level)}',
+                      context.l.toNextLevel(
+                        formatSeron(standing.toNextLevel),
+                        standing.level + 1,
+                      ),
                       style: AppFonts.ui(
-                        size: AppFontSize.titleLg,
-                        weight: FontWeight.w600,
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaFaint,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
-                      style: AppFonts.ui(color: AppColors.lunaDim),
-                    ),
+                  ],
+                  // What the stars around the avatar are.
+                  if (monthStars > 0) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    GlowProgress(value: standing.levelProgress, height: 4),
-                    // At the top there's no next one.
-                    if (!standing.atTop) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        context.l.toNextLevel(
-                          formatSeron(standing.toNextLevel),
-                          standing.level + 1,
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 13,
+                          color: AmbientPalette.of(context).accent,
                         ),
-                        style: AppFonts.ui(
-                          size: AppFontSize.caption,
-                          color: AppColors.lunaFaint,
-                        ),
-                      ),
-                    ],
-                    // What the stars around the avatar are.
-                    if (monthStars > 0) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 13,
-                            color: AmbientPalette.of(context).accent,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              (sunnyHere
-                                  ? context.l.avatarSkySeen
-                                  : context.l.avatarSkyWorlds)(
-                                DateFormat.MMMM(Intl.getCurrentLocale())
-                                    .format(ref.watch(todayProvider)),
-                                monthStars,
-                              ),
-                              style: AppFonts.ui(
-                                size: AppFontSize.caption,
-                                color: AppColors.lunaDim,
-                              ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            (sunnyHere
+                                ? context.l.avatarSkySeen
+                                : context.l.avatarSkyWorlds)(
+                              DateFormat.MMMM(Intl.getCurrentLocale())
+                                  .format(ref.watch(todayProvider)),
+                              monthStars,
+                            ),
+                            style: AppFonts.ui(
+                              size: AppFontSize.caption,
+                              color: AppColors.lunaDim,
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                    // Only here, never on Inicio: what the 面 waits for.
-                    if (faceless) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        context.l.avatarNoFace,
-                        style: AppFonts.ui(
-                          size: AppFontSize.caption,
-                          color: AppColors.lunaDim,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ],
-                ),
+                  // Only here, never on Inicio: what the 面 waits for.
+                  if (faceless) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      context.l.avatarNoFace,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: AppColors.lunaDim,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       const SizedBox(height: AppSpacing.md),
@@ -206,67 +178,61 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         const FrameLogCard(),
         const SizedBox(height: AppSpacing.xl),
       ],
-      enter(const _SolenCard()),
-      enter(const YearCard()),
-      enter(
-        MetasCard(
-          ambiente: sunnyHere ? Ambiente.sunny : Ambiente.tsuki,
-          always: true,
-        ),
+      const _SolenCard(),
+      const YearCard(),
+      MetasCard(
+        ambiente: sunnyHere ? Ambiente.sunny : Ambiente.tsuki,
+        always: true,
       ),
       const SizedBox(height: AppSpacing.xl),
-      enter(
-        SectionLabel(
-          context.l.usurpadoresTrophies,
-          trailing: SeeAll(
-            label:
-                '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
-            color: AmbientPalette.of(context).accent,
-            onTap: () => context.push('/usurpadores'),
-          ),
+      SectionLabel(
+        context.l.usurpadoresTrophies,
+        trailing: SeeAll(
+          label:
+              '$unlocked / ${UsurpadorCatalog.all.length} · ${context.l.seeAll}',
+          color: AmbientPalette.of(context).accent,
+          onTap: () => context.push('/usurpadores'),
         ),
       ),
-      enter(_TrophyRow(earned: earned, progress: progress)),
+      _TrophyRow(earned: earned, progress: progress),
       const SizedBox(height: AppSpacing.xl),
-      enter(SectionLabel(context.l.cronicaTitle)),
+      SectionLabel(context.l.cronicaTitle),
       // Each ambiente's own half first.
-      enter(sunnyHere ? const _ParedCard() : const _VitralesCard()),
+      sunnyHere ? const _ParedCard() : const _VitralesCard(),
       const SizedBox(height: AppSpacing.md),
-      enter(sunnyHere ? const _VitralesCard() : const _ParedCard()),
+      sunnyHere ? const _VitralesCard() : const _ParedCard(),
       const SizedBox(height: AppSpacing.md),
-      enter(
-        _TranscendCard(
-          level: standing.level,
-          sunnyLevel: ref.watch(solenStandingProvider).level,
-        ),
+      _TranscendCard(
+        level: standing.level,
+        sunnyLevel: ref.watch(solenStandingProvider).level,
       ),
       if (ledger.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
-        enter(SectionLabel(context.l.lightLedger)),
-        enter(_Ledger(entries: ledger.take(6).toList())),
+        SectionLabel(context.l.lightLedger),
+        _Ledger(entries: ledger.take(6).toList()),
       ],
     ];
     final second = <Widget>[
       // Each ambiente its own sky.
       if (sunnyHere) ...[
-        enter(SectionLabel(context.l.sunSky)),
-        enter(const _SunSkyCard()),
+        SectionLabel(context.l.sunSky),
+        const _SunSkyCard(),
       ] else ...[
-        enter(SectionLabel(context.l.skyOfAsobi)),
-        enter(_SkyCard(stars: stats.stars)),
+        SectionLabel(context.l.skyOfAsobi),
+        _SkyCard(stars: stats.stars),
       ],
       const SizedBox(height: AppSpacing.xl),
-      enter(SectionLabel(context.l.statsTitle)),
-      enter(const _StatsCard()),
+      SectionLabel(context.l.statsTitle),
+      const _StatsCard(),
       const SizedBox(height: AppSpacing.md),
-      enter(const _CineStatsCard()),
+      const _CineStatsCard(),
       const SizedBox(height: AppSpacing.xl),
       // Which sun Sunny shows: one of the Ciclos it has opened.
-      enter(SectionLabel(context.l.cicloSection)),
-      enter(const CicloPicker()),
+      SectionLabel(context.l.cicloSection),
+      const CicloPicker(),
       const SizedBox(height: AppSpacing.xl),
-      enter(SectionLabel(context.l.frameLabel)),
-      enter(const _FramePicker()),
+      SectionLabel(context.l.frameLabel),
+      const _FramePicker(),
     ];
 
     // Each ambiente's Perfil kept where it was left. Opened from the avatar

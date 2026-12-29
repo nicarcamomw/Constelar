@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:collection';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/remote/game_search_service.dart' show browseGames;
@@ -117,6 +120,41 @@ class ExploreMissed {
 
 final exploreMissedProvider = Provider<ExploreMissed>((_) => ExploreMissed());
 
+/// Explorar's rows ask in turns, a few at a time and in the order they're
+/// read: all at once (a dozen, each up to [_pages] pages), the ones in sight
+/// waited behind the ones at the foot, and the services cut off the rest
+/// for asking too much.
+class ExploreTurns {
+  ExploreTurns([this.most = 4]);
+
+  /// How many ask at once.
+  final int most;
+  final _waiting = Queue<Completer<void>>();
+  var _asking = 0;
+
+  Future<T> take<T>(Future<T> Function() ask) async {
+    if (_asking >= most) {
+      final turn = Completer<void>();
+      _waiting.add(turn);
+      // Handed over by the one that ends: still counted as asking.
+      await turn.future;
+    } else {
+      _asking++;
+    }
+    try {
+      return await ask();
+    } finally {
+      if (_waiting.isEmpty) {
+        _asking--;
+      } else {
+        _waiting.removeFirst().complete();
+      }
+    }
+  }
+}
+
+final exploreTurnsProvider = Provider<ExploreTurns>((_) => ExploreTurns());
+
 /// One of Sunny's rows in Explorar: this week's ([trending]), what's like
 /// title [like] (a TMDB id, a series when [series] says so), or what TMDB
 /// finds with [filters] and [genre]; only movies or only series when
@@ -135,26 +173,29 @@ final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
   (ref, shelf) => ref.read(exploreMissedProvider).heard(ref, () async {
     ref.watch(todayProvider);
     final tmdb = ref.watch(movieSearchServiceProvider);
+    final turns = ref.read(exploreTurnsProvider);
     if (shelf.like case final id?) {
-      return tmdb.similar(id, series: shelf.series ?? false);
+      return turns.take(() => tmdb.similar(id, series: shelf.series ?? false));
     }
     final known = ref.read(exploreKnownProvider).title;
-    return exploreUntilEnough(
-      1,
-      (at) async {
-        final page = shelf.trending
-            ? await tmdb.trending(series: shelf.series, page: at)
-            : await tmdb.browse(
-                '',
-                series: shelf.series,
-                genre: shelf.genre,
-                filters: shelf.filters,
-                page: at,
-              );
-        return (page.items, page.hasMore ? at + 1 : null);
-      },
-      keyOf: (r) => (r.id, r.isSeries),
-      isNew: (r) => !known(r),
+    return turns.take(
+      () => exploreUntilEnough(
+        1,
+        (at) async {
+          final page = shelf.trending
+              ? await tmdb.trending(series: shelf.series, page: at)
+              : await tmdb.browse(
+                  '',
+                  series: shelf.series,
+                  genre: shelf.genre,
+                  filters: shelf.filters,
+                  page: at,
+                );
+          return (page.items, page.hasMore ? at + 1 : null);
+        },
+        keyOf: (r) => (r.id, r.isSeries),
+        isNew: (r) => !known(r),
+      ),
     );
   }),
   retry: noRetry,
@@ -184,15 +225,24 @@ final tsukiShelfProvider =
           ref.watch(todayProvider);
           final igdb = ref.watch(gameSearchServiceProvider);
           final known = ref.read(exploreKnownProvider).world;
-          return exploreUntilEnough(
-            0,
-            (at) async {
-              final page = await browseGames(igdb, '', filters, offset: at);
-              return (page.results, page.next);
-            },
-            keyOf: (r) => r.id,
-            isNew: (r) => !known(r),
-          );
+          return ref
+              .read(exploreTurnsProvider)
+              .take(
+                () => exploreUntilEnough(
+                  0,
+                  (at) async {
+                    final page = await browseGames(
+                      igdb,
+                      '',
+                      filters,
+                      offset: at,
+                    );
+                    return (page.results, page.next);
+                  },
+                  keyOf: (r) => r.id,
+                  isNew: (r) => !known(r),
+                ),
+              );
         },
         // This year's comes from Buscar's own.
         again: filters == null ? () => ref.invalidate(trendingProvider) : null,
@@ -203,16 +253,16 @@ final tsukiShelfProvider =
 /// Worlds like world [igdbId], as IGDB sees them: Explorar's "Porque te
 /// gustó" row.
 final tsukiSimilarShelfProvider = FutureProvider.family<List<GameResult>, int>(
-  (ref, id) => ref
-      .read(exploreMissedProvider)
-      .heard(
-        ref,
-        () async => [
-          for (final g
-              in await ref.watch(gameSearchServiceProvider).similar(id))
-            if (g.id != id) g,
-        ],
-      ),
+  (ref, id) => ref.read(exploreMissedProvider).heard(ref, () async {
+    final igdb = ref.watch(gameSearchServiceProvider);
+    final like = await ref
+        .read(exploreTurnsProvider)
+        .take(() => igdb.similar(id));
+    return [
+      for (final g in like)
+        if (g.id != id) g,
+    ];
+  }),
   retry: noRetry,
 );
 

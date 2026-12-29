@@ -47,6 +47,15 @@ class LibraryQuery {
       families.length +
       (maxHours == null ? 0 : 1);
 
+  /// The filters that are on, as something to compare: the same ones, the
+  /// same id (not the status, the words nor the order).
+  String get filtersId => [
+    ownedOnly,
+    maxHours,
+    ...genres,
+    for (final f in families) f.name,
+  ].join('|');
+
   /// Whether it needs to know how long each world takes.
   bool get needsTimes => sort == LibrarySort.corto || maxHours != null;
 

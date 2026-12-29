@@ -196,26 +196,27 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
         items = items.skip(_featured).toList();
       }
       // A row that failed or came empty is left out.
-      if (!waiting && items.isEmpty) continue;
+      final none = !waiting && items.isEmpty;
       shelves.add(
         keep(
           id,
           [waiting, came, title],
-          () => Padding(
+          () => ExploreRow(
             key: ValueKey(id),
-            padding: const EdgeInsets.only(top: AppSpacing.xl),
-            child: ExploreShelf(
-              storageKey: 'tsuki:explorar:$id',
-              title: title,
-              onMore: waiting || !more ? null : () => _more(filters),
-              moreLabel: l.movieShelfSeeAll,
-              accent: AppColors.seron,
-              lead: lead,
-              count: waiting ? null : items.length,
-              tileWidth: _tileWidth,
-              pictureHeight: _tileWidth / kCoverAspect,
-              itemBuilder: (context, k) => ResultTile(result: items[k]),
-            ),
+            shelf: none
+                ? null
+                : ExploreShelf(
+                    storageKey: 'tsuki:explorar:$id',
+                    title: title,
+                    onMore: waiting || !more ? null : () => _more(filters),
+                    moreLabel: l.movieShelfSeeAll,
+                    accent: AppColors.seron,
+                    lead: lead,
+                    count: waiting ? null : items.length,
+                    tileWidth: _tileWidth,
+                    pictureHeight: _tileWidth / kCoverAspect,
+                    itemBuilder: (context, k) => ResultTile(result: items[k]),
+                  ),
           ),
         ),
       );

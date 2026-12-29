@@ -88,7 +88,7 @@ class MovieFilterBar extends ConsumerWidget {
         onTap: open,
       );
     }
-    return Unfold(
+    return UnfoldingRow(
       child: away || active.isEmpty
           ? null
           : Padding(

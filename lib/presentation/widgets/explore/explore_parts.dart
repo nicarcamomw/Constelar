@@ -11,11 +11,11 @@ import '../../../core/theme/tokens.dart';
 import '../../state/explore_providers.dart' show exploreSeenProvider;
 import '../../navigation/hands_off.dart';
 import '../../navigation/tab_carousel.dart';
-import '../arrive.dart' show ArrivalLine;
+import '../arrive.dart' show ArrivalLine, Arrive;
 import '../loading_block.dart';
 import '../net_image.dart';
 import '../pressable.dart';
-import '../sliver_fade.dart' show FadeInOnMount;
+import '../unfold.dart';
 import '../glass/glass_controls.dart';
 
 /// Explorar's featured titles: wide cards that slide one after another,
@@ -409,6 +409,27 @@ class ExploreShelf extends StatelessWidget {
   }
 }
 
+/// A row of Explorar that may have nothing to show: it's there while it's
+/// waited for, and one that didn't come (or came all in the library) folds
+/// away, what's under it moving up along with it, instead of vanishing.
+class ExploreRow extends StatelessWidget {
+  const ExploreRow({super.key, required this.shelf});
+
+  /// None: nothing to show.
+  final ExploreShelf? shelf;
+
+  @override
+  Widget build(BuildContext context) => Unfold(
+    open: shelf != null,
+    child: shelf == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xl),
+            child: shelf,
+          ),
+  );
+}
+
 /// How long after it's built, out of sight, Explorar asks for its rows.
 const exploreAheadAfter = Duration(milliseconds: 3500);
 
@@ -548,7 +569,8 @@ void jumpTabToTop(BuildContext? root) {
   if (p != null && p.pixels != p.minScrollExtent) p.jumpTo(p.minScrollExtent);
 }
 
-/// [waiting] until [ready], then [builder]'s, fading in: but each made on
+/// [waiting] until [ready], then [builder]'s, one fading into the other in
+/// the same room (never an empty row between them): but each made on
 /// a frame of its own, one after another, when several get ready at once
 /// (Explorar's rows, all come together). Ready from the start (back on
 /// the tab, its rows there), it's shown at once.
@@ -571,20 +593,22 @@ class InTurn extends StatefulWidget {
 class _InTurnState extends State<InTurn> {
   late var _open = widget.ready;
   var _queued = false;
-  var _arrived = false;
+
+  /// Its shape still going as it comes in.
+  var _crossing = false;
 
   void _turn() {
     _queued = false;
     if (!mounted || !widget.ready) return;
+    // Heard without depending on it: going away rebuilds nothing.
+    final seen = TickerMode.getValuesNotifier(context).value.enabled;
     setState(() {
       _open = true;
-      _arrived = true;
+      // Come while Explorar is behind: simply there when it's gone to.
+      _crossing = seen && !MediaQuery.disableAnimationsOf(context);
     });
-    // Come while Explorar is behind: drawn there, once quiet.
-    // (Heard without depending on it: going away rebuilds nothing.)
-    if (!TickerMode.getValuesNotifier(context).value.enabled) {
-      TabCarousel.drawAhead(context);
-    }
+    // And drawn there, once quiet.
+    if (!seen) TabCarousel.drawAhead(context);
   }
 
   @override
@@ -610,8 +634,47 @@ class _InTurnState extends State<InTurn> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_open) return widget.waiting;
-    final body = widget.builder(context);
-    return _arrived ? FadeInOnMount(child: body) : body;
+    // Always the same tree: what's there keeps its state as its shape goes.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (!_open || _crossing)
+          _Fading(
+            key: const ValueKey(#waiting),
+            gone: _open,
+            onGone: () => setState(() => _crossing = false),
+            child: widget.waiting,
+          ),
+        if (_open) _crossingIn(widget.builder(context)),
+      ],
+    );
   }
+
+  Widget _crossingIn(Widget body) =>
+      Arrive(key: const ValueKey(#here), play: _crossing, child: body);
+}
+
+/// [child] whole, and once [gone] fading away; then [onGone].
+class _Fading extends StatelessWidget {
+  const _Fading({
+    super.key,
+    required this.gone,
+    required this.onGone,
+    required this.child,
+  });
+
+  final bool gone;
+  final VoidCallback onGone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedOpacity(
+      opacity: gone ? 0 : 1,
+      duration: AppMotion.normal,
+      curve: AppMotion.enter,
+      onEnd: onGone,
+      child: child,
+    ),
+  );
 }

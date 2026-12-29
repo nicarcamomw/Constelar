@@ -593,16 +593,17 @@ void _turn(BuildContext context, AnimationController turn, bool open) {
 /// A row that isn't always there (the filters that are on): it unfolds as
 /// it comes, what's under it moving down, and folds away when [child] is
 /// null, showing till then what it last had.
-class Unfold extends StatefulWidget {
-  const Unfold({super.key, required this.child});
+class UnfoldingRow extends StatefulWidget {
+  const UnfoldingRow({super.key, required this.child});
 
   final Widget? child;
 
   @override
-  State<Unfold> createState() => _UnfoldState();
+  State<UnfoldingRow> createState() => _UnfoldingRowState();
 }
 
-class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
+class _UnfoldingRowState extends State<UnfoldingRow>
+    with SingleTickerProviderStateMixin {
   late final _open = AnimationController(
     vsync: this,
     duration: AppMotion.normal,
@@ -616,7 +617,7 @@ class _UnfoldState extends State<Unfold> with SingleTickerProviderStateMixin {
   var _time = 0;
 
   @override
-  void didUpdateWidget(Unfold old) {
+  void didUpdateWidget(UnfoldingRow old) {
     super.didUpdateWidget(old);
     if (widget.child case final child?) {
       _last = child;

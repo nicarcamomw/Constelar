@@ -110,11 +110,11 @@ void main() {
       StatefulBuilder(
         builder: (context, setState) {
           set = setState;
-          return Unfold(child: on ? const SizedBox(height: 40) : null);
+          return UnfoldingRow(child: on ? const SizedBox(height: 40) : null);
         },
       ),
     );
-    double height() => tester.getSize(find.byType(Unfold)).height;
+    double height() => tester.getSize(find.byType(UnfoldingRow)).height;
     expect(height(), 0);
     set(() => on = true);
     await tester.pump();

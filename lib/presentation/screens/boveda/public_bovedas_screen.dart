@@ -13,6 +13,7 @@ import '../../../domain/usurpadores/usurpador_catalog.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/boveda_providers.dart';
 import '../../state/search_providers.dart';
+import '../../widgets/arrive.dart';
 import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
@@ -162,9 +163,9 @@ class PublicBovedasScreen extends ConsumerWidget {
                         itemBuilder: (_, i) => Padding(
                           key: ValueKey(items[i].id),
                           padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                          child: bovedaArrival(
-                            i,
-                            _PublicTile(boveda: items[i]),
+                          child: Settling(
+                            index: i,
+                            child: _PublicTile(boveda: items[i]),
                           ),
                         ),
                       ),
@@ -371,9 +372,9 @@ class PublicBovedaScreen extends ConsumerWidget {
                       itemBuilder: (context, i) {
                         final w = b.worlds[i];
                         final route = _ficha(ref, b, w);
-                        return bovedaArrival(
-                          i,
-                          BovedaCell(
+                        return Settling(
+                          index: i,
+                          child: BovedaCell(
                             item: _asItem(b, w, i),
                             onTap: route == null
                                 ? null

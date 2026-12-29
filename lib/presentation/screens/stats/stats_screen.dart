@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../widgets/arrive.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/seron.dart' show SeronRules;
 import '../../../domain/logic/time_left.dart';
@@ -98,20 +98,7 @@ class _Stats extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final i = ref.watch(insightsProvider);
     var n = 0;
-    // Only what the first screen shows: what's below is just there when it
-    // scrolls in, with no wait of its own.
-    Widget enter(Widget w) {
-      final k = n++;
-      if (k > 8) return w;
-      return w
-          .animate(delay: (60 * k).ms)
-          .fadeIn(duration: AppMotion.slow, curve: AppMotion.enter)
-          .slideY(
-            begin: 0.05,
-            duration: AppMotion.slow,
-            curve: AppMotion.enter,
-          );
-    }
+    Widget enter(Widget w) => Settling(index: n++, child: w);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(

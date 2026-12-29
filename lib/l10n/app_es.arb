@@ -2026,7 +2026,6 @@
   "transcendChooseSunnyBody": "Sunny no se deja robar: su fuego no quema, desintegra. Solo puedes orbitar su poder desde un tumulto, uno de los globos de tierra que flotan cerca de él.",
   "transcendMaxReached": "Llegaste al nivel máximo en Tsuki y en Sunny",
   "cineStatsTitle": "Tu cine en números",
-  "cineStatsSubtitle": "Todo lo que Sunny ha visto",
   "cineStatsOpen": "Ver estadísticas",
   "cineStatsMovies": "{count, plural, =1{película vista} other{películas vistas}}",
   "@cineStatsMovies": {
@@ -2053,8 +2052,16 @@
     }
   },
   "cineStatsHours": "frente a la pantalla",
-  "cineStatsRewatches": "{count, plural, =0{Ninguna repetida todavía} =1{Una vista repetida} other{{count} vistas repetidas}}",
-  "@cineStatsRewatches": {
+  "cineStatsDays": "{count, plural, =1{un día entero de cine} other{{count} días enteros de cine}}",
+  "@cineStatsDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cineStatsAgain": "{count, plural, =1{vista repetida} other{vistas repetidas}}",
+  "@cineStatsAgain": {
     "placeholders": {
       "count": {
         "type": "int"

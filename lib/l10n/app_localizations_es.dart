@@ -2978,9 +2978,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cineStatsTitle => 'Tu cine en números';
 
   @override
-  String get cineStatsSubtitle => 'Todo lo que Sunny ha visto';
-
-  @override
   String get cineStatsOpen => 'Ver estadísticas';
 
   @override
@@ -3020,13 +3017,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cineStatsHours => 'frente a la pantalla';
 
   @override
-  String cineStatsRewatches(int count) {
+  String cineStatsDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count vistas repetidas',
-      one: 'Una vista repetida',
-      zero: 'Ninguna repetida todavía',
+      other: '$count días enteros de cine',
+      one: 'un día entero de cine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cineStatsAgain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'vistas repetidas',
+      one: 'vista repetida',
     );
     return '$_temp0';
   }

@@ -258,7 +258,7 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       final waiting = a.isLoading && !a.hasValue;
       final items = fresh(a.value);
       // A row that failed or came empty is left out.
-      if (!waiting && items.isEmpty) continue;
+      final none = !waiting && items.isEmpty;
       final flies = [
         for (final r in items) flown.add(Movie.idFor(r.id, series: r.isSeries)),
       ];
@@ -266,25 +266,28 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
         keep(
           id,
           [waiting, items, flies, title],
-          () => Padding(
+          () => ExploreRow(
             key: ValueKey(id),
-            padding: const EdgeInsets.only(top: AppSpacing.xl),
-            child: ExploreShelf(
-              storageKey: 'sunny:explorar:$id',
-              // A "Porque te gustó" row is whole as it is.
-              onMore: waiting || shelf.like != null ? null : () => _more(shelf),
-              moreLabel: l.movieShelfSeeAll,
-              accent: SunnyColors.sol,
-              title: title,
-              lead: lead,
-              count: waiting ? null : items.length,
-              tileWidth: _tileWidth,
-              pictureHeight: _tileWidth * 3 / 2,
-              itemBuilder: (context, k) => HeroMode(
-                enabled: flies[k],
-                child: MovieTile(result: items[k]),
-              ),
-            ),
+            shelf: none
+                ? null
+                : ExploreShelf(
+                    storageKey: 'sunny:explorar:$id',
+                    // A "Porque te gustó" row is whole as it is.
+                    onMore: waiting || shelf.like != null
+                        ? null
+                        : () => _more(shelf),
+                    moreLabel: l.movieShelfSeeAll,
+                    accent: SunnyColors.sol,
+                    title: title,
+                    lead: lead,
+                    count: waiting ? null : items.length,
+                    tileWidth: _tileWidth,
+                    pictureHeight: _tileWidth * 3 / 2,
+                    itemBuilder: (context, k) => HeroMode(
+                      enabled: flies[k],
+                      child: MovieTile(result: items[k]),
+                    ),
+                  ),
           ),
         ),
       );

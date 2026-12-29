@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../widgets/sliver_fade.dart';
+import '../../../widgets/sliver_swap.dart';
 import '../../../widgets/glow.dart';
-import '../../../widgets/arrive.dart';
 import '../../../widgets/sliver_by_width.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
@@ -29,7 +28,10 @@ import '../../../widgets/search/refine.dart';
 import '../../../widgets/pressable.dart';
 import '../../../widgets/hero_flight.dart';
 import '../../../widgets/nothing_here.dart';
+import '../../../widgets/library/library_top.dart';
 import '../../../widgets/library/shelves.dart';
+import '../../../widgets/search/search_header.dart' show SearchHeaderLook;
+import '../../../widgets/unfold.dart';
 import '../../../widgets/library/priority_sheet.dart';
 import '../../../widgets/library/spine_shelf.dart';
 import '../../../widgets/library/status_groups.dart';
@@ -49,9 +51,9 @@ class MovieLibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
-  final _arrival = ArrivalWindow();
   final _anchors = ShelfAnchors();
   late final TextEditingController _search;
+  final _focus = FocusNode();
 
   // Each shelf as last made, kept while its movies are the same ones: a
   // change elsewhere rebuilds only the shelves it touched.
@@ -97,6 +99,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _focus.dispose();
     _anchors.dispose();
     super.dispose();
   }
@@ -133,29 +136,81 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
         query.status == null &&
         ref.watchLive(sunnyGroupedProvider);
     // [movies] all together, as posters or spines.
-    List<Widget> together(
+    Widget together(
       List<Movie> movies, {
       required bool showStatus,
       double? bottom,
     }) => spines
-        ? [
-            _movieSpines(
-              context,
-              ref,
-              movies,
-              _arrival,
-              bottom: bottom,
-              // Under its status's title: close to it.
-              top: showStatus ? AppSpacing.lg : AppSpacing.xs,
-            ),
-          ]
-        : _grid(
+        ? _movieSpines(
             context,
+            ref,
             movies,
-            _arrival,
-            showStatus: showStatus,
             bottom: bottom,
-          );
+            // Under its status's title: close to it.
+            top: showStatus ? AppSpacing.lg : AppSpacing.xs,
+          )
+        : _grid(context, movies, showStatus: showStatus, bottom: bottom);
+
+    Widget content() {
+      if (!loaded) return const PosterSkeleton();
+      if (empty) {
+        return const SliverFillRemaining(hasScrollBody: false, child: _Empty());
+      }
+      if (shown.isEmpty) {
+        return SliverFillRemaining(
+          hasScrollBody: false,
+          child: _NoResults(
+            filtered: query.narrowing > 0 || (!shelves && query.status != null),
+            search: query.search.trim(),
+          ),
+        );
+      }
+      // All together, by status: a part for each, folding away.
+      if (grouped) {
+        return SliverMainAxisGroup(
+          slivers: [
+            for (final st in MovieStatus.forSeries)
+              if (shown.where((m) => m.status == st).toList() case final list
+                  when list.isNotEmpty)
+                StatusGroup(
+                  key: ValueKey(st),
+                  title: shelfTitle(l, st),
+                  count: list.length,
+                  icon: st.icon,
+                  color: st.color,
+                  folded: folded.contains(st.name),
+                  onToggle: () =>
+                      ref.read(sunnyFoldedProvider.notifier).toggle(st.name),
+                  pinnedColor: SunnyColors.ocaso.withValues(alpha: 0.94),
+                  action: st == MovieStatus.viendo && list.length > 1
+                      ? PriorityButton(onTap: () => _prioritize(context, ref))
+                      : null,
+                  body: () =>
+                      together(list, showStatus: false, bottom: AppSpacing.md),
+                ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: navBarClearance(context)),
+            ),
+          ],
+        );
+      }
+      // As a grid, or words in the field: one grid of what's shown. Its
+      // status in the corner only where statuses mix.
+      if (searching || !shelves) {
+        return together(shown, showStatus: searching || query.status == null);
+      }
+      return SliverMainAxisGroup(
+        slivers: [
+          // A few picked for now, each with its reason.
+          SliverToBoxAdapter(child: _tonight(shown, stats.topGenre)),
+          for (final st in MovieStatus.forSeries)
+            if (shown.where((m) => m.status == st).toList() case final list
+                when list.isNotEmpty)
+              SliverToBoxAdapter(child: _shelf(st, list)),
+          SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
+        ],
+      );
+    }
 
     // By status, its titles stay at the top: under the status bar, not
     // behind it.
@@ -167,61 +222,18 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
         key: const PageStorageKey('sunny:biblioteca'),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
-          // Who she is: the title, what lights Sunny and the numbers.
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              (grouped ? 0 : top) + AppSpacing.lg,
-              AppSpacing.page,
-              0,
-            ),
+            padding: LibraryTop.padding(grouped ? 0 : top),
             sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l.navLibrary,
-                          style: AppFonts.display(size: AppFontSize.display),
-                        ),
-                      ),
-                      GlassIconButton(
-                        icon: Icons.inventory_2_outlined,
-                        tooltip: l.bovedasTitle,
-                        // A square, as the one beside it.
-                        size: ViewSquare.size,
-                        radius: ViewSquare.radius,
-                        onTap: () => context.push('/bovedas'),
-                      ),
-                      // By shelves or as one grid: how the library is laid out.
-                      if (!empty) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        ViewSquare(
-                          shelves: shelves,
-                          color: SunnyColors.sol,
-                          label: shelves ? l.movieViewShelves : l.movieViewGrid,
-                          onTap: () => setLibraryShelves(ref, !shelves),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l.movieLibrarySubtitle,
-                    style: AppFonts.ui(color: AppColors.lunaDim),
-                  ),
-                  if (!empty) ...[
-                    const SizedBox(height: AppSpacing.lg),
-                    _Stats(stats: stats),
-                  ],
-                ],
+              child: LibraryTop(
+                look: SearchHeaderLook.sunny,
+                focus: _focus,
+                shelves: empty ? null : shelves,
+                onLayout: () => setLibraryShelves(ref, !shelves),
               ),
             ),
           ),
           if (!empty) ...[
-            const SliverToBoxAdapter(child: EstrenosSection()),
             // Everything that picks what the grid shows, right above it.
             SliverToBoxAdapter(
               child: _Filters(
@@ -229,8 +241,29 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                 all: all,
                 query: query,
                 genres: genres,
+                // Her numbers and what just came out, folded away while
+                // there are words in the field.
+                between: Unfold(
+                  open: !searching,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.page,
+                          AppSpacing.lg,
+                          AppSpacing.page,
+                          0,
+                        ),
+                        child: _Stats(stats: stats),
+                      ),
+                      const EstrenosSection(),
+                    ],
+                  ),
+                ),
                 field: GlassTextField(
                   controller: _search,
+                  focusNode: _focus,
                   hint: l.movieSearchLibrary,
                   icon: Icons.search_rounded,
                   textInputAction: TextInputAction.search,
@@ -253,77 +286,27 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
               ),
             ),
           ],
-          if (!loaded)
-            const PosterSkeleton()
-          else if (empty)
-            const SliverFillRemaining(hasScrollBody: false, child: _Empty())
-          else if (shown.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: _NoResults(
-                filtered:
-                    query.narrowing > 0 || (!shelves && query.status != null),
-                search: query.search.trim(),
-              ),
-            )
-          // As a grid, or words in the field: one grid of what's shown.
-          // All together, by status: a part for each, folding away.
-          else if (grouped) ...[
-            for (final st in MovieStatus.forSeries)
-              if (shown.where((m) => m.status == st).toList() case final list
-                  when list.isNotEmpty)
-                StatusGroup(
-                  key: ValueKey(st),
-                  title: shelfTitle(l, st),
-                  count: list.length,
-                  icon: st.icon,
-                  color: st.color,
-                  folded: folded.contains(st.name),
-                  onToggle: () =>
-                      ref.read(sunnyFoldedProvider.notifier).toggle(st.name),
-                  pinnedColor: SunnyColors.ocaso.withValues(alpha: 0.94),
-                  action: st == MovieStatus.viendo && list.length > 1
-                      ? PriorityButton(onTap: () => _prioritize(context, ref))
-                      : null,
-                  body: () => SliverMainAxisGroup(
-                    slivers: together(
-                      list,
-                      showStatus: false,
-                      bottom: AppSpacing.md,
-                    ),
-                  ),
-                ),
-            SliverToBoxAdapter(
-              child: SizedBox(height: navBarClearance(context)),
+          SliverSwap(
+            id: (
+              !loaded
+                  ? #loading
+                  : empty
+                  ? #empty
+                  : shown.isEmpty
+                  ? #nothing
+                  : grouped
+                  ? #grouped
+                  : searching || !shelves
+                  ? #together
+                  : #shelves,
+              // What's picked, not the words: those keep it up to date.
+              shelves ? null : query.status,
+              spines,
+              query.sort,
+              query.filtersId,
             ),
-          ] else if (searching || !shelves)
-            // Its status in the corner only where statuses mix. Words typed:
-            // the list arrives tile by tile (Arrive); cleared, the shelves
-            // fade back in, never from empty.
-            SliverMainAxisGroup(
-              slivers: together(
-                shown,
-                showStatus: searching || query.status == null,
-              ),
-            )
-          else
-            SliverFadeIn(
-              key: const ValueKey(#shelves),
-              from: 0.3,
-              sliver: SliverMainAxisGroup(
-                slivers: [
-                  // A few picked for now, each with its reason.
-                  SliverToBoxAdapter(child: _tonight(shown, stats.topGenre)),
-                  for (final st in MovieStatus.forSeries)
-                    if (shown.where((m) => m.status == st).toList()
-                        case final list when list.isNotEmpty)
-                      SliverToBoxAdapter(child: _shelf(st, list)),
-                  SliverToBoxAdapter(
-                    child: SizedBox(height: navBarClearance(context)),
-                  ),
-                ],
-              ),
-            ),
+            sliver: content(),
+          ),
         ],
       ),
     );
@@ -414,6 +397,7 @@ class _Filters extends ConsumerWidget {
     required this.query,
     required this.genres,
     required this.field,
+    required this.between,
   });
 
   /// The statuses as pills under it (the grid view).
@@ -422,6 +406,10 @@ class _Filters extends ConsumerWidget {
   final MovieQuery query;
   final Set<String> genres;
   final Widget field;
+
+  /// Between the field and the statuses, which stay right above what they
+  /// pick.
+  final Widget between;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -500,9 +488,15 @@ class _Filters extends ConsumerWidget {
                       accent: SunnyColors.sol,
                       onTap: open,
                     ),
+                    SearchSquare(
+                      icon: Icons.add_rounded,
+                      label: l.add,
+                      accent: SunnyColors.sol,
+                      onTap: () => context.go('/buscar'),
+                    ),
                   ],
                 ),
-                Unfold(
+                UnfoldingRow(
                   child: active.isEmpty
                       ? null
                       : Padding(
@@ -520,8 +514,9 @@ class _Filters extends ConsumerWidget {
               ],
             ),
           ),
+          between,
           if (statuses) ...[
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             // Every status in sight at once, none behind a scroll: each its
             // icon and count, the chosen one opened to its name.
             Padding(
@@ -770,51 +765,42 @@ class _LibraryRefineSheet extends ConsumerWidget {
   }
 }
 
-/// The covers of [movies] in rows of three, as a list of slivers that ends
-/// clear of the nav bar.
-List<Widget> _grid(
+/// The covers of [movies] in rows of three, as a sliver that ends clear of
+/// the nav bar.
+Widget _grid(
   BuildContext context,
-  List<Movie> movies,
-  ArrivalWindow arrival, {
+  List<Movie> movies, {
   required bool showStatus,
   double? bottom,
-}) => [
-  SliverPadding(
-    padding: EdgeInsets.fromLTRB(
-      AppSpacing.page,
-      AppSpacing.md,
-      AppSpacing.page,
-      bottom ?? navBarClearance(context),
-    ),
-    sliver: SliverByWidth(
-      builder: (context, w) {
-        // Three on a phone, more on a tablet, as Buscar.
-        final cols = posterColumns(w);
-        final tile = (w - (cols - 1) * AppSpacing.sm) / cols;
-        return SliverGrid.builder(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: cols,
-            mainAxisSpacing: AppSpacing.lg,
-            crossAxisSpacing: AppSpacing.sm,
-            mainAxisExtent: _LibraryTile.heightFor(context, tile),
-          ),
-          itemCount: movies.length,
-          itemBuilder: (context, i) => Arrive(
-            key: ValueKey(movies[i].id),
-            // Over the view it replaces: no empty moment between them.
-            from: 0.3,
-            play: arrival.open(),
-            delay: Duration(milliseconds: i.clamp(0, 12) * 30),
-            child: ShelfLanding(
-              id: movies[i].id,
-              child: _LibraryTile(movie: movies[i], showStatus: showStatus),
-            ),
-          ),
-        );
-      },
-    ),
+}) => SliverPadding(
+  padding: EdgeInsets.fromLTRB(
+    AppSpacing.page,
+    AppSpacing.md,
+    AppSpacing.page,
+    bottom ?? navBarClearance(context),
   ),
-];
+  sliver: SliverByWidth(
+    builder: (context, w) {
+      // Three on a phone, more on a tablet, as Buscar.
+      final cols = posterColumns(w);
+      final tile = (w - (cols - 1) * AppSpacing.sm) / cols;
+      return SliverGrid.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: cols,
+          mainAxisSpacing: AppSpacing.lg,
+          crossAxisSpacing: AppSpacing.sm,
+          mainAxisExtent: _LibraryTile.heightFor(context, tile),
+        ),
+        itemCount: movies.length,
+        itemBuilder: (context, i) => ShelfLanding(
+          key: ValueKey(movies[i].id),
+          id: movies[i].id,
+          child: _LibraryTile(movie: movies[i], showStatus: showStatus),
+        ),
+      );
+    },
+  ),
+);
 
 /// "2023 · 2h 22m", "2008 · 5 temp.": what's known of it. A series under
 /// way: where it's at, "Cap. 12 de 24".
@@ -893,8 +879,7 @@ void _movieArc(
 Widget _movieSpines(
   BuildContext context,
   WidgetRef ref,
-  List<Movie> movies,
-  ArrivalWindow arrival, {
+  List<Movie> movies, {
   double? bottom,
   double top = AppSpacing.lg,
 }) {
@@ -902,7 +887,6 @@ Widget _movieSpines(
   return SpineShelf<Movie>(
     items: movies,
     idOf: (m) => m.id,
-    arrival: arrival,
     bottom: bottom ?? navBarClearance(context),
     top: top,
     accent: SunnyColors.sol,
@@ -1362,7 +1346,6 @@ class MovieShelfScreen extends ConsumerStatefulWidget {
 
 class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
   late var _status = widget.status;
-  final _arrival = ArrivalWindow();
 
   @override
   Widget build(BuildContext context) {
@@ -1435,13 +1418,15 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
               ],
             ),
           ),
-          if (shown.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: _NoResults(filtered: query.narrowing > 0),
-            )
-          else
-            ..._grid(context, shown, _arrival, showStatus: false),
+          SliverSwap(
+            id: (_status, shown.isEmpty, query.sort, query.filtersId),
+            sliver: shown.isEmpty
+                ? SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _NoResults(filtered: query.narrowing > 0),
+                  )
+                : _grid(context, shown, showStatus: false),
+          ),
         ],
       ),
     );

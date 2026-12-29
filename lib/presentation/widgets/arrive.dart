@@ -284,6 +284,94 @@ class _ArriveState extends State<Arrive> with SingleTickerProviderStateMixin {
   }
 }
 
+/// The [index]th of what a page opens with, settling into its place as the
+/// page comes in: it starts a little below, a little more the further down
+/// it is, and rises along with the page's own opening, so all of it lands
+/// as one. No fade of its own on top of the page's (that was an empty page
+/// first, filling up after it had already opened).
+///
+/// What comes late, with the page already in (it had to be fetched), fades
+/// in one after another. What's scrolled back to is simply there: a list
+/// makes its items again each time, and each played its entrance again.
+class Settling extends StatefulWidget {
+  const Settling({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  /// Past this many, it's below the first screen: just there.
+  static const most = 9;
+
+  @override
+  State<Settling> createState() => _SettlingState();
+}
+
+class _SettlingState extends State<Settling> {
+  bool? _late;
+  Animation<double>? _along;
+  CurvedAnimation? _rise;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_late != null) return;
+    _late = false;
+    if (widget.index >= Settling.most ||
+        MediaQuery.maybeDisableAnimationsOf(context) == true ||
+        !TickerMode.getValuesNotifier(context).value.enabled) {
+      return;
+    }
+    final route = ModalRoute.of(context);
+    final along = route?.animation;
+    if (route == null || along == null) return;
+    if (route.offstage || along.status == AnimationStatus.forward) {
+      _along = along..addStatusListener(_landed);
+      _rise = CurvedAnimation(parent: along, curve: AppMotion.enter);
+    } else {
+      final scroll = Scrollable.maybeOf(context)?.position;
+      _late = scroll == null || !scroll.hasPixels || scroll.pixels <= 1;
+    }
+  }
+
+  /// Landed, it stays: the page leaving (or following a finger back) goes
+  /// as one.
+  void _landed(AnimationStatus status) {
+    final route = ModalRoute.of(context);
+    if (status != AnimationStatus.completed || route?.offstage == true) return;
+    setState(_letGo);
+  }
+
+  void _letGo() {
+    _along?.removeStatusListener(_landed);
+    _along = null;
+    _rise?.dispose();
+    _rise = null;
+  }
+
+  @override
+  void dispose() {
+    _letGo();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final from = 10.0 + 7 * widget.index;
+    return Arrive(
+      play: _late!,
+      delay: Duration(milliseconds: 30 * widget.index),
+      child: AnimatedBuilder(
+        animation: _rise ?? kAlwaysCompleteAnimation,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, from * (1 - (_rise?.value ?? 1))),
+          child: child,
+        ),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 /// [placeholder] while the page it's on is still sliding in, [child] once
 /// it has: what's heavy to lay out or to decode (a row of pictures, a
 /// carousel) waits out the page's opening instead of tearing it. Several

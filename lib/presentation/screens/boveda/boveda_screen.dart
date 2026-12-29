@@ -9,6 +9,7 @@ import '../../../domain/entities/boveda.dart';
 import '../../../l10n/l10n.dart';
 import '../../navigation/pop_if_shown.dart';
 import '../../state/boveda_providers.dart';
+import '../../widgets/arrive.dart';
 import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/gone_page.dart';
 import '../../widgets/glass/glass.dart';
@@ -135,9 +136,9 @@ class BovedaScreen extends ConsumerWidget {
                       ),
                       itemBuilder: (context, i) {
                         final item = items[i];
-                        return bovedaArrival(
-                          i,
-                          BovedaCell(
+                        return Settling(
+                          index: i,
+                          child: BovedaCell(
                             item: item,
                             onTap: () => context.push(item.route),
                           ),

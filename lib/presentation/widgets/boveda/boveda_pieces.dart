@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -189,13 +188,6 @@ SliverGridDelegate bovedaGrid(
         tile / aspect + AppSpacing.xs + math.max(56, letters * 1.5 * 2),
   );
 }
-
-/// [child], the [i]th of a list, fading in on the page's arrival, one after
-/// another. Only what the first screen shows: further down each would wait
-/// its turn from the top, and scrolling there found seconds of nothing.
-Widget bovedaArrival(int i, Widget child) => i >= 12
-    ? child
-    : child.animate(delay: (30 * i).ms).fadeIn(duration: AppMotion.slow);
 
 /// A title in a list: its cover, its name, a line of what it is, and what
 /// goes at its end.

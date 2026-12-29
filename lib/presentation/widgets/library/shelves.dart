@@ -588,7 +588,8 @@ class LibraryStatusStrip<T extends Object> extends StatelessWidget {
                 _StripPill(
                   key: ValueKey(shown[i].value ?? 'all'),
                   item: shown[i],
-                  width: shown[i].value == selected ? wide : narrow,
+                  narrow: narrow,
+                  wide: wide,
                   selected: shown[i].value == selected,
                   onTap: () {
                     final s = shown[i].value;
@@ -608,13 +609,17 @@ class _StripPill<T> extends StatelessWidget {
   const _StripPill({
     super.key,
     required this.item,
-    required this.width,
+    required this.narrow,
+    required this.wide,
     required this.selected,
     required this.onTap,
   });
 
   final StripItem<T> item;
-  final double width;
+
+  /// Its room, not chosen and chosen.
+  final double narrow;
+  final double wide;
   final bool selected;
   final VoidCallback onTap;
 
@@ -622,82 +627,97 @@ class _StripPill<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AmbientPalette.of(context);
     final color = item.color;
-    // Its share of the row, not a width of its own: while the room moves,
-    // or a status comes in or goes, they always fill it exactly.
+    // One turn from not chosen to chosen for all of it: its room, its light
+    // and its name, which opens out of the pill as this widens.
     return TweenAnimationBuilder<double>(
-      tween: Tween(end: width),
+      tween: Tween(end: selected ? 1 : 0),
       duration: AppMotion.normal,
       curve: AppMotion.move,
-      builder: (_, w, child) =>
-          Expanded(flex: math.max(1, (w * 100).round()), child: child!),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: '${item.label}, ${item.count}',
-        excludeSemantics: true,
-        child: Pressable(
-          radius: AppRadius.pill,
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: AppMotion.normal,
-            curve: AppMotion.move,
-            height: 38,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: selected
-                    ? [
-                        color.withValues(alpha: 0.30),
+      builder: (context, t, name) {
+        Color lit(Color off, Color on) => Color.lerp(off, on, t)!;
+        // Its share of the row, not a width of its own: while the room
+        // moves, or a status comes in or goes, they always fill it exactly.
+        return Expanded(
+          flex: math.max(1, ((narrow + (wide - narrow) * t) * 100).round()),
+          child: Semantics(
+            button: true,
+            selected: selected,
+            label: '${item.label}, ${item.count}',
+            excludeSemantics: true,
+            child: Pressable(
+              radius: AppRadius.pill,
+              onTap: onTap,
+              child: Container(
+                height: 38,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      lit(palette.glassFillTop, color.withValues(alpha: 0.30)),
+                      lit(
+                        palette.glassFillBottom,
                         color.withValues(alpha: 0.10),
-                      ]
-                    : [palette.glassFillTop, palette.glassFillBottom],
-              ),
-              border: Border.all(
-                color: selected
-                    ? color.withValues(alpha: 0.7)
-                    : palette.rimBright.withValues(alpha: 0.3),
-              ),
-            ),
-            // Shrinks rather than spills while the room moves between pills.
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    item.icon,
-                    size: 15,
-                    // Without its name, its color says which it is.
-                    color: selected ? color : color.withValues(alpha: 0.7),
-                  ),
-                  const SizedBox(width: 5),
-                  if (selected) ...[
-                    Text(
-                      item.label,
-                      style: AppFonts.ui(
-                        size: AppFontSize.body,
-                        weight: FontWeight.w600,
-                        color: AppColors.luna,
                       ),
-                    ),
-                    const SizedBox(width: 5),
-                  ],
-                  Text(
-                    '${item.count}',
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      weight: FontWeight.w600,
-                      color: selected ? color : AppColors.lunaFaint,
+                    ],
+                  ),
+                  border: Border.all(
+                    color: lit(
+                      palette.rimBright.withValues(alpha: 0.3),
+                      color.withValues(alpha: 0.7),
                     ),
                   ),
-                ],
+                ),
+                // Shrinks rather than spills with large letters.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        item.icon,
+                        size: 15,
+                        // Without its name, its color says which it is.
+                        color: color.withValues(alpha: 0.7 + 0.3 * t),
+                      ),
+                      const SizedBox(width: 5),
+                      if (t > 0)
+                        ClipRect(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            widthFactor: t,
+                            child: Opacity(
+                              opacity: ((t - 0.35) / 0.65).clamp(0.0, 1.0),
+                              child: name,
+                            ),
+                          ),
+                        ),
+                      SizedBox(width: 5 * t),
+                      Text(
+                        '${item.count}',
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          weight: FontWeight.w600,
+                          color: lit(AppColors.lunaFaint, color),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
+        );
+      },
+      child: Text(
+        item.label,
+        style: AppFonts.ui(
+          size: AppFontSize.body,
+          weight: FontWeight.w600,
+          color: AppColors.luna,
         ),
       ),
     );

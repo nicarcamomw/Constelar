@@ -2937,9 +2937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cineStatsTitle => 'Your cinema in numbers';
 
   @override
-  String get cineStatsSubtitle => 'Everything Sunny has watched';
-
-  @override
   String get cineStatsOpen => 'See stats';
 
   @override
@@ -2979,13 +2976,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cineStatsHours => 'in front of the screen';
 
   @override
-  String cineStatsRewatches(int count) {
+  String cineStatsDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count rewatches',
-      one: 'One rewatch',
-      zero: 'No rewatches yet',
+      other: '$count whole days of cinema',
+      one: 'one whole day of cinema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cineStatsAgain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rewatches',
+      one: 'rewatch',
     );
     return '$_temp0';
   }

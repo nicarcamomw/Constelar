@@ -1,4 +1,3 @@
-import 'package:constelar/presentation/widgets/arrive.dart';
 import 'package:constelar/presentation/widgets/library/spine_shelf.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +37,6 @@ void main() {
               SpineShelf<String>(
                 items: names,
                 idOf: (n) => n,
-                arrival: ArrivalWindow(),
                 bottom: 0,
                 accent: Colors.blue,
                 spineOf: (n) => Spine(

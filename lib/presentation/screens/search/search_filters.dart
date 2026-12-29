@@ -38,7 +38,7 @@ class SearchFilterBar extends ConsumerWidget {
         onTap: open,
       );
     }
-    return Unfold(
+    return UnfoldingRow(
       child: active.isEmpty
           ? null
           : Padding(
