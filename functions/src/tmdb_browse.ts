@@ -70,7 +70,7 @@ export function parseMovieBrowse(query: Record<string, string>, maxPages: number
 
 export function movieBrowseKey(f: MovieBrowse, language: string, region: string): string {
   return [
-    'bm3',
+    'bm4',
     language,
     f.provider ? region : '',
     f.q,

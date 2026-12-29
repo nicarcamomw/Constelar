@@ -22,7 +22,7 @@ import type { Limiter } from './rate_limit.js';
 import { numeralTwin } from './browse.js';
 import { companiesNamed, companyIdsOf, STUDIOS, type Studios } from './studios.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
-import { correct, Dictionary, found, type Known } from './fuzzy.js';
+import { correct, Dictionary, fitOf, found, keyPhrase, type Known, matches, relevance } from './fuzzy.js';
 import { keywordIdsOf, keywordNamed, type Occasion, OCCASION_MOVIES } from './occasion.js';
 import {
   browseKinds,
@@ -68,51 +68,88 @@ export interface TmdbDeps {
   log?: (msg: string, err: unknown) => void;
   now?: () => number;
   /** The titles searches are corrected to, by language (tests give their own). */
-  knownTitles?: (language: string) => Dictionary;
+  knownTitles?: (language: string) => Dictionary<KnownTitle>;
+}
+
+/** A known title, whole: it can join a search's answer as it is. */
+interface KnownTitle extends Known {
+  movie?: MovieResult;
+}
+
+/** How known a title is (its votes, and for what's new and has few, how
+ * looked up it is), and TMDB's popularity: what its place in an answer
+ * goes by, kept apart from what's sent to the app. */
+const fame = new WeakMap<MovieResult, { votes: number; popularity: number }>();
+
+/** [toMovie], its [fame] kept. */
+function movieOf(raw: Record<string, unknown>, kind?: Kind): MovieResult | null {
+  const m = toMovie(raw, kind);
+  if (m) {
+    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    const popularity = num(raw.popularity);
+    fame.set(m, { votes: num(raw.vote_count) + 10 * popularity, popularity });
+  }
+  return m;
 }
 
 /** How long a search waits for the dictionary being built (once a day). */
 const DICTIONARY_WAIT_MS = 2500;
+
+/** How long one that already found something does. */
+const DICTIONARY_GLANCE_MS = 400;
+
+/** The best known titles that join a search's answer, at most. */
+const MOST_KNOWN = 12;
 
 /** How long /warm waits for it: answered before the despertador stops
  * waiting (10 s). */
 const WARM_WAIT_MS = 8000;
 
 /** One per language and instance, built on the first search that needs it. */
-const knownTitles = new Map<string, Dictionary>();
+const knownTitles = new Map<string, Dictionary<KnownTitle>>();
 
-function knownTitlesOf(language: string, deps: TmdbDeps): Dictionary {
+function knownTitlesOf(language: string, deps: TmdbDeps): Dictionary<KnownTitle> {
   if (deps.knownTitles) return deps.knownTitles(language);
   let d = knownTitles.get(language);
   if (!d) {
-    d = new Dictionary(async () => {
-      // The most voted: 1,000 movies and 500 series, ten pages at a time.
+    d = new Dictionary<KnownTitle>(async () => {
+      // The most voted, 1,600 movies and 800 series, and the 100 of each
+      // most looked up now (what's new has few votes), ten pages at a time.
+      const pages = (kind: Kind, sort: string, n: number) =>
+        Array.from({ length: n }, (_, i) => [kind, sort, i + 1] as const);
       const asks = [
-        ...Array.from({ length: 50 }, (_, i) => ['movie', i + 1] as const),
-        ...Array.from({ length: 25 }, (_, i) => ['tv', i + 1] as const),
+        ...pages('movie', 'vote_count.desc', 80),
+        ...pages('tv', 'vote_count.desc', 40),
+        ...pages('movie', 'popularity.desc', 5),
+        ...pages('tv', 'popularity.desc', 5),
       ];
-      const out: Known[] = [];
+      const out = new Map<string, KnownTitle>();
       for (let i = 0; i < asks.length; i += 10) {
         const bodies = await Promise.all(
-          asks.slice(i, i + 10).map(([kind, page]) =>
+          asks.slice(i, i + 10).map(([kind, sort, page]) =>
             tmdbGet(deps.fetch, deps.credential(), `/discover/${kind}`, {
               language,
-              sort_by: 'vote_count.desc',
+              sort_by: sort,
               include_adult: 'false',
               page: String(page),
             }),
           ),
         );
-        for (const body of bodies) {
+        bodies.forEach((body, at) => {
+          const kind = asks[i + at]![0];
           for (const r of Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : []) {
-            const title = typeof r.title === 'string' ? r.title : typeof r.name === 'string' ? r.name : null;
-            if (!title) continue;
-            const original = typeof r.original_title === 'string' ? r.original_title : typeof r.original_name === 'string' ? r.original_name : null;
-            out.push({ title, original: original !== title ? original : null, votes: typeof r.vote_count === 'number' ? r.vote_count : 0 });
+            const movie = movieOf(r, kind);
+            if (!movie || out.has(`${kind}:${movie.id}`)) continue;
+            out.set(`${kind}:${movie.id}`, {
+              title: movie.title,
+              original: movie.originalTitle,
+              votes: fame.get(movie)!.votes,
+              movie,
+            });
           }
-        }
+        });
       }
-      return out;
+      return [...out.values()];
     });
     knownTitles.set(language, d);
   }
@@ -124,15 +161,57 @@ export function resetTmdbMemory(): void {
   knownTitles.clear();
 }
 
+const namesOf = (m: MovieResult) => [m.title, m.originalTitle];
+
+/** [rows] by how well they fit [q] and how known they are, the most
+ * relevant first. Those of [sure] TMDB found by the words themselves
+ * (perhaps by another of their names): they stay, however they're called
+ * here. The others only if they fit. */
+function rankTitles(q: string, sure: MovieResult[], others: MovieResult[] = []): MovieResult[] {
+  const kept = new Set(sure);
+  return mergeTitles(sure, others)
+    .flatMap((m, i) => {
+      const fit = fitOf(q, namesOf(m)) ?? (kept.has(m) ? 0 : null);
+      return fit === null ? [] : [{ m, i, at: relevance(fit, fame.get(m)?.votes ?? 0) }];
+    })
+    .sort((a, b) => b.at - a.at || a.i - b.i)
+    .map((x) => x.m);
+}
+
 /**
- * When nothing found looks like what was typed: the known title it most
- * likely meant, or null ('retrySoon' when the dictionary isn't ready).
+ * What TMDB [first] found for [q], with what it misses: what [loose] finds
+ * without the words that say little (TMDB wants them all there, and "los
+ * guardianes de" isn't in "Guardianes de la Galaxia"), and the best known
+ * titles that fit, typos forgiven. The most relevant first.
+ *
+ * [meant]: when nothing looks like what was typed, the known title it most
+ * likely was. [soon]: the dictionary wasn't ready, worth asking again
+ * before long.
  */
-async function meant(q: string, found_: MovieResult[], language: string, deps: TmdbDeps): Promise<{ title: string } | null | 'retrySoon'> {
-  if (found(q, found_.flatMap((m) => [m.title, m.originalTitle]))) return null;
-  const known = await knownTitlesOf(language, deps).get(DICTIONARY_WAIT_MS);
-  if (!known) return 'retrySoon';
-  return correct(q, known);
+async function widen(
+  q: string,
+  first: MovieResult[],
+  loose: MovieResult[],
+  type: Kind | 'all',
+  language: string,
+  deps: TmdbDeps,
+): Promise<{ results: MovieResult[]; meant: string | null; soon: boolean }> {
+  const isFound = found(q, [...first, ...loose].flatMap(namesOf));
+  const known = await knownTitlesOf(language, deps)
+    .get(isFound ? DICTIONARY_GLANCE_MS : DICTIONARY_WAIT_MS)
+    .catch(() => null);
+  const near = matches(
+    q,
+    (known ?? []).filter((k) => type === 'all' || !k.movie || k.movie.kind === type),
+    MOST_KNOWN,
+  ).filter((n) => n.known.movie);
+  // Half a title, nothing misspelled: nothing to correct.
+  const half = near.some((n) => n.fit > 0);
+  return {
+    results: rankTitles(q, first, [...near.map((n) => n.known.movie!), ...loose]),
+    meant: isFound || half || !known ? null : (correct(q, known)?.title ?? null),
+    soon: !known,
+  };
 }
 
 /** [first], then what of [then] it doesn't hold. */
@@ -227,7 +306,7 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     const results = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
     return {
       results: results
-        .map((r) => toMovie(r, kind))
+        .map((r) => movieOf(r, kind))
         .filter((m): m is MovieResult => m !== null)
         .slice(0, limit),
       // A mixed search also finds people ("nolan"): shown over the titles.
@@ -288,35 +367,33 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
     case '/search': {
       const q = (req.query.q ?? '').replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 80);
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
-      key = `s5:${language}:${limit}:${type}:${page}:${q}`;
+      key = `s6:${language}:${limit}:${type}:${page}:${q}`;
       ttl = TTL.search;
       const search = (words: string) =>
         type === 'all'
           ? list('/search/multi', { query: words, include_adult: 'false' }, undefined, page === 1)
           : list(`/search/${type}`, { query: words, include_adult: 'false' }, type);
       run = async () => {
+        if (page > 1) return search(q);
         // Its numbers the other way too ("rocky 2" and "Rocky II"): TMDB
-        // takes them as different words. Only the first page looks twice.
-        const twin = page === 1 ? numeralTwin(q) : null;
-        const [typed, other] = await Promise.all([
-          search(q),
-          twin ? search(twin).catch(() => null) : Promise.resolve(null),
-        ]);
-        const first = other
-          ? { ...typed, results: mergeTitles(typed.results, other.results).slice(0, limit) }
-          : typed;
-        if (page > 1) return first;
+        // takes them as different words.
+        const twin = numeralTwin(q);
+        const bare = keyPhrase(q);
+        const also = (words: string | null) => (words ? search(words).catch(() => null) : null);
+        const [first, other, loose] = await Promise.all([search(q), also(twin), also(bare)]);
+        const extra = [...(other?.results ?? []), ...(loose?.results ?? [])];
+        const { results, meant, soon } = await widen(q, first.results, extra, type, language, deps);
+        if (soon) ttl = 60;
+        // Not cut to [limit]: what's left out wouldn't be on the next page.
+        if (!meant) return { ...first, results };
         // Nothing like the words: perhaps a typo ("intersteler").
-        const m = await meant(q, first.results, language, deps).catch(() => null);
-        if (m === 'retrySoon') ttl = 60;
-        if (!m || m === 'retrySoon') return first;
-        const again = await search(m.title);
+        const again = await search(meant);
         return {
           ...first,
-          results: mergeTitles(again.results, first.results).slice(0, limit),
+          results: mergeTitles(rankTitles(meant, again.results), results),
           // One page: the next ones would be of the words as typed.
           totalPages: 1,
-          corrected: m.title,
+          corrected: meant,
         };
       };
       break;
@@ -730,6 +807,8 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     const kinds = browseKinds(f);
     let results: MovieResult[] = [];
     let totalPages = 1;
+    let meant: string | null = null;
+    let soon = false;
     // Some title couldn't be asked about, and was left out for it.
     let unsure = false;
     const known = <T>(ask: Promise<T>, none: T) =>
@@ -758,23 +837,35 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     } else {
       const path = f.type === 'all' ? '/search/multi' : `/search/${f.type}`;
       const first = (f.page - 1) * SEARCH_CHUNK + 1;
-      const bodies = await Promise.all(
-        Array.from({ length: SEARCH_CHUNK }, (_, i) =>
-          get(path, { query: f.q, include_adult: 'false', ...(first + i > 1 ? { page: String(first + i) } : {}) }),
+      // What TMDB misses of the words, on the first page (see [widen]).
+      const bare = f.page === 1 ? keyPhrase(f.q) : null;
+      const [bodies, extra] = await Promise.all([
+        Promise.all(
+          Array.from({ length: SEARCH_CHUNK }, (_, i) =>
+            get(path, { query: f.q, include_adult: 'false', ...(first + i > 1 ? { page: String(first + i) } : {}) }),
+          ),
         ),
-      );
+        bare ? get(path, { query: bare, include_adult: 'false' }).catch(() => null) : null,
+      ]);
+      const one = f.type === 'all' ? undefined : f.type;
       const total = Math.max(...bodies.map(totalOf));
-      const popularity = new Map<string, number>();
       const seen = new Set<string>();
       for (const body of bodies) {
         for (const raw of rowsOf(body)) {
-          const m = toMovie(raw, f.type === 'all' ? undefined : f.type);
+          const m = movieOf(raw, one);
           if (!m || seen.has(`${m.kind}:${m.id}`)) continue;
           seen.add(`${m.kind}:${m.id}`);
-          popularity.set(`${m.kind}:${m.id}`, typeof raw.popularity === 'number' ? raw.popularity : 0);
-          if (fits(m, f, now)) results.push(m);
+          results.push(m);
         }
       }
+      if (f.page === 1) {
+        const loose = extra ? rowsOf(extra).map((r) => movieOf(r, one)).filter((m): m is MovieResult => m !== null) : [];
+        const wide = await widen(f.q, results, loose, f.type, language, deps);
+        results = wide.results;
+        soon = wide.soon;
+        meant = wide.meant;
+      }
+      results = results.filter((m) => fits(m, f, now));
       if (f.provider) {
         const streamers = await streamersIn(region, deps, get);
         const ids = f.provider;
@@ -792,6 +883,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         const by = await Promise.all(results.map((m) => known(companiesOf(m.kind, m.id, deps), [])));
         results = results.filter((_, i) => by[i]!.some((c) => makers.includes(c)));
       }
+      const popularity = new Map(results.map((m) => [`${m.kind}:${m.id}`, fame.get(m)?.popularity ?? 0]));
       results = sortSearched(results, f.sort, popularity);
       // Past the first page, a page left empty by the filters isn't the end.
       totalPages = Math.min(Math.floor(MAX_PAGES / SEARCH_CHUNK), Math.ceil(total / SEARCH_CHUNK));
@@ -800,21 +892,16 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     // An occasion no keyword was found for, studios not found, or a title
     // left out for not answering, are asked again soon.
     const missing = unsure || (f.occasion && festive.length === 0) || (f.studios && makers.length === 0);
-    let ttl = missing ? TTL.partial : TTL.browse;
+    let ttl = soon ? 60 : missing ? TTL.partial : TTL.browse;
     // Words that found nothing like them, on the first page: perhaps a typo.
-    if (fix && f.q && f.page === 1) {
-      const m = await meant(f.q, results, language, deps).catch(() => null);
-      if (m === 'retrySoon') {
-        ttl = 60;
-      } else if (m) {
-        const again = await browse({ ...req, query: { ...req.query, q: m.title, page: '1' } }, deps, language, false);
-        if (again.status === 200) {
-          results = mergeTitles((again.body as { results: MovieResult[] }).results, results);
-          ttl = Math.min(ttl, again.maxAge);
-          // One page: the next ones would be of the words as typed.
-          totalPages = 1;
-          corrected = m.title;
-        }
+    if (fix && meant) {
+      const again = await browse({ ...req, query: { ...req.query, q: meant, page: '1' } }, deps, language, false);
+      if (again.status === 200) {
+        results = mergeTitles((again.body as { results: MovieResult[] }).results, results);
+        ttl = Math.min(ttl, again.maxAge);
+        // One page: the next ones would be of the words as typed.
+        totalPages = 1;
+        corrected = meant;
       }
     }
     const out: TmdbResponse = {

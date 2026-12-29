@@ -178,6 +178,12 @@ export function originalsQuery(q: string): string {
   );
 }
 
+/** Games with [q] somewhere in their name, the best known first: IGDB's
+ * search wants whole words, and finds nothing for "hollow kni". */
+export function containsQuery(q: string): string {
+  return `${FIELDS} where name ~ *"${cleanSearch(q)}"* & version_parent = null; sort total_rating_count desc; limit 20;`;
+}
+
 /** The most rated games, [offset] on: the names searches are corrected to. */
 export function knownGamesQuery(offset: number): string {
   return (

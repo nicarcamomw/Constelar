@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
 import { cleanSearch, datePrecision, type Fetch, foldPorts, unport, gameQuery, mapStores, IgdbGate, queryGames, mapGenres, mapPlatforms, mapReleases, searchQuery, toDetails, toResult, TwitchToken } from '../src/igdb.js';
+import { Dictionary } from '../src/fuzzy.js';
 import { RateLimiter } from '../src/rate_limit.js';
 
 const res = (status: number, body: unknown) => ({
@@ -165,6 +166,7 @@ describe('handleIgdb', () => {
       clientId: () => 'id',
       cache: new TtlCache<IgdbResponse>(100),
       limiter: new RateLimiter(2, 1),
+      knownGames: new Dictionary(async () => []),
     };
   }
 

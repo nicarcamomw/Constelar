@@ -102,8 +102,18 @@ class LibraryQuery {
     ];
     int byTitle(Game a, Game b) =>
         normalize(a.title).compareTo(normalize(b.title));
+    // Searched, and in no order of their own: the title that fits the words
+    // best comes first.
+    final fit = needle.isEmpty || sort != LibrarySort.recientes
+        ? const <Game, int>{}
+        : (Map<Game, int>.identity()..addAll({
+            for (final g in out) g: fuzzyFit(search, [g.title]),
+          }));
     out.sort(switch (sort) {
-      LibrarySort.recientes => (a, b) => b.updatedAt.compareTo(a.updatedAt),
+      LibrarySort.recientes => (a, b) {
+        final c = (fit[b] ?? 0).compareTo(fit[a] ?? 0);
+        return c != 0 ? c : b.updatedAt.compareTo(a.updatedAt);
+      },
       LibrarySort.titulo => byTitle,
       LibrarySort.horas => (a, b) {
         final c = b.hours.compareTo(a.hours);

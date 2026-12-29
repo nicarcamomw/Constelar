@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
 import type { Fetch } from '../src/igdb.js';
+import { Dictionary } from '../src/fuzzy.js';
 import { RateLimiter } from '../src/rate_limit.js';
 import { discoverParams, eraDates, fits, parseMovieBrowse, sortSearched, toStreamers } from '../src/tmdb_browse.js';
 import { handleTmdb, type ImdbRating, type TmdbDeps, type TmdbResponse } from '../src/tmdb_handler.js';
@@ -34,6 +35,7 @@ function deps(fetch: Fetch): TmdbDeps {
     imdbCache: new TtlCache<ImdbRating>(100),
     limiter: new RateLimiter(100, 100),
     now: () => NOW,
+    knownTitles: () => new Dictionary(async () => []),
   };
 }
 const get = (path: string, query: Record<string, string> = {}) => ({ method: 'GET', path, query, ip: '1.2.3.4' });

@@ -16,7 +16,8 @@ const _stop = {
 const _roman = {
   'ii': '2', 'iii': '3', 'iv': '4', 'v': '5', 'vi': '6', 'vii': '7', //
   'viii': '8', 'ix': '9', 'x': '10', 'xi': '11', 'xii': '12', 'xiii': '13',
-  'xiv': '14', 'xv': '15', 'xvi': '16',
+  'xiv': '14', 'xv': '15', 'xvi': '16', 'xvii': '17', 'xviii': '18',
+  'xix': '19', 'xx': '20',
 };
 
 const _accents = 'áàäâãåéèëêíìïîóòöôõúùüûñçý';
@@ -168,6 +169,20 @@ _Parts _partsOf(String s) {
   return _parts[s] = _Parts(all, _keyWords(all));
 }
 
+/// How alike a word still being typed, already with a typo ("intrest"), is
+/// to the start of one ("interstellar"). Long enough to tell, and with its
+/// first letter right.
+double _halfTyped(String typed, String known) {
+  final n = typed.length;
+  if (n < 5 || known.length <= n || typed[0] != known[0]) return 0;
+  var least = n;
+  for (var i = n - 1; i <= n + 1; i++) {
+    final d = fuzzyDistance(typed, known.substring(0, i));
+    if (d < least) least = d;
+  }
+  return 1 - least / n;
+}
+
 double _wordScore(
   String typed,
   String typedSound,
@@ -185,7 +200,11 @@ double _wordScore(
         : 0;
   }
   if (partial && typed.length >= 3 && known.startsWith(typed)) return 1;
-  final letters = _ratio(typed, known);
+  var letters = _ratio(typed, known);
+  if (partial) {
+    final half = _halfTyped(typed, known);
+    if (half > letters) letters = half;
+  }
   // Sounds can't beat letters if even a perfect match of them wouldn't.
   if (letters >= 0.96) return letters;
   final sounds = typedSound.isNotEmpty && knownSound.isNotEmpty
@@ -258,6 +277,44 @@ bool fuzzyMatches(String typed, String title) {
   final t = _partsOf(typed);
   if (t.letters < 3) return false;
   return _likeness(t, _partsOf(title)) >= kFuzzyMatch;
+}
+
+/// Words a title often starts with, and that are as often left out.
+const _articles = {'the', 'a', 'an', 'el', 'la', 'los', 'las', 'un', 'una'};
+
+/// A title as it begins, without its first article: "guardianes de la
+/// galaxia" for "Los Guardianes de la Galaxia".
+String _opening(String s) {
+  final all = fuzzyWords(s);
+  return (all.length > 1 && _articles.contains(all.first) ? all.skip(1) : all)
+      .join(' ');
+}
+
+/// Where a title goes among those found, by how well its [names] fit what
+/// was [typed]: 3 for the title itself, 2 when it starts so, 1 when every
+/// word that matters starts one of its own, 0 for the rest (a typo, a
+/// genre, a director).
+int fuzzyFit(String typed, Iterable<String> names) {
+  final start = _opening(typed);
+  if (start.isEmpty) return 0;
+  final t = _partsOf(typed).words;
+  var best = 0;
+  for (final name in names) {
+    final title = _opening(name);
+    final int fit;
+    if (title.replaceAll(' ', '') == start.replaceAll(' ', '')) {
+      fit = 3;
+    } else if (title.startsWith(start)) {
+      fit = 2;
+    } else {
+      final k = _partsOf(name).words;
+      bool begins(String w) =>
+          k.any((x) => _digits.hasMatch(w) ? x == w : x.startsWith(w));
+      fit = t.every(begins) ? 1 : 0;
+    }
+    if (fit > best) best = fit;
+  }
+  return best;
 }
 
 /// The title among [titles] that [typed] most likely meant, if one is close

@@ -116,8 +116,19 @@ class MovieQuery {
     ];
     int byTitle(Movie a, Movie b) =>
         normalize(a.title).compareTo(normalize(b.title));
+    // Searched, and in no order of their own: the title that fits the words
+    // best comes first.
+    final fit = needle.isEmpty || sort != MovieSort.recientes
+        ? const <Movie, int>{}
+        : (Map<Movie, int>.identity()..addAll({
+            for (final m in out)
+              m: fuzzyFit(search, [m.title, ?m.originalTitle]),
+          }));
     out.sort(switch (sort) {
-      MovieSort.recientes => (a, b) => b.updatedAt.compareTo(a.updatedAt),
+      MovieSort.recientes => (a, b) {
+        final c = (fit[b] ?? 0).compareTo(fit[a] ?? 0);
+        return c != 0 ? c : b.updatedAt.compareTo(a.updatedAt);
+      },
       MovieSort.titulo => byTitle,
       MovieSort.anio => (a, b) {
         final c = (b.year ?? 0).compareTo(a.year ?? 0);

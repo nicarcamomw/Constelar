@@ -83,6 +83,21 @@ void main() {
     expect(find('resident evil 3'), isEmpty);
   });
 
+  test('the library puts what fits the words best first', () {
+    final games = [
+      _game('A Tale of Hades'),
+      _game('Hades II'),
+      _game('Hades'),
+      _game('Guardianes de la Galaxia'),
+    ];
+    List<String> find(String q) => [
+      for (final g in LibraryQuery(search: q).apply(games)) g.title,
+    ];
+    expect(find('hades'), ['Hades', 'Hades II', 'A Tale of Hades']);
+    expect(find('los guardianes de'), ['Guardianes de la Galaxia']);
+    expect(find('gardia'), ['Guardianes de la Galaxia']);
+  });
+
   test('so does the cinema, in either of a title\'s names', () {
     final movies = [
       Movie(

@@ -1,10 +1,10 @@
 import { TtlCache } from './cache.js';
-import { byRelease, type GameDetails, type GameResult, cleanSearch, pickSaga, sagaOfQuery, sagaQuery,
+import { byRelease, type GameDetails, type GameResult, cleanSearch, containsQuery, pickSaga, sagaOfQuery, sagaQuery,
   sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, unport } from './igdb.js';
 import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from './browse.js';
 import type { Limiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
-import { correct, Dictionary, found, type Known } from './fuzzy.js';
+import { correct, Dictionary, fitOf, found, type Known, matches } from './fuzzy.js';
 import { handleSteam, type SteamDeps } from './steam.js';
 import { TRANSLATED, type Translator } from './translate.js';
 
@@ -30,35 +30,47 @@ export interface IgdbDeps extends SteamDeps {
   /** Puts /game summaries in the asked language; without it they stay in English. */
   translator?: Translator;
   /** The games searches are corrected to (tests give their own). */
-  knownGames?: Dictionary;
+  knownGames?: Dictionary<Known & { id?: number }>;
 }
 
 /** How long a search waits for the dictionary being built (once a day). */
 const DICTIONARY_WAIT_MS = 2500;
 
 /** One per instance, built on the first search that needs it. */
-let knownGames: Dictionary | null = null;
+let knownGames: Dictionary<KnownGame> | null = null;
 
 /** How long /warm waits for the dictionary to be built: answered before
  * the despertador stops waiting (10 s), so it is built while asked. */
 const WARM_WAIT_MS = 8000;
 
-function knownGamesOf(deps: IgdbDeps): Dictionary {
+/** A known game's name, with its IGDB id. */
+interface KnownGame extends Known {
+  id?: number;
+}
+
+/** How long a search that already found something waits for it. */
+const DICTIONARY_GLANCE_MS = 400;
+
+/** The best known games that join a search's answer, at most. */
+const MOST_KNOWN = 10;
+
+function knownGamesOf(deps: IgdbDeps): Dictionary<KnownGame> {
   if (deps.knownGames) return deps.knownGames;
-  knownGames ??= new Dictionary(async () => {
+  knownGames ??= new Dictionary<KnownGame>(async () => {
     const pages = await Promise.all(
-      [0, 500, 1000, 1500].map((o) => queryGames(deps.fetch, deps.token, deps.clientId(), knownGamesQuery(o))),
+      [0, 500, 1000, 1500, 2000, 2500].map((o) => queryGames(deps.fetch, deps.token, deps.clientId(), knownGamesQuery(o))),
     );
-    const out: Known[] = [];
+    const out: KnownGame[] = [];
     for (const raw of pages.flat()) {
       if (typeof raw.name !== 'string') continue;
       if (typeof raw.game_type === 'number' && NOT_A_GAME.has(raw.game_type)) continue;
       const votes = typeof raw.total_rating_count === 'number' ? raw.total_rating_count : 0;
-      out.push({ title: raw.name, votes });
+      const id = typeof raw.id === 'number' ? raw.id : undefined;
+      out.push({ title: raw.name, votes, id });
       // Its other names too ("Biohazard 4"), less likely meant.
       for (const alt of Array.isArray(raw.alternative_names) ? (raw.alternative_names as { name?: unknown }[]) : []) {
         if (typeof alt?.name === 'string' && /^[\p{Script=Latin}\d\s\p{P}]+$/u.test(alt.name)) {
-          out.push({ title: alt.name, votes: votes / 4 });
+          out.push({ title: alt.name, votes: votes / 4, id });
         }
       }
     }
@@ -67,15 +79,68 @@ function knownGamesOf(deps: IgdbDeps): Dictionary {
   return knownGames;
 }
 
+/** What a search found, the most relevant first. */
+interface Widened {
+  rows: Record<string, unknown>[];
+  /** When nothing looks like what was typed: the known game it most likely
+   * meant. */
+  meant: string | null;
+  /** The dictionary wasn't ready: worth asking again before long. */
+  soon: boolean;
+}
+
 /**
- * When nothing found looks like what was typed: the known game it most
- * likely meant, or null (also when the dictionary isn't ready: [retrySoon]).
+ * What IGDB [found] for [q], with what it misses: the best known games that
+ * fit the words, asked by id with [byIds] ("the last of", a typo, another
+ * of a game's names); and, when nothing fits yet, those with the words
+ * inside their name ([within]). The most relevant first.
  */
-async function meant(q: string, names: string[], deps: IgdbDeps): Promise<{ title: string } | null | 'retrySoon'> {
-  if (found(q, names)) return null;
-  const known = await knownGamesOf(deps).get(DICTIONARY_WAIT_MS);
-  if (!known) return 'retrySoon';
-  return correct(q, known);
+async function widen(
+  q: string,
+  rows: Record<string, unknown>[],
+  deps: IgdbDeps,
+  byIds: (ids: number[]) => Promise<Record<string, unknown>[]>,
+  within: () => Promise<Record<string, unknown>[]>,
+): Promise<Widened> {
+  const nameOf = (r: Record<string, unknown>) => (typeof r.name === 'string' ? r.name : null);
+  const fits = (r: Record<string, unknown>) => (fitOf(q, [nameOf(r)]) ?? -1) > 0;
+  let isFound = found(q, rows.map(nameOf));
+  const known = await knownGamesOf(deps)
+    .get(isFound ? DICTIONARY_GLANCE_MS : DICTIONARY_WAIT_MS)
+    .catch(() => null);
+  const all = [...rows];
+  const have = new Set(rows.map((r) => r.id));
+  const names = new Map<number, string[]>();
+  let half = false;
+  // More than are shown: a game may fit by several of its names.
+  for (const { known: k, fit } of matches(q, known ?? [], MOST_KNOWN * 3)) {
+    if (k.id === undefined || (!names.has(k.id) && names.size >= MOST_KNOWN)) continue;
+    names.set(k.id, [...(names.get(k.id) ?? []), k.title]);
+    if (fit > 0) half = true;
+  }
+  const missing = [...names.keys()].filter((id) => !have.has(id));
+  const add = async (ask: () => Promise<Record<string, unknown>[]>) => {
+    // Extras: without them there's still what was found.
+    const more = await ask().catch((err) => {
+      deps.log?.('widening a search failed', err);
+      return [];
+    });
+    for (const r of more) {
+      if (have.has(r.id)) continue;
+      have.add(r.id);
+      all.push(r);
+    }
+  };
+  if (missing.length > 0) await add(() => byIds(missing));
+  if (!half && q.length >= 3 && !rows.some(fits)) {
+    await add(within);
+    isFound ||= all.some(fits);
+  }
+  return {
+    rows: rankSearch(all, q, names),
+    meant: isFound || half || !known ? null : (correct(q, known)?.title ?? null),
+    soon: !known,
+  };
 }
 
 const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600, originals: 86400, saga: 86400, studio: 86400, ttb: 86400 };
@@ -128,25 +193,25 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   let rows: () => Promise<Record<string, unknown>[]>;
   // The originals of ports, for a list to show them in their place.
   const parentsOf = (ids: number[]) => run(idsQuery(ids, ids.length));
-  // What /search looks for, to correct it when nothing looks like it.
-  let searched = '';
+  // What /search found, to correct it when nothing looks like it.
+  let widened: Widened | null = null;
+  const search = async (q: string) => {
+    // Its numbers the other way too (7 and VII), both looks at once.
+    const twin = numeralTwin(q);
+    const [first, more] = await Promise.all([
+      run(searchQuery(q, limit)),
+      twin ? run(searchQuery(twin.toLowerCase(), limit)).catch(() => []) : [],
+    ]);
+    const seen = new Set(first.map((r) => r.id));
+    return widen(q, [...first, ...more.filter((r) => !seen.has(r.id))], deps, parentsOf, () => run(containsQuery(q)));
+  };
 
   switch (path) {
     case '/search': {
       const q = cleanSearch(req.query.q ?? '').toLowerCase();
       if (q.length < 2) return { status: 400, body: { error: 'q' }, maxAge: 0 };
-      searched = q;
-      key = `s4:${limit}:${q}`;
-      rows = async () => {
-        // Its numbers the other way too (7 and VII), both looks at once.
-        const twin = numeralTwin(q);
-        const [found, more] = await Promise.all([
-          run(searchQuery(q, limit)),
-          twin ? run(searchQuery(twin.toLowerCase(), limit)).catch(() => []) : Promise.resolve([]),
-        ]);
-        const seen = new Set(found.map((r) => r.id));
-        return rankSearch([...found, ...more.filter((r) => !seen.has(r.id))], q);
-      };
+      key = `s5:${limit}:${q}`;
+      rows = async () => (widened = await search(q)).rows;
       ttl = TTL.search;
       break;
     }
@@ -271,17 +336,13 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     }
     let results = games;
     let corrected: string | null = null;
-    if (searched) {
-      const m = await meant(searched, games.map((g) => g.name), deps).catch(() => null);
-      if (m === 'retrySoon') {
-        ttl = 60;
-      } else if (m) {
-        const again = (await unport(rankSearch(await run(searchQuery(m.title.toLowerCase(), limit)), m.title), parentsOf))
-          .map(toResult)
-          .filter((g): g is GameResult => g !== null);
-        results = mergeById(again, games);
-        corrected = m.title;
-      }
+    const { meant, soon } = (widened as Widened | null) ?? { meant: null, soon: false };
+    if (soon) ttl = 60;
+    if (meant) {
+      const more = rankSearch(await run(searchQuery(meant.toLowerCase(), limit)), meant);
+      const again = (await unport(more, parentsOf)).map(toResult).filter((g): g is GameResult => g !== null);
+      results = mergeById(again, games);
+      corrected = meant;
     }
     const out: IgdbResponse = single
       ? { status: 200, body: { game: games[0] ?? null }, maxAge: ttl }
@@ -340,11 +401,21 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
       }
     }
     const now = (deps.now ?? Date.now)() / 1000;
-    const page = async (g: typeof f) => {
+    const page = async (g: typeof f, more = false) => {
       const body = browseQuery(g, ids, now);
       const asked = Number(/limit (\d+);/.exec(body)![1]);
       const found = await run(body);
-      const ranked = g.q && g.sort === 'relevance' ? rankSearch(found, g.q) : found;
+      const wide = more
+        ? await widen(
+            g.q,
+            found,
+            deps,
+            (only) => run(browseQuery(g, ids, now, only)),
+            // With filters, a name holding the words may well not fit them.
+            async () => (plain ? run(containsQuery(g.q)) : []),
+          )
+        : null;
+      const ranked = wide?.rows ?? (g.q && g.sort === 'relevance' ? rankSearch(found, g.q) : found);
       const rows = await unport(ranked, (ids) => run(idsQuery(ids, ids.length)));
       return {
         games: sortPage(
@@ -352,23 +423,23 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
           g.sort,
         ),
         next: found.length >= asked && g.offset + asked <= 480 ? g.offset + asked : null,
+        meant: wide?.meant ?? null,
+        soon: wide?.soon ?? false,
       };
     };
-    let { games, next } = await page(f);
+    const plain = f.families.length === 0 && !f.genre && !f.era && !f.occasion;
+    // Words, on the first page: what IGDB misses of them too.
+    let { games, next, meant, soon } = await page(f, f.q !== '' && f.offset === 0);
     let corrected: string | null = null;
     let ttl = TTL.browse;
-    // Words that found nothing like them, on the first page: perhaps a typo.
-    if (f.q && f.offset === 0) {
-      const m = await meant(f.q, games.map((g) => g.name), deps).catch(() => null);
-      if (m === 'retrySoon') {
-        ttl = 60;
-      } else if (m) {
-        const again = await page({ ...f, q: cleanSearch(m.title).toLowerCase() });
-        games = mergeById(again.games, games);
-        // One page: the next ones would be of the words as typed.
-        next = null;
-        corrected = m.title;
-      }
+    if (soon) ttl = 60;
+    // Words that found nothing like them: perhaps a typo.
+    if (meant) {
+      const again = await page({ ...f, q: cleanSearch(meant).toLowerCase() });
+      games = mergeById(again.games, games);
+      // One page: the next ones would be of the words as typed.
+      next = null;
+      corrected = meant;
     }
     const out: IgdbResponse = {
       status: 200,

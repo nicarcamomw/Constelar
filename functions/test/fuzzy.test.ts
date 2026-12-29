@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
-import { correct, Dictionary, distance, found, type Known, likeness, sound, words } from '../src/fuzzy.js';
+import { correct, Dictionary, distance, fitOf, found, keyPhrase, type Known, likeness, matches, sound, words } from '../src/fuzzy.js';
 import { handleIgdb, type IgdbResponse, resetBrowseMemory } from '../src/handler.js';
 import { type Fetch, TwitchToken } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
@@ -101,6 +101,45 @@ describe('correct', () => {
   });
 });
 
+describe('relevance', () => {
+  const guardians: Known[] = [
+    { title: 'Guardianes de la Galaxia', original: 'Guardians of the Galaxy', votes: 28000 },
+    { title: 'Guardianes de la Galaxia Vol. 2', original: 'Guardians of the Galaxy Vol. 2', votes: 21000 },
+    { title: 'El origen de los guardianes', original: 'Rise of the Guardians', votes: 6000 },
+    { title: 'Interestelar', original: 'Interstellar', votes: 36000 },
+    { title: 'Los juegos del hambre', original: 'The Hunger Games', votes: 22000 },
+  ];
+  const find = (q: string) => matches(q, guardians, 10).map((m) => m.known.title);
+
+  it('finds a title from its beginning, articles and typos aside', () => {
+    expect(find('los guardianes de')[0]).toBe('Guardianes de la Galaxia');
+    expect(find('gardianes de la galaxia')[0]).toBe('Guardianes de la Galaxia');
+    expect(find('los guardiane')[0]).toBe('Guardianes de la Galaxia');
+    expect(find('guardianes galaxia 2')).toEqual(['Guardianes de la Galaxia Vol. 2']);
+    expect(find('intrest')).toEqual(['Interestelar']);
+    expect(find('juegos del')).toEqual(['Los juegos del hambre']);
+    expect(find('asdfgh')).toEqual([]);
+  });
+
+  it('the title itself fits best, then its beginning, then its words', () => {
+    expect(fitOf('dune', ['Dune'])).toBe(2);
+    expect(fitOf('the batman', ['Batman'])).toBe(2);
+    expect(fitOf('spiderman', ['Spider-Man'])).toBe(2);
+    expect(fitOf('los guardianes de', ['Guardianes de la Galaxia'])).toBe(1);
+    expect(fitOf('galaxia guardianes', ['Guardianes de la Galaxia'])).toBe(0.5);
+    expect(fitOf('gardianes de la galaxia', ['Guardianes de la Galaxia'])).toBeLessThan(0);
+    expect(fitOf('resident evil 3', ['Resident Evil 4'])).toBeNull();
+    expect(fitOf('dune', ['Interestelar', null])).toBeNull();
+  });
+
+  it('the words that say little are left out of a second search', () => {
+    expect(keyPhrase('los guardianes de')).toBe('guardianes');
+    expect(keyPhrase('el señor de los')).toBe('señor');
+    expect(keyPhrase('dune')).toBeNull();
+    expect(keyPhrase('the it')).toBeNull();
+  });
+});
+
 describe('Dictionary', () => {
   it('is built once, shared, and waited for only so long', async () => {
     let builds = 0;
@@ -190,6 +229,32 @@ describe('searches that forgive', () => {
       expect(out.maxAge).toBe(0);
     });
 
+    it('half a title brings the famous game IGDB misses, first', async () => {
+      const unknown = { id: 1, name: 'Hollow Kni', game_type: 0 };
+      const d = deps({ 'hollow kn': [unknown] }, [{ title: 'Hollow Knight', votes: 9000, id: 14593 } as Known]);
+      const fetch = vi.fn<Fetch>(async (url, init) =>
+        (init?.body ?? '').includes('id = (14593)')
+          ? res(200, [{ ...hollow, total_rating_count: 9000 }])
+          : d.fetch(url, init),
+      );
+      const token = new TwitchToken(fetch, () => 'id', () => 'secret');
+      for (const path of ['/search', '/browse']) {
+        const out = await handleIgdb({ method: 'GET', path, query: { q: 'hollow kn' }, ip: '1' }, { ...d, fetch, token });
+        expect(body(out).results.map((g) => g.name)).toEqual(['Hollow Knight', 'Hollow Kni']);
+        expect(body(out).corrected).toBeUndefined();
+      }
+    });
+
+    it('nothing found, nor known: the names that hold the words', async () => {
+      const d = deps({}, []);
+      const fetch = vi.fn<Fetch>(async (url, init) =>
+        (init?.body ?? '').includes('name ~ *"rare gam"*') ? res(200, [{ id: 7, name: 'A Rare Game' }]) : d.fetch(url, init),
+      );
+      const token = new TwitchToken(fetch, () => 'id', () => 'secret');
+      const out = await handleIgdb({ method: 'GET', path: '/browse', query: { q: 'rare gam' }, ip: '1' }, { ...d, fetch, token });
+      expect(body(out).results.map((g) => g.name)).toEqual(['A Rare Game']);
+    });
+
     it('the plain search corrects too', async () => {
       const d = deps({ 'hollow knight': [hollow] });
       const out = await handleIgdb({ method: 'GET', path: '/search', query: { q: 'holow nite' }, ip: '1' }, d);
@@ -247,12 +312,13 @@ describe('searches that forgive', () => {
         knownTitles: undefined,
       };
       const warm = () => handleTmdb({ method: 'GET', path: '/warm', query: { lang: 'es' }, ip: '1' }, d);
-      expect((await warm()).body).toEqual({ known: 75 });
-      expect(asked.filter((p) => p.endsWith('/discover/movie'))).toHaveLength(50);
-      expect(asked.filter((p) => p.endsWith('/discover/tv'))).toHaveLength(25);
+      expect((await warm()).body).toEqual({ known: 120 });
+      // The most voted, and those most looked up now (each title once).
+      expect(asked.filter((p) => p.endsWith('/discover/movie'))).toHaveLength(85);
+      expect(asked.filter((p) => p.endsWith('/discover/tv'))).toHaveLength(45);
       // Built: the next one asks TMDB nothing.
-      expect((await warm()).body).toEqual({ known: 75 });
-      expect(asked).toHaveLength(75);
+      expect((await warm()).body).toEqual({ known: 120 });
+      expect(asked).toHaveLength(130);
     });
 
     it('the search corrects a typo in either language', async () => {
@@ -271,6 +337,38 @@ describe('searches that forgive', () => {
       );
       expect(body(out).corrected).toBe('Interstellar');
       expect(body(out).results.map((m) => m.title)).toEqual(['Interestelar']);
+    });
+
+    it('half a title, articles and all: the famous one first', async () => {
+      const film = (id: number, title: string, votes: number) => ({ id, media_type: 'movie', title, vote_count: votes });
+      const guardians = film(1, 'Guardianes de la Galaxia', 28000);
+      // As TMDB does: every word must be there, and "los" isn't in it.
+      const d = deps({
+        'los guardianes de': [film(2, 'Los guardianes del bosque', 3), film(3, 'Los guardianes de la noche', 12)],
+        guardianes: [film(4, 'Guardianes', 5), guardians],
+      });
+      for (const path of ['/search', '/browse']) {
+        const out = await handleTmdb({ method: 'GET', path, query: { q: 'Los guardianes de' }, ip: '1' }, d);
+        expect(body(out).results[0]!.title).toBe('Guardianes de la Galaxia');
+        expect(body(out).results).toHaveLength(4);
+        expect(body(out).corrected).toBeUndefined();
+      }
+    });
+
+    it('a typo that finds something unknown still brings the known one', async () => {
+      const row = (r: object) => res(200, { results: [r], total_pages: 1 });
+      const fetch = vi.fn<Fetch>(async (url) => {
+        const u = new URL(url);
+        if (u.pathname.endsWith('/discover/movie')) return row({ id: 9, title: 'Guardianes de la Galaxia', vote_count: 28000 });
+        if (u.pathname.endsWith('/discover/tv')) return row({ id: 8, name: 'Dark', vote_count: 9000 });
+        return row({ id: 5, media_type: 'movie', title: 'Gardianes de la galaxia', vote_count: 1 });
+      });
+      const d = { ...deps({}), fetch, knownTitles: undefined };
+      const ask = (type: string) =>
+        handleTmdb({ method: 'GET', path: '/search', query: { q: 'gardianes de la', lang: 'es', type }, ip: '1' }, d);
+      expect(body(await ask('all')).results.map((m) => m.title)).toEqual(['Guardianes de la Galaxia', 'Gardianes de la galaxia']);
+      // Only series: no movie comes in.
+      expect(body(await ask('tv')).results.map((m) => m.title)).not.toContain('Guardianes de la Galaxia');
     });
 
     it('leaves alone a search that found it, and later pages', async () => {

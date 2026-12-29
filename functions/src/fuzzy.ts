@@ -8,6 +8,12 @@
  * by letter and by how they sound, and the closest one is searched instead.
  * Only a close match corrects: a wrong correction is worse than none.
  *
+ * They also find too much, or too little, of what's half typed: TMDB wants
+ * every word there ("los guardianes de" isn't in "Guardianes de la
+ * Galaxia"), and both put unknown titles first. So the best known titles
+ * that fit ([matches]) join every search's answer, and what's shown is
+ * ordered by how well it fits and how known it is ([relevance]).
+ *
  * Pure, but for the dictionary's cache.
  */
 
@@ -30,7 +36,7 @@ const STOP = new Set(['the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'l
 
 const ROMAN: Record<string, string> = {
   ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10',
-  xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16',
+  xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16', xvii: '17', xviii: '18', xix: '19', xx: '20',
 };
 
 /** The words of a title, bare: lowercase, no accents nor punctuation, and
@@ -134,6 +140,16 @@ function partsOf(s: string): Parts {
   return { words: ws, sounds: ws.map(sound), joined: ws.join(''), numbers: new Set(ws.filter(isNumber)) };
 }
 
+/** How alike a word still being typed, already with a typo ("intrest"), is
+ * to the start of one ("interstellar"). Long enough to tell, and with its
+ * first letter right. */
+function halfTyped(typed: string, known: string): number {
+  if (typed.length < 5 || known.length <= typed.length || typed[0] !== known[0]) return 0;
+  let least = typed.length;
+  for (let n = typed.length - 1; n <= typed.length + 1; n++) least = Math.min(least, distance(typed, known.slice(0, n)));
+  return 1 - least / typed.length;
+}
+
 function wordScore(typed: string, typedSound: string, known: string, knownSound: string, partial: boolean): number {
   if (typed === known) return 1;
   // Short words and numbers must be right: "2" is not "3", "it" not "at".
@@ -141,7 +157,7 @@ function wordScore(typed: string, typedSound: string, known: string, knownSound:
     return partial && typed.length >= 1 && known.startsWith(typed) && !isNumber(typed) ? 0.9 : 0;
   }
   if (partial && typed.length >= 3 && known.startsWith(typed)) return 1;
-  const letters = ratio(typed, known);
+  const letters = Math.max(ratio(typed, known), partial ? halfTyped(typed, known) : 0);
   // Sounds can't beat letters if even a perfect match of them wouldn't.
   if (letters >= 0.96) return letters;
   const sounds = typedSound.length > 0 && knownSound.length > 0 ? ratio(typedSound, knownSound) * 0.96 : 0;
@@ -248,23 +264,100 @@ export function correct(typed: string, known: readonly Known[]): { title: string
   return { title: best.title, score: Math.round(best.score * 100) / 100 };
 }
 
+/** Words a title often starts with, and that are as often left out. */
+const ARTICLES = new Set(['the', 'a', 'an', 'el', 'la', 'los', 'las', 'un', 'una']);
+
+/** What was typed without the words that say little ("los guardianes de" is
+ * "guardianes"), for a search that wants every word; null if it's the same,
+ * or nothing's left to search. */
+export function keyPhrase(typed: string): string | null {
+  // As typed, accents too: only the words are dropped.
+  const all = typed.split(/\s+/).filter(Boolean);
+  const kept = all.filter((w) => !words(w).every((x) => STOP.has(x)));
+  if (kept.length === all.length || kept.join('').length < 3) return null;
+  return kept.join(' ');
+}
+
+/** A title as it begins, without its first article: "guardianes de la
+ * galaxia" for "Los Guardianes de la Galaxia". */
+function opening(s: string): string {
+  const all = words(s);
+  return (all.length > 1 && ARTICLES.has(all[0]!) ? all.slice(1) : all).join(' ');
+}
+
+/**
+ * How well a title, by any of its [names], fits what was typed: 2 when it's
+ * the title itself, 1 when it starts so, 0.5 when every word that matters
+ * starts one of its own, less than 0 (the further, the less alike) when it
+ * takes forgiving typos, and null when it isn't what was typed.
+ */
+export function fitOf(typed: string, names: (string | null | undefined)[]): number | null {
+  const start = opening(typed);
+  if (!start) return null;
+  const t = partsOf(typed);
+  let best: number | null = null;
+  for (const name of names) {
+    if (!name) continue;
+    const title = opening(name);
+    const bare = (s: string) => s.replaceAll(' ', '');
+    let fit: number | null = null;
+    if (bare(title) === bare(start)) fit = 2;
+    else if (title.startsWith(start)) fit = 1;
+    else {
+      const k = partsOf(name);
+      if (t.words.every((w) => k.words.some((x) => (isNumber(w) ? x === w : x.startsWith(w))))) fit = 0.5;
+      else {
+        const like = likenessOfParts(t, k);
+        if (like >= CORRECT_AT) fit = Math.min(0, (like - 1) * 5);
+      }
+    }
+    if (fit !== null && (best === null || fit > best)) best = fit;
+  }
+  return best;
+}
+
+/**
+ * Where a title goes in a search's answer: how well it fits ([fitOf]) plus
+ * how known it is (its votes, on a log scale): the famous one first, unless
+ * an unknown one fits much better.
+ */
+export function relevance(fit: number, votes: number): number {
+  return fit + Math.log10(1 + Math.max(0, votes));
+}
+
+/** The known titles that fit what was typed, the most likely meant first. */
+export function matches<K extends Known>(typed: string, known: readonly K[], limit: number): { known: K; fit: number }[] {
+  const t = partsOf(typed);
+  if (t.joined.length < 3) return [];
+  const out: { known: K; fit: number; at: number }[] = [];
+  for (const k of known) {
+    if (likenessOf(t, k).score < CORRECT_AT) continue;
+    const fit = fitOf(typed, [k.title, k.original]);
+    if (fit !== null) out.push({ known: k, fit, at: relevance(fit, k.votes) });
+  }
+  return out
+    .sort((a, b) => b.at - a.at)
+    .slice(0, limit)
+    .map(({ known: k, fit }) => ({ known: k, fit }));
+}
+
 /**
  * A dictionary of known titles, built once in a while and shared: asked
  * while it's being built, it waits [wait] ms at most, then goes without
  * (and the next search has it).
  */
-export class Dictionary {
-  private list: Known[] | null = null;
+export class Dictionary<K extends Known = Known> {
+  private list: K[] | null = null;
   private builtAt = 0;
-  private building: Promise<Known[]> | null = null;
+  private building: Promise<K[]> | null = null;
 
   constructor(
-    private readonly build: () => Promise<Known[]>,
+    private readonly build: () => Promise<K[]>,
     private readonly keepMs = 24 * 3600 * 1000,
     private readonly now: () => number = Date.now,
   ) {}
 
-  async get(wait: number): Promise<Known[] | null> {
+  async get(wait: number): Promise<K[] | null> {
     if (this.list && this.now() - this.builtAt < this.keepMs) return this.list;
     this.building ??= this.build()
       .then((list) => {
@@ -277,7 +370,7 @@ export class Dictionary {
     const fallback = this.list;
     return Promise.race([
       this.building.catch(() => fallback),
-      new Promise<Known[] | null>((done) => {
+      new Promise<K[] | null>((done) => {
         const t = setTimeout(() => done(fallback), wait);
         (t as { unref?: () => void }).unref?.();
       }),

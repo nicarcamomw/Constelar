@@ -4,6 +4,7 @@ import { TtlCache } from '../src/cache.js';
 import type { Fetch } from '../src/igdb.js';
 import { RateLimiter } from '../src/rate_limit.js';
 import { tmdbAuth, tmdbLanguage, toAired, toDetails, toEpisodes, toImdb, toMovie, toSeasons, toWatch, watchRegion } from '../src/tmdb.js';
+import { Dictionary } from '../src/fuzzy.js';
 import { handleTmdb, type ImdbRating, type TmdbDeps, type TmdbResponse } from '../src/tmdb_handler.js';
 
 const res = (status: number, body: unknown) => ({
@@ -164,6 +165,8 @@ describe('handler', () => {
       cache: new TtlCache<TmdbResponse>(100),
       imdbCache: new TtlCache<ImdbRating>(100),
       limiter: new RateLimiter(100, 100),
+      // Its own tests: fuzzy.test.ts.
+      knownTitles: () => new Dictionary(async () => []),
     };
   }
   const get = (path: string, query: Record<string, string> = {}) => ({ method: 'GET', path, query, ip: '1.2.3.4' });
