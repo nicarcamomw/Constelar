@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../state/live_watch.dart';
+import '../../widgets/explore/aside_list.dart' show asideIcon;
 import '../../widgets/sliver_fade.dart';
 import '../../widgets/library/status_arc.dart';
 import '../../widgets/arrive.dart';
@@ -363,7 +364,8 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
 }
 
 /// A cover held: the half moon around it ([from]), where to keep [result]
-/// or go to its page ([open]). [onKept] as it's kept.
+/// or go to its page ([open]). [onKept] as it's kept; [onAside], if it can
+/// be put aside, as it is (one already kept can't).
 void holdGameResult(
   BuildContext context,
   WidgetRef ref,
@@ -372,6 +374,7 @@ void holdGameResult(
   required ArcFinger finger,
   required VoidCallback open,
   VoidCallback? onKept,
+  VoidCallback? onAside,
 }) {
   final owned = ref.read(libraryByIgdbProvider)[result.id];
   final l = context.l;
@@ -407,8 +410,15 @@ void holdGameResult(
         label: l.movieOpen,
         flies: false,
       ),
+      if (owned == null && onAside != null)
+        ArcOption(
+          icon: asideIcon,
+          color: AppColors.lunaDim,
+          label: l.asideAction,
+        ),
     ],
     onPick: (i) async {
+      if (i > statuses.length) return onAside!();
       if (i == statuses.length) {
         // Its tile may be gone by now (new answers came meanwhile).
         if (context.mounted) open();
@@ -442,8 +452,12 @@ class ResultTile extends ConsumerWidget {
     required this.result,
     this.consoles = true,
     this.onOpen,
+    this.onAside,
   });
   final GameResult result;
+
+  /// Where it can be put aside (Explorar): it was.
+  final VoidCallback? onAside;
 
   /// Called when it's opened (Buscar remembers the search then).
   final VoidCallback? onOpen;
@@ -474,6 +488,7 @@ class ResultTile extends ConsumerWidget {
       finger: finger,
       open: open,
       onKept: onOpen,
+      onAside: onAside,
     );
 
     return ArcHold(

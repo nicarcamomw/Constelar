@@ -11,6 +11,7 @@ import '../../domain/logic/seron.dart';
 import '../../domain/logic/rating.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/ambiente/home_layout.dart' show HomeLayout;
+import '../../domain/logic/set_aside.dart';
 import '../../domain/lore/read_chapters.dart';
 import '../../domain/stats/metas.dart';
 import '../../domain/sunny/movie.dart';
@@ -111,6 +112,9 @@ class CloudSync {
     'inicio_sunny',
     // The streaming services they have.
     'my_streamers',
+    // What doesn't interest them.
+    SetAside.tsukiKey,
+    SetAside.sunnyKey,
   ];
 
   /// Words written and not saved yet.
@@ -132,6 +136,8 @@ class CloudSync {
     'inicio_tsuki',
     'inicio_sunny',
     'my_streamers',
+    SetAside.tsukiKey,
+    SetAside.sunnyKey,
     // Who they are elsewhere, and what they looked for.
     'steam_user',
     'game_recent',
@@ -186,6 +192,14 @@ class CloudSync {
     }
     if (key == paredKey) {
       return ReadChapters.parse(mine).join(ReadChapters.parse(theirs)).encode();
+    }
+    if (key == SetAside.tsukiKey || key == SetAside.sunnyKey) {
+      return SetAside.parse(mine)
+          .join(
+            SetAside.parse(was is String ? was : null),
+            SetAside.parse(theirs),
+          )
+          .encode();
     }
     return null;
   }

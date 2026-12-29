@@ -4460,6 +4460,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surpriseFailed => '流れ星が迷子になりました。接続を確認してください。';
 
   @override
+  String get exploreCartoonsKind => 'アニメ';
+
+  @override
+  String get exploreCartoonSeries => 'アニメシリーズ';
+
+  @override
+  String get exploreCartoonSeriesBest => '最高のアニメシリーズ';
+
+  @override
+  String get exploreTensBest => '2010年代のベスト';
+
+  @override
+  String exploreTopOn(int count, String name) {
+    return '$nameのトップ$count';
+  }
+
+  @override
+  String get surpriseMovie => 'あなたのために選んだ映画';
+
+  @override
+  String get surpriseSeries => 'あなたのために選んだシリーズ';
+
+  @override
+  String get surpriseCartoon => 'あなたのために選んだアニメ';
+
+  @override
+  String surpriseWorldOn(String name) {
+    return 'あなたのために選んだ$nameの世界';
+  }
+
+  @override
+  String get asideAction => '興味なし';
+
+  @override
+  String get asideDone => 'もう表示しません';
+
+  @override
+  String get asideTitle => '興味のないもの';
+
+  @override
+  String get asideBody => '「探索」と「おまかせ」には表示されません。タップすると、また表示されるようになります。';
+
+  @override
+  String asideBring(String title) {
+    return '$titleをまた表示する';
+  }
+
+  @override
+  String get asideNone => 'ここには何もありません。すべてまた表示されます。';
+
+  @override
   String get exploreUpcomingWorlds => '近日発売';
 
   @override

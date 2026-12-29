@@ -5,12 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/catalog/platform_family.dart';
+import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/logic/festivity.dart';
+import '../../../domain/logic/set_aside.dart';
 import '../../../domain/entities/game_filters.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../../l10n/l10n.dart';
 import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
 import '../../navigation/router.dart' show branchKeys;
+import '../../state/aside_providers.dart';
 import '../../state/explore_providers.dart';
 import '../../state/library_providers.dart'
     show clockProvider, libraryActionsProvider, todayProvider;
@@ -23,14 +27,18 @@ import '../../state/search_providers.dart'
         searchTextProvider,
         trendingProvider;
 import '../../widgets/arrive.dart' show AheadOfScroll;
+import '../../widgets/explore/aside_list.dart';
 import '../../widgets/explore/explore_parts.dart';
 import '../../widgets/explore/explore_shapes.dart';
 import '../../widgets/explore/surprise.dart';
 import '../../widgets/game/game_visuals.dart';
+import '../../widgets/game/platform_icons.dart' show PlatformGlyph;
 import '../../widgets/glass/glass_controls.dart' show showGlassSnack;
+import '../../widgets/search/refine.dart' show KindItem, KindSwitch;
 import '../../widgets/search/search_header.dart';
 import '../../widgets/search/search_trouble_notice.dart';
 import '../../widgets/season/festivity_glyph.dart';
+import '../../widgets/sliver_swap.dart';
 import '../search/result_sheet.dart';
 import '../search/search_screen.dart'
     show ResultCover, ResultTile, holdGameResult;
@@ -38,7 +46,8 @@ import '../search/search_screen.dart'
 /// Tsuki's Explorar: a star that brings a world by luck, some of this
 /// year's in large cards, then rows to wander through (what goes with the
 /// time of the year, the year's ranking, what's coming, the decade's best,
-/// the Controller's own consoles, the classics). What's already in the
+/// the Controller's own consoles, the classics), all of it or only what's
+/// on one of their consoles. What's already in the
 /// library is left out, and each world is in one place only.
 class TsukiExploreScreen extends ConsumerStatefulWidget {
   const TsukiExploreScreen({super.key});
@@ -83,54 +92,54 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
 
   static Object _key(GameResult r) => r.id;
 
-  Future<void> _renew() => renew(
-    () => [
-      for (final f in const [_upcoming, _decade])
-        ref.read(tsukiShelfProvider(f).future),
-    ],
-  );
+  static AsideTitle _asideOf(GameResult r) =>
+      AsideTitle(id: r.id, title: r.name, art: r.coverId);
 
-  @override
-  Widget build(BuildContext context) {
+  void _aside(GameResult r) =>
+      putAside(context, ref, Ambiente.tsuki, _asideOf(r));
+
+  /// [filters], only of what's on [lens].
+  static GameFilters _on(PlatformFamily? lens, GameFilters filters) =>
+      lens == null ? filters : filters.copyWith(families: {lens});
+
+  Future<void> _renew() {
+    final lens = ref.read(tsukiLensProvider);
+    return renew(
+      () => [
+        for (final f in const [_upcoming, _decade])
+          ref.read(tsukiShelfProvider(_on(lens, f)).future),
+      ],
+    );
+  }
+
+  /// Each row [lens] shows, from the top: its id, what leads its name, its
+  /// name, and what it asks (nothing: the ranking of all, or what's like the
+  /// one liked).
+  List<(String, Widget, String, GameFilters?)> _rows(
+    PlatformFamily? lens, {
+    required Festivity? festivity,
+    required LikedWorld? liked,
+    required String? genre,
+    required List<PlatformFamily> families,
+  }) {
     final l = context.l;
-    final top = MediaQuery.paddingOf(context).top;
-    ref.watchLive(todayProvider);
-    final now = ref.read(clockProvider)();
-    // Their shapes until Explorar is first seen.
-    AsyncValue<List<GameResult>> ask(GameFilters? f) => awake
-        ? ref.watchLive(tsukiShelfProvider(f))
-        : const AsyncLoading<List<GameResult>>();
-    // Only what isn't in the library yet.
-    final known = ref.watchLive(exploreKnownProvider).world;
-    List<GameResult> fresh(Iterable<GameResult>? came) => [
-      for (final r in came ?? const <GameResult>[])
-        if (!known(r)) r,
-    ];
-    final once = this.once(known);
-    // Its own: what's like one of the stars most liked, and the
-    // constellation most crossed.
-    final liked = ref.watchLive(tsukiExploreLikedProvider);
-    final genre = ref.watchLive(tsukiTopGenreProvider);
-    // First, while it lasts: what goes with the time of the year.
-    final festivity = ref.watchLive(festivityProvider);
     Widget icon(IconData icon) => ExploreIcon(icon, color: AppColors.seron);
-    // (id, what leads its name, title, filters for "Ver todo", whether there
-    // is one).
-    final rows = <(String, Widget, String, GameFilters?, bool)>[
+    return [
+      // First, while it lasts: what goes with the time of the year.
       if (festivity != null)
         (
           'festivity:${festivity.name}',
           FestivityGlyph(festivity, color: AppColors.seron),
           l.explorePlayOn(festivityName(l, festivity)),
-          GameFilters(festivity: festivity),
-          true,
+          _on(lens, GameFilters(festivity: festivity)),
         ),
       (
         'top',
         icon(Icons.leaderboard_rounded),
-        l.exploreTopYear(TsukiExploreScreen._ranked),
-        null,
-        true,
+        lens == null
+            ? l.exploreTopYear(TsukiExploreScreen._ranked)
+            : l.exploreTopOn(TsukiExploreScreen._ranked, lens.label),
+        lens == null ? null : mostPlayedOn(lens),
       ),
       if (liked != null)
         (
@@ -138,58 +147,102 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
           const SizedBox.shrink(),
           l.exploreBecause(liked.title),
           null,
-          false,
         ),
       (
         'upcoming',
         icon(Icons.event_rounded),
         l.exploreUpcomingWorlds,
-        _upcoming,
-        true,
+        _on(lens, _upcoming),
       ),
       (
         'decade',
         icon(Icons.workspace_premium_rounded),
         l.exploreDecadeBest,
-        _decade,
-        true,
+        _on(lens, _decade),
       ),
       if (genre != null)
         (
           'genre:$genre',
           icon(Icons.auto_awesome_motion_rounded),
           l.exploreBestOf(l.genre(genre)),
-          GameFilters(genre: genre, sort: GameSort.rating),
-          true,
+          _on(lens, GameFilters(genre: genre, sort: GameSort.rating)),
         ),
-      // The Controller's own consoles.
-      for (final f in ref.watchLive(exploreFamiliesProvider))
+      if (lens == null)
+        // The Controller's own consoles.
+        for (final f in families)
+          (
+            'family:${f.name}',
+            icon(Icons.sports_esports_rounded),
+            l.exploreOn(f.label),
+            mostPlayedOn(f),
+          )
+      else
         (
-          'family:${f.name}',
-          icon(Icons.sports_esports_rounded),
-          l.exploreOn(f.label),
-          GameFilters(
-            families: {f},
-            era: GameEra.y2020s,
-            sort: GameSort.popular,
+          'tens',
+          icon(Icons.auto_awesome_rounded),
+          l.exploreTensBest,
+          _on(
+            lens,
+            const GameFilters(era: GameEra.y2010s, sort: GameSort.rating),
           ),
-          true,
         ),
       (
         'classics',
         icon(Icons.history_edu_rounded),
         l.exploreClassics,
-        TsukiExploreScreen._classics,
-        true,
+        _on(lens, TsukiExploreScreen._classics),
       ),
     ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final top = MediaQuery.paddingOf(context).top;
+    ref.watchLive(todayProvider);
+    final now = ref.read(clockProvider)();
+    final families = ref.watchLive(exploreFamiliesProvider);
+    final lens = ref.watchLive(tsukiLensProvider);
+    // Their shapes until Explorar is first seen.
+    AsyncValue<List<GameResult>> ask(GameFilters f) => awake
+        ? ref.watchLive(tsukiShelfProvider(f))
+        : const AsyncLoading<List<GameResult>>();
+    AsyncValue<List<GameResult>> ranking() => awake
+        ? ref.watchLive(tsukiRankingProvider(lens))
+        : const AsyncLoading<List<GameResult>>();
+    // Only what isn't in the library yet, nor put aside.
+    final known = ref.watchLive(exploreKnownProvider).world;
+    final aside = ref.watchLive(asideProvider(Ambiente.tsuki));
+    List<GameResult> fresh(Iterable<GameResult>? came) => [
+      for (final r in came ?? const <GameResult>[])
+        if (!known(r) && !leftOut(aside, r.id)) r,
+    ];
+    // What's put aside goes once each has its place: the others keep theirs.
+    List<GameResult> kept(List<GameResult> dealt) => [
+      for (final r in dealt)
+        if (!aside.has(r.id)) r,
+    ];
+    final once = this.once((known, lens), aside);
+    // Its own: what's like one of the stars most liked, and the
+    // constellation most crossed.
+    final liked = ref.watchLive(tsukiExploreLikedProvider);
+    final rows = _rows(
+      lens,
+      festivity: ref.watchLive(festivityProvider),
+      liked: liked,
+      genre: ref.watchLive(tsukiTopGenreProvider),
+      families: families,
+    );
     final asked = [
-      for (final (_, _, _, filters, more) in rows)
-        more
-            ? ask(filters)
-            : awake
-            ? ref.watchLive(tsukiSimilarShelfProvider(liked!.igdbId))
-            : const AsyncLoading<List<GameResult>>(),
+      for (final (id, _, _, filters) in rows)
+        if (id == 'top')
+          ranking()
+        else if (filters != null)
+          ask(filters)
+        else
+          awake
+              ? ref.watchLive(tsukiSimilarShelfProvider(liked!.igdbId))
+              : const AsyncLoading<List<GameResult>>(),
     ];
     // Nothing came at all (offline, the backend asleep): one notice, not
     // a screen of empty rows.
@@ -197,37 +250,50 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       (a) => a.hasError && !a.isLoading && !a.hasValue,
     );
 
-    // The large cards: this year's past the ranking (which comes whole,
-    // right under them); with too few left, the decade's best too.
-    final yearly = [ask(null), ask(_decade)];
-    final year = together(yearly);
+    // The large cards: the ranking's past its first ones (which come whole,
+    // right under them) and, with too few left or once pulled down, the
+    // decade's best too.
+    final yearly = [ranking(), ask(_on(lens, _decade))];
+    final (year, round) = together(lens ?? #all, yearly);
     final waiting =
         yearly.any((a) => a.isLoading) && year.any((came) => came == null);
     once.only({#featured, for (final r in rows) r.$1});
-    final ranked = once.share(
+    final places = once.share(
       'top',
       (year[0] ?? const []).take(TsukiExploreScreen._ranked).toList(),
       _key,
       whole: true,
     );
+    final placeOf = {for (final (i, r) in places.indexed) r.id: i + 1};
+    // Its place is its place: one put aside leaves the others theirs.
+    final ranked = kept(places);
     final rest = fresh(year[0]?.skip(TsukiExploreScreen._ranked));
     final featured = waiting
         ? const <GameResult>[]
-        : once.share(
-            #featured,
-            [
-              ...rest,
-              if (rest.length < TsukiExploreScreen._featured) ...fresh(year[1]),
-            ],
-            _key,
-            most: TsukiExploreScreen._featured,
-            least: 1,
+        : kept(
+            once.share(
+              #featured,
+              [
+                // Not all of the decade's: its own row is left with enough.
+                if (round > 0)
+                  ...fresh(year[1]).take(TsukiExploreScreen._featured),
+                ...rest,
+                if (round == 0 && rest.length < TsukiExploreScreen._featured)
+                  ...fresh(year[1]),
+              ],
+              _key,
+              most: TsukiExploreScreen._featured,
+              least: 1,
+            ),
           );
     final yearContent = [for (final y in year) contentOf(y, _key)];
 
+    // Another lens' rows are others.
+    String own(String id) => lens == null ? id : '${lens.name}/$id';
     final shelves = <Widget>[];
-    for (final (i, (id, lead, title, filters, more)) in rows.indexed) {
+    for (final (i, (id, lead, title, filters)) in rows.indexed) {
       final a = asked[i];
+      final fromLiked = id.startsWith('liked:');
       // The decade's come after the large cards have taken theirs.
       final (came, coming) = switch (id) {
         'top' => (year[0], a.isLoading && year[0] == null),
@@ -251,29 +317,37 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
           ? const <GameResult>[]
           : id == 'top'
           ? ranked
-          : once.share(id, [
-              for (final r in upcoming ? bySoonest(fresh(came)) : fresh(came))
-                if (!(soon[_key(r)]?.gone ?? false)) r,
-            ], _key);
+          : kept(
+              once.share(id, [
+                for (final r in upcoming ? bySoonest(fresh(came)) : fresh(came))
+                  if (!(soon[_key(r)]?.gone ?? false) &&
+                      // What's like it may be on other consoles only.
+                      (!fromLiked ||
+                          lens == null ||
+                          PlatformFamily.ofAll(r.platforms).contains(lens)))
+                    r,
+              ], _key),
+            );
       // A row that failed or came empty is left out.
       final none = !coming && items.isEmpty;
       shelves.add(
         keep(
-          id,
+          own(id),
           [coming, items, title, if (upcoming) ref.read(todayProvider)],
           () => ExploreRow(
-            key: ValueKey(id),
+            key: ValueKey(own(id)),
             shelf: none
                 ? null
                 : ExploreShelf(
-                    storageKey: 'tsuki:explorar:$id',
+                    storageKey: 'tsuki:explorar:${own(id)}',
                     content: contentOf(came, _key),
+                    idOf: coming ? null : (k) => _key(items[k]),
                     title: title,
-                    onMore: coming || !more ? null : () => _more(filters),
+                    onMore: coming || fromLiked ? null : () => _more(filters),
                     moreLabel: l.movieShelfSeeAll,
                     accent: AppColors.seron,
                     lead: lead,
-                    header: more ? null : _LikedHeader(liked!),
+                    header: fromLiked ? _LikedHeader(liked!) : null,
                     count: coming ? null : items.length,
                     tileWidth: upcoming ? ComingCard.width : _tileWidth,
                     pictureHeight: _tileWidth / kCoverAspect,
@@ -282,20 +356,31 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
                         ? (_) => ComingCard.waiting(_comingCover)
                         : null,
                     widthOf: id == 'top'
-                        ? (k) => RankedTile.width(k + 1, _tileWidth)
+                        ? (k) => RankedTile.width(
+                            coming ? k + 1 : placeOf[items[k].id]!,
+                            _tileWidth,
+                          )
                         : null,
-                    itemBuilder: (context, k) => switch (id) {
-                      'top' => RankedTile(
-                        rank: k + 1,
-                        pictureHeight: _tileWidth / kCoverAspect,
-                        child: ResultTile(result: items[k]),
-                      ),
-                      'upcoming' => _Coming(
-                        items[k],
-                        soon[_key(items[k])]!,
-                        now,
-                      ),
-                      _ => ResultTile(result: items[k]),
+                    itemBuilder: (context, k) {
+                      final r = items[k];
+                      final tile = ResultTile(
+                        result: r,
+                        onAside: () => _aside(r),
+                      );
+                      return switch (id) {
+                        'top' => RankedTile(
+                          rank: placeOf[r.id]!,
+                          pictureHeight: _tileWidth / kCoverAspect,
+                          child: tile,
+                        ),
+                        'upcoming' => _Coming(
+                          r,
+                          soon[_key(r)]!,
+                          now,
+                          onAside: () => _aside(r),
+                        ),
+                        _ => tile,
+                      };
                     },
                   ),
           ),
@@ -322,52 +407,98 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
           ),
         ),
       ),
-      if (failed)
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          sliver: SliverToBoxAdapter(
-            child: SearchTroubleNotice(
-              error: asked.first.error!,
-              onRetry: () {
-                ref.invalidate(trendingProvider);
-                ref.invalidate(tsukiShelfProvider);
-                ref.invalidate(tsukiSimilarShelfProvider);
-              },
-              accent: AppColors.seron,
-              unreachable: l.searchUnreachable,
-              notConnectedBody: l.searchNotConnectedBody,
-            ),
-          ),
-        )
-      else ...[
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            0,
-            AppSpacing.page,
-            AppSpacing.lg,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: SurpriseDoor(
-              detail: l.surpriseWorlds,
-              onTap: () => _surprise(context, ref),
-            ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          0,
+          AppSpacing.page,
+          AppSpacing.md,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: KindSwitch<PlatformFamily?>(
+            accent: AppColors.seron,
+            value: lens,
+            onChanged: ref.read(tsukiLensProvider.notifier).set,
+            items: [
+              KindItem(null, l.movieKindAll, Icons.auto_awesome_mosaic_rounded),
+              for (final f in families)
+                KindItem.drawn(
+                  f,
+                  f.label,
+                  (size, color) => PlatformGlyph(f, size: size, color: color),
+                ),
+            ],
           ),
         ),
-        SliverToBoxAdapter(
-          child: keep(
-            #featured,
-            [waiting, featured, yearContent],
-            () => _Featured(
-              featured,
-              waiting: waiting,
-              content: Object.hashAll(yearContent),
-            ),
+      ),
+      SliverSwap(
+        id: lens ?? #all,
+        sliver: SliverMainAxisGroup(
+          slivers: [
+            if (failed)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.page,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: SearchTroubleNotice(
+                    error: asked.first.error!,
+                    onRetry: () {
+                      ref.invalidate(trendingProvider);
+                      ref.invalidate(tsukiRankingProvider);
+                      ref.invalidate(tsukiShelfProvider);
+                      ref.invalidate(tsukiSimilarShelfProvider);
+                    },
+                    accent: AppColors.seron,
+                    unreachable: l.searchUnreachable,
+                    notConnectedBody: l.searchNotConnectedBody,
+                  ),
+                ),
+              )
+            else ...[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  0,
+                  AppSpacing.page,
+                  AppSpacing.lg,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: SurpriseDoor(
+                    detail: lens == null
+                        ? l.surpriseWorlds
+                        : l.surpriseWorldOn(lens.label),
+                    onTap: () => _surprise(context, ref, lens),
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: keep(
+                  own('featured'),
+                  [waiting, featured, yearContent],
+                  () => _Featured(
+                    featured,
+                    waiting: waiting,
+                    content: Object.hashAll(yearContent),
+                    onAside: _aside,
+                  ),
+                ),
+              ),
+              // Laid out as they scroll near, not all on the first frame.
+              SliverList.list(children: shelves),
+            ],
+          ],
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: AsideLink(
+          world: Ambiente.tsuki,
+          cover: (t, width) => ResultCover(
+            result: GameResult(id: t.id, name: t.title, coverId: t.art),
+            width: width,
           ),
         ),
-        // Laid out as they scroll near, not all on the first frame.
-        SliverList.list(children: shelves),
-      ],
+      ),
       SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
     ];
     return ExplorePull(
@@ -391,7 +522,13 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
 /// The large cards: a scene of each when it comes (asked once per world),
 /// its cover's dusk meanwhile.
 class _Featured extends StatelessWidget {
-  const _Featured(this.items, {required this.waiting, required this.content});
+  const _Featured(
+    this.items, {
+    required this.waiting,
+    required this.content,
+    required this.onAside,
+  });
+  final void Function(GameResult) onAside;
   final List<GameResult> items;
 
   /// Still coming: their shape meanwhile.
@@ -405,7 +542,9 @@ class _Featured extends StatelessWidget {
       count: waiting ? null : items.length,
       content: content,
       accent: AppColors.seron,
-      itemBuilder: (context, i) => _Card(items[i]),
+      idOf: (i) => items[i].id,
+      itemBuilder: (context, i) =>
+          _Card(items[i], onAside: () => onAside(items[i])),
     );
   }
 }
@@ -428,7 +567,8 @@ class _Mark extends StatelessWidget {
 }
 
 class _Card extends ConsumerWidget {
-  const _Card(this.r);
+  const _Card(this.r, {required this.onAside});
+  final VoidCallback onAside;
   final GameResult r;
 
   @override
@@ -463,6 +603,7 @@ class _Card extends ConsumerWidget {
         from: from,
         finger: finger,
         open: open,
+        onAside: onAside,
       ),
     );
   }
@@ -497,7 +638,8 @@ List<Widget> _metaOf(AppLocalizations l, GameResult r) {
 
 /// A world still to come, with its day.
 class _Coming extends ConsumerWidget {
-  const _Coming(this.r, this.when, this.now);
+  const _Coming(this.r, this.when, this.now, {required this.onAside});
+  final VoidCallback onAside;
   final GameResult r;
   final Coming when;
   final DateTime now;
@@ -523,6 +665,7 @@ class _Coming extends ConsumerWidget {
         from: from,
         finger: finger,
         open: open,
+        onAside: onAside,
       ),
     );
   }
@@ -553,10 +696,11 @@ class _LikedHeader extends ConsumerWidget {
   );
 }
 
-/// "Sorpréndeme": a world of a genre liked, not yet in the library.
-void _surprise(BuildContext context, WidgetRef ref) {
+/// "Sorpréndeme": a world of a genre liked, not yet in the library, on
+/// [lens] if there's one.
+void _surprise(BuildContext context, WidgetRef ref, PlatformFamily? lens) {
   final l = context.l;
-  final surprises = ref.read(tsukiSurprisesProvider);
+  final surprises = ref.read(tsukiSurprisesProvider(lens));
   showSurprise(
     context,
     again: l.surpriseAgainWorld,
@@ -578,6 +722,12 @@ void _surprise(BuildContext context, WidgetRef ref) {
         kept: (ref) =>
             ref.watch(libraryByIgdbProvider.select((all) => all[r.id])) != null,
         open: (context) => showResultSheet(context, r),
+        aside: (context) => putAside(
+          context,
+          ref,
+          Ambiente.tsuki,
+          _TsukiExploreState._asideOf(r),
+        ),
         keep: (context) async {
           final actions = ref.read(libraryActionsProvider);
           final game = await actions.addFromResult(

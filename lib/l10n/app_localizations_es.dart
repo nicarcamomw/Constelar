@@ -4877,6 +4877,58 @@ class AppLocalizationsEs extends AppLocalizations {
       'La estrella se perdió en el camino. Revisa tu conexión.';
 
   @override
+  String get exploreCartoonsKind => 'Animadas';
+
+  @override
+  String get exploreCartoonSeries => 'Series animadas';
+
+  @override
+  String get exploreCartoonSeriesBest => 'Las mejores series animadas';
+
+  @override
+  String get exploreTensBest => 'Lo mejor de los 2010';
+
+  @override
+  String exploreTopOn(int count, String name) {
+    return 'Top $count en $name';
+  }
+
+  @override
+  String get surpriseMovie => 'Una película elegida para ti';
+
+  @override
+  String get surpriseSeries => 'Una serie elegida para ti';
+
+  @override
+  String get surpriseCartoon => 'Algo animado elegido para ti';
+
+  @override
+  String surpriseWorldOn(String name) {
+    return 'Un mundo de $name elegido para ti';
+  }
+
+  @override
+  String get asideAction => 'No me interesa';
+
+  @override
+  String get asideDone => 'No te lo mostraré más';
+
+  @override
+  String get asideTitle => 'Lo que no te interesa';
+
+  @override
+  String get asideBody =>
+      'No aparece en Explorar ni en Sorpréndeme. Tócalo para que vuelva a aparecer.';
+
+  @override
+  String asideBring(String title) {
+    return 'Volver a mostrar $title';
+  }
+
+  @override
+  String get asideNone => 'No hay nada aquí. Todo puede volver a aparecer.';
+
+  @override
   String get exploreUpcomingWorlds => 'Próximos lanzamientos';
 
   @override

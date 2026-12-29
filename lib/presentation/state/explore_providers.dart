@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/remote/game_search_service.dart' show browseGames;
+import '../../domain/ambiente/ambiente.dart';
 import '../../domain/catalog/platform_family.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_filters.dart';
@@ -13,6 +15,7 @@ import '../../domain/logic/surprise.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_result.dart';
+import 'aside_providers.dart';
 import 'cloud_providers.dart' show syncControllerProvider;
 import 'library_providers.dart' show gamesProvider, todayProvider;
 import 'movie_providers.dart'
@@ -192,17 +195,113 @@ class ExploreTurns {
 
 final exploreTurnsProvider = Provider<ExploreTurns>((_) => ExploreTurns());
 
+/// The part of Sunny's Explorar shown: all of it, or only a kind.
+enum SunnyLens {
+  all,
+  movies,
+  series,
+
+  /// The animated ones, films and series.
+  cartoons;
+
+  /// Only series, only films, or both.
+  bool? get kind => switch (this) {
+    movies => false,
+    series => true,
+    all || cartoons => null,
+  };
+
+  /// The genre all of it shares.
+  String? get genre => this == cartoons ? 'animacion' : null;
+
+  bool shows({required bool isSeries, required List<String> genres}) =>
+      (kind == null || kind == isSeries) &&
+      (genre == null || genres.contains(genre));
+}
+
+final sunnyLensProvider = NotifierProvider<SunnyLensNotifier, SunnyLens>(
+  SunnyLensNotifier.new,
+);
+
+class SunnyLensNotifier extends Notifier<SunnyLens> {
+  @override
+  SunnyLens build() => SunnyLens.all;
+
+  void set(SunnyLens lens) => state = lens;
+}
+
+/// The part of Tsuki's Explorar shown: one of the Controller's consoles, or
+/// all of it (null).
+final tsukiLensProvider = NotifierProvider<TsukiLensNotifier, PlatformFamily?>(
+  TsukiLensNotifier.new,
+);
+
+class TsukiLensNotifier extends Notifier<PlatformFamily?> {
+  @override
+  PlatformFamily? build() {
+    // Its console no longer among theirs: back to all.
+    final all = ref.watch(exploreFamiliesProvider);
+    final picked = _picked;
+    return all.contains(picked) ? picked : null;
+  }
+
+  PlatformFamily? _picked;
+
+  void set(PlatformFamily? lens) => state = _picked = lens;
+}
+
 /// One of Sunny's rows in Explorar: this week's ([trending]), what's like
 /// title [like] (a TMDB id, a series when [series] says so), or what TMDB
 /// finds with [filters] and [genre]; only movies or only series when
 /// [series] says so.
-typedef SunnyShelf = ({
-  bool trending,
-  bool? series,
-  MovieFilters filters,
-  String? genre,
-  int? like,
-});
+@immutable
+class SunnyShelf {
+  const SunnyShelf({
+    this.trending = false,
+    this.series,
+    this.filters = const MovieFilters(),
+    this.genre,
+    this.like,
+    this.past = 0,
+  });
+
+  final bool trending;
+  final bool? series;
+  final MovieFilters filters;
+  final String? genre;
+  final int? like;
+
+  /// How many of its pages are elsewhere already (in the ranking over it):
+  /// it goes on from the next.
+  final int past;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SunnyShelf &&
+      other.trending == trending &&
+      other.series == series &&
+      other.filters == filters &&
+      other.genre == genre &&
+      other.like == like &&
+      other.past == past;
+
+  @override
+  int get hashCode => Object.hash(trending, series, filters, genre, like, past);
+}
+
+/// The week's ranking: of all, or only of films or of series. The same
+/// however many times Explorar is pulled down.
+final sunnyRankingProvider = FutureProvider.family<List<MovieResult>, bool?>(
+  (ref, series) => ref.read(exploreMissedProvider).heard(ref, () async {
+    ref.watch(todayProvider);
+    final tmdb = ref.watch(movieSearchServiceProvider);
+    final page = await ref
+        .read(exploreTurnsProvider)
+        .take(() => tmdb.trending(series: series));
+    return page.items;
+  }),
+  retry: noRetry,
+);
 
 /// What a row of Sunny's Explorar holds. Asked once a day while the app
 /// runs (Android may keep it alive for many): back on the tab, it's there.
@@ -215,13 +314,12 @@ final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
       return turns.take(() => tmdb.similar(id, series: shelf.series ?? false));
     }
     final known = ref.read(exploreKnownProvider).title;
-    // The week's ranking is the same whatever the round.
-    final ranking = shelf.trending && shelf.series == null;
+    final aside = ref.read(asideProvider(Ambiente.sunny));
     final round = ref.watch(exploreRoundProvider);
     return turns.take(
       () => exploreInRound(
-        ranking ? 0 : round,
-        const [1, 2, 3],
+        round,
+        [for (var p = 1; p <= 3; p++) p + shelf.past],
         (at) async {
           final page = shelf.trending
               ? await tmdb.trending(series: shelf.series, page: at)
@@ -235,7 +333,7 @@ final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
           return (page.items, page.hasMore ? at + 1 : null);
         },
         keyOf: (r) => (r.id, r.isSeries),
-        isNew: (r) => !known(r),
+        isNew: (r) => !known(r) && !aside.has(r.id, series: r.isSeries),
       ),
     );
   }),
@@ -254,44 +352,61 @@ final exploreStreamersProvider = FutureProvider<List<Streamer>>(
   retry: noRetry,
 );
 
-/// What a row of Tsuki's Explorar holds: the worlds IGDB finds with
-/// [filters], or this year's shining ones with none.
-final tsukiShelfProvider =
-    FutureProvider.family<List<GameResult>, GameFilters?>(
-      (ref, filters) => ref.read(exploreMissedProvider).heard(
+/// This year's shining worlds, or the most played on [family]: the ranking.
+/// The same however many times Explorar is pulled down.
+final tsukiRankingProvider =
+    FutureProvider.family<List<GameResult>, PlatformFamily?>(
+      (ref, family) => ref.read(exploreMissedProvider).heard(
         ref,
         () async {
           // This year's: the very ones Buscar shows before typing, asked once.
-          if (filters == null) return ref.watch(trendingProvider.future);
+          if (family == null) return ref.watch(trendingProvider.future);
           ref.watch(todayProvider);
           final igdb = ref.watch(gameSearchServiceProvider);
-          final known = ref.read(exploreKnownProvider).world;
-          final round = ref.watch(exploreRoundProvider);
-          return ref
-              .read(exploreTurnsProvider)
-              .take(
-                () => exploreInRound(
-                  round,
-                  const [0, 24, 48],
-                  (at) async {
-                    final page = await browseGames(
-                      igdb,
-                      '',
-                      filters,
-                      offset: at,
-                    );
-                    return (page.results, page.next);
-                  },
-                  keyOf: (r) => r.id,
-                  isNew: (r) => !known(r),
-                ),
-              );
+          return (await ref
+                  .read(exploreTurnsProvider)
+                  .take(() => browseGames(igdb, '', mostPlayedOn(family))))
+              .results;
         },
         // This year's comes from Buscar's own.
-        again: filters == null ? () => ref.invalidate(trendingProvider) : null,
+        again: family == null ? () => ref.invalidate(trendingProvider) : null,
       ),
       retry: noRetry,
     );
+
+/// What's played now on [family].
+GameFilters mostPlayedOn(PlatformFamily family) => GameFilters(
+  families: {family},
+  era: GameEra.y2020s,
+  sort: GameSort.popular,
+);
+
+/// What a row of Tsuki's Explorar holds: the worlds IGDB finds with
+/// [filters].
+final tsukiShelfProvider = FutureProvider.family<List<GameResult>, GameFilters>(
+  (ref, filters) => ref.read(exploreMissedProvider).heard(ref, () async {
+    ref.watch(todayProvider);
+    final igdb = ref.watch(gameSearchServiceProvider);
+    final known = ref.read(exploreKnownProvider).world;
+    final aside = ref.read(asideProvider(Ambiente.tsuki));
+    final round = ref.watch(exploreRoundProvider);
+    return ref
+        .read(exploreTurnsProvider)
+        .take(
+          () => exploreInRound(
+            round,
+            const [0, 24, 48],
+            (at) async {
+              final page = await browseGames(igdb, '', filters, offset: at);
+              return (page.results, page.next);
+            },
+            keyOf: (r) => r.id,
+            isNew: (r) => !known(r) && !aside.has(r.id),
+          ),
+        );
+  }),
+  retry: noRetry,
+);
 
 /// Worlds like world [igdbId], as IGDB sees them: Explorar's "Porque te
 /// gustó" row.
@@ -408,12 +523,16 @@ typedef LikedTitle = ({
   String? backdrop,
 });
 
-final sunnyLikedProvider = Provider<LikedTitle?>((ref) {
+/// Of the ones a lens shows.
+final sunnyLikedProvider = Provider.family<LikedTitle?, SunnyLens>((ref, lens) {
   final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
   final best = likedOfDay(
     [
       for (final m in movies)
-        if (m.tmdbId != null && m.status.isSeen) m,
+        if (m.tmdbId != null &&
+            m.status.isSeen &&
+            lens.shows(isSeries: m.isSeries, genres: m.genres))
+          m,
     ],
     (m) => m.rating,
     (m) => m.seenAt ?? m.addedAt,
@@ -488,52 +607,65 @@ List<PlatformFamily> ownFamilies(Iterable<String> platforms) {
 final surpriseLuckProvider = Provider<math.Random>((_) => math.Random());
 
 /// What Sunny's "Sorpréndeme" picks from: the best of the genres liked.
-final sunnySurprisesProvider = Provider<Surprises<MovieResult>>(
-  (ref) => Surprises(
-    luck: ref.watch(surpriseLuckProvider),
-    taste: () => tasteOf(
-      ref.read(moviesProvider).value ?? const <Movie>[],
-      genres: (m) => m.genres,
-      rating: (m) => m.rating,
-      finished: (m) => m.status.isSeen,
-      dropped: (m) => m.status == MovieStatus.abandonada,
-    ),
-    ask: (genre, page) async =>
-        (await ref
-                .read(movieSearchServiceProvider)
-                .browse(
-                  '',
-                  genre: genre,
-                  filters: const MovieFilters(sort: GameSort.rating),
-                  page: page + 1,
-                ))
-            .items,
-    keyOf: (r) => (r.id, r.isSeries),
-    isNew: (r) => ref.read(ownedMovieProvider)(r) == null,
-  ),
-);
+/// With a lens on, only of what it shows.
+final sunnySurprisesProvider =
+    Provider.family<Surprises<MovieResult>, SunnyLens>(
+      (ref, lens) => Surprises(
+        luck: ref.watch(surpriseLuckProvider),
+        // The animated ones share their genre already: by luck alone.
+        taste: () => lens.genre != null
+            ? const {}
+            : tasteOf(
+                ref.read(moviesProvider).value ?? const <Movie>[],
+                genres: (m) => m.genres,
+                rating: (m) => m.rating,
+                finished: (m) => m.status.isSeen,
+                dropped: (m) => m.status == MovieStatus.abandonada,
+              ),
+        ask: (genre, page) async =>
+            (await ref
+                    .read(movieSearchServiceProvider)
+                    .browse(
+                      '',
+                      genre: genre ?? lens.genre,
+                      series: lens.kind,
+                      filters: const MovieFilters(sort: GameSort.rating),
+                      page: page + 1,
+                    ))
+                .items,
+        keyOf: (r) => (r.id, r.isSeries),
+        isNew: (r) =>
+            ref.read(ownedMovieProvider)(r) == null &&
+            !ref
+                .read(asideProvider(Ambiente.sunny))
+                .has(r.id, series: r.isSeries),
+      ),
+    );
 
 /// Tsuki's.
-final tsukiSurprisesProvider = Provider<Surprises<GameResult>>(
-  (ref) => Surprises(
-    luck: ref.watch(surpriseLuckProvider),
-    taste: () => tasteOf(
-      ref.read(gamesProvider).value ?? const <Game>[],
-      genres: (g) => g.genres,
-      rating: (g) => g.rating,
-      finished: (g) => g.status.isStar,
-      dropped: (g) => g.status == GameStatus.abandonado,
-    ),
-    ask: (genre, page) async => (await browseGames(
-      ref.read(gameSearchServiceProvider),
-      '',
-      GameFilters(genre: genre, sort: GameSort.rating),
-      offset: page * 24,
-    )).results,
-    keyOf: (r) => r.id,
-    isNew: (r) => ref.read(ownedWorldProvider)(r) == null,
-  ),
-);
+final tsukiSurprisesProvider =
+    Provider.family<Surprises<GameResult>, PlatformFamily?>(
+      (ref, lens) => Surprises(
+        luck: ref.watch(surpriseLuckProvider),
+        taste: () => tasteOf(
+          ref.read(gamesProvider).value ?? const <Game>[],
+          genres: (g) => g.genres,
+          rating: (g) => g.rating,
+          finished: (g) => g.status.isStar,
+          dropped: (g) => g.status == GameStatus.abandonado,
+        ),
+        ask: (genre, page) async => (await browseGames(
+          ref.read(gameSearchServiceProvider),
+          '',
+          GameFilters(genre: genre, sort: GameSort.rating, families: {?lens}),
+          offset: page * 24,
+        )).results,
+        keyOf: (r) => r.id,
+        isNew: (r) =>
+            ref.read(ownedWorldProvider)(r) == null &&
+            !ref.read(asideProvider(Ambiente.tsuki)).has(r.id),
+      ),
+    );
 
 /// A scene of world [igdbId] (its first screenshot), for a featured card:
 /// asked once per world while the app runs.

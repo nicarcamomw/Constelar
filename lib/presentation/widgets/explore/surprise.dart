@@ -142,6 +142,7 @@ class SurpriseFind {
     required this.open,
     required this.keep,
     required this.kept,
+    required this.aside,
     this.coverUrl,
     this.art,
     this.summary,
@@ -167,6 +168,9 @@ class SurpriseFind {
   /// Into the library, waiting its turn; and whether it's there.
   final void Function(BuildContext) keep;
   final bool Function(WidgetRef) kept;
+
+  /// It doesn't interest them: never again.
+  final void Function(BuildContext) aside;
 }
 
 /// A star falls across the sky and, where it lands, a title: [next] says
@@ -568,6 +572,34 @@ class _Found extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        // Its room stays when it's kept: nothing moves under the finger.
+        Visibility(
+          visible: !kept,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: Semantics(
+            button: true,
+            child: Pressable(
+              radius: AppRadius.pill,
+              onTap: () {
+                find.aside(context);
+                onAgain();
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
+                child: Text(
+                  l.asideAction,
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );

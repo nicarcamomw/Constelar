@@ -1,5 +1,6 @@
 import 'package:constelar/data/remote/game_search_service.dart';
 import 'package:constelar/data/remote/movie_search_service.dart';
+import 'package:constelar/domain/catalog/platform_family.dart';
 import 'package:constelar/domain/entities/game_filters.dart';
 import 'package:constelar/domain/entities/game_result.dart';
 import 'package:constelar/domain/sunny/movie_filters.dart';
@@ -75,14 +76,20 @@ class RichMovies extends DemoMovieSearch {
     _ when filters.era == GameEra.upcoming => _page(
       'soon',
       page,
-      series: false,
+      series: series ?? false,
+      genres: [genre ?? 'drama'],
       // Not in order, and the first already out.
       out: (i) => catalogDay.add(Duration(days: i == 0 ? -3 : 41 - i)),
     ),
     // What a service has is, first, what everybody's watching.
     _ when filters.streamers.isNotEmpty && page == 1 => () async {
-      final week = await trending();
-      final own = await _page(filters.streamers.first.name, 1);
+      final week = await trending(series: series);
+      final own = await _page(
+        filters.streamers.first.name,
+        1,
+        series: series,
+        genres: [genre ?? 'drama'],
+      );
       return ResultPage(
         [...week.items.take(12), ...own.items],
         page: 1,
@@ -95,7 +102,12 @@ class RichMovies extends DemoMovieSearch {
       series: false,
       genres: const ['animacion'],
     ),
-    _ => _page('${genre ?? ''}${filters.toQuery()}', page),
+    _ => _page(
+      '${genre ?? ''}${filters.toQuery()}',
+      page,
+      series: series,
+      genres: [genre ?? 'drama'],
+    ),
   };
 
   @override
@@ -107,19 +119,25 @@ class RichMovies extends DemoMovieSearch {
 class RichGames extends DemoGameSearch {
   RichGames();
 
-  Future<GamePage> _page(String name, int offset, {DateTime? out}) async =>
-      GamePage([
-        for (var i = offset; i < offset + 24; i++)
-          GameResult(
-            id: name.hashCode.abs() % 1000000 * 100 + i,
-            name: '$name $i',
-            year: 2026,
-            releaseDate: out?.add(Duration(days: i)),
-            rating: 80,
-            platforms: const ['PC', 'PlayStation 5'],
-            genres: const ['RPG'],
-          ),
-      ], next: offset + 24);
+  Future<GamePage> _page(
+    String name,
+    int offset, {
+    DateTime? out,
+    Set<PlatformFamily> on = const {},
+  }) async => GamePage([
+    for (var i = offset; i < offset + 24; i++)
+      GameResult(
+        id: name.hashCode.abs() % 1000000 * 100 + i,
+        name: '$name $i',
+        year: 2026,
+        releaseDate: out?.add(Duration(days: i)),
+        rating: 80,
+        platforms: on.contains(PlatformFamily.nintendo)
+            ? const ['Switch']
+            : const ['PC', 'PlayStation 5'],
+        genres: const ['RPG'],
+      ),
+  ], next: offset + 24);
 
   @override
   Future<List<GameResult>> trending() async => (await _page('year', 0)).results;
@@ -133,6 +151,7 @@ class RichGames extends DemoGameSearch {
     filters.era == GameEra.upcoming ? 'soon' : '${filters.toQuery()}',
     offset,
     out: filters.era == GameEra.upcoming ? catalogDay : null,
+    on: filters.families,
   );
 
   @override

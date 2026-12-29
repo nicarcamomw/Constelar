@@ -11,6 +11,7 @@ import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/once_each.dart';
+import '../../../domain/logic/set_aside.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/explore_providers.dart'
     show exploreMissedProvider, exploreRoundProvider, exploreSeenProvider;
@@ -33,7 +34,11 @@ class ExploreHero extends StatefulWidget {
     required this.itemBuilder,
     required this.accent,
     this.content,
+    this.idOf,
   });
+
+  /// What names a card: one that goes gives its place to the next, fading.
+  final Object Function(int i)? idOf;
 
   /// How many; null while they come (a card's shape, waiting).
   final int? count;
@@ -77,7 +82,13 @@ class _ExploreHeroState extends State<ExploreHero> {
                   content: widget.content,
                   child: _HeroPages(
                     count: count!,
-                    itemBuilder: widget.itemBuilder,
+                    itemBuilder: switch (widget.idOf) {
+                      null => widget.itemBuilder,
+                      final idOf => (context, i) => Renewed(
+                        content: idOf(i),
+                        child: widget.itemBuilder(context, i),
+                      ),
+                    },
                     storageKey: 'explore:hero:${widget.content}',
                     at: _at,
                   ),
@@ -483,7 +494,11 @@ class ExploreShelf extends StatelessWidget {
     this.widthOf,
     this.height,
     this.waitingTile,
+    this.idOf,
   });
+
+  /// What names a title: one that goes leaves its room to the next ones.
+  final Object Function(int i)? idOf;
 
   /// What names the titles shown: others fade in, from the first one.
   final Object? content;
@@ -621,31 +636,135 @@ class ExploreShelf extends StatelessWidget {
             // not measured one by one, and none kept alive out of sight.
             builder: (context) => Renewed(
               content: content,
-              child: ListView.builder(
-                key: PageStorageKey('$storageKey:$content'),
-                scrollDirection: Axis.horizontal,
-                // The next screenful built ahead: its covers are on their way before
-                // the row is swiped to them, sharp as they come into sight.
-                scrollCacheExtent: const ScrollCacheExtent.viewport(1),
-                padding: const EdgeInsets.only(
-                  left: AppSpacing.page,
-                  right: AppSpacing.page - AppSpacing.md,
-                ),
-                itemExtent: widthOf == null ? tileWidth + AppSpacing.md : null,
-                itemExtentBuilder: widthOf == null
-                    ? null
-                    : (i, _) => i < count! ? widthOf(i) + AppSpacing.md : null,
-                addAutomaticKeepAlives: false,
-                itemCount: count!,
-                itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.md),
-                  child: itemBuilder(context, i),
-                ),
+              child: _Tiles(
+                storageKey: '$storageKey:$content',
+                ids: [for (var i = 0; i < count!; i++) idOf?.call(i) ?? i],
+                widthOf: widthOf,
+                tileWidth: tileWidth,
+                itemBuilder: itemBuilder,
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A row's titles. One of them put aside, the ones after it move up into
+/// its place; brought back, they make room for it.
+class _Tiles extends StatefulWidget {
+  const _Tiles({
+    required this.storageKey,
+    required this.ids,
+    required this.widthOf,
+    required this.tileWidth,
+    required this.itemBuilder,
+  });
+
+  final String storageKey;
+  final List<Object> ids;
+  final double Function(int i)? widthOf;
+  final double tileWidth;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  State<_Tiles> createState() => _TilesState();
+}
+
+class _TilesState extends State<_Tiles> with SingleTickerProviderStateMixin {
+  late final _move = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+    value: 1,
+  );
+  late final _eased = CurvedAnimation(parent: _move, curve: AppMotion.move);
+
+  /// From which one they move, how far from where they'll be, and the one
+  /// that's back.
+  var _from = 0, _far = 0.0;
+  Object? _back;
+
+  double _room(_Tiles w, int i) =>
+      (w.widthOf?.call(i) ?? w.tileWidth) + AppSpacing.md;
+
+  @override
+  void didUpdateWidget(_Tiles old) {
+    super.didUpdateWidget(old);
+    final was = old.ids, now = widget.ids;
+    if (listEquals(was, now)) return;
+    var at = 0;
+    while (at < was.length && at < now.length && was[at] == now[at]) {
+      at++;
+    }
+    final gone = listEquals(
+      [...was]..removeRange(at, at < was.length ? at + 1 : at),
+      now,
+    );
+    final back =
+        !gone &&
+        listEquals(
+          [...now]..removeRange(at, at < now.length ? at + 1 : at),
+          was,
+        );
+    if ((!gone && !back) ||
+        MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.getValuesNotifier(context).value.enabled) {
+      _move.value = 1;
+      return;
+    }
+    _from = gone ? at : at + 1;
+    _far = gone ? _room(old, at) : -_room(widget, at);
+    _back = gone ? null : now[at];
+    _move.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _eased.dispose();
+    _move.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ids = widget.ids, widthOf = widget.widthOf;
+    return ListView.builder(
+      key: PageStorageKey(widget.storageKey),
+      scrollDirection: Axis.horizontal,
+      // The next screenful built ahead: its covers are on their way before
+      // the row is swiped to them, sharp as they come into sight.
+      scrollCacheExtent: const ScrollCacheExtent.viewport(1),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.page,
+        right: AppSpacing.page - AppSpacing.md,
+      ),
+      itemExtent: widthOf == null ? _room(widget, 0) : null,
+      itemExtentBuilder: widthOf == null
+          ? null
+          : (i, _) => i < ids.length ? _room(widget, i) : null,
+      addAutomaticKeepAlives: false,
+      itemCount: ids.length,
+      // Each keeps what it has as it moves up.
+      findChildIndexCallback: (key) {
+        final i = ids.indexOf((key as ValueKey<Object>).value);
+        return i < 0 ? null : i;
+      },
+      itemBuilder: (context, i) => AnimatedBuilder(
+        key: ValueKey<Object>(ids[i]),
+        animation: _eased,
+        builder: (context, child) {
+          final t = _eased.value;
+          return Transform.translate(
+            offset: Offset(i >= _from ? _far * (1 - t) : 0, 0),
+            child: Opacity(opacity: ids[i] == _back ? t : 1, child: child),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.only(right: AppSpacing.md),
+          child: widget.itemBuilder(context, i),
+        ),
+      ),
     );
   }
 }
@@ -706,28 +825,43 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   final _once = OnceEach();
   Object? _library;
 
-  /// [_once], for the library as [known] saw it: another one deals all the
-  /// titles again (Explorar is out of sight then).
-  OnceEach once(Object known) {
-    if (!identical(known, _library)) {
-      _library = known;
+  /// What wasn't of interest as the titles were dealt.
+  var _asideThen = SetAside();
+
+  /// [_once], for what's shown [of]: the library as it was last looked at,
+  /// and the lens. Another deals all the titles again.
+  ///
+  /// What's put [aside] since doesn't: the title goes, the others stay where
+  /// they are, and brought back it's where it was. See [leftOut].
+  OnceEach once(Object of, SetAside aside) {
+    if (of != _library || _once.isEmpty) {
+      _library = of;
+      _asideThen = aside;
       _once.clear();
     }
     return _once;
   }
 
-  List<Object?>? _held;
+  /// Whether a title put [aside] is left out of the deal: others take its
+  /// room from the start.
+  bool leftOut(SetAside aside, int id, {bool series = false}) =>
+      aside.has(id, series: series) && _asideThen.has(id, series: series);
 
-  /// What [asked] have, all of one round: while some go on to the next, what
-  /// they all had before (the large cards come from several at once, and
-  /// would change once for each).
-  List<V?> together<V>(List<AsyncValue<V>> asked) {
-    if (_held case final held? when asked.any((a) => a.isLoading)) {
-      return held.cast<V?>();
+  (Object, List<Object?>, int)? _held;
+
+  /// What [asked] have, all of one round, and which: while some go on to the
+  /// next, what they all had before (the large cards come from several at
+  /// once, and would change once for each). [of]: whose they are.
+  (List<V?>, int) together<V>(Object of, List<AsyncValue<V>> asked) {
+    final coming = asked.any((a) => a.isLoading);
+    if (_held case (final whose, final held, final round)
+        when coming && whose == of) {
+      return (held.cast<V?>(), round);
     }
     final now = [for (final a in asked) a.value];
-    if (!asked.any((a) => a.isLoading)) _held = now;
-    return now;
+    final round = ref.read(exploreRoundProvider);
+    if (!coming) _held = (of, now, round);
+    return (now, round);
   }
 
   /// Pulled down: on to the next round. Over once [first] (the ones at the

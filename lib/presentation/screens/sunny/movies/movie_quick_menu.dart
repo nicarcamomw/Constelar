@@ -9,6 +9,7 @@ import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
+import '../../../widgets/explore/aside_list.dart' show asideIcon;
 import '../../../widgets/glass/glass.dart';
 import '../../../widgets/glass/glass_snapshot.dart';
 import 'movie_visuals.dart';
@@ -22,6 +23,7 @@ Future<void> showMovieQuickMenu(
   MovieResult result, {
   required Offset at,
   VoidCallback? onKept,
+  VoidCallback? onAside,
 }) {
   HapticFeedback.mediumImpact();
   final dim = Colors.black.withValues(alpha: 0.45);
@@ -40,6 +42,7 @@ Future<void> showMovieQuickMenu(
         result: result,
         at: at,
         onKept: onKept,
+        onAside: onAside,
         reveal: CurvedAnimation(parent: a, curve: AppMotion.enter),
       ),
     ),
@@ -63,6 +66,7 @@ class _QuickMenu extends ConsumerWidget {
     required this.at,
     required this.reveal,
     this.onKept,
+    this.onAside,
   });
 
   /// The menu coming in: its words fade with it.
@@ -72,7 +76,7 @@ class _QuickMenu extends ConsumerWidget {
   final BuildContext parent;
   final MovieResult result;
   final Offset at;
-  final VoidCallback? onKept;
+  final VoidCallback? onKept, onAside;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,6 +145,17 @@ class _QuickMenu extends ConsumerWidget {
           router.push('/pelicula/${Uri.encodeComponent(id)}');
         },
       ),
+      if (owned == null && onAside != null)
+        _Item(
+          icon: asideIcon,
+          color: AppColors.lunaDim,
+          label: l.asideAction,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            Navigator.pop(context);
+            onAside!();
+          },
+        ),
     ];
 
     return SafeArea(

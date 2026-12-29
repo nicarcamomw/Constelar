@@ -7284,6 +7284,96 @@ abstract class AppLocalizations {
   /// **'La estrella se perdió en el camino. Revisa tu conexión.'**
   String get surpriseFailed;
 
+  /// No description provided for @exploreCartoonsKind.
+  ///
+  /// In es, this message translates to:
+  /// **'Animadas'**
+  String get exploreCartoonsKind;
+
+  /// No description provided for @exploreCartoonSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Series animadas'**
+  String get exploreCartoonSeries;
+
+  /// No description provided for @exploreCartoonSeriesBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Las mejores series animadas'**
+  String get exploreCartoonSeriesBest;
+
+  /// No description provided for @exploreTensBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo mejor de los 2010'**
+  String get exploreTensBest;
+
+  /// No description provided for @exploreTopOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Top {count} en {name}'**
+  String exploreTopOn(int count, String name);
+
+  /// No description provided for @surpriseMovie.
+  ///
+  /// In es, this message translates to:
+  /// **'Una película elegida para ti'**
+  String get surpriseMovie;
+
+  /// No description provided for @surpriseSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Una serie elegida para ti'**
+  String get surpriseSeries;
+
+  /// No description provided for @surpriseCartoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo animado elegido para ti'**
+  String get surpriseCartoon;
+
+  /// No description provided for @surpriseWorldOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mundo de {name} elegido para ti'**
+  String surpriseWorldOn(String name);
+
+  /// No description provided for @asideAction.
+  ///
+  /// In es, this message translates to:
+  /// **'No me interesa'**
+  String get asideAction;
+
+  /// No description provided for @asideDone.
+  ///
+  /// In es, this message translates to:
+  /// **'No te lo mostraré más'**
+  String get asideDone;
+
+  /// No description provided for @asideTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que no te interesa'**
+  String get asideTitle;
+
+  /// No description provided for @asideBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No aparece en Explorar ni en Sorpréndeme. Tócalo para que vuelva a aparecer.'**
+  String get asideBody;
+
+  /// No description provided for @asideBring.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a mostrar {title}'**
+  String asideBring(String title);
+
+  /// No description provided for @asideNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nada aquí. Todo puede volver a aparecer.'**
+  String get asideNone;
+
   /// No description provided for @exploreUpcomingWorlds.
   ///
   /// In es, this message translates to:

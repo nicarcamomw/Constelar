@@ -13,10 +13,15 @@ import '../../../core/theme/ambient_palette.dart';
 
 /// One of a few kinds of result.
 class KindItem<T> {
-  const KindItem(this.value, this.label, this.icon);
+  const KindItem(this.value, this.label, IconData this.icon) : draw = null;
+
+  /// One whose mark isn't in a font (the Switch's).
+  const KindItem.drawn(this.value, this.label, this.draw) : icon = null;
+
   final T value;
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final Widget Function(double size, Color color)? draw;
 }
 
 /// Picks one kind of result (Todo, Películas, Series, Personas): a glass bar
@@ -205,11 +210,11 @@ class _Kind<T> extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        item.icon,
-                        size: icon,
-                        color: Color.lerp(AppColors.lunaFaint, accent, t),
-                      ),
+                      switch (Color.lerp(AppColors.lunaFaint, accent, t)!) {
+                        final c =>
+                          item.draw?.call(icon, c) ??
+                              Icon(item.icon, size: icon, color: c),
+                      },
                       if (t > 0)
                         Align(
                           alignment: Alignment.centerLeft,

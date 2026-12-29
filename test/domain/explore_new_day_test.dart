@@ -60,13 +60,7 @@ void main() {
       ],
     );
     addTearDown(c.dispose);
-    const week = (
-      trending: true,
-      series: null,
-      filters: MovieFilters(),
-      genre: null,
-      like: null,
-    );
+    const week = SunnyShelf(trending: true);
     const best = GameFilters(sort: GameSort.rating);
     c.listen(gamesProvider, (_, _) {});
     c.listen(moviesProvider, (_, _) {});
@@ -81,14 +75,14 @@ void main() {
     int searching() => c.read(feed).items.first.id;
     for (final p in [
       sunnyShelfProvider(week),
-      tsukiShelfProvider(null),
+      tsukiRankingProvider(null),
       tsukiShelfProvider(best),
     ]) {
       c.listen(p, (_, _) {});
     }
     Future<List<int>> first() async => [
       (await c.read(sunnyShelfProvider(week).future)).first.id,
-      (await c.read(tsukiShelfProvider(null).future)).first.id,
+      (await c.read(tsukiRankingProvider(null).future)).first.id,
       (await c.read(tsukiShelfProvider(best).future)).first.id,
     ];
     await c.read(gamesProvider.future);
@@ -148,7 +142,7 @@ void main() {
     addTearDown(c.dispose);
     const best = GameFilters(sort: GameSort.rating);
     final rows = [
-      tsukiShelfProvider(null),
+      tsukiRankingProvider(null),
       tsukiShelfProvider(best),
       tsukiSimilarShelfProvider(7),
     ];

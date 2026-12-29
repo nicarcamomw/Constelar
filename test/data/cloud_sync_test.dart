@@ -1,3 +1,4 @@
+import 'package:constelar/domain/logic/set_aside.dart';
 import 'package:constelar/domain/ambiente/ambiente.dart';
 
 import 'dart:async';
@@ -1291,6 +1292,39 @@ void main() {
       // The first one's stay in its cloud.
       await b.sync.syncAll(uid);
       expect(await of(b), {films, hours, series});
+    });
+
+    test('put aside on two phones: both; brought back on one, on both; '
+        'another account has none of it', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      const one = AsideTitle(id: 1, title: 'Uno', art: '/1.jpg');
+      const two = AsideTitle(id: 2, title: 'Dos', series: true);
+      const three = AsideTitle(id: 3, title: 'Tres');
+      Future<Set<AsideTitle>> of(Phone p) async =>
+          SetAside.parse(await p.prefs.watch(SetAside.sunnyKey).first).titles
+              .toSet();
+      Future<void> put(Phone p, List<AsideTitle> all) =>
+          p.prefs.set(SetAside.sunnyKey, SetAside(all).encode());
+      Future<void> both() async {
+        for (final p in [a, b, a]) {
+          await p.sync.syncAll(uid);
+        }
+      }
+
+      await a.sync.claim(uid);
+      await b.sync.claim(uid);
+      await put(a, [one]);
+      await both();
+      expect(await of(b), {one});
+      await put(a, [two, one]);
+      await put(b, [three]);
+      await both();
+      for (final p in [a, b]) {
+        expect(await of(p), {two, three});
+      }
+      await a.sync.claim('other');
+      await a.sync.syncAll('other');
+      expect(await of(a), isEmpty);
     });
 
     test('the white wall goes on where the phone that got further left it; '

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../state/live_watch.dart';
+import '../../../widgets/explore/aside_list.dart' show asideIcon;
 import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/arrive.dart';
 import '../../../widgets/sliver_by_width.dart';
@@ -568,7 +569,8 @@ class _SkeletonTile extends StatelessWidget {
 }
 
 /// A poster held: the half moon around it ([from]), where to keep [result]
-/// or go to its page ([open]). [onKept] as it's kept.
+/// or go to its page ([open]). [onKept] as it's kept; [onAside], if it can
+/// be put aside, as it is (one already kept can't).
 void holdMovieResult(
   BuildContext context,
   WidgetRef ref,
@@ -577,6 +579,7 @@ void holdMovieResult(
   required ArcFinger finger,
   required VoidCallback open,
   VoidCallback? onKept,
+  VoidCallback? onAside,
 }) {
   final l = context.l;
   final owned = ref.read(ownedMovieProvider)(result);
@@ -615,8 +618,15 @@ void holdMovieResult(
         label: l.movieOpen,
         flies: false,
       ),
+      if (owned == null && onAside != null)
+        ArcOption(
+          icon: asideIcon,
+          color: AppColors.lunaDim,
+          label: l.asideAction,
+        ),
     ],
     onPick: (i) async {
+      if (i > statuses.length) return onAside!();
       if (i == statuses.length) {
         // Its tile may be gone by now (new answers came meanwhile).
         if (context.mounted) open();
@@ -646,8 +656,11 @@ void holdMovieResult(
 /// length or a series' episodes (in someone's titles, the role they had
 /// instead). A mark if already yours, and where it streams.
 class MovieTile extends ConsumerWidget {
-  const MovieTile({super.key, required this.result, this.onOpen});
+  const MovieTile({super.key, required this.result, this.onOpen, this.onAside});
   final MovieResult result;
+
+  /// Where it can be put aside (Explorar): it was.
+  final VoidCallback? onAside;
 
   static final _caption = AppFonts.ui(
     size: AppFontSize.caption,
@@ -681,8 +694,13 @@ class MovieTile extends ConsumerWidget {
     }
 
     // Read by a screen reader: the list by the poster, as before.
-    void menu(Offset at) =>
-        showMovieQuickMenu(context, result, at: at, onKept: onOpen);
+    void menu(Offset at) => showMovieQuickMenu(
+      context,
+      result,
+      at: at,
+      onKept: onOpen,
+      onAside: onAside,
+    );
 
     void moon(Rect from, ArcFinger finger) => holdMovieResult(
       context,
@@ -692,6 +710,7 @@ class MovieTile extends ConsumerWidget {
       finger: finger,
       open: open,
       onKept: onOpen,
+      onAside: onAside,
     );
 
     // What comes later (where it streams, how long it is) draws only its

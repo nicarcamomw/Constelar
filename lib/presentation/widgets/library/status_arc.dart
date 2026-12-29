@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -36,10 +37,22 @@ class ArcOption {
 /// The finger that opened the arc, still down: where it goes and where it
 /// lets go. The cover's long press drives it.
 class ArcFinger {
+  ArcFinger(this._from);
+
+  /// Where it was held.
+  final Offset _from;
+
+  /// Where it goes, once it slides: a status that opens right under a finger
+  /// that never moved isn't one it chose.
   final _at = ValueNotifier<Offset?>(null);
   void Function(Offset at)? _onUp;
 
-  void move(Offset global) => _at.value = global;
+  void move(Offset global) {
+    if (_at.value != null || (global - _from).distance > kTouchSlop) {
+      _at.value = global;
+    }
+  }
+
   void up(Offset global) => _onUp?.call(global);
 }
 
@@ -191,7 +204,7 @@ class _StatusArcState extends State<_StatusArc> with TickerProviderStateMixin {
   /// be touched.
   void _up(Offset at) {
     if (_picked != null || _closing) return;
-    final i = _under(at);
+    final i = widget.finger._at.value == null ? null : _under(at);
     if (i != null) {
       _pick(i);
     } else if (_hover != null) {
@@ -689,7 +702,7 @@ class _ArcHoldState extends State<ArcHold> {
       if (box == null || !box.attached) return;
       final w = box.size.width;
       final from = box.localToGlobal(Offset.zero) & Size(w, w / widget.aspect);
-      final finger = _finger = ArcFinger()..move(d.globalPosition);
+      final finger = _finger = ArcFinger(d.globalPosition);
       widget.onOpen(from, finger);
     },
     onLongPressMoveUpdate: (d) => _finger?.move(d.globalPosition),

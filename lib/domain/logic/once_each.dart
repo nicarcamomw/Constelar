@@ -51,6 +51,9 @@ class OnceEach {
   /// Only [rows] are left: what the others had is free again.
   void only(Set<Object> rows) => _rows.removeWhere((r, _) => !rows.contains(r));
 
+  /// Nothing dealt yet.
+  bool get isEmpty => _rows.values.every((r) => r.kept.isEmpty);
+
   /// All of it dealt again.
   void clear() => _rows.clear();
 
