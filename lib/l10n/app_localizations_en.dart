@@ -4773,7 +4773,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movieFilterCartoons => 'Disney, Pixar and more';
 
   @override
-  String get exploreWorldsNow => 'Shining this year';
+  String exploreTopWeek(int count) {
+    return 'This week\'s top $count';
+  }
+
+  @override
+  String exploreTopYear(int count) {
+    return 'This year\'s top $count';
+  }
+
+  @override
+  String exploreRank(int n) {
+    return 'Number $n';
+  }
+
+  @override
+  String get exploreBecauseShort => 'Because you liked';
+
+  @override
+  String get exploreRenewFailed =>
+      'Couldn\'t bring anything new. Check your connection.';
+
+  @override
+  String get surpriseTitle => 'Surprise me';
+
+  @override
+  String get surpriseTitles => 'A movie or series picked for you';
+
+  @override
+  String get surpriseWorlds => 'A world picked for you';
+
+  @override
+  String get surpriseLuck => 'Among the best rated';
+
+  @override
+  String get surpriseAgain => 'Another';
+
+  @override
+  String get surpriseAgainWorld => 'Another';
+
+  @override
+  String get surpriseNothing => 'Nothing you don\'t have this time.';
+
+  @override
+  String get surpriseFailed =>
+      'The star got lost on its way. Check your connection.';
 
   @override
   String get exploreUpcomingWorlds => 'Coming soon';

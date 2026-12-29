@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../helpers/catalog.dart';
 import '../helpers/memory_store.dart';
 
 Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
@@ -28,7 +29,11 @@ Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
   }
 }
 
-Future<ProviderContainer> _open(WidgetTester tester, String ambiente) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester,
+  String ambiente, {
+  MovieSearchService? movies,
+}) async {
   tester.view.physicalSize = const Size(412, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -41,6 +46,8 @@ Future<ProviderContainer> _open(WidgetTester tester, String ambiente) async {
         ...store.overrides,
         // A day with nothing to celebrate: no row before the first.
         clockProvider.overrideWithValue(() => DateTime(2026, 5, 20, 21)),
+        if (movies != null)
+          movieSearchServiceProvider.overrideWithValue(movies),
       ],
       child: const ConstelarApp(),
     ),
@@ -55,13 +62,19 @@ void main() {
 
   testWidgets('Explorar takes the place of Perfil; a row\'s "Ver todo" opens '
       'Buscar with its kind on', (tester) async {
-    final c = await _open(tester, 'sunny');
+    final c = await _open(tester, 'sunny', movies: RichMovies());
     await tester.tap(find.text('Explorar'));
     await _settle(tester, 20);
     expect(find.byType(SunnyExploreScreen), findsOneWidget);
-    expect(find.text('Películas del momento'), findsOneWidget);
+    final row = find.byKey(const ValueKey('movies'));
+    await tester.ensureVisible(row);
+    await _settle(tester);
+    expect(
+      find.descendant(of: row, matching: find.text('Películas del momento')),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text('Ver todo').hitTestable().first);
+    await tester.tap(find.descendant(of: row, matching: find.text('Ver todo')));
     await _settle(tester);
     expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/buscar');
     expect(c.read(movieSearchKindProvider), SearchKind.movies);
@@ -110,7 +123,7 @@ void main() {
 
   testWidgets('the animated films have a row, and the whole of it is in Buscar '
       'with a filter that can be taken off', (tester) async {
-    final c = await _open(tester, 'sunny');
+    final c = await _open(tester, 'sunny', movies: RichMovies());
     await tester.tap(find.text('Explorar'));
     await _settle(tester, 20);
     final row = find.byKey(const ValueKey('cartoons'));
@@ -157,7 +170,8 @@ void main() {
 
   testWidgets('what is in the library is left out; what is kept from a row '
       'stays until the tab is left', (tester) async {
-    final c = await _open(tester, 'sunny');
+    final movies = RichMovies();
+    final c = await _open(tester, 'sunny', movies: movies);
     Finder tile(String title) => find.descendant(
       of: find.byType(SunnyExploreScreen),
       matching: find.byWidgetPredicate(
@@ -170,8 +184,9 @@ void main() {
       status: MovieStatus.porVer,
       now: DateTime(2026, 5, 1),
     );
-    final week = await const DemoMovieSearch().trending(series: false);
-    final [had, now, ...] = week.items;
+    // Past the ones in the large cards.
+    final week = await movies.trending(series: false);
+    final [had, now, ...] = week.items.skip(4).toList();
     await repo.save(kept(had));
     await _settle(tester);
 

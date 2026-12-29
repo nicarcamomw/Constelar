@@ -4415,7 +4415,49 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieFilterCartoons => 'ディズニー、ピクサーほか';
 
   @override
-  String get exploreWorldsNow => '今年輝く世界';
+  String exploreTopWeek(int count) {
+    return '今週のトップ$count';
+  }
+
+  @override
+  String exploreTopYear(int count) {
+    return '今年のトップ$count';
+  }
+
+  @override
+  String exploreRank(int n) {
+    return '$n位';
+  }
+
+  @override
+  String get exploreBecauseShort => 'お気に入りから';
+
+  @override
+  String get exploreRenewFailed => '新しい作品を取得できませんでした。接続を確認してください。';
+
+  @override
+  String get surpriseTitle => 'おまかせ';
+
+  @override
+  String get surpriseTitles => 'あなたのための一本';
+
+  @override
+  String get surpriseWorlds => 'あなたのための世界';
+
+  @override
+  String get surpriseLuck => '高評価の中から';
+
+  @override
+  String get surpriseAgain => 'もう一度';
+
+  @override
+  String get surpriseAgainWorld => 'もう一度';
+
+  @override
+  String get surpriseNothing => '今回は新しい作品が見つかりませんでした。';
+
+  @override
+  String get surpriseFailed => '流れ星が迷子になりました。接続を確認してください。';
 
   @override
   String get exploreUpcomingWorlds => '近日発売';

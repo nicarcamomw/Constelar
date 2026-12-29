@@ -4830,7 +4830,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieFilterCartoons => 'Disney, Pixar y más';
 
   @override
-  String get exploreWorldsNow => 'Brillan este año';
+  String exploreTopWeek(int count) {
+    return 'Top $count de la semana';
+  }
+
+  @override
+  String exploreTopYear(int count) {
+    return 'Top $count de este año';
+  }
+
+  @override
+  String exploreRank(int n) {
+    return 'Número $n';
+  }
+
+  @override
+  String get exploreBecauseShort => 'Porque te gustó';
+
+  @override
+  String get exploreRenewFailed =>
+      'No pude traer cosas nuevas. Revisa tu conexión.';
+
+  @override
+  String get surpriseTitle => 'Sorpréndeme';
+
+  @override
+  String get surpriseTitles => 'Una película o serie elegida para ti';
+
+  @override
+  String get surpriseWorlds => 'Un mundo elegido para ti';
+
+  @override
+  String get surpriseLuck => 'De lo mejor valorado';
+
+  @override
+  String get surpriseAgain => 'Otra';
+
+  @override
+  String get surpriseAgainWorld => 'Otro';
+
+  @override
+  String get surpriseNothing => 'Esta vez no encontré nada que no tengas.';
+
+  @override
+  String get surpriseFailed =>
+      'La estrella se perdió en el camino. Revisa tu conexión.';
 
   @override
   String get exploreUpcomingWorlds => 'Próximos lanzamientos';

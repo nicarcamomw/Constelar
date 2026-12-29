@@ -657,7 +657,12 @@ class ArcHold extends StatefulWidget {
     required this.onOpen,
     required this.aspect,
     required this.child,
+    this.cover,
   });
+
+  /// The key of the cover inside [child], where it isn't the top of it (a
+  /// wide card with its poster in a corner).
+  final GlobalKey? cover;
 
   /// The cover's shape, width over height: it's the top of the child.
   final double aspect;
@@ -678,7 +683,9 @@ class _ArcHoldState extends State<ArcHold> {
   @override
   Widget build(BuildContext context) => GestureDetector(
     onLongPressStart: (d) {
-      final box = _cover.currentContext?.findRenderObject() as RenderBox?;
+      final box =
+          (widget.cover ?? _cover).currentContext?.findRenderObject()
+              as RenderBox?;
       if (box == null || !box.attached) return;
       final w = box.size.width;
       final from = box.localToGlobal(Offset.zero) & Size(w, w / widget.aspect);

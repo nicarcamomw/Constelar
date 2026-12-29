@@ -4,14 +4,20 @@ import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
-import '../../state/explore_providers.dart' show exploreSeenProvider;
+import '../../../domain/logic/once_each.dart';
+import '../../../l10n/l10n.dart';
+import '../../state/explore_providers.dart'
+    show exploreMissedProvider, exploreRoundProvider, exploreSeenProvider;
 import '../../navigation/hands_off.dart';
 import '../../navigation/tab_carousel.dart';
 import '../arrive.dart' show ArrivalLine, Arrive;
+import '../library/status_arc.dart' show ArcFinger, ArcHold;
 import '../loading_block.dart';
 import '../net_image.dart';
 import '../pressable.dart';
@@ -26,6 +32,7 @@ class ExploreHero extends StatefulWidget {
     required this.count,
     required this.itemBuilder,
     required this.accent,
+    this.content,
   });
 
   /// How many; null while they come (a card's shape, waiting).
@@ -33,27 +40,18 @@ class ExploreHero extends StatefulWidget {
   final IndexedWidgetBuilder itemBuilder;
   final Color accent;
 
+  /// What names the cards shown: others come in from the first one.
+  final Object? content;
+
   @override
   State<ExploreHero> createState() => _ExploreHeroState();
 }
 
 class _ExploreHeroState extends State<ExploreHero> {
-  late final _pages = PageController(viewportFraction: 0.88);
   final _at = ValueNotifier(0.0);
 
   @override
-  void initState() {
-    super.initState();
-    _pages.addListener(() {
-      if (_pages.hasClients && _pages.position.haveDimensions) {
-        _at.value = _pages.page ?? 0;
-      }
-    });
-  }
-
-  @override
   void dispose() {
-    _pages.dispose();
     _at.dispose();
     super.dispose();
   }
@@ -75,16 +73,13 @@ class _ExploreHeroState extends State<ExploreHero> {
                   padding: EdgeInsets.symmetric(horizontal: c.maxWidth * 0.06),
                   child: const LoadingBlock(radius: AppRadius.card),
                 ),
-                builder: (context) => PageView.builder(
-                  controller: _pages,
-                  itemCount: count,
-                  // Its own place: back on the tab, the same card.
-                  key: const PageStorageKey('explore:hero'),
-                  itemBuilder: (context, i) => Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs + 2,
-                    ),
-                    child: widget.itemBuilder(context, i),
+                builder: (context) => Renewed(
+                  content: widget.content,
+                  child: _HeroPages(
+                    count: count!,
+                    itemBuilder: widget.itemBuilder,
+                    storageKey: 'explore:hero:${widget.content}',
+                    at: _at,
                   ),
                 ),
               ),
@@ -118,6 +113,143 @@ class _ExploreHeroState extends State<ExploreHero> {
   }
 }
 
+/// The cards themselves, with a hand of their own on where they are: as
+/// others take their place, both are there for a moment.
+class _HeroPages extends StatefulWidget {
+  const _HeroPages({
+    required this.count,
+    required this.itemBuilder,
+    required this.storageKey,
+    required this.at,
+  });
+
+  final int count;
+  final IndexedWidgetBuilder itemBuilder;
+  final String storageKey;
+  final ValueNotifier<double> at;
+
+  @override
+  State<_HeroPages> createState() => _HeroPagesState();
+}
+
+class _HeroPagesState extends State<_HeroPages> {
+  late final _pages = PageController(viewportFraction: 0.88)
+    ..addListener(_tell);
+
+  @override
+  void initState() {
+    super.initState();
+    // Where these are, once laid out: the ones before were elsewhere.
+    SchedulerBinding.instance.addPostFrameCallback((_) => _tell());
+  }
+
+  void _tell() {
+    if (!mounted || !_pages.hasClients) return;
+    if (_pages.position.haveDimensions) widget.at.value = _pages.page ?? 0;
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageView.builder(
+    // Its own place: back on the tab, the same card.
+    key: PageStorageKey(widget.storageKey),
+    controller: _pages,
+    itemCount: widget.count,
+    itemBuilder: (context, i) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2),
+      child: widget.itemBuilder(context, i),
+    ),
+  );
+}
+
+/// [child] fading into the one that takes its place when [content] changes
+/// (Explorar pulled down, its rows going on to others). Behind another tab
+/// or with reduced motion, it's simply the other one.
+class Renewed extends StatefulWidget {
+  const Renewed({super.key, required this.content, required this.child});
+
+  final Object? content;
+  final Widget child;
+
+  @override
+  State<Renewed> createState() => _RenewedState();
+}
+
+class _RenewedState extends State<Renewed> with SingleTickerProviderStateMixin {
+  // Not an AnimatedSwitcher: each of its children leaves in the time it was
+  // born with, and these are born out of sight, where nothing takes any.
+  late final _t =
+      AnimationController(vsync: this, value: 1, duration: AppMotion.slow)
+        ..addStatusListener((status) {
+          if (status.isCompleted && _before != null) {
+            setState(() => _before = null);
+          }
+        });
+
+  /// The new ones come over the old, which only go once covered: there's
+  /// never a hole between them.
+  late final _in = CurvedAnimation(
+    parent: _t,
+    curve: const Interval(0, 0.75, curve: Curves.easeOut),
+  );
+  late final _out = CurvedAnimation(
+    parent: ReverseAnimation(_t),
+    curve: const Interval(0, 0.45),
+  );
+  Renewed? _before;
+
+  @override
+  void didUpdateWidget(Renewed old) {
+    super.didUpdateWidget(old);
+    if (old.content == widget.content) return;
+    if (MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.getValuesNotifier(context).value.enabled) {
+      _before = null;
+      _t.value = 1;
+      return;
+    }
+    _before = old;
+    _t.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _in.dispose();
+    _out.dispose();
+    _t.dispose();
+    super.dispose();
+  }
+
+  /// The one leaving can't be touched, and no poster flies from it.
+  Widget _side(Renewed w, {required bool leaving}) => KeyedSubtree(
+    key: ValueKey(w.content),
+    child: IgnorePointer(
+      ignoring: leaving,
+      child: ExcludeSemantics(
+        excluding: leaving,
+        child: HeroMode(
+          enabled: !leaving,
+          child: FadeTransition(opacity: leaving ? _out : _in, child: w.child),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (_before case final before?) _side(before, leaving: true),
+      _side(widget, leaving: false),
+    ],
+  );
+}
+
 class _Dot extends StatelessWidget {
   const _Dot({required this.on, required this.accent});
   final double on;
@@ -137,7 +269,7 @@ class _Dot extends StatelessWidget {
 
 /// One featured title: its wide picture, darkened toward the foot, where
 /// its poster or cover sits beside its name and a line about it.
-class ExploreHeroCard extends StatelessWidget {
+class ExploreHeroCard extends StatefulWidget {
   const ExploreHeroCard({
     super.key,
     required this.art,
@@ -146,8 +278,22 @@ class ExploreHeroCard extends StatelessWidget {
     required this.meta,
     required this.colors,
     required this.onTap,
+    this.onHold,
+    this.onLongPress,
+    this.hint,
+    this.mark,
     this.semantics,
   });
+
+  /// Held: from where its cover is, with the finger still down.
+  final void Function(Rect from, ArcFinger finger)? onHold;
+
+  /// The same for a screen reader, and what it says of it.
+  final VoidCallback? onLongPress;
+  final String? hint;
+
+  /// In the corner: where it stands in the library, if it's there.
+  final Widget? mark;
 
   /// The wide picture; none yet (or none at all): the world's own dusk.
   final String? art;
@@ -167,13 +313,38 @@ class ExploreHeroCard extends StatelessWidget {
   final String? semantics;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: semantics ?? title,
-    excludeSemantics: true,
-    child: Pressable(
+  State<ExploreHeroCard> createState() => _ExploreHeroCardState();
+}
+
+class _ExploreHeroCardState extends State<ExploreHeroCard> {
+  final _cover = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final card = _card(context);
+    return Semantics(
+      button: true,
+      label: widget.semantics ?? widget.title,
+      hint: widget.hint,
+      onLongPress: widget.onLongPress,
+      excludeSemantics: true,
+      child: switch (widget.onHold) {
+        null => card,
+        final hold => ArcHold(
+          aspect: 2 / 3,
+          cover: _cover,
+          onOpen: hold,
+          child: card,
+        ),
+      },
+    );
+  }
+
+  Widget _card(BuildContext context) {
+    final ExploreHeroCard(:art, :cover, :title, :meta, :colors, :mark) = widget;
+    return Pressable(
       radius: AppRadius.card,
-      onTap: onTap,
+      onTap: widget.onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: LayoutBuilder(
@@ -191,7 +362,7 @@ class ExploreHeroCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (art case final art?)
+                if (art != null)
                   NetImage(
                     url: art,
                     decodeWidth: (c.maxWidth * dpr).round(),
@@ -212,6 +383,12 @@ class ExploreHeroCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (mark != null)
+                  Positioned(
+                    top: AppSpacing.md,
+                    right: AppSpacing.md,
+                    child: mark,
+                  ),
                 Positioned(
                   left: AppSpacing.md,
                   right: AppSpacing.md,
@@ -219,7 +396,7 @@ class ExploreHeroCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      cover,
+                      KeyedSubtree(key: _cover, child: cover),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
@@ -249,8 +426,8 @@ class ExploreHeroCard extends StatelessWidget {
           },
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A bit of a featured card's line: an icon and a word, or a word alone.
@@ -301,7 +478,27 @@ class ExploreShelf extends StatelessWidget {
     this.onMore,
     this.moreLabel,
     this.accent = AppColors.luna,
+    this.content,
+    this.header,
+    this.widthOf,
+    this.height,
+    this.waitingTile,
   });
+
+  /// What names the titles shown: others fade in, from the first one.
+  final Object? content;
+
+  /// In place of its name: a banner of its own.
+  final Widget? header;
+
+  /// How wide each title is, if not all are [tileWidth].
+  final double Function(int i)? widthOf;
+
+  /// How tall a title is, if it isn't a picture with a line under it.
+  final double? height;
+
+  /// The shape of one that's still to come, if it isn't that either.
+  final WidgetBuilder? waitingTile;
 
   /// "See all": the whole of it, in Buscar with its filters on.
   final VoidCallback? onMore;
@@ -310,7 +507,9 @@ class ExploreShelf extends StatelessWidget {
 
   /// Where it was left, kept (scrolled along, back on the tab).
   final String storageKey;
-  final String title;
+
+  /// Null while it isn't known (the services of a country, on their way).
+  final String? title;
 
   /// What stands before the name: an icon, a service's logo.
   final Widget lead;
@@ -327,36 +526,66 @@ class ExploreShelf extends StatelessWidget {
   Widget build(BuildContext context) {
     // The picture, the gap and the year under it, as big as the text is.
     final height =
+        this.height ??
         pictureHeight +
-        AppSpacing.sm +
-        MediaQuery.textScalerOf(context).scale(18) +
-        AppSpacing.xs;
-    final count = this.count;
+            AppSpacing.sm +
+            MediaQuery.textScalerOf(context).scale(18) +
+            AppSpacing.xs;
+    final count = this.count, widthOf = this.widthOf;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          child: Semantics(
-            header: true,
-            child: Row(
-              children: [
-                lead,
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.display(size: AppFontSize.title),
-                  ),
+        header ??
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: Semantics(
+                header: true,
+                child: Row(
+                  children: [
+                    lead,
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: title == null
+                          // As tall as its name will be.
+                          ? Stack(
+                              alignment: AlignmentDirectional.centerStart,
+                              children: [
+                                ExcludeSemantics(
+                                  child: Text(
+                                    ' ',
+                                    style: AppFonts.display(
+                                      size: AppFontSize.title,
+                                    ),
+                                  ),
+                                ),
+                                const LoadingBlock(width: 130, height: 16),
+                              ],
+                            )
+                          : Text(
+                              title!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFonts.display(size: AppFontSize.title),
+                            ),
+                    ),
+                    // Its room is there before it is: what's under the name
+                    // doesn't move when it comes.
+                    if (moreLabel case final label?)
+                      Visibility(
+                        visible: onMore != null,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: SeeAll(
+                          label: label,
+                          color: accent,
+                          onTap: onMore,
+                        ),
+                      ),
+                  ],
                 ),
-                if (onMore case final more?)
-                  SeeAll(label: moreLabel ?? '', color: accent, onTap: more),
-              ],
+              ),
             ),
-          ),
-        ),
         const SizedBox(height: AppSpacing.md),
         SizedBox(
           height: height,
@@ -368,38 +597,50 @@ class ExploreShelf extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
               itemCount: 6,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (_, _) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LoadingBlock(
-                    width: tileWidth,
-                    height: pictureHeight,
-                    radius: tileWidth * 0.08,
+              itemBuilder: (context, _) =>
+                  waitingTile?.call(context) ??
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LoadingBlock(
+                        width: tileWidth,
+                        height: pictureHeight,
+                        radius: tileWidth * 0.08,
+                      ),
+                      const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
+                      // Its year and length.
+                      LoadingBlock(
+                        width: tileWidth * 0.6,
+                        height: 9,
+                        radius: 4,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.sm + AppSpacing.xs),
-                  // Its year and length.
-                  LoadingBlock(width: tileWidth * 0.6, height: 9, radius: 4),
-                ],
-              ),
             ),
             // Every tile as wide, its gap after it: laid out by arithmetic,
             // not measured one by one, and none kept alive out of sight.
-            builder: (context) => ListView.builder(
-              key: PageStorageKey(storageKey),
-              scrollDirection: Axis.horizontal,
-              // The next screenful built ahead: its covers are on their way before
-              // the row is swiped to them, sharp as they come into sight.
-              scrollCacheExtent: const ScrollCacheExtent.viewport(1),
-              padding: const EdgeInsets.only(
-                left: AppSpacing.page,
-                right: AppSpacing.page - AppSpacing.md,
-              ),
-              itemExtent: tileWidth + AppSpacing.md,
-              addAutomaticKeepAlives: false,
-              itemCount: count!,
-              itemBuilder: (context, i) => Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.md),
-                child: itemBuilder(context, i),
+            builder: (context) => Renewed(
+              content: content,
+              child: ListView.builder(
+                key: PageStorageKey('$storageKey:$content'),
+                scrollDirection: Axis.horizontal,
+                // The next screenful built ahead: its covers are on their way before
+                // the row is swiped to them, sharp as they come into sight.
+                scrollCacheExtent: const ScrollCacheExtent.viewport(1),
+                padding: const EdgeInsets.only(
+                  left: AppSpacing.page,
+                  right: AppSpacing.page - AppSpacing.md,
+                ),
+                itemExtent: widthOf == null ? tileWidth + AppSpacing.md : null,
+                itemExtentBuilder: widthOf == null
+                    ? null
+                    : (i, _) => i < count! ? widthOf(i) + AppSpacing.md : null,
+                addAutomaticKeepAlives: false,
+                itemCount: count!,
+                itemBuilder: (context, i) => Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.md),
+                  child: itemBuilder(context, i),
+                ),
               ),
             ),
           ),
@@ -459,6 +700,52 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       setState(() => awake = true);
       _seen();
     });
+  }
+
+  /// Which title goes in which row: each in one only.
+  final _once = OnceEach();
+  Object? _library;
+
+  /// [_once], for the library as [known] saw it: another one deals all the
+  /// titles again (Explorar is out of sight then).
+  OnceEach once(Object known) {
+    if (!identical(known, _library)) {
+      _library = known;
+      _once.clear();
+    }
+    return _once;
+  }
+
+  List<Object?>? _held;
+
+  /// What [asked] have, all of one round: while some go on to the next, what
+  /// they all had before (the large cards come from several at once, and
+  /// would change once for each).
+  List<V?> together<V>(List<AsyncValue<V>> asked) {
+    if (_held case final held? when asked.any((a) => a.isLoading)) {
+      return held.cast<V?>();
+    }
+    final now = [for (final a in asked) a.value];
+    if (!asked.any((a) => a.isLoading)) _held = now;
+    return now;
+  }
+
+  /// Pulled down: on to the next round. Over once [first] (the ones at the
+  /// top) are here; said, if none came.
+  Future<void> renew(List<Future<Object?>> Function() first) async {
+    ref.read(exploreMissedProvider).askAgain();
+    ref.read(exploreRoundProvider.notifier).next();
+    final came = await Future.wait([
+      for (final f in first())
+        f.then((_) => true, onError: (Object _) => false),
+    ]).timeout(const Duration(seconds: 12), onTimeout: () => const []);
+    if (!mounted || came.isEmpty || came.contains(true)) return;
+    showGlassSnack(
+      context,
+      context.l.exploreRenewFailed,
+      icon: Icons.cloud_off_rounded,
+      trouble: true,
+    );
   }
 
   /// Each row as last made, with what it was made from.
@@ -535,6 +822,68 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     _ahead?.cancel();
     _sight?.removeListener(_look);
     super.dispose();
+  }
+}
+
+/// What names a list of titles, by [keyOf] of each: another list, another
+/// name.
+int contentOf<T>(Iterable<T>? items, Object Function(T) keyOf) =>
+    Object.hashAll([for (final x in items ?? const Iterable.empty()) keyOf(x)]);
+
+/// Explorar pulled down from its top, in the world's light. A short pull is
+/// enough: the page gives way less and less, and what Flutter asks for (a
+/// sixth of the screen) takes a finger half of it.
+class ExplorePull extends StatefulWidget {
+  const ExplorePull({super.key, required this.onRenew, required this.child});
+
+  final Future<void> Function() onRenew;
+  final Widget child;
+
+  @override
+  State<ExplorePull> createState() => _ExplorePullState();
+}
+
+class _ExplorePullState extends State<ExplorePull> {
+  final _light = GlobalKey<RefreshIndicatorState>();
+
+  /// How far the page has to be down when it's let go.
+  static const _enough = 72.0;
+  var _armed = false;
+
+  bool _scrolled(ScrollNotification n) {
+    if (n.depth != 0) return false;
+    final held = switch (n) {
+      ScrollUpdateNotification(:final dragDetails) => dragDetails != null,
+      _ => false,
+    };
+    if (held) {
+      final far =
+          n.metrics.extentBefore == 0 &&
+          n.metrics.minScrollExtent - n.metrics.pixels >= _enough;
+      if (far && !_armed) unawaited(HapticFeedback.selectionClick());
+      _armed = far;
+    } else if (_armed &&
+        (n is ScrollUpdateNotification || n is ScrollEndNotification)) {
+      _armed = false;
+      unawaited(_light.currentState?.show());
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AmbientPalette.of(context);
+    return RefreshIndicator(
+      key: _light,
+      color: palette.accent,
+      backgroundColor: palette.deep,
+      edgeOffset: MediaQuery.paddingOf(context).top,
+      onRefresh: widget.onRenew,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _scrolled,
+        child: widget.child,
+      ),
+    );
   }
 }
 

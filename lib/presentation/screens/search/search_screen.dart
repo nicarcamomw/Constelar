@@ -362,6 +362,78 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   }
 }
 
+/// A cover held: the half moon around it ([from]), where to keep [result]
+/// or go to its page ([open]). [onKept] as it's kept.
+void holdGameResult(
+  BuildContext context,
+  WidgetRef ref,
+  GameResult result, {
+  required Rect from,
+  required ArcFinger finger,
+  required VoidCallback open,
+  VoidCallback? onKept,
+}) {
+  final owned = ref.read(libraryByIgdbProvider)[result.id];
+  final l = context.l;
+  final statuses = [
+    for (final s in const [
+      GameStatus.pendiente,
+      GameStatus.jugando,
+      GameStatus.terminado,
+      GameStatus.completo,
+      GameStatus.abandonado,
+    ])
+      // Dropping it is only for one already kept.
+      if (owned != null || s != GameStatus.abandonado) s,
+  ];
+  final actions = ref.read(libraryActionsProvider);
+  showStatusArc(
+    context,
+    from: from,
+    finger: finger,
+    accent: AppColors.seron,
+    cover: ResultCover(result: result, width: from.width),
+    options: [
+      for (final s in statuses)
+        ArcOption(
+          icon: s.icon,
+          color: s.color,
+          label: l.status(s),
+          current: owned?.status == s,
+        ),
+      ArcOption(
+        icon: Icons.arrow_forward_rounded,
+        color: AppColors.lunaDim,
+        label: l.movieOpen,
+        flies: false,
+      ),
+    ],
+    onPick: (i) async {
+      if (i == statuses.length) {
+        // Its tile may be gone by now (new answers came meanwhile).
+        if (context.mounted) open();
+        return;
+      }
+      final status = statuses[i];
+      if (owned != null) {
+        if (owned.status != status) await actions.setStatus(owned, status);
+        return;
+      }
+      onKept?.call();
+      final game = await actions.addFromResult(result, status: status);
+      if (!context.mounted) return;
+      showGlassSnack(
+        context,
+        game.title,
+        detail: l.statusLore(status),
+        icon: status.icon,
+        action: l.undo,
+        onAction: () => actions.delete(game),
+      );
+    },
+  );
+}
+
 /// A poster in the grid, with no title under it (the cover says it): the
 /// year and the consoles it's on. A check if already yours.
 class ResultTile extends ConsumerWidget {
@@ -394,67 +466,15 @@ class ResultTile extends ConsumerWidget {
       showResultSheet(context, result);
     }
 
-    // Held: the half moon around the cover, where to keep it or its page.
-    void moon(Rect from, ArcFinger finger) {
-      final l = context.l;
-      final statuses = [
-        for (final s in const [
-          GameStatus.pendiente,
-          GameStatus.jugando,
-          GameStatus.terminado,
-          GameStatus.completo,
-          GameStatus.abandonado,
-        ])
-          // Dropping it is only for one already kept.
-          if (owned != null || s != GameStatus.abandonado) s,
-      ];
-      final actions = ref.read(libraryActionsProvider);
-      showStatusArc(
-        context,
-        from: from,
-        finger: finger,
-        accent: AppColors.seron,
-        cover: ResultCover(result: result, width: from.width),
-        options: [
-          for (final s in statuses)
-            ArcOption(
-              icon: s.icon,
-              color: s.color,
-              label: l.status(s),
-              current: owned?.status == s,
-            ),
-          ArcOption(
-            icon: Icons.arrow_forward_rounded,
-            color: AppColors.lunaDim,
-            label: l.movieOpen,
-            flies: false,
-          ),
-        ],
-        onPick: (i) async {
-          if (i == statuses.length) {
-            // Its tile may be gone by now (new answers came meanwhile).
-            if (context.mounted) open();
-            return;
-          }
-          final status = statuses[i];
-          if (owned != null) {
-            if (owned.status != status) await actions.setStatus(owned, status);
-            return;
-          }
-          onOpen?.call();
-          final game = await actions.addFromResult(result, status: status);
-          if (!context.mounted) return;
-          showGlassSnack(
-            context,
-            game.title,
-            detail: l.statusLore(status),
-            icon: status.icon,
-            action: l.undo,
-            onAction: () => actions.delete(game),
-          );
-        },
-      );
-    }
+    void moon(Rect from, ArcFinger finger) => holdGameResult(
+      context,
+      ref,
+      result,
+      from: from,
+      finger: finger,
+      open: open,
+      onKept: onOpen,
+    );
 
     return ArcHold(
       aspect: kCoverAspect,

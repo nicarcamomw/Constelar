@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/remote/game_search_service.dart' show browseGames;
+import '../../domain/catalog/platform_family.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_filters.dart';
 import '../../domain/entities/game_result.dart';
+import '../../domain/logic/surprise.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_filters.dart';
 import '../../domain/sunny/movie_result.dart';
@@ -83,6 +86,40 @@ Future<List<T>> exploreUntilEnough<T, P>(
     if (out.values.where(isNew).length >= _enough) break;
   }
   return out.values.toList();
+}
+
+/// Which round of Explorar this is: pulled down, it goes on to the next,
+/// and its rows with it, further into what they find (another page, another
+/// favorite) instead of the very same titles again.
+final exploreRoundProvider = NotifierProvider<ExploreRound, int>(
+  ExploreRound.new,
+);
+
+class ExploreRound extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void next() => state++;
+}
+
+/// [exploreUntilEnough] from where round [round] starts ([starts], in
+/// turns); if there's nothing that far in, from the first.
+Future<List<T>> exploreInRound<T, P>(
+  int round,
+  List<P> starts,
+  Future<(List<T>, P?)> Function(P at) ask, {
+  required Object Function(T) keyOf,
+  required bool Function(T) isNew,
+}) async {
+  final at = round % starts.length;
+  final came = await exploreUntilEnough(
+    starts[at],
+    ask,
+    keyOf: keyOf,
+    isNew: isNew,
+  );
+  if (at == 0 || came.any(isNew)) return came;
+  return exploreUntilEnough(starts.first, ask, keyOf: keyOf, isNew: isNew);
 }
 
 /// The rows of Explorar that didn't come (no signal, the backend asleep):
@@ -178,9 +215,13 @@ final sunnyShelfProvider = FutureProvider.family<List<MovieResult>, SunnyShelf>(
       return turns.take(() => tmdb.similar(id, series: shelf.series ?? false));
     }
     final known = ref.read(exploreKnownProvider).title;
+    // The week's ranking is the same whatever the round.
+    final ranking = shelf.trending && shelf.series == null;
+    final round = ref.watch(exploreRoundProvider);
     return turns.take(
-      () => exploreUntilEnough(
-        1,
+      () => exploreInRound(
+        ranking ? 0 : round,
+        const [1, 2, 3],
         (at) async {
           final page = shelf.trending
               ? await tmdb.trending(series: shelf.series, page: at)
@@ -225,11 +266,13 @@ final tsukiShelfProvider =
           ref.watch(todayProvider);
           final igdb = ref.watch(gameSearchServiceProvider);
           final known = ref.read(exploreKnownProvider).world;
+          final round = ref.watch(exploreRoundProvider);
           return ref
               .read(exploreTurnsProvider)
               .take(
-                () => exploreUntilEnough(
-                  0,
+                () => exploreInRound(
+                  round,
+                  const [0, 24, 48],
                   (at) async {
                     final page = await browseGames(
                       igdb,
@@ -269,13 +312,14 @@ final tsukiSimilarShelfProvider = FutureProvider.family<List<GameResult>, int>(
 /// What "Porque te gustó" starts from on [day]: the ones most liked take
 /// turns, a day each. Those of four and a half stars or more, if there are
 /// a few; else those of four. In the order they came ([at]), so a new
-/// favorite joins at the end.
+/// favorite joins at the end. [turn] goes on from the day's to the next.
 T? likedOfDay<T>(
   Iterable<T> items,
   double? Function(T) rating,
   DateTime Function(T) at,
-  DateTime day,
-) {
+  DateTime day, {
+  int turn = 0,
+}) {
   List<T> from(double least) => [
     for (final x in items)
       if ((rating(x) ?? 0) >= least) x,
@@ -288,7 +332,7 @@ T? likedOfDay<T>(
   final n =
       DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/
       Duration.millisecondsPerDay;
-  return pool[n % pool.length];
+  return pool[(n + turn) % pool.length];
 }
 
 /// The genre most of [items] share, if at least three do.
@@ -313,7 +357,16 @@ String? topGenre<T>(Iterable<T> items, List<String> Function(T) genres) {
 /// The world Tsuki's "Porque te gustó" row starts from: today's among the
 /// stars most liked, known to IGDB. Its own record: a change elsewhere in the library
 /// doesn't ask the row again.
-final tsukiLikedProvider = Provider<({int igdbId, String title})?>((ref) {
+typedef LikedWorld = ({int igdbId, String title, String id, String? coverUrl});
+
+final tsukiLikedProvider = Provider<LikedWorld?>((ref) => _likedWorld(ref, 0));
+
+/// The same for Explorar, where each round starts from another.
+final tsukiExploreLikedProvider = Provider<LikedWorld?>(
+  (ref) => _likedWorld(ref, ref.watch(exploreRoundProvider)),
+);
+
+LikedWorld? _likedWorld(Ref ref, int turn) {
   final games = ref.watch(gamesProvider).value ?? const <Game>[];
   final best = likedOfDay(
     [
@@ -323,9 +376,17 @@ final tsukiLikedProvider = Provider<({int igdbId, String title})?>((ref) {
     (g) => g.rating,
     (g) => g.finishedAt ?? g.addedAt,
     ref.watch(todayProvider),
+    turn: turn,
   );
-  return best == null ? null : (igdbId: best.igdbId!, title: best.title);
-});
+  return best == null
+      ? null
+      : (
+          igdbId: best.igdbId!,
+          title: best.title,
+          id: best.id,
+          coverUrl: best.coverUrl,
+        );
+}
 
 /// The constellation (genre) most of the worlds crossed share.
 final tsukiTopGenreProvider = Provider<String?>((ref) {
@@ -338,23 +399,38 @@ final tsukiTopGenreProvider = Provider<String?>((ref) {
 
 /// The title Sunny's "Porque te gustó" row starts from: today's among the
 /// most liked of what was seen, known to TMDB.
-final sunnyLikedProvider = Provider<({int tmdbId, bool series, String title})?>(
-  (ref) {
-    final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
-    final best = likedOfDay(
-      [
-        for (final m in movies)
-          if (m.tmdbId != null && m.status.isSeen) m,
-      ],
-      (m) => m.rating,
-      (m) => m.seenAt ?? m.addedAt,
-      ref.watch(todayProvider),
-    );
-    return best == null
-        ? null
-        : (tmdbId: best.tmdbId!, series: best.isSeries, title: best.title);
-  },
-);
+typedef LikedTitle = ({
+  int tmdbId,
+  bool series,
+  String title,
+  String id,
+  String? poster,
+  String? backdrop,
+});
+
+final sunnyLikedProvider = Provider<LikedTitle?>((ref) {
+  final movies = ref.watch(moviesProvider).value ?? const <Movie>[];
+  final best = likedOfDay(
+    [
+      for (final m in movies)
+        if (m.tmdbId != null && m.status.isSeen) m,
+    ],
+    (m) => m.rating,
+    (m) => m.seenAt ?? m.addedAt,
+    ref.watch(todayProvider),
+    turn: ref.watch(exploreRoundProvider),
+  );
+  return best == null
+      ? null
+      : (
+          tmdbId: best.tmdbId!,
+          series: best.isSeries,
+          title: best.title,
+          id: best.id,
+          poster: best.poster,
+          backdrop: best.backdrop,
+        );
+});
 
 /// The genre most of what was seen shares.
 final sunnyTopGenreProvider = Provider<String?>((ref) {
@@ -364,6 +440,100 @@ final sunnyTopGenreProvider = Provider<String?>((ref) {
       if (m.status.isSeen) m,
   ], (m) => m.genres.take(2).toList());
 });
+
+/// The consoles Tsuki's Explorar has a row for: the Controller's own, by
+/// their library, the most used first. With none said yet, the great ones.
+final exploreFamiliesProvider = Provider<List<PlatformFamily>>((ref) {
+  // By name, so a world changing asks for nothing again.
+  final names = ref.watch(_ownFamiliesProvider);
+  return names.isEmpty
+      ? const [
+          PlatformFamily.nintendo,
+          PlatformFamily.playstation,
+          PlatformFamily.xbox,
+          PlatformFamily.pc,
+        ]
+      : [for (final n in names.split(',')) PlatformFamily.values.byName(n)];
+});
+
+final _ownFamiliesProvider = Provider<String>(
+  (ref) => ownFamilies([
+    for (final g in ref.watch(gamesProvider).value ?? const <Game>[])
+      ?g.platform,
+  ]).map((f) => f.name).join(','),
+);
+
+/// The families of [platforms] (each world's), the most repeated first, four
+/// at most. The Steam Deck plays the PC's; the old consoles have a row of
+/// their own already (the classics).
+List<PlatformFamily> ownFamilies(Iterable<String> platforms) {
+  final count = <PlatformFamily, int>{};
+  for (final p in platforms) {
+    final f = switch (PlatformFamily.of(p)) {
+      PlatformFamily.steamDeck => PlatformFamily.pc,
+      PlatformFamily.retro => null,
+      final f => f,
+    };
+    if (f != null) count[f] = (count[f] ?? 0) + 1;
+  }
+  return (count.keys.toList()..sort((a, b) {
+        final by = count[b]!.compareTo(count[a]!);
+        return by != 0 ? by : a.index.compareTo(b.index);
+      }))
+      .take(4)
+      .toList();
+}
+
+/// The luck behind "Sorpréndeme" (tests give one of their own).
+final surpriseLuckProvider = Provider<math.Random>((_) => math.Random());
+
+/// What Sunny's "Sorpréndeme" picks from: the best of the genres liked.
+final sunnySurprisesProvider = Provider<Surprises<MovieResult>>(
+  (ref) => Surprises(
+    luck: ref.watch(surpriseLuckProvider),
+    taste: () => tasteOf(
+      ref.read(moviesProvider).value ?? const <Movie>[],
+      genres: (m) => m.genres,
+      rating: (m) => m.rating,
+      finished: (m) => m.status.isSeen,
+      dropped: (m) => m.status == MovieStatus.abandonada,
+    ),
+    ask: (genre, page) async =>
+        (await ref
+                .read(movieSearchServiceProvider)
+                .browse(
+                  '',
+                  genre: genre,
+                  filters: const MovieFilters(sort: GameSort.rating),
+                  page: page + 1,
+                ))
+            .items,
+    keyOf: (r) => (r.id, r.isSeries),
+    isNew: (r) => ref.read(ownedMovieProvider)(r) == null,
+  ),
+);
+
+/// Tsuki's.
+final tsukiSurprisesProvider = Provider<Surprises<GameResult>>(
+  (ref) => Surprises(
+    luck: ref.watch(surpriseLuckProvider),
+    taste: () => tasteOf(
+      ref.read(gamesProvider).value ?? const <Game>[],
+      genres: (g) => g.genres,
+      rating: (g) => g.rating,
+      finished: (g) => g.status.isStar,
+      dropped: (g) => g.status == GameStatus.abandonado,
+    ),
+    ask: (genre, page) async => (await browseGames(
+      ref.read(gameSearchServiceProvider),
+      '',
+      GameFilters(genre: genre, sort: GameSort.rating),
+      offset: page * 24,
+    )).results,
+    keyOf: (r) => r.id,
+    isNew: (r) => ref.read(ownedWorldProvider)(r) == null,
+  ),
+);
 
 /// A scene of world [igdbId] (its first screenshot), for a featured card:
 /// asked once per world while the app runs.

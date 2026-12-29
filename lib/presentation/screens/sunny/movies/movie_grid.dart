@@ -567,6 +567,80 @@ class _SkeletonTile extends StatelessWidget {
   }
 }
 
+/// A poster held: the half moon around it ([from]), where to keep [result]
+/// or go to its page ([open]). [onKept] as it's kept.
+void holdMovieResult(
+  BuildContext context,
+  WidgetRef ref,
+  MovieResult result, {
+  required Rect from,
+  required ArcFinger finger,
+  required VoidCallback open,
+  VoidCallback? onKept,
+}) {
+  final l = context.l;
+  final owned = ref.read(ownedMovieProvider)(result);
+  final series = result.isSeries;
+  final statuses = [
+    for (final s in series ? MovieStatus.forSeries : MovieStatus.forMovies)
+      // A new title starts as to see, watching or seen; dropping it is
+      // only for one already kept.
+      if (owned != null || s != MovieStatus.abandonada) s,
+  ];
+  final actions = ref.read(movieActionsProvider);
+  showStatusArc(
+    context,
+    from: from,
+    finger: finger,
+    accent: SunnyColors.sol,
+    cover: MoviePoster(
+      url: MovieResult.image(result.poster, 'w342'),
+      title: result.title,
+      width: from.width,
+    ),
+    options: [
+      for (final s in statuses)
+        ArcOption(
+          icon: s.icon,
+          color: s.color,
+          // A movie not yet kept: what was done ("La vi").
+          label: owned == null && s == MovieStatus.vista && !series
+              ? l.movieMarkSeen
+              : s.label(l, series: series),
+          current: owned?.status == s,
+        ),
+      ArcOption(
+        icon: Icons.arrow_forward_rounded,
+        color: AppColors.lunaDim,
+        label: l.movieOpen,
+        flies: false,
+      ),
+    ],
+    onPick: (i) async {
+      if (i == statuses.length) {
+        // Its tile may be gone by now (new answers came meanwhile).
+        if (context.mounted) open();
+        return;
+      }
+      final status = statuses[i];
+      if (owned != null) {
+        if (owned.status != status) await actions.setStatus(owned, status);
+        return;
+      }
+      onKept?.call();
+      final m = await actions.add(result, status);
+      if (!context.mounted) return;
+      showSunnySnack(
+        context,
+        l.movieKeptAs(m.title, status.label(l, series: series)),
+        icon: status.icon,
+        action: l.movieUndo,
+        onAction: () => actions.delete(m),
+      );
+    },
+  );
+}
+
 /// A poster in a grid, with no title under it: the poster says it. Under
 /// it, in Sunny's orange, film or series and its year, and a movie's
 /// length or a series' episodes (in someone's titles, the role they had
@@ -610,68 +684,15 @@ class MovieTile extends ConsumerWidget {
     void menu(Offset at) =>
         showMovieQuickMenu(context, result, at: at, onKept: onOpen);
 
-    // Held: the half moon around the poster, where to keep it or its page.
-    void moon(Rect from, ArcFinger finger) {
-      final series = result.isSeries;
-      final statuses = [
-        for (final s in series ? MovieStatus.forSeries : MovieStatus.forMovies)
-          // A new title starts as to see, watching or seen; dropping it is
-          // only for one already kept.
-          if (owned != null || s != MovieStatus.abandonada) s,
-      ];
-      final actions = ref.read(movieActionsProvider);
-      showStatusArc(
-        context,
-        from: from,
-        finger: finger,
-        accent: SunnyColors.sol,
-        cover: MoviePoster(
-          url: MovieResult.image(result.poster, 'w342'),
-          title: result.title,
-          width: from.width,
-        ),
-        options: [
-          for (final s in statuses)
-            ArcOption(
-              icon: s.icon,
-              color: s.color,
-              // A movie not yet kept: what was done ("La vi").
-              label: owned == null && s == MovieStatus.vista && !series
-                  ? l.movieMarkSeen
-                  : s.label(l, series: series),
-              current: owned?.status == s,
-            ),
-          ArcOption(
-            icon: Icons.arrow_forward_rounded,
-            color: AppColors.lunaDim,
-            label: l.movieOpen,
-            flies: false,
-          ),
-        ],
-        onPick: (i) async {
-          if (i == statuses.length) {
-            // Its tile may be gone by now (new answers came meanwhile).
-            if (context.mounted) open();
-            return;
-          }
-          final status = statuses[i];
-          if (owned != null) {
-            if (owned.status != status) await actions.setStatus(owned, status);
-            return;
-          }
-          onOpen?.call();
-          final m = await actions.add(result, status);
-          if (!context.mounted) return;
-          showSunnySnack(
-            context,
-            l.movieKeptAs(m.title, status.label(l, series: series)),
-            icon: status.icon,
-            action: l.movieUndo,
-            onAction: () => actions.delete(m),
-          );
-        },
-      );
-    }
+    void moon(Rect from, ArcFinger finger) => holdMovieResult(
+      context,
+      ref,
+      result,
+      from: from,
+      finger: finger,
+      open: open,
+      onKept: onOpen,
+    );
 
     // What comes later (where it streams, how long it is) draws only its
     // own part: a screenful of posters isn't made again as it lands.

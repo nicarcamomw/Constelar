@@ -7206,11 +7206,83 @@ abstract class AppLocalizations {
   /// **'Disney, Pixar y más'**
   String get movieFilterCartoons;
 
-  /// No description provided for @exploreWorldsNow.
+  /// No description provided for @exploreTopWeek.
   ///
   /// In es, this message translates to:
-  /// **'Brillan este año'**
-  String get exploreWorldsNow;
+  /// **'Top {count} de la semana'**
+  String exploreTopWeek(int count);
+
+  /// No description provided for @exploreTopYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Top {count} de este año'**
+  String exploreTopYear(int count);
+
+  /// No description provided for @exploreRank.
+  ///
+  /// In es, this message translates to:
+  /// **'Número {n}'**
+  String exploreRank(int n);
+
+  /// No description provided for @exploreBecauseShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Porque te gustó'**
+  String get exploreBecauseShort;
+
+  /// No description provided for @exploreRenewFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pude traer cosas nuevas. Revisa tu conexión.'**
+  String get exploreRenewFailed;
+
+  /// No description provided for @surpriseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sorpréndeme'**
+  String get surpriseTitle;
+
+  /// No description provided for @surpriseTitles.
+  ///
+  /// In es, this message translates to:
+  /// **'Una película o serie elegida para ti'**
+  String get surpriseTitles;
+
+  /// No description provided for @surpriseWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'Un mundo elegido para ti'**
+  String get surpriseWorlds;
+
+  /// No description provided for @surpriseLuck.
+  ///
+  /// In es, this message translates to:
+  /// **'De lo mejor valorado'**
+  String get surpriseLuck;
+
+  /// No description provided for @surpriseAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra'**
+  String get surpriseAgain;
+
+  /// No description provided for @surpriseAgainWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get surpriseAgainWorld;
+
+  /// No description provided for @surpriseNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta vez no encontré nada que no tengas.'**
+  String get surpriseNothing;
+
+  /// No description provided for @surpriseFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'La estrella se perdió en el camino. Revisa tu conexión.'**
+  String get surpriseFailed;
 
   /// No description provided for @exploreUpcomingWorlds.
   ///
