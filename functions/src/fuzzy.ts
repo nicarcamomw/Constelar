@@ -31,8 +31,9 @@ export const CORRECT_AT = 0.78;
 /** A result this close to the words means the search already found it. */
 export const FOUND_AT = 0.8;
 
-// Words that say little: "the", "of" and their Spanish twins.
-const STOP = new Set(['the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'to', 'in']);
+// Words that say little: "the", "of" and their Spanish twins, as written in
+// a hurry too ("señor d los").
+const STOP = new Set(['the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'to', 'in', 'd', 'q']);
 
 const ROMAN: Record<string, string> = {
   ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10',
@@ -150,6 +151,14 @@ function halfTyped(typed: string, known: string): number {
   return 1 - least / typed.length;
 }
 
+/** "ll" and "y" are one sound in Spanish ("aniyos" for "anillos"), though not
+ * in English ("hollow"): they're only taken as one where one word has the
+ * first and the other the second. */
+function llAsY(a: string, b: string): number {
+  if (!(a.includes('ll') && b.includes('y')) && !(a.includes('y') && b.includes('ll'))) return 0;
+  return ratio(a.replaceAll('ll', 'y'), b.replaceAll('ll', 'y')) * 0.96;
+}
+
 function wordScore(typed: string, typedSound: string, known: string, knownSound: string, partial: boolean): number {
   if (typed === known) return 1;
   // Short words and numbers must be right: "2" is not "3", "it" not "at".
@@ -157,7 +166,7 @@ function wordScore(typed: string, typedSound: string, known: string, knownSound:
     return partial && typed.length >= 1 && known.startsWith(typed) && !isNumber(typed) ? 0.9 : 0;
   }
   if (partial && typed.length >= 3 && known.startsWith(typed)) return 1;
-  const letters = Math.max(ratio(typed, known), partial ? halfTyped(typed, known) : 0);
+  const letters = Math.max(ratio(typed, known), partial ? halfTyped(typed, known) : 0, llAsY(typed, known));
   // Sounds can't beat letters if even a perfect match of them wouldn't.
   if (letters >= 0.96) return letters;
   const sounds = typedSound.length > 0 && knownSound.length > 0 ? ratio(typedSound, knownSound) * 0.96 : 0;

@@ -96,6 +96,11 @@ void main() {
     expect(find('hades'), ['Hades', 'Hades II', 'A Tale of Hades']);
     expect(find('los guardianes de'), ['Guardianes de la Galaxia']);
     expect(find('gardia'), ['Guardianes de la Galaxia']);
+    final rings = [_game('El señor de los anillos'), _game('Hades')];
+    expect(
+      LibraryQuery(search: 'señor d los aniyos').apply(rings).single.title,
+      'El señor de los anillos',
+    );
   });
 
   test('so does the cinema, in either of a title\'s names', () {

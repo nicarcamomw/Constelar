@@ -56,6 +56,9 @@ describe('likeness', () => {
     expect(likeness('holow nite', 'Hollow Knight')).toBeGreaterThan(0.9);
     expect(likeness('zelda breth', 'The Legend of Zelda: Breath of the Wild')).toBeGreaterThan(0.8);
     expect(likeness('hollow kni', 'Hollow Knight')).toBe(1);
+    // "ll" and "y" sound alike in Spanish, and "d" is "de" in a hurry.
+    expect(likeness('señor d los aniyos', 'El señor de los anillos')).toBeGreaterThan(0.9);
+    expect(likeness('la yamada', 'La llamada')).toBeGreaterThan(0.9);
     expect(likeness('spiderman', 'Spider-Man')).toBe(1);
   });
 
@@ -354,6 +357,24 @@ describe('searches that forgive', () => {
         expect(body(out).results[0]!.title).toBe('Guardianes de la Galaxia');
         expect(body(out).results).toHaveLength(4);
         expect(body(out).corrected).toBeUndefined();
+      }
+    });
+
+    it('known, and found twice over: shown once', async () => {
+      const guardians = { id: 9, title: 'Guardianes de la Galaxia', vote_count: 28000 };
+      const fetch = vi.fn<Fetch>(async (url) => {
+        const u = new URL(url);
+        const at = u.searchParams.get('query');
+        // The known titles and the words without "los" and "de" both have it.
+        if (u.pathname.endsWith('/discover/movie')) return res(200, { results: [guardians], total_pages: 1 });
+        if (at === 'guardianes') return res(200, { results: [{ ...guardians, media_type: 'movie' }], total_pages: 1 });
+        return res(200, { results: [], total_pages: 1 });
+      });
+      for (const path of ['/search', '/browse']) {
+        const d = { ...deps({}), fetch, knownTitles: undefined };
+        resetTmdbMemory();
+        const out = await handleTmdb({ method: 'GET', path, query: { q: 'los guardianes de' }, ip: '1' }, d);
+        expect(body(out).results.map((m) => m.title)).toEqual(['Guardianes de la Galaxia']);
       }
     });
 

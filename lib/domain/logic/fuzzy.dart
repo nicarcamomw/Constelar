@@ -11,6 +11,8 @@ const kFuzzyMatch = 0.8;
 const _stop = {
   'the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'los', 'las', //
   'y', 'en', 'to', 'in',
+  // As written in a hurry ("señor d los").
+  'd', 'q',
 };
 
 const _roman = {
@@ -183,6 +185,17 @@ double _halfTyped(String typed, String known) {
   return 1 - least / n;
 }
 
+/// "ll" and "y" are one sound in Spanish ("aniyos" for "anillos"), though not
+/// in English ("hollow"): they're only taken as one where one word has the
+/// first and the other the second.
+double _llAsY(String a, String b) {
+  if (!(a.contains('ll') && b.contains('y')) &&
+      !(a.contains('y') && b.contains('ll'))) {
+    return 0;
+  }
+  return _ratio(a.replaceAll('ll', 'y'), b.replaceAll('ll', 'y')) * 0.96;
+}
+
 double _wordScore(
   String typed,
   String typedSound,
@@ -205,6 +218,8 @@ double _wordScore(
     final half = _halfTyped(typed, known);
     if (half > letters) letters = half;
   }
+  final spanish = _llAsY(typed, known);
+  if (spanish > letters) letters = spanish;
   // Sounds can't beat letters if even a perfect match of them wouldn't.
   if (letters >= 0.96) return letters;
   final sounds = typedSound.isNotEmpty && knownSound.isNotEmpty

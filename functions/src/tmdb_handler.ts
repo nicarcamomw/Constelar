@@ -218,10 +218,14 @@ async function widen(
   };
 }
 
-/** [first], then what of [then] it doesn't hold. */
+/** [first], then what of [then] it doesn't hold, each once. */
 function mergeTitles(first: MovieResult[], then: MovieResult[]): MovieResult[] {
   const seen = new Set(first.map((m) => `${m.kind}:${m.id}`));
-  return [...first, ...then.filter((m) => !seen.has(`${m.kind}:${m.id}`))];
+  const fresh = then.filter((m) => {
+    const id = `${m.kind}:${m.id}`;
+    return !seen.has(id) && seen.add(id);
+  });
+  return [...first, ...fresh];
 }
 
 const TTL = {
