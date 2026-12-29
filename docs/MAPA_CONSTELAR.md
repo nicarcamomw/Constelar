@@ -99,6 +99,8 @@ actualizado: 2026-12-07
 - **Buscar, en los dos mundos:**
   - **El campo no se va:** al bajar queda arriba con los filtros y el historial al lado, y un velo detrás (`widgets/search/stuck_field.dart`). Al buscar otra cosa desde ahí, la lista vuelve a los primeros resultados.
   - **Recientes:** al tocar el campo vacío salen las últimas búsquedas y lo último que se abrió, a un toque; se pliegan al escribir (`widgets/search/recent_panel.dart`). El historial completo sigue en el reloj. Apretar Enter guarda la búsqueda, se abra algo o no.
+  - **Lo tuyo primero:** desde dos letras, lo que ya está en la biblioteca sale en «En tu biblioteca», sobre los resultados, a cada letra y sin esperar a internet (o sin señal). Perdona errores de tipeo y, en Sunny, respeta el tipo elegido y encuentra también por quien la dirigió. No sale con filtros ni con «Ocultar los míos» (`domain/logic/own_first.dart`, `widgets/search/own_found.dart`).
+  - **El que se buscaba, en grande:** si el primer resultado se llama como lo escrito, sale en una tarjeta ancha con imagen, año y nota, y el resto sigue en la grilla. Si ya es tuyo y está arriba en «En tu biblioteca», no se repite en grande (`lead` en `PagedGrid`; las tarjetas son las de Explorar: `movie_hero_card.dart` y `game_hero_card.dart`).
   - **Sin resultados hay por dónde seguir:** quitar los filtros, buscar lo mismo en el otro mundo y, en Sunny, en todo o entre personas (`widgets/search/nothing_found.dart`).
   - **Personas en Todo (Sunny):** quien se llama como lo escrito sale en una fila sobre los títulos, solo si tiene foto (`peopleNamed` en `domain/sunny/people_search.dart`). «Ver todo» pasa a Personas.
 - **Buscar (IGDB):** portadas, géneros, plataformas, año y lanzamientos por consola.

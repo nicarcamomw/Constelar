@@ -3553,6 +3553,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchHistoryEmpty => '開いたものや検索したものがここに表示されます。';
 
   @override
+  String get searchOwn => 'ライブラリにあるもの';
+
+  @override
   String get searchRecent => '最近の検索';
 
   @override

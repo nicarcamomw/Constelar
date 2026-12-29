@@ -2647,6 +2647,7 @@
   "searchHistoryQueries": "Búsquedas",
   "searchHistoryClear": "Borrar historial",
   "searchHistoryEmpty": "Aquí aparecerá lo que abras y busques.",
+  "searchOwn": "En tu biblioteca",
   "searchRecent": "Búsquedas recientes",
   "searchInWorld": "Buscarlo en {world}",
   "@searchInWorld": {"placeholders": {"world": {"type": "String"}}},

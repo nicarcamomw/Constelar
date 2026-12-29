@@ -36,7 +36,6 @@ import '../../widgets/explore/hero_sky.dart';
 import '../../widgets/library/tonight_card.dart' show dayPartName;
 import '../../widgets/explore/explore_shapes.dart';
 import '../../widgets/explore/surprise.dart';
-import '../../widgets/hero_flight.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/net_image.dart';
 import '../../widgets/search/refine.dart' show KindItem, KindSwitch;
@@ -45,7 +44,7 @@ import '../../widgets/search/search_trouble_notice.dart';
 import '../../widgets/season/festivity_glyph.dart';
 import '../../widgets/sliver_swap.dart';
 import '../sunny/movies/movie_grid.dart' show MovieTile, holdMovieResult;
-import '../sunny/movies/movie_quick_menu.dart' show showMovieQuickMenu;
+import '../sunny/movies/movie_hero_card.dart';
 import '../sunny/movies/movie_visuals.dart';
 
 /// Sunny's Explorar: a star that brings something by luck, what's on this
@@ -659,51 +658,6 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
   static final _comingHeight = ComingCard.height(_comingCover);
 }
 
-/// Where [r] opens: its ficha, drawn at once from what's known here.
-void _open(BuildContext context, WidgetRef ref, MovieResult r) {
-  final owned = ref.read(ownedMovieProvider)(r);
-  final id = owned?.id ?? Movie.idFor(r.id, series: r.isSeries);
-  LandingGlow.takeOff(context);
-  context.push('/pelicula/${Uri.encodeComponent(id)}', extra: r);
-}
-
-/// What a poster's long press says to a screen reader, as a list.
-void _menu(BuildContext context, MovieResult r, VoidCallback onAside) {
-  final box = context.findRenderObject() as RenderBox?;
-  showMovieQuickMenu(
-    context,
-    r,
-    at: box == null
-        ? Offset.zero
-        : box.localToGlobal(box.size.center(Offset.zero)),
-    onAside: onAside,
-  );
-}
-
-/// [r]'s poster, that flies to its ficha and back.
-class _FlyingPoster extends StatelessWidget {
-  const _FlyingPoster(this.r, this.id, {required this.width});
-  final MovieResult r;
-  final String id;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) => LandingGlow(
-    tag: 'poster:$id',
-    color: SunnyColors.sol,
-    round: 0.08,
-    child: Hero(
-      tag: 'poster:$id',
-      flightShuttleBuilder: flyFromBelow,
-      child: MoviePoster(
-        url: MovieResult.image(r.poster, 'w185'),
-        title: r.title,
-        width: width,
-      ),
-    ),
-  );
-}
-
 /// The large cards.
 class _Featured extends StatelessWidget {
   const _Featured(
@@ -728,77 +682,10 @@ class _Featured extends StatelessWidget {
       accent: SunnyColors.sol,
       idOf: (i) => (items[i].id, items[i].isSeries),
       itemBuilder: (context, i) =>
-          _Card(items[i], onAside: () => onAside(items[i])),
+          MovieHeroCard(items[i], onAside: () => onAside(items[i])),
     );
   }
 }
-
-class _Card extends ConsumerWidget {
-  const _Card(this.r, {required this.onAside});
-  final VoidCallback onAside;
-  final MovieResult r;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final owned = ref.watchLive(ownedMovieProvider.select((of) => of(r)));
-    final rating = r.rating;
-    final kind = r.isSeries ? l.movieSeriesBadge : l.movieMovieBadge;
-    final width = MediaQuery.sizeOf(context).width * 0.88;
-    void open() => _open(context, ref, r);
-    return ExploreHeroCard(
-      art: MovieResult.image(
-        r.backdrop,
-        MovieResult.backdropSize(
-          width * MediaQuery.devicePixelRatioOf(context),
-        ),
-      ),
-      cover: _FlyingPoster(
-        r,
-        owned?.id ?? Movie.idFor(r.id, series: r.isSeries),
-        width: 58,
-      ),
-      title: r.title,
-      mark: owned == null ? null : MovieStatusDot(status: owned.status),
-      semantics: [
-        r.title,
-        kind,
-        if (r.year != null) '${r.year}',
-        if (rating != null && rating > 0) 'TMDB ${formatPercent(rating)}',
-        if (owned != null) owned.status.label(l, series: r.isSeries),
-      ].join(', '),
-      hint: l.movieHoldToAdd,
-      meta: _metaOf(l, r),
-      colors: const [SunnyColors.arrebol, SunnyColors.ocaso],
-      onTap: open,
-      onLongPress: () => _menu(context, r, onAside),
-      onHold: (from, finger) => holdMovieResult(
-        context,
-        ref,
-        r,
-        from: from,
-        finger: finger,
-        open: open,
-        onAside: onAside,
-      ),
-    );
-  }
-}
-
-/// The kind, the year and the rating, under a large card's name.
-List<Widget> _metaOf(AppLocalizations l, MovieResult r) => [
-  ExploreMeta(
-    r.isSeries ? l.movieSeriesBadge : l.movieMovieBadge,
-    icon: r.isSeries ? Icons.live_tv_rounded : Icons.movie_rounded,
-  ),
-  if (releaseLine(r.year, r.releaseDate) case final line?) ExploreMeta(line),
-  if (r.rating case final rating? when rating > 0)
-    ExploreMeta(
-      formatPercent(rating),
-      icon: Icons.star_rounded,
-      color: SunnyColors.sol,
-    ),
-];
 
 /// A film still to come, with its day.
 class _Coming extends ConsumerWidget {
@@ -812,9 +699,9 @@ class _Coming extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final owned = ref.watchLive(ownedMovieProvider.select((of) => of(r)));
-    void open() => _open(context, ref, r);
+    void open() => openMovie(context, ref, r);
     return ComingCard(
-      cover: _FlyingPoster(
+      cover: FlyingPoster(
         r,
         owned?.id ?? Movie.idFor(r.id, series: r.isSeries),
         width: ComingCard.coverWidth,
@@ -825,7 +712,7 @@ class _Coming extends ConsumerWidget {
       mark: owned == null ? null : MovieStatusDot(status: owned.status),
       hint: l.movieHoldToAdd,
       onTap: open,
-      onLongPress: () => _menu(context, r, onAside),
+      onLongPress: () => movieMenu(context, r, onAside: onAside),
       onHold: (from, finger) => holdMovieResult(
         context,
         ref,
@@ -877,7 +764,7 @@ void _surprise(BuildContext context, WidgetRef ref, SunnyLens lens) {
         reason: genre == null
             ? l.surpriseLuck
             : l.tonightGenre(movieGenreName(l, genre)),
-        meta: _metaOf(l, r),
+        meta: movieMeta(l, r),
         summary: r.summary,
         art: MovieResult.image(r.backdrop, 'w780'),
         coverUrl: MovieResult.image(r.poster, 'w342'),
@@ -889,7 +776,7 @@ void _surprise(BuildContext context, WidgetRef ref, SunnyLens lens) {
         ),
         kept: (ref) =>
             ref.watch(ownedMovieProvider.select((of) => of(r))) != null,
-        open: (context) => _open(context, ref, r),
+        open: (context) => openMovie(context, ref, r),
         aside: (context) => putAside(
           context,
           ref,

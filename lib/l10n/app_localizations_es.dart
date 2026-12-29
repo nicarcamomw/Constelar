@@ -3908,6 +3908,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchHistoryEmpty => 'Aquí aparecerá lo que abras y busques.';
 
   @override
+  String get searchOwn => 'En tu biblioteca';
+
+  @override
   String get searchRecent => 'Búsquedas recientes';
 
   @override

@@ -11,8 +11,10 @@ import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/search/corrected_line.dart';
 import '../../../widgets/search/intent_line.dart';
+import '../../../state/own_first_providers.dart';
 import '../../../state/search_history_providers.dart' show SeenTitle;
 import '../../../widgets/search/nothing_found.dart';
+import '../../../widgets/search/own_found.dart';
 import '../../../widgets/search/people_found.dart';
 import '../../../widgets/search/recent_panel.dart';
 import '../../../widgets/search/stuck_field.dart';
@@ -28,9 +30,11 @@ import '../../../../domain/ambiente/ambiente.dart';
 import '../../../widgets/search/history_sheet.dart';
 import 'movie_filters_bar.dart';
 import 'movie_grid.dart';
+import 'movie_hero_card.dart';
 import '../../../widgets/search/search_header.dart';
 import '../../../widgets/search/search_trouble_notice.dart';
 import '../../../widgets/sliver_fade.dart' show SliverFadeIn;
+import '../../../../domain/logic/own_first.dart' show answers;
 import '../../../../domain/logic/search_intent.dart';
 import '../../../../domain/sunny/movie_filters.dart'
     show MovieFilters, Streamer;
@@ -235,6 +239,7 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                   onOpen: (t) => _openSeen(context, t),
                   onShown: _bringUp,
                 ),
+                const OwnFound(Ambiente.sunny),
               ],
             ),
           ),
@@ -465,6 +470,16 @@ class _TitleResults extends ConsumerWidget {
       ),
       keyOf: (r) => '${r.isSeries}:${r.id}',
       tile: (context, r) => MovieTile(result: r, onOpen: remember),
+      // The one asked for by its name, apart from the rest: unless it's
+      // theirs, and already the first thing above.
+      words: query,
+      leads: (r) =>
+          query.isNotEmpty &&
+          answers(paged.corrected ?? query, [r.title, ?r.originalTitle]) &&
+          !ref
+              .read(ownMoviesFoundProvider)
+              .contains(ref.read(ownedMovieProvider)(r)?.id),
+      lead: (context, r) => MovieHeroCard(r, onOpen: remember),
       visible: owned == null ? null : (r) => owned(r) == null,
       note: (hidden) => hidden == 0
           ? null

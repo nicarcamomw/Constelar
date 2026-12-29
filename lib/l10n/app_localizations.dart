@@ -5904,6 +5904,12 @@ abstract class AppLocalizations {
   /// **'Aquí aparecerá lo que abras y busques.'**
   String get searchHistoryEmpty;
 
+  /// No description provided for @searchOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu biblioteca'**
+  String get searchOwn;
+
   /// No description provided for @searchRecent.
   ///
   /// In es, this message translates to:

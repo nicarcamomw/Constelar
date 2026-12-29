@@ -966,6 +966,7 @@
   "searchHistoryQueries": "検索",
   "searchHistoryClear": "履歴を消す",
   "searchHistoryEmpty": "開いたものや検索したものがここに表示されます。",
+  "searchOwn": "ライブラリにあるもの",
   "searchRecent": "最近の検索",
   "searchInWorld": "{world}で探す",
   "searchAsPerson": "人物から探す",

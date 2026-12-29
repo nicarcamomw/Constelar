@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/catalog/platform_family.dart';
 import '../../../domain/ambiente/ambiente.dart';
@@ -42,6 +41,7 @@ import '../../widgets/search/search_header.dart';
 import '../../widgets/search/search_trouble_notice.dart';
 import '../../widgets/season/festivity_glyph.dart';
 import '../../widgets/sliver_swap.dart';
+import '../search/game_hero_card.dart';
 import '../search/result_sheet.dart';
 import '../search/search_screen.dart'
     show ResultCover, ResultTile, holdGameResult;
@@ -561,96 +561,9 @@ class _Featured extends StatelessWidget {
       accent: AppColors.seron,
       idOf: (i) => items[i].id,
       itemBuilder: (context, i) =>
-          _Card(items[i], onAside: () => onAside(items[i])),
+          GameHeroCard(items[i], onAside: () => onAside(items[i])),
     );
   }
-}
-
-/// Where a world stands in the library, in a card's corner.
-class _Mark extends StatelessWidget {
-  const _Mark(this.status);
-  final GameStatus status;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: AppColors.vacio.withValues(alpha: 0.7),
-      border: Border.all(color: status.color),
-    ),
-    child: Icon(status.icon, size: 12, color: status.color),
-  );
-}
-
-class _Card extends ConsumerWidget {
-  const _Card(this.r, {required this.onAside});
-  final VoidCallback onAside;
-  final GameResult r;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final owned = ref.watchLive(
-      libraryByIgdbProvider.select((all) => all[r.id]),
-    );
-    final rating = r.rating;
-    final art = r.screenshots.isNotEmpty
-        ? GameResult.screenshotUrl(r.screenshots.first, size: 't_720p')
-        : ref.watch(tsukiSceneProvider(r.id)).value;
-    void open() => showResultSheet(context, r);
-    return ExploreHeroCard(
-      art: art,
-      cover: ResultCover(result: r, width: 58),
-      title: r.name,
-      mark: owned == null ? null : _Mark(owned.status),
-      semantics: [
-        r.name,
-        if (r.year != null) '${r.year}',
-        if (rating != null && rating > 0) formatPercent(rating),
-        if (owned != null) l.status(owned.status),
-      ].join(', '),
-      meta: _metaOf(l, r),
-      colors: const [AppColors.nebulosa, AppColors.vacio],
-      onTap: open,
-      onHold: (from, finger) => holdGameResult(
-        context,
-        ref,
-        r,
-        from: from,
-        finger: finger,
-        open: open,
-        onAside: onAside,
-      ),
-    );
-  }
-}
-
-/// The day or the year, the rating and the consoles, under a card's name.
-List<Widget> _metaOf(AppLocalizations l, GameResult r) {
-  final families = PlatformFamily.ofAll(r.platforms);
-  return [
-    if (releaseLine(r.year, r.releaseDate, precision: r.precision)
-        case final line?)
-      ExploreMeta(line, icon: Icons.event_rounded),
-    if (r.rating case final rating? when rating > 0)
-      ExploreMeta(
-        formatPercent(rating),
-        icon: Icons.star_rounded,
-        color: AppColors.seron,
-      ),
-    if (families.isNotEmpty)
-      Text(
-        families.map((f) => f.label).join(' · '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppFonts.ui(
-          size: AppFontSize.caption,
-          weight: FontWeight.w600,
-          color: AppColors.lunaFaint,
-        ),
-      ),
-  ];
 }
 
 /// A world still to come, with its day.
@@ -673,7 +586,7 @@ class _Coming extends ConsumerWidget {
       title: r.name,
       day: when.line(l, now),
       countdown: when.countdown(l),
-      mark: owned == null ? null : _Mark(owned.status),
+      mark: owned == null ? null : GameStatusDot(owned.status),
       onTap: open,
       onHold: (from, finger) => holdGameResult(
         context,
@@ -730,7 +643,7 @@ void _surprise(BuildContext context, WidgetRef ref, PlatformFamily? lens) {
       return SurpriseFind(
         title: r.name,
         reason: genre == null ? l.surpriseLuck : l.tonightGenre(l.genre(genre)),
-        meta: _metaOf(l, r),
+        meta: gameMeta(l, r),
         art: r.screenshots.isEmpty
             ? null
             : GameResult.screenshotUrl(r.screenshots.first, size: 't_720p'),

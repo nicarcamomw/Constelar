@@ -3855,6 +3855,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you open and search will show up here.';
 
   @override
+  String get searchOwn => 'In your library';
+
+  @override
   String get searchRecent => 'Recent searches';
 
   @override

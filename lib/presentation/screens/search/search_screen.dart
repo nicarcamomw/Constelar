@@ -14,13 +14,16 @@ import '../../../domain/entities/game.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../state/library_providers.dart';
 import '../../navigation/app_shell.dart';
+import '../../state/own_first_providers.dart';
 import '../../state/search_providers.dart';
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/game/platform_icons.dart';
 import '../../../domain/entities/game_filters.dart';
+import '../../../domain/logic/own_first.dart' show answers;
 import '../../../domain/logic/search_intent.dart';
 import '../sunny/movies/movie_grid.dart'
     show PagedGrid, PosterSkeleton, posterColumns;
+import 'game_hero_card.dart';
 import 'search_filters.dart';
 import '../../widgets/search/refine.dart' show FieldWithFilters, SearchSquare;
 import '../../widgets/search/history_sheet.dart';
@@ -35,6 +38,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/search/corrected_line.dart';
 import '../../widgets/search/intent_line.dart';
 import '../../widgets/search/nothing_found.dart';
+import '../../widgets/search/own_found.dart';
 import '../../widgets/search/recent_panel.dart';
 import '../../widgets/search/stuck_field.dart';
 import '../../widgets/season/festivity_glyph.dart' show festivityName;
@@ -139,6 +143,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   onOpen: (t) => _openSeen(context, ref, t),
                   onShown: _bringUp,
                 ),
+                const OwnFound(Ambiente.tsuki),
               ],
             ),
           ),
@@ -799,6 +804,16 @@ class _Browse extends ConsumerWidget {
       tile: (context, r) =>
           ResultTile(result: r, consoles: consoles, onOpen: remember),
       tilesBy: consoles,
+      // The world asked for by its name, apart from the rest: unless it's
+      // theirs, and already the first thing above.
+      words: query,
+      leads: (r) =>
+          query.isNotEmpty &&
+          answers(paged.corrected ?? query, [r.name]) &&
+          !ref
+              .read(ownWorldsFoundProvider)
+              .contains(ref.read(libraryByIgdbProvider)[r.id]?.id),
+      lead: (context, r) => GameHeroCard(r, onOpen: remember),
       visible: hide ? (r) => owned[r.id] == null : null,
       note: (hidden) => hidden == 0
           ? null

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -71,9 +73,19 @@ class PagedGrid<T> extends StatefulWidget {
     this.titled = false,
     this.accent = SunnyColors.sol,
     this.rowHeight,
+    this.lead,
+    this.leads,
+    this.words,
   });
 
   final Paged<T> paged;
+
+  /// The first one apart, on a wide card over the rest, if it [leads]:
+  /// asked once as each list comes for [words], so what changes later (it's
+  /// kept, say) doesn't move it.
+  final Widget Function(BuildContext context, T first)? lead;
+  final bool Function(T first)? leads;
+  final Object? words;
 
   /// As a list of rows this tall (two side by side when there's room for
   /// them), not a grid of posters.
@@ -128,6 +140,10 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
   /// tile by tile, rather than from nothing.
   Object? _shownList;
   var _replacing = false;
+
+  /// Whether the first of [_ledFor] (the words, and its key) leads.
+  var _leads = false;
+  Object? _ledFor;
 
   /// Each tile as last made, by the very item it shows: built again only
   /// for a new item. A change around the grid (the kind picked, the next
@@ -212,6 +228,12 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         _replacing = _shownList != null;
         _shownList = list;
       }
+      final of = (widget.words, list);
+      if (of != _ledFor) {
+        _ledFor = of;
+        _leads =
+            widget.lead != null && (widget.leads?.call(shown.first) ?? true);
+      }
     }
     final note = widget.note?.call(hidden);
     final clearance = navBarClearance(context);
@@ -261,7 +283,15 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
         else ...[
           // Dims while the next results come and brightens as they do,
           // instead of snapping either way.
-          SliverFadeIn(dim: stale, snapUp: true, sliver: _grid(shown)),
+          SliverFadeIn(
+            dim: stale,
+            snapUp: true,
+            sliver: _leads && shown.isNotEmpty
+                ? SliverMainAxisGroup(
+                    slivers: [_lead(shown.first), _grid(shown, from: 1)],
+                  )
+                : _grid(shown),
+          ),
           if (!stale)
             SliverPadding(
               padding: EdgeInsets.fromLTRB(
@@ -296,7 +326,37 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
     sliver: SliverToBoxAdapter(child: FadeInOnMount(child: child)),
   );
 
-  Widget _grid(List<T> items) => SliverPadding(
+  Widget _lead(T item) => SliverPadding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      0,
+      AppSpacing.page,
+      AppSpacing.lg,
+    ),
+    sliver: SliverToBoxAdapter(
+      child: LayoutBuilder(
+        builder: (context, c) => SizedBox(
+          // Lower than Explorar's: the rest is still seen under it. Room
+          // for its name at the largest letters.
+          height: math.max(
+            (c.maxWidth * 0.46).clamp(150.0, 230.0),
+            MediaQuery.textScalerOf(context).scale(88),
+          ),
+          child: Arrive(
+            key: ValueKey(widget.keyOf(item)),
+            play: _arrival.open(widget.keyOf(item)),
+            delay: Duration.zero,
+            from: _replacing ? SliverFadeIn.dimmed : 0,
+            grow: 0.97,
+            child: widget.lead!(context, item),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// [all], or what's left of it after the one that leads ([from]).
+  Widget _grid(List<T> all, {int from = 0}) => SliverPadding(
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
     sliver: SliverByWidth(
       builder: (context, w) {
@@ -319,9 +379,9 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
                     titled: widget.titled,
                   ),
           ),
-          itemCount: items.length,
+          itemCount: all.length - from,
           itemBuilder: (context, i) {
-            final item = items[i];
+            final item = all[i + from];
             // The first screenful of each list arrives; later pages, and
             // tiles scrolled back to, are simply there.
             // Taking another list's place: over it, a wave from the top
@@ -330,7 +390,7 @@ class _PagedGridState<T> extends State<PagedGrid<T>> {
             final replacing = _replacing;
             return Arrive(
               key: ValueKey(widget.keyOf(item)),
-              play: _arrival.open(widget.keyOf(items.first)) && i < 12,
+              play: _arrival.open(widget.keyOf(all.first)) && i < 12,
               delay: Duration(
                 milliseconds: replacing ? (i ~/ cols + i % cols) * 55 : i * 35,
               ),

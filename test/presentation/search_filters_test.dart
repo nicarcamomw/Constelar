@@ -300,7 +300,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'celeste');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(titled('Celeste'), findsOneWidget);
+    // Over the results, as theirs, and among them.
+    expect(titled('Celeste'), findsNWidgets(2));
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
     await tester.ensureVisible(titled('Ocultar los míos'));
