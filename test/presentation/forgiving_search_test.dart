@@ -96,6 +96,13 @@ void main() {
     expect(find('hades'), ['Hades', 'Hades II', 'A Tale of Hades']);
     expect(find('los guardianes de'), ['Guardianes de la Galaxia']);
     expect(find('gardia'), ['Guardianes de la Galaxia']);
+    expect(
+      LibraryQuery(search: 'mad ma furia')
+          .apply([_game('Mad Max: Furia en el camino'), _game('Hades')])
+          .single
+          .title,
+      'Mad Max: Furia en el camino',
+    );
     final rings = [_game('El señor de los anillos'), _game('Hades')];
     expect(
       LibraryQuery(search: 'señor d los aniyos').apply(rings).single.title,

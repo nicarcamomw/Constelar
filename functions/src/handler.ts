@@ -420,7 +420,15 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
           )
         : null;
       const ranked = wide?.rows ?? (g.q && g.sort === 'relevance' ? rankSearch(found, g.q) : found);
-      const rows = await unport(ranked, (ids) => run(idsQuery(ids, ids.length)));
+      // A port of this era may come from a game of another: that one isn't
+      // what was asked for, and the port stays as it is.
+      const rows = await unport(ranked, (originals) =>
+        run(
+          g.era
+            ? browseQuery({ ...g, families: [], genre: null, occasion: null }, ids, now, originals)
+            : idsQuery(originals, originals.length),
+        ),
+      );
       return {
         games: sortPage(
           rows.map(toResult).filter((x): x is GameResult => x !== null),

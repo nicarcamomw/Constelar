@@ -33,12 +33,14 @@ export const FOUND_AT = 0.8;
 
 // Words that say little: "the", "of" and their Spanish twins, as written in
 // a hurry too ("señor d los").
-const STOP = new Set(['the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'to', 'in', 'd', 'q']);
+const STOP = new Set(['the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'to', 'in', 'd', 'q', 'dl', 'ls']);
 
-const ROMAN: Record<string, string> = {
+// A Map, not an object: an object also answers to "constructor", with a
+// function, and a title may hold any word ("Bridge Constructor Portal").
+const ROMAN = new Map(Object.entries({
   ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10',
   xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16', xvii: '17', xviii: '18', xix: '19', xx: '20',
-};
+}));
 
 /** The words of a title, bare: lowercase, no accents nor punctuation, and
  * numbers as digits ("VII" is "7"). */
@@ -52,7 +54,7 @@ export function words(s: string): string[] {
     .replace(/['’`´]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
-  return bare ? bare.split(' ').map((w) => ROMAN[w] ?? w) : [];
+  return bare ? bare.split(' ').map((w) => ROMAN.get(w) ?? w) : [];
 }
 
 /** The words that matter; all of them if none does ("The It"). */
@@ -161,6 +163,8 @@ function llAsY(a: string, b: string): number {
 
 function wordScore(typed: string, typedSound: string, known: string, knownSound: string, partial: boolean): number {
   if (typed === known) return 1;
+  // A letter short ("ma" for "max"): likely, among other words that are right.
+  if (!partial && typed.length === 2 && known.length === 3 && known.startsWith(typed) && !isNumber(known)) return 0.7;
   // Short words and numbers must be right: "2" is not "3", "it" not "at".
   if (typed.length <= 2 || known.length <= 2 || isNumber(typed) || isNumber(known)) {
     return partial && typed.length >= 1 && known.startsWith(typed) && !isNumber(typed) ? 0.9 : 0;
@@ -285,6 +289,12 @@ export function keyPhrase(typed: string): string | null {
   const kept = all.filter((w) => !words(w).every((x) => STOP.has(x)));
   if (kept.length === all.length || kept.join('').length < 3) return null;
   return kept.join(' ');
+}
+
+/** Whether what was typed says enough for a title found by those words, under
+ * another of its names, to be the one meant: two whole words that matter. */
+export function saysEnough(typed: string): boolean {
+  return partsOf(typed).words.filter((w) => w.length >= 3).length >= 2;
 }
 
 /** A title as it begins, without its first article: "guardianes de la

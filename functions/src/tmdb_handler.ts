@@ -22,7 +22,7 @@ import type { Limiter } from './rate_limit.js';
 import { numeralTwin } from './browse.js';
 import { companiesNamed, companyIdsOf, STUDIOS, type Studios } from './studios.js';
 import { basedOnGame, gameNames, MAX_SHOWN, MIN_VOTES, searchNames, titleTier } from './adaptations.js';
-import { correct, Dictionary, fitOf, found, keyPhrase, type Known, matches, relevance } from './fuzzy.js';
+import { correct, Dictionary, fitOf, found, keyPhrase, type Known, matches, relevance, saysEnough } from './fuzzy.js';
 import { keywordIdsOf, keywordNamed, type Occasion, OCCASION_MOVIES } from './occasion.js';
 import {
   browseKinds,
@@ -170,12 +170,15 @@ const namesOf = (m: MovieResult) => [m.title, m.originalTitle];
 /** [rows] by how well they fit [q] and how known they are, the most
  * relevant first. Those of [sure] TMDB found by the words themselves
  * (perhaps by another of their names): they stay, however they're called
- * here. The others only if they fit. */
+ * here ("ataque a los titanes" is Attack on Titan). The others only if they
+ * fit. */
 function rankTitles(q: string, sure: MovieResult[], others: MovieResult[] = []): MovieResult[] {
   const kept = new Set(sure);
+  const least = saysEnough(q) ? 0.5 : 0;
   return mergeTitles(sure, others)
     .flatMap((m, i) => {
-      const fit = fitOf(q, namesOf(m)) ?? (kept.has(m) ? 0 : null);
+      const own = fitOf(q, namesOf(m));
+      const fit = kept.has(m) ? Math.max(own ?? least, least) : own;
       return fit === null ? [] : [{ m, i, at: relevance(fit, fame.get(m)?.votes ?? 0) }];
     })
     .sort((a, b) => b.at - a.at || a.i - b.i)

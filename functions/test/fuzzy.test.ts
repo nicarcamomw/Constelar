@@ -56,6 +56,12 @@ describe('likeness', () => {
     expect(likeness('holow nite', 'Hollow Knight')).toBeGreaterThan(0.9);
     expect(likeness('zelda breth', 'The Legend of Zelda: Breath of the Wild')).toBeGreaterThan(0.8);
     expect(likeness('hollow kni', 'Hollow Knight')).toBe(1);
+    // A word every object answers to ("Bridge Constructor Portal").
+    expect(likeness('constructor', 'Bridge Constructor Portal')).toBeGreaterThan(0.8);
+    expect(likeness('valueof', 'toString')).toBeLessThan(0.5);
+    // A letter short, among words that are right.
+    expect(likeness('mad ma furia', 'Mad Max: Furia en el camino')).toBeGreaterThan(0.78);
+    expect(likeness('it follows', 'At Follows')).toBeLessThan(0.78);
     // "ll" and "y" sound alike in Spanish, and "d" is "de" in a hurry.
     expect(likeness('señor d los aniyos', 'El señor de los anillos')).toBeGreaterThan(0.9);
     expect(likeness('la yamada', 'La llamada')).toBeGreaterThan(0.9);
@@ -210,6 +216,32 @@ describe('searches that forgive', () => {
       expect(body(out).next).toBeNull();
     });
 
+    it('a title or a keyword may be any word, "constructor" too', async () => {
+      const bridge = { id: 77, name: 'Bridge Constructor Portal', game_type: 0, keywords: [{ name: 'constructor' }], genres: [{ name: 'Puzzle' }] };
+      for (const path of ['/search', '/browse']) {
+        const out = await handleIgdb({ method: 'GET', path, query: { q: 'portal' }, ip: '1' }, deps({ portal: [bridge] }));
+        expect(out.status).toBe(200);
+        expect(body(out).results).toMatchObject([{ name: 'Bridge Constructor Portal', genres: ['Puzzle'] }]);
+      }
+    });
+
+    it('a port of the era asked for stays when its original is of another', async () => {
+      const port = { id: 9, name: 'Twilight Princess HD', game_type: 11, parent_game: 5, first_release_date: 1457049600 };
+      const original = { id: 5, name: 'Twilight Princess', game_type: 0, first_release_date: 1163894400 };
+      const d = deps({ twilight: [port] });
+      const plain = d.fetch.getMockImplementation()!;
+      // As IGDB does: by id, and of that era if one is asked for.
+      d.fetch.mockImplementation(async (url, init) => {
+        const at = init?.body ?? '';
+        if (!at.includes('where id = (5)')) return plain(url, init);
+        return res(200, at.includes('first_release_date >=') ? [] : [original]);
+      });
+      const names = async (query: Record<string, string>) =>
+        body(await handleIgdb({ method: 'GET', path: '/browse', query: { q: 'twilight', ...query }, ip: '1' }, d)).results.map((g) => g.name);
+      expect(await names({ era: '2010s' })).toEqual(['Twilight Princess HD']);
+      expect(await names({})).toEqual(['Twilight Princess']);
+    });
+
     it('leaves alone a search that found it, and asks nothing more', async () => {
       const d = deps({ 'hollow knight': [hollow] });
       const out = await handleIgdb({ method: 'GET', path: '/browse', query: { q: 'hollow knight' }, ip: '1' }, d);
@@ -357,6 +389,21 @@ describe('searches that forgive', () => {
         expect(body(out).results[0]!.title).toBe('Guardianes de la Galaxia');
         expect(body(out).results).toHaveLength(4);
         expect(body(out).corrected).toBeUndefined();
+      }
+    });
+
+    it('the famous one goes first by another of its names too', async () => {
+      const show = (id: number, name: string, votes: number) => ({ id, media_type: 'tv', name, vote_count: votes });
+      const d = deps({
+        'ataque a los titanes': [
+          show(1, 'Ataque A Los Titanes: Junior High', 90),
+          show(2, 'Ataque de los Titanes', 300),
+          show(3, 'Attack on Titan', 7000),
+        ],
+      });
+      for (const path of ['/search', '/browse']) {
+        const out = await handleTmdb({ method: 'GET', path, query: { q: 'ataque a los titanes' }, ip: '1' }, d);
+        expect(body(out).results[0]!.title).toBe('Attack on Titan');
       }
     });
 

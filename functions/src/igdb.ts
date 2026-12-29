@@ -222,7 +222,9 @@ export function trendingQuery(nowSeconds: number, limit: number): string {
 /** IGDB game types that aren't a world of their own: DLC, bundle, mod, episode, season, pack, update. */
 export const NOT_A_GAME = new Set([1, 3, 5, 6, 7, 13, 14]);
 
-const GENRES: Record<string, string> = {
+// Maps, not objects: an object also answers to "constructor", and IGDB's
+// keywords may be any word.
+const GENRES = new Map(Object.entries({
   fighting: 'Lucha',
   shooter: 'Shooter',
   platform: 'Plataformas',
@@ -243,9 +245,9 @@ const GENRES: Record<string, string> = {
   'card & board game': 'Estrategia',
   moba: 'Multijugador',
   'point-and-click': 'Aventura',
-};
+}));
 
-const THEMES: Record<string, string> = {
+const THEMES = new Map(Object.entries({
   action: 'Acción',
   horror: 'Terror',
   survival: 'Terror',
@@ -253,10 +255,10 @@ const THEMES: Record<string, string> = {
   'open world': 'Mundo abierto',
   drama: 'Narrativo',
   '4x (explore, expand, exploit, and exterminate)': 'Estrategia',
-};
+}));
 
 /** Keywords that name a genre IGDB doesn't have. */
-const KEYWORDS: Record<string, string> = {
+const KEYWORDS = new Map(Object.entries({
   metroidvania: 'Metroidvania',
   soulslike: 'Soulslike',
   'souls-like': 'Soulslike',
@@ -264,7 +266,7 @@ const KEYWORDS: Record<string, string> = {
   roguelite: 'Roguelike',
   'rogue-lite': 'Roguelike',
   'rogue-like': 'Roguelike',
-};
+}));
 
 /** The specific ones go first: "Metroidvania" says more than "Acción". */
 const SPECIFIC = ['Metroidvania', 'Soulslike', 'Roguelike', 'Terror', 'Mundo abierto', 'Sandbox'];
@@ -291,15 +293,15 @@ function names(list: unknown): string[] {
 export function mapGenres(raw: { genres?: unknown; themes?: unknown; keywords?: unknown }): string[] {
   const out = new Set<string>();
   for (const k of names(raw.keywords)) {
-    const g = KEYWORDS[k.toLowerCase()];
+    const g = KEYWORDS.get(k.toLowerCase());
     if (g) out.add(g);
   }
   for (const t of names(raw.themes)) {
-    const g = THEMES[t.toLowerCase()];
+    const g = THEMES.get(t.toLowerCase());
     if (g) out.add(g);
   }
   for (const n of names(raw.genres)) {
-    const g = GENRES[n.toLowerCase()];
+    const g = GENRES.get(n.toLowerCase());
     if (g) out.add(g);
   }
   const all = [...out];

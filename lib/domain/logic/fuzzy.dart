@@ -12,7 +12,7 @@ const _stop = {
   'the', 'of', 'a', 'an', 'and', 'de', 'del', 'la', 'el', 'los', 'las', //
   'y', 'en', 'to', 'in',
   // As written in a hurry ("señor d los").
-  'd', 'q',
+  'd', 'q', 'dl', 'ls',
 };
 
 const _roman = {
@@ -204,6 +204,15 @@ double _wordScore(
   bool partial,
 ) {
   if (typed == known) return 1;
+  // A letter short ("ma" for "max"): likely, among other words that are
+  // right.
+  if (!partial &&
+      typed.length == 2 &&
+      known.length == 3 &&
+      known.startsWith(typed) &&
+      !_digits.hasMatch(known)) {
+    return 0.7;
+  }
   if (typed.length <= 2 ||
       known.length <= 2 ||
       _digits.hasMatch(typed) ||
