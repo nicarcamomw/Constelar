@@ -396,6 +396,8 @@ class SearchSquare extends StatelessWidget {
           haptic: false,
           onTap: () {
             HapticFeedback.selectionClick();
+            // The keyboard isn't left up under the sheet it opens.
+            FocusManager.instance.primaryFocus?.unfocus();
             onTap();
           },
           child: AspectRatio(
@@ -591,7 +593,9 @@ void _turn(BuildContext context, AnimationController turn, bool open) {
   if (MediaQuery.disableAnimationsOf(context)) {
     turn.value = open ? 1 : 0;
   } else {
-    turn.animateTo(open ? 1 : 0);
+    // Not animateTo: folded by it, it would end "completed", and what's
+    // folded stay built out of sight.
+    open ? turn.forward() : turn.reverse();
   }
 }
 

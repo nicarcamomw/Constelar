@@ -1,3 +1,4 @@
+import '../logic/library_query.dart' show normalize;
 import '../logic/fuzzy.dart';
 import 'movie_result.dart';
 
@@ -34,4 +35,22 @@ List<PersonResult> rankPeople(String query, List<List<PersonResult>> lists) {
       return by != 0 ? by : a.$1.compareTo(b.$1);
     });
   return near.isEmpty ? all : [for (final s in near) s.$2];
+}
+
+/// Of the people a search of titles found, the ones who go by [query] (or
+/// begin to: "tom han"), to show over them. The service names many no one
+/// knows: only those with a photo.
+List<PersonResult> peopleNamed(String query, List<PersonResult> found) {
+  final typed = normalize(query).split(' ').where((w) => w.isNotEmpty);
+  bool begins(String name) {
+    final words = normalize(name).split(' ');
+    return typed.every((t) => words.any((w) => w.startsWith(t)));
+  }
+
+  return [
+    for (final p in found)
+      if (p.photo != null &&
+          (begins(p.name) || fuzzyLikeness(query, p.name) >= kFuzzyMatch))
+        p,
+  ];
 }

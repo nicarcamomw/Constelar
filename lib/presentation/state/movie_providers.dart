@@ -405,6 +405,7 @@ class Paged<T> {
     this.loading = false,
     this.error,
     this.corrected,
+    this.people = const [],
   });
 
   final List<T> items;
@@ -412,6 +413,9 @@ class Paged<T> {
   /// The words were mistyped: what was searched instead ("Hollow Knight"
   /// for "holow nite"), said over the results.
   final String? corrected;
+
+  /// Who else goes by the words ([ResultPage.people]).
+  final List<PersonResult> people;
 
   /// The last page that came (0: none yet).
   final int page;
@@ -473,6 +477,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         page: 1,
         totalPages: p.totalPages,
         corrected: p.corrected,
+        people: p.people,
       );
     } on Object {
       // Offline: what's shown stays.
@@ -495,6 +500,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         totalPages: state.totalPages,
         loading: true,
         corrected: state.corrected,
+        people: state.people,
       );
     }
     try {
@@ -511,6 +517,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         // A page that brings nothing ends the list.
         totalPages: p.items.isEmpty ? page : p.totalPages,
         corrected: page == 1 ? p.corrected : state.corrected,
+        people: page == 1 ? p.people : state.people,
       );
     } on Object catch (e) {
       if (gone()) return;
@@ -520,6 +527,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         totalPages: state.totalPages,
         error: e,
         corrected: state.corrected,
+        people: state.people,
       );
     }
   }

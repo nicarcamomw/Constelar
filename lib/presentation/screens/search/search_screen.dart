@@ -34,6 +34,9 @@ import '../../../l10n/l10n.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/search/corrected_line.dart';
 import '../../widgets/search/intent_line.dart';
+import '../../widgets/search/nothing_found.dart';
+import '../../widgets/search/recent_panel.dart';
+import '../../widgets/search/stuck_field.dart';
 import '../../widgets/season/festivity_glyph.dart' show festivityName;
 import '../../state/season_providers.dart';
 import '../../state/ambiente_providers.dart' show ambienteActionsProvider;
@@ -57,6 +60,13 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   /// The field's: the header's diamond lights while it's typed in.
   final _focus = FocusNode();
+  final _field = GlobalKey();
+
+  /// Something else is shown, or about to be: from its start, however far
+  /// down the last was.
+  void _bringUp() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) StuckField.bringUp(_field);
+  });
 
   @override
   void dispose() {
@@ -69,36 +79,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final feed = ref.watch(gameFeedProvider);
     final browsing = feed.query.isNotEmpty || !feed.filters.isEmpty;
     final top = MediaQuery.paddingOf(context).top;
-    final header = SliverPadding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.page,
-        top + AppSpacing.lg,
-        AppSpacing.page,
-        0,
-      ),
-      sliver: SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // As Sunny's, in Tsuki's night.
-            SearchHeader(
-              title: context.l.navSearch,
-              focus: _focus,
-              look: SearchHeaderLook.tsuki,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            // The filters beside the field, as a square: the results start
-            // higher up. Under it, only the filters that are on.
-            FieldWithFilters(
-              field: _SearchField(focus: _focus),
-              trailing: const [SearchFilterBar(square: true), _HistorySquare()],
-            ),
-            const SearchFilterBar(),
-            const SizedBox(height: AppSpacing.lg),
-          ],
-        ),
-      ),
-    );
+    ref.listen(gameFeedProvider, (was, now) {
+      if (was != now) _bringUp();
+    });
+    final empty = ref.watch(searchTextProvider.select((t) => t.isEmpty));
+    final queries =
+        ref.watchLive(gameRecentSearchesProvider).value ?? const <String>[];
 
     return CustomScrollView(
       // Its own place kept: back from the other ambiente, it's where it
@@ -106,7 +92,57 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       key: const PageStorageKey('tsuki:buscar'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        header,
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            top + AppSpacing.lg,
+            AppSpacing.page,
+            AppSpacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(
+            // As Sunny's, in Tsuki's night.
+            child: SearchHeader(
+              title: context.l.navSearch,
+              focus: _focus,
+              look: SearchHeaderLook.tsuki,
+            ),
+          ),
+        ),
+        // The filters beside the field, as a square: the results start
+        // higher up. Under it, only the filters that are on.
+        StuckField(
+          key: _field,
+          child: FieldWithFilters(
+            field: _SearchField(focus: _focus),
+            trailing: const [SearchFilterBar(square: true), _HistorySquare()],
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
+            AppSpacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SearchFilterBar(),
+                RecentPanel(
+                  ambiente: Ambiente.tsuki,
+                  accent: AppColors.seron,
+                  focus: _focus,
+                  empty: empty,
+                  queries: queries,
+                  onQuery: ref.read(searchPickProvider.notifier).pick,
+                  onOpen: (t) => _openSeen(context, ref, t),
+                  onShown: _bringUp,
+                ),
+              ],
+            ),
+          ),
+        ),
         _Trending(key: const ValueKey(#trending), hidden: browsing),
         if (browsing) SliverFadeIn(from: 0.3, sliver: _Browse(feed: feed)),
       ],
@@ -344,7 +380,10 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       textInputAction: TextInputAction.search,
       textCapitalization: TextCapitalization.none,
       onChanged: text.set,
-      onSubmitted: text.setNow,
+      onSubmitted: (q) {
+        text.setNow(q);
+        rememberGameSearch(ref, q);
+      },
       suffix: empty
           ? null
           : IconButton(
@@ -357,6 +396,8 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
               onPressed: () {
                 _controller.clear();
                 text.setNow('');
+                // Cleared to type something else.
+                _focus.requestFocus();
               },
             ),
     );
@@ -728,12 +769,7 @@ class _Browse extends ConsumerWidget {
               world: Ambiente.sunny,
               festivity: elsewhere.festivity,
               accent: SunnyColors.sol,
-              onTap: () {
-                // The same words, over there.
-                ref.read(searchTextProvider.notifier).setNow('');
-                ref.read(movieSearchTextProvider.notifier).lookFor(typed);
-                ref.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
-              },
+              onTap: () => _inSunny(ref, typed),
             ),
           if (intent != null)
             if (query.isEmpty)
@@ -784,6 +820,13 @@ class _Browse extends ConsumerWidget {
   }
 }
 
+/// The same words, looked for in Sunny.
+void _inSunny(WidgetRef ref, String query) {
+  ref.read(searchTextProvider.notifier).setNow('');
+  ref.read(movieSearchTextProvider.notifier).lookFor(query);
+  ref.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
+}
+
 String gameIntentLabel(AppLocalizations l, SearchIntent i) => intentLabel(
   l,
   i,
@@ -815,6 +858,14 @@ class _FestiveWay extends ConsumerWidget {
   }
 }
 
+/// One opened before, again: its world if it's kept by now.
+void _openSeen(BuildContext context, WidgetRef ref, SeenTitle t) {
+  final igdb = int.tryParse(t.id);
+  if (igdb == null) return;
+  final owned = ref.read(libraryByIgdbProvider)[igdb];
+  context.push(owned != null ? '/juego/${owned.id}' : '/juego/igdb/$igdb');
+}
+
 /// The history beside the filters: what was opened from Buscar and the
 /// searches made, in a sheet.
 class _HistorySquare extends ConsumerWidget {
@@ -836,14 +887,7 @@ class _HistorySquare extends ConsumerWidget {
         queries: queries,
         onQuery: ref.read(searchPickProvider.notifier).pick,
         onForgetQueries: () => forgetGameSearches(ref),
-        onOpen: (t) {
-          final igdb = int.tryParse(t.id);
-          if (igdb == null) return;
-          final owned = ref.read(libraryByIgdbProvider)[igdb];
-          context.push(
-            owned != null ? '/juego/${owned.id}' : '/juego/igdb/$igdb',
-          );
-        },
+        onOpen: (t) => _openSeen(context, ref, t),
       ),
     );
   }
@@ -858,28 +902,22 @@ class _NoMatch extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      children: [
-        const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          query.isEmpty
-              ? context.l.searchNothingFiltered
-              : context.l.noWorldNamed(query),
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
-        ),
-        const SizedBox(height: AppSpacing.lg),
+    final l = context.l;
+    return NothingFound(
+      text: query.isEmpty ? l.searchNothingFiltered : l.noWorldNamed(query),
+      accent: AppColors.seron,
+      ways: [
         if (filtered)
-          TextButton(
-            onPressed: () => ref.read(gameFiltersProvider.notifier).clear(),
-            child: Text(
-              context.l.filtersClear,
-              style: AppFonts.ui(
-                color: AppColors.seron,
-                weight: FontWeight.w600,
-              ),
-            ),
+          (
+            icon: Icons.filter_alt_off_rounded,
+            label: l.filtersClear,
+            onTap: ref.read(gameFiltersProvider.notifier).clear,
+          ),
+        if (query.isNotEmpty)
+          (
+            icon: Icons.local_movies_rounded,
+            label: l.searchInWorld('Sunny'),
+            onTap: () => _inSunny(ref, query),
           ),
       ],
     );

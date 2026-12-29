@@ -3855,6 +3855,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you open and search will show up here.';
 
   @override
+  String get searchRecent => 'Recent searches';
+
+  @override
+  String searchInWorld(String world) {
+    return 'Look in $world';
+  }
+
+  @override
+  String get searchAsPerson => 'Look among people';
+
+  @override
+  String get searchAsTitle => 'Look among films and series';
+
+  @override
+  String get searchInAll => 'Look in everything';
+
+  @override
   String get addOneHour => 'Add 1 hour';
 
   @override

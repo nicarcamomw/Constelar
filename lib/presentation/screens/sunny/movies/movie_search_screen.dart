@@ -11,6 +11,12 @@ import '../../../navigation/app_shell.dart';
 import '../../../state/movie_providers.dart';
 import '../../../widgets/search/corrected_line.dart';
 import '../../../widgets/search/intent_line.dart';
+import '../../../state/search_history_providers.dart' show SeenTitle;
+import '../../../widgets/search/nothing_found.dart';
+import '../../../widgets/search/people_found.dart';
+import '../../../widgets/search/recent_panel.dart';
+import '../../../widgets/search/stuck_field.dart';
+import '../../../../domain/sunny/people_search.dart' show peopleNamed;
 import '../../../widgets/season/festivity_glyph.dart' show festivityName;
 import '../../../state/season_providers.dart';
 import '../../../state/ambiente_providers.dart' show ambienteActionsProvider;
@@ -43,6 +49,13 @@ class MovieSearchScreen extends ConsumerStatefulWidget {
 class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
   late final TextEditingController _controller;
   final _focus = FocusNode();
+  final _field = GlobalKey();
+
+  /// Something else is shown, or about to be: from its start, however far
+  /// down the last was.
+  void _bringUp() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) StuckField.bringUp(_field);
+  });
 
   @override
   void initState() {
@@ -82,6 +95,11 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
         ref.watchLive(movieRecentSearchesProvider).value ?? const <String>[];
     final top = MediaQuery.paddingOf(context).top;
     ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
+    ref.listen(movieFeedProvider, (was, now) {
+      if (was != now) _bringUp();
+    });
+    // People are searched by the words alone.
+    ref.listen(movieSearchQueryProvider, (_, _) => _bringUp());
 
     return CustomScrollView(
       // Its own place kept: back from the other ambiente, it's where it
@@ -94,87 +112,89 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
             AppSpacing.page,
             top + AppSpacing.lg,
             AppSpacing.page,
-            0,
+            AppSpacing.lg,
           ),
+          sliver: SliverToBoxAdapter(
+            child: SearchHeader(title: l.navSearch, focus: _focus),
+          ),
+        ),
+        // The filters and the history beside the field, as in Tsuki; under
+        // it the kinds, all across: the one picked opens to its whole name.
+        StuckField(
+          key: _field,
+          child: FieldWithFilters(
+            trailing: [
+              // People aren't filtered: it folds away, the field opening.
+              FoldingSquare(
+                show: !people,
+                child: const MovieFilterBar(square: true),
+              ),
+              SearchSquare(
+                icon: Icons.history_rounded,
+                label: l.searchHistoryTitle,
+                accent: SunnyColors.sol,
+                onTap: () => showSearchHistory(
+                  context,
+                  ambiente: Ambiente.sunny,
+                  accent: SunnyColors.sol,
+                  queries: recentAll,
+                  onQuery: _pick,
+                  onForgetQueries: () => forgetMovieSearches(ref),
+                  onOpen: (t) => _openSeen(context, t),
+                ),
+              ),
+            ],
+            field: GlassTextField(
+              controller: _controller,
+              focusNode: _focus,
+              hint: switch (kind) {
+                SearchKind.all => l.movieName,
+                SearchKind.movies => l.movieNameMovie,
+                SearchKind.series => l.movieNameSeries,
+                SearchKind.people => l.moviePersonHint,
+              },
+              icon: switch (kind) {
+                SearchKind.all => Icons.local_movies_rounded,
+                SearchKind.movies => Icons.movie_rounded,
+                SearchKind.series => Icons.live_tv_rounded,
+                SearchKind.people => Icons.person_search_rounded,
+              },
+              glow: SunnyColors.sol,
+              textInputAction: TextInputAction.search,
+              textCapitalization: people
+                  ? TextCapitalization.words
+                  : TextCapitalization.none,
+              onChanged: ref.read(movieSearchTextProvider.notifier).set,
+              onSubmitted: (q) {
+                // Enter searches now, without the typing pause.
+                ref.read(movieSearchTextProvider.notifier).setNow(q);
+                rememberMovieSearch(ref, q);
+              },
+              suffix: empty
+                  ? null
+                  : IconButton(
+                      tooltip: l.close,
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.lunaFaint,
+                      ),
+                      onPressed: () {
+                        _controller.clear();
+                        ref.read(movieSearchTextProvider.notifier).setNow('');
+                        // Cleared to type something else.
+                        _focus.requestFocus();
+                      },
+                    ),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SearchHeader(title: l.navSearch, focus: _focus),
-                const SizedBox(height: AppSpacing.lg),
-                // The filters and the history beside the field, as in Tsuki;
-                // under it the kinds, all across: the one picked opens to
-                // its whole name.
-                FieldWithFilters(
-                  trailing: [
-                    // People aren't filtered: it folds away, the field opening.
-                    FoldingSquare(
-                      show: !people,
-                      child: const MovieFilterBar(square: true),
-                    ),
-                    SearchSquare(
-                      icon: Icons.history_rounded,
-                      label: l.searchHistoryTitle,
-                      accent: SunnyColors.sol,
-                      onTap: () => showSearchHistory(
-                        context,
-                        ambiente: Ambiente.sunny,
-                        accent: SunnyColors.sol,
-                        queries: recentAll,
-                        onQuery: _pick,
-                        onForgetQueries: () => forgetMovieSearches(ref),
-                        onOpen: (t) => context.push(
-                          '/pelicula/${Uri.encodeComponent(t.id)}',
-                        ),
-                      ),
-                    ),
-                  ],
-                  field: GlassTextField(
-                    controller: _controller,
-                    focusNode: _focus,
-                    hint: switch (kind) {
-                      SearchKind.all => l.movieName,
-                      SearchKind.movies => l.movieNameMovie,
-                      SearchKind.series => l.movieNameSeries,
-                      SearchKind.people => l.moviePersonHint,
-                    },
-                    icon: switch (kind) {
-                      SearchKind.all => Icons.local_movies_rounded,
-                      SearchKind.movies => Icons.movie_rounded,
-                      SearchKind.series => Icons.live_tv_rounded,
-                      SearchKind.people => Icons.person_search_rounded,
-                    },
-                    glow: SunnyColors.sol,
-                    textInputAction: TextInputAction.search,
-                    textCapitalization: people
-                        ? TextCapitalization.words
-                        : TextCapitalization.none,
-                    onChanged: ref.read(movieSearchTextProvider.notifier).set,
-                    onSubmitted: (q) {
-                      // Enter searches now, without the typing pause.
-                      ref.read(movieSearchTextProvider.notifier).setNow(q);
-                      rememberMovieSearch(ref, q);
-                    },
-                    suffix: empty
-                        ? null
-                        : IconButton(
-                            tooltip: l.close,
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              size: 18,
-                              color: AppColors.lunaFaint,
-                            ),
-                            onPressed: () {
-                              _controller.clear();
-                              ref
-                                  .read(movieSearchTextProvider.notifier)
-                                  .setNow('');
-                              // Cleared to type something else.
-                              _focus.requestFocus();
-                            },
-                          ),
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.md),
                 KindSwitch<SearchKind>(
                   accent: SunnyColors.sol,
@@ -205,6 +225,16 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 ),
                 // Only the filters that are on, to take off; nothing if none.
                 MovieFilterBar(away: people),
+                RecentPanel(
+                  ambiente: Ambiente.sunny,
+                  accent: SunnyColors.sol,
+                  focus: _focus,
+                  empty: empty,
+                  queries: recentAll,
+                  onQuery: _pick,
+                  onOpen: (t) => _openSeen(context, t),
+                  onShown: _bringUp,
+                ),
               ],
             ),
           ),
@@ -214,6 +244,9 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
       ],
     );
   }
+
+  void _openSeen(BuildContext context, SeenTitle t) =>
+      context.push('/pelicula/${Uri.encodeComponent(t.id)}');
 
   /// A recent search, picked: in the field and searched again.
   void _pick(String query) {
@@ -359,6 +392,24 @@ class _TitleResults extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (only != null) const _FestiveWay(),
+          // Everything searched: whoever goes by those words, too.
+          if (only == null)
+            PeopleFound(
+              people: query.isEmpty || feed.series != null
+                  ? const []
+                  : paged.started
+                  ? peopleNamed(paged.corrected ?? query, paged.people)
+                  : paged.error != null
+                  ? const []
+                  : null,
+              onOpen: (p) {
+                remember();
+                context.push('/persona/${p.id}', extra: p);
+              },
+              onAll: () => ref
+                  .read(movieSearchKindProvider.notifier)
+                  .set(SearchKind.people),
+            ),
           SectionLabel(
             query.isNotEmpty
                 ? l.searchResults
@@ -392,12 +443,7 @@ class _TitleResults extends ConsumerWidget {
               world: Ambiente.tsuki,
               festivity: elsewhere.festivity,
               accent: AppColors.seron,
-              onTap: () {
-                // The same words, over there.
-                ref.read(movieSearchTextProvider.notifier).setNow('');
-                ref.read(searchTextProvider.notifier).lookFor(typed);
-                ref.read(ambienteActionsProvider).switchTo(Ambiente.tsuki);
-              },
+              onTap: () => _inTsuki(ref, typed),
             ),
           if (intent != null)
             if (query.isEmpty)
@@ -442,6 +488,13 @@ class _TitleResults extends ConsumerWidget {
           : _NoMatch(query: query),
     );
   }
+}
+
+/// The same words, looked for in Tsuki.
+void _inTsuki(WidgetRef ref, String query) {
+  ref.read(movieSearchTextProvider.notifier).setNow('');
+  ref.read(searchTextProvider.notifier).lookFor(query);
+  ref.read(ambienteActionsProvider).switchTo(Ambiente.tsuki);
 }
 
 String movieIntentLabel(AppLocalizations l, SearchIntent i, String? service) =>
@@ -520,7 +573,21 @@ class _PeopleResults extends ConsumerWidget {
       onMore: notifier.more,
       onRetry: notifier.retry,
       error: (e) => _SearchError(error: e, onRetry: notifier.retry),
-      noMatch: query.isEmpty ? null : _Nothing(text: l.personNoMatch(query)),
+      noMatch: query.isEmpty
+          ? null
+          : NothingFound(
+              text: l.personNoMatch(query),
+              accent: SunnyColors.sol,
+              ways: [
+                (
+                  icon: Icons.local_movies_rounded,
+                  label: l.searchAsTitle,
+                  onTap: () => ref
+                      .read(movieSearchKindProvider.notifier)
+                      .set(SearchKind.all),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -541,24 +608,6 @@ class _LabelButton extends StatelessWidget {
   );
 }
 
-class _Nothing extends StatelessWidget {
-  const _Nothing({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
-      const SizedBox(height: AppSpacing.md),
-      Text(
-        text,
-        textAlign: TextAlign.center,
-        style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
-      ),
-    ],
-  );
-}
-
 class _NoMatch extends ConsumerWidget {
   const _NoMatch({
     required this.query,
@@ -576,27 +625,36 @@ class _NoMatch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
-    return Column(
-      children: [
-        const Icon(Icons.blur_on_rounded, size: 40, color: AppColors.lunaFaint),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          filtered ? l.searchNothingFiltered : l.movieNoMatch(query),
-          textAlign: TextAlign.center,
-          style: AppFonts.ui(size: AppFontSize.title, color: AppColors.lunaDim),
-        ),
-        const SizedBox(height: AppSpacing.lg),
+    final kind = ref.watch(movieSearchKindProvider);
+    final kinds = ref.read(movieSearchKindProvider.notifier);
+    return NothingFound(
+      text: filtered ? l.searchNothingFiltered : l.movieNoMatch(query),
+      accent: SunnyColors.sol,
+      ways: [
         if (clear)
-          TextButton(
-            onPressed: () => clearMovieFilters(ref),
-            child: Text(
-              l.filtersClear,
-              style: AppFonts.ui(
-                color: SunnyColors.alba,
-                weight: FontWeight.w600,
-              ),
-            ),
+          (
+            icon: Icons.filter_alt_off_rounded,
+            label: l.filtersClear,
+            onTap: () => clearMovieFilters(ref),
           ),
+        if (query.isNotEmpty) ...[
+          if (kind != SearchKind.all)
+            (
+              icon: Icons.auto_awesome_mosaic_rounded,
+              label: l.searchInAll,
+              onTap: () => kinds.set(SearchKind.all),
+            ),
+          (
+            icon: Icons.person_search_rounded,
+            label: l.searchAsPerson,
+            onTap: () => kinds.set(SearchKind.people),
+          ),
+          (
+            icon: Icons.sports_esports_rounded,
+            label: l.searchInWorld('Tsuki'),
+            onTap: () => _inTsuki(ref, query),
+          ),
+        ],
       ],
     );
   }

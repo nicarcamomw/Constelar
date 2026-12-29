@@ -3553,6 +3553,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchHistoryEmpty => '開いたものや検索したものがここに表示されます。';
 
   @override
+  String get searchRecent => '最近の検索';
+
+  @override
+  String searchInWorld(String world) {
+    return '$worldで探す';
+  }
+
+  @override
+  String get searchAsPerson => '人物から探す';
+
+  @override
+  String get searchAsTitle => '映画とシリーズから探す';
+
+  @override
+  String get searchInAll => 'すべてから探す';
+
+  @override
   String get addOneHour => '1時間追加';
 
   @override

@@ -3908,6 +3908,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchHistoryEmpty => 'Aquí aparecerá lo que abras y busques.';
 
   @override
+  String get searchRecent => 'Búsquedas recientes';
+
+  @override
+  String searchInWorld(String world) {
+    return 'Buscarlo en $world';
+  }
+
+  @override
+  String get searchAsPerson => 'Buscar entre personas';
+
+  @override
+  String get searchAsTitle => 'Buscar entre películas y series';
+
+  @override
+  String get searchInAll => 'Buscar en todo';
+
+  @override
   String get addOneHour => 'Sumar 1 hora';
 
   @override

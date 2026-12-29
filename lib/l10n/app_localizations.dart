@@ -5904,6 +5904,36 @@ abstract class AppLocalizations {
   /// **'Aquí aparecerá lo que abras y busques.'**
   String get searchHistoryEmpty;
 
+  /// No description provided for @searchRecent.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsquedas recientes'**
+  String get searchRecent;
+
+  /// No description provided for @searchInWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscarlo en {world}'**
+  String searchInWorld(String world);
+
+  /// No description provided for @searchAsPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar entre personas'**
+  String get searchAsPerson;
+
+  /// No description provided for @searchAsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar entre películas y series'**
+  String get searchAsTitle;
+
+  /// No description provided for @searchInAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en todo'**
+  String get searchInAll;
+
   /// No description provided for @addOneHour.
   ///
   /// In es, this message translates to:

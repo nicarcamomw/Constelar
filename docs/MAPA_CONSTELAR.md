@@ -96,6 +96,11 @@ actualizado: 2026-12-07
 ### 1.2 Tsuki · juegos
 - **Biblioteca:** estados, filtros, orden, búsqueda y agregar a mano.
   - Filtro **Comprados** (aparece si tienes alguno): se suma al estado, por ejemplo "Pendientes que ya tengo". Cada juego comprado lleva una bolsita junto a su estado. Comprado tiene su propio color (verde lima).
+- **Buscar, en los dos mundos:**
+  - **El campo no se va:** al bajar queda arriba con los filtros y el historial al lado, y un velo detrás (`widgets/search/stuck_field.dart`). Al buscar otra cosa desde ahí, la lista vuelve a los primeros resultados.
+  - **Recientes:** al tocar el campo vacío salen las últimas búsquedas y lo último que se abrió, a un toque; se pliegan al escribir (`widgets/search/recent_panel.dart`). El historial completo sigue en el reloj. Apretar Enter guarda la búsqueda, se abra algo o no.
+  - **Sin resultados hay por dónde seguir:** quitar los filtros, buscar lo mismo en el otro mundo y, en Sunny, en todo o entre personas (`widgets/search/nothing_found.dart`).
+  - **Personas en Todo (Sunny):** quien se llama como lo escrito sale en una fila sobre los títulos, solo si tiene foto (`peopleNamed` en `domain/sunny/people_search.dart`). «Ver todo» pasa a Personas.
 - **Buscar (IGDB):** portadas, géneros, plataformas, año y lanzamientos por consola.
   - **Filtros** bajo el campo, todos a la vista: **Plataforma** (PlayStation, Xbox, Switch, PC, Móvil, Retro; varias a la vez), **Género** (los del catálogo, con su ícono), **Época** (Próximos lanzamientos, años 2020, 2010, 2000, 90, Clásicos), **Orden** (Relevancia con palabras, Más jugados, Mejor valorados, Más nuevos), **Ocultar los míos** (se recuerda) y **Limpiar filtros**. Los filtros sirven con o sin palabras: sin escribir nada se explora ("RPG de PlayStation de los 2010, mejor valorados"). Los filtros quedan puestos mientras la app está abierta.
   - **Scroll infinito:** la función `/browse` da páginas de unas 30 y dice dónde empieza la siguiente; la grilla la pide al acercarse al final. Al terminar ofrece agregarlo a mano. Si los filtros no dejan nada, lo dice y ofrece limpiarlos.
