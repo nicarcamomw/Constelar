@@ -38,6 +38,7 @@ class GameFilters {
     this.genre,
     this.era,
     this.festivity,
+    this.short = false,
     this.sort,
   });
 
@@ -60,6 +61,12 @@ class GameFilters {
   /// What belongs to a time of the year (Christmas, Halloween).
   final Festivity? festivity;
 
+  /// Only worlds whose story is over in an evening: up to [shortHours]
+  /// (SHORT_HOURS in functions/src/browse.ts). Explorar's row for tonight
+  /// asks it.
+  final bool short;
+  static const shortHours = 5;
+
   /// Null: relevance with words, the most played without.
   final GameSort? sort;
 
@@ -68,6 +75,7 @@ class GameFilters {
       genre == null &&
       era == null &&
       festivity == null &&
+      !short &&
       sort == null;
 
   /// How many filters are on.
@@ -76,6 +84,7 @@ class GameFilters {
       (genre == null ? 0 : 1) +
       (era == null ? 0 : 1) +
       (festivity == null ? 0 : 1) +
+      (short ? 1 : 0) +
       (sort == null ? 0 : 1);
 
   GameFilters copyWith({
@@ -86,6 +95,7 @@ class GameFilters {
     bool clearEra = false,
     Festivity? festivity,
     bool clearFestivity = false,
+    bool? short,
     GameSort? sort,
     bool clearSort = false,
   }) => GameFilters(
@@ -93,6 +103,7 @@ class GameFilters {
     genre: clearGenre ? null : (genre ?? this.genre),
     era: clearEra ? null : (era ?? this.era),
     festivity: clearFestivity ? null : (festivity ?? this.festivity),
+    short: short ?? this.short,
     sort: clearSort ? null : (sort ?? this.sort),
   );
 
@@ -106,6 +117,7 @@ class GameFilters {
     'genre': ?genre,
     if (era != null) 'era': era!.wire,
     if (festivity != null) 'occasion': festivity!.wire,
+    if (short) 'length': 'short',
     if (sort != null) 'sort': sort!.name,
   };
 
@@ -114,6 +126,7 @@ class GameFilters {
   /// the year it's for: with a festivity asked, none passes here.
   bool admits(GameResult r, {required int nowYear}) {
     if (festivity != null) return false;
+    if (short && (r.timeToBeat?.main ?? 999) > shortHours) return false;
     if (families.isNotEmpty &&
         !PlatformFamily.ofAll(r.platforms).any(families.contains)) {
       return false;
@@ -129,6 +142,7 @@ class GameFilters {
       other.genre == genre &&
       other.era == era &&
       other.festivity == festivity &&
+      other.short == short &&
       other.sort == sort &&
       other.families.length == families.length &&
       other.families.containsAll(families);
@@ -138,6 +152,7 @@ class GameFilters {
     genre,
     era,
     festivity,
+    short,
     sort,
     Object.hashAllUnordered(families),
   );

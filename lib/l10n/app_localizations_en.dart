@@ -4820,6 +4820,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'The star got lost on its way. Check your connection.';
 
   @override
+  String exploreTonightMovies(String time) {
+    return 'Films of up to $time';
+  }
+
+  @override
+  String exploreTonightSeries(int minutes) {
+    return 'Episodes of $minutes minutes or less';
+  }
+
+  @override
+  String exploreTonightWorlds(int hours) {
+    return 'Finished in $hours hours or less';
+  }
+
+  @override
+  String get exploreOnMine => 'on your services';
+
+  @override
+  String get filterShort => 'For one night';
+
+  @override
   String get exploreCartoonsKind => 'Animated';
 
   @override

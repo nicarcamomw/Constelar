@@ -25,6 +25,14 @@ class TonightEntry {
   final VoidCallback onTap;
 }
 
+/// "Para esta noche", or for whichever part of the day it is, and its mark.
+(String, IconData) dayPartName(AppLocalizations l, DayPart part) =>
+    switch (part) {
+      DayPart.morning => (l.tonightMorning, Icons.wb_twilight_rounded),
+      DayPart.afternoon => (l.tonightAfternoon, Icons.wb_sunny_rounded),
+      DayPart.night => (l.tonightNight, Icons.nights_stay_rounded),
+    };
+
 /// "Para esta noche": a few of the library's own, picked for now, each
 /// with the reason it was picked. Above the shelves.
 class TonightCard extends StatelessWidget {
@@ -44,11 +52,7 @@ class TonightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final (title, icon) = switch (part) {
-      DayPart.morning => (l.tonightMorning, Icons.wb_twilight_rounded),
-      DayPart.afternoon => (l.tonightAfternoon, Icons.wb_sunny_rounded),
-      DayPart.night => (l.tonightNight, Icons.nights_stay_rounded),
-    };
+    final (title, icon) = dayPartName(l, part);
     return GlassCard(
       tint: accent,
       glow: 0.18,

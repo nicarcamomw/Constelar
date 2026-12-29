@@ -1,7 +1,7 @@
 import { TtlCache } from './cache.js';
 import { byRelease, type GameDetails, type GameResult, cleanSearch, containsQuery, pickSaga, sagaOfQuery, sagaQuery,
-  sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, unport } from './igdb.js';
-import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from './browse.js';
+  sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, type TimeToBeat, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, unport } from './igdb.js';
+import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, isShortWorld, numeralTwin, parseBrowse, rankSearch, shortWorldsQuery, sortPage } from './browse.js';
 import type { Limiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, fitOf, found, type Known, matches } from './fuzzy.js';
@@ -166,7 +166,7 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, bro
  *                                (the best known worlds it made, newest first)
  * GET /ttb?ids=1942,7346      → { times: { [id]: TimeToBeat } }  (each one's time, when known)
  * GET /steam?user=gabelogannewell → a Steam library, each game with IGDB's (steam.ts)
- * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&sort=rating&offset=0
+ * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&length=short&sort=rating&offset=0
  *                             → { results: GameResult[], next: number | null }  (search and explore
  *                                with filters, a page at a time; [next] is the next page's offset)
  */
@@ -372,10 +372,36 @@ function clamp(n: number, min: number, max: number): number {
 /** The keyword ids some genres and occasions need (Metroidvania, Christmas...), asked once per instance. */
 let keywordIds: Promise<Map<string, number>> | null = null;
 
+/** How long the short worlds take, by id: asked once a day per instance. */
+let shortWorlds: { at: number; times: Promise<Map<number, TimeToBeat>> } | null = null;
+
+function shortTimes(now: number, run: (body: string, endpoint: string) => Promise<Record<string, unknown>[]>) {
+  if (!shortWorlds || now - shortWorlds.at > TTL.ttb) {
+    const mine = {
+      at: now,
+      times: run(shortWorldsQuery, 'game_time_to_beats').then((rows) => {
+        const m = new Map<number, TimeToBeat>();
+        for (const r of rows) {
+          const t = isShortWorld(r) ? toTimeToBeat(r) : null;
+          if (t) m.set(r.game_id as number, t);
+        }
+        return m;
+      }),
+    };
+    shortWorlds = mine;
+    // Not kept if it failed: the next one asks again.
+    mine.times.catch(() => {
+      if (shortWorlds === mine) shortWorlds = null;
+    });
+  }
+  return shortWorlds.times;
+}
+
 /** Forgets the keyword ids (tests). */
 export function resetBrowseMemory(): void {
   keywordIds = null;
   knownGames = null;
+  shortWorlds = null;
 }
 
 async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
@@ -405,8 +431,10 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
       }
     }
     const now = (deps.now ?? Date.now)() / 1000;
+    const times = f.short ? await shortTimes(now, run) : new Map<number, TimeToBeat>();
+    const short = [...times.keys()];
     const page = async (g: typeof f, more = false) => {
-      const body = browseQuery(g, ids, now);
+      const body = browseQuery(g, ids, now, null, short);
       const asked = Number(/limit (\d+);/.exec(body)![1]);
       const found = await run(body);
       const wide = more
@@ -414,7 +442,7 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
             g.q,
             found,
             deps,
-            (only) => run(browseQuery(g, ids, now, only)),
+            (only) => run(browseQuery(g, ids, now, only, short)),
             // With filters, a name holding the words may well not fit them.
             async () => (plain ? run(containsQuery(g.q)) : []),
           )
@@ -425,13 +453,17 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
       const rows = await unport(ranked, (originals) =>
         run(
           g.era
-            ? browseQuery({ ...g, families: [], genre: null, occasion: null }, ids, now, originals)
+            ? browseQuery({ ...g, families: [], genre: null, occasion: null, short: false }, ids, now, originals)
             : idsQuery(originals, originals.length),
         ),
       );
       return {
         games: sortPage(
-          rows.map(toResult).filter((x): x is GameResult => x !== null),
+          rows
+            .map(toResult)
+            .filter((x): x is GameResult => x !== null)
+            // How long each takes, said with it.
+            .map((x) => (times.has(x.id) ? { ...x, timeToBeat: times.get(x.id)! } : x)),
           g.sort,
         ),
         next: found.length >= asked && g.offset + asked <= 480 ? g.offset + asked : null,
@@ -439,7 +471,7 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
         soon: wide?.soon ?? false,
       };
     };
-    const plain = f.families.length === 0 && !f.genre && !f.era && !f.occasion;
+    const plain = f.families.length === 0 && !f.genre && !f.era && !f.occasion && !f.short;
     // Words, on the first page: what IGDB misses of them too.
     let { games, next, meant, soon } = await page(f, f.q !== '' && f.offset === 0);
     let corrected: string | null = null;
@@ -461,6 +493,7 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
         next,
         ...(corrected ? { corrected } : {}),
         ...(f.occasion ? { occasion: f.occasion } : {}),
+        ...(f.short ? { length: 'short' } : {}),
         // Without the known games: the app doesn't keep it either.
         ...(soon ? { soon } : {}),
       },

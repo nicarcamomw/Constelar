@@ -453,8 +453,12 @@ class ResultTile extends ConsumerWidget {
     this.consoles = true,
     this.onOpen,
     this.onAside,
+    this.timed = false,
   });
   final GameResult result;
+
+  /// How long its story takes in place of its year, if it's known.
+  final bool timed;
 
   /// Where it can be put aside (Explorar): it was.
   final VoidCallback? onAside;
@@ -541,7 +545,26 @@ class ResultTile extends ConsumerWidget {
             LayoutBuilder(
               builder: (context, c) => Row(
                 children: [
-                  if (releaseLine(
+                  if (timed && result.timeToBeat?.main != null) ...[
+                    const Icon(
+                      Icons.schedule_rounded,
+                      size: 12,
+                      color: AppColors.seron,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      flex: 8,
+                      child: Text(
+                        formatHours(result.timeToBeat!.main!),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.ui(
+                          size: AppFontSize.caption,
+                          color: AppColors.lunaDim,
+                        ),
+                      ),
+                    ),
+                  ] else if (releaseLine(
                         result.year,
                         result.releaseDate,
                         precision: result.precision,

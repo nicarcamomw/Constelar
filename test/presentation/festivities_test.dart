@@ -362,6 +362,27 @@ void main() {
       expect(asked.last.queryParameters['occasion'], 'halloween');
     });
 
+    test('the same for what fits in an evening', () async {
+      for (final knows in [true, false]) {
+        final said = {if (knows) 'length': 'short'};
+        final asked = <Uri>[];
+        final page = await HttpGameSearch(
+          'https://x.test/igdb',
+          client: answers({...games, ...said}, asked),
+        ).browse('', const GameFilters(short: true));
+        final movies = await HttpMovieSearch(
+          'https://x.test/tmdb',
+          lang: 'es',
+          client: answers({...films, ...said}, asked),
+        ).browse('', filters: const MovieFilters(short: true));
+        expect(page.results, hasLength(knows ? 1 : 0));
+        expect(movies.items, hasLength(knows ? 1 : 0));
+        for (final q in asked) {
+          expect(q.queryParameters['length'], 'short');
+        }
+      }
+    });
+
     test('does not know them gives nothing, never anything at all', () async {
       final page = await HttpGameSearch(
         'https://x.test/igdb',

@@ -33,8 +33,10 @@ Future<ProviderContainer> _open(
   WidgetTester tester,
   String ambiente, {
   MovieSearchService? movies,
+  // Taller, for the rows further down to be built.
+  double tall = 900,
 }) async {
-  tester.view.physicalSize = const Size(412, 900);
+  tester.view.physicalSize = Size(412, tall);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final store = MemoryStore();
@@ -62,7 +64,7 @@ void main() {
 
   testWidgets('Explorar takes the place of Perfil; a row\'s "Ver todo" opens '
       'Buscar with its kind on', (tester) async {
-    final c = await _open(tester, 'sunny', movies: RichMovies());
+    final c = await _open(tester, 'sunny', movies: RichMovies(), tall: 1600);
     await tester.tap(find.text('Explorar'));
     await _settle(tester, 20);
     expect(find.byType(SunnyExploreScreen), findsOneWidget);
@@ -171,7 +173,7 @@ void main() {
   testWidgets('what is in the library is left out; what is kept from a row '
       'stays until the tab is left', (tester) async {
     final movies = RichMovies();
-    final c = await _open(tester, 'sunny', movies: movies);
+    final c = await _open(tester, 'sunny', movies: movies, tall: 1600);
     Finder tile(String title) => find.descendant(
       of: find.byType(SunnyExploreScreen),
       matching: find.byWidgetPredicate(

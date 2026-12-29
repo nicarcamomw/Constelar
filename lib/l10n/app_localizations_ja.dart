@@ -4460,6 +4460,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get surpriseFailed => '流れ星が迷子になりました。接続を確認してください。';
 
   @override
+  String exploreTonightMovies(String time) {
+    return '$time以内の映画';
+  }
+
+  @override
+  String exploreTonightSeries(int minutes) {
+    return '1話$minutes分以内';
+  }
+
+  @override
+  String exploreTonightWorlds(int hours) {
+    return '$hours時間以内でクリア';
+  }
+
+  @override
+  String get exploreOnMine => '利用中の配信サービス';
+
+  @override
+  String get filterShort => '一晩で楽しめる';
+
+  @override
   String get exploreCartoonsKind => 'アニメ';
 
   @override

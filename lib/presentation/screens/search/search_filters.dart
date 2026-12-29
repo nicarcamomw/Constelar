@@ -92,6 +92,12 @@ class SearchFilterBar extends ConsumerWidget {
           icon: festivityIcon(x),
           onRemove: () => filters.set(f.copyWith(clearFestivity: true)),
         ),
+      if (f.short)
+        ActiveFilter(
+          label: l.filterShort,
+          icon: Icons.nights_stay_rounded,
+          onRemove: () => filters.set(f.copyWith(short: false)),
+        ),
       if (f.sort case final s?)
         ActiveFilter(
           label: sortName(l, s),

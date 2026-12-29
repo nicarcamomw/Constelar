@@ -329,9 +329,10 @@ class HttpGameSearch
     }
     GamePage parse(String text) {
       final body = jsonDecode(text) as Map<String, dynamic>;
-      // A backend that doesn't know festivities answers as if none had been
-      // asked: nothing, rather than any game under "Navidad".
-      return body['occasion'] != filters.festivity?.wire
+      // A backend that doesn't know festivities (or lengths) answers as if
+      // none had been asked: nothing, rather than any game under "Navidad".
+      return body['occasion'] != filters.festivity?.wire ||
+              (body['length'] == 'short') != filters.short
           ? const GamePage([])
           : GamePage(
               [

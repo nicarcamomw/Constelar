@@ -60,6 +60,12 @@ class MovieFilterBar extends ConsumerWidget {
           icon: Icons.castle_rounded,
           onRemove: () => filters.set(f.copyWith(cartoons: false)),
         ),
+      if (f.short)
+        ActiveFilter(
+          label: l.filterShort,
+          icon: Icons.nights_stay_rounded,
+          onRemove: () => filters.set(f.copyWith(short: false)),
+        ),
       if (f.sort case final sort?)
         ActiveFilter(
           label: movieSortName(l, sort),

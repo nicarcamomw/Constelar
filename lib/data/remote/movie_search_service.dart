@@ -308,6 +308,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
         },
         page,
         occasion: filters.festivity?.wire,
+        short: filters.short,
         // Without words it's one of Explorar's rows (or its "See all"):
         // there at once the next time the app opens.
         keepAs: q.isEmpty && page <= 3 ? key : null,
@@ -529,15 +530,19 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
     int page, {
     String? keepAs,
     String? occasion,
+    bool short = false,
     Duration? freshFor,
     bool again = false,
   }) {
     final query = {...params, 'limit': '30', if (page > 1) 'page': '$page'};
     ResultPage<MovieResult> parse(String text) {
       final body = _decode(text);
-      // A backend that doesn't know festivities answers as if none had been
-      // asked: nothing, rather than any film under "Navidad".
-      if (body['occasion'] != occasion) return ResultPage(const [], page: page);
+      // A backend that doesn't know festivities (or lengths) answers as if
+      // none had been asked: nothing, rather than any film under "Navidad".
+      if (body['occasion'] != occasion ||
+          (body['length'] == 'short') != short) {
+        return ResultPage(const [], page: page);
+      }
       return _parsePage(body, page);
     }
 

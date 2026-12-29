@@ -4877,6 +4877,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'La estrella se perdió en el camino. Revisa tu conexión.';
 
   @override
+  String exploreTonightMovies(String time) {
+    return 'Películas de hasta $time';
+  }
+
+  @override
+  String exploreTonightSeries(int minutes) {
+    return 'Con capítulos de $minutes minutos o menos';
+  }
+
+  @override
+  String exploreTonightWorlds(int hours) {
+    return 'Se terminan en $hours horas o menos';
+  }
+
+  @override
+  String get exploreOnMine => 'en tus plataformas';
+
+  @override
+  String get filterShort => 'Para una noche';
+
+  @override
   String get exploreCartoonsKind => 'Animadas';
 
   @override

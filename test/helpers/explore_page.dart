@@ -67,6 +67,8 @@ Future<ProviderContainer> openExplore(
   Size size = const Size(412, 900),
   double letters = 1,
   List<Override> more = const [],
+  DateTime? now,
+  Map<String, String> prefs = const {},
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -79,11 +81,14 @@ Future<ProviderContainer> openExplore(
   );
   await store.prefs.set('language', 'es');
   await store.prefs.set('ambiente', ambiente);
+  for (final MapEntry(:key, :value) in prefs.entries) {
+    await store.prefs.set(key, value);
+  }
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         ...store.overrides,
-        clockProvider.overrideWithValue(() => catalogDay),
+        clockProvider.overrideWithValue(() => now ?? catalogDay),
         movieSearchServiceProvider.overrideWithValue(movies ?? RichMovies()),
         gameSearchServiceProvider.overrideWithValue(games ?? RichGames()),
         surpriseLuckProvider.overrideWithValue(math.Random(4)),

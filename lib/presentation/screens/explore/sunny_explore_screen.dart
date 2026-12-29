@@ -6,6 +6,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/logic/festivity.dart';
 import '../../../domain/logic/set_aside.dart';
+import '../../../domain/logic/tonight.dart' show DayPart, dayPartOf;
 import '../../../domain/sunny/movie.dart';
 import '../../../domain/sunny/movie_filters.dart';
 import '../../../domain/sunny/movie_result.dart';
@@ -13,8 +14,10 @@ import '../../../l10n/l10n.dart';
 import '../../navigation/app_shell.dart' show navBarClearance, searchTab;
 import '../../navigation/router.dart' show branchKeys;
 import '../../state/aside_providers.dart';
+import '../../state/my_streamers_providers.dart';
 import '../../state/explore_providers.dart';
-import '../../state/library_providers.dart' show clockProvider, todayProvider;
+import '../../state/library_providers.dart'
+    show hourTurnProvider, clockProvider, todayProvider;
 import '../../state/live_watch.dart';
 import '../../state/season_providers.dart';
 import '../../state/movie_providers.dart'
@@ -29,6 +32,8 @@ import '../../state/movie_providers.dart'
 import '../../widgets/arrive.dart' show AheadOfScroll;
 import '../../widgets/explore/aside_list.dart';
 import '../../widgets/explore/explore_parts.dart';
+import '../../widgets/explore/hero_sky.dart';
+import '../../widgets/library/tonight_card.dart' show dayPartName;
 import '../../widgets/explore/explore_shapes.dart';
 import '../../widgets/explore/surprise.dart';
 import '../../widgets/hero_flight.dart';
@@ -131,6 +136,18 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     ],
   );
 
+  /// Short ones worth it, on the services they have: over before bed.
+  static SunnyShelf _tonight(SunnyLens lens, List<Streamer> mine) => SunnyShelf(
+    series: lens == SunnyLens.series,
+    filters: MovieFilters(
+      short: true,
+      minRating: 6,
+      // As many as the backend takes.
+      streamers: mine.take(12).toSet(),
+    ),
+    genre: lens.genre,
+  );
+
   /// Each row [lens] shows, from the top: its id, what leads its name, its
   /// name, and what it asks. With no name or nothing to ask, one of the
   /// services', still to be known ([streamers]).
@@ -140,6 +157,8 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     required LikedTitle? liked,
     required String? genre,
     required List<Streamer>? streamers,
+    required DayPart part,
+    required List<Streamer> mine,
   }) {
     final l = context.l;
     final heads = _heads(lens);
@@ -163,6 +182,8 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
           l.exploreTopWeek(SunnyExploreScreen._ranked),
           SunnyShelf(trending: true, series: lens.kind),
         ),
+      if (dayPartName(l, part) case (final name, final mark))
+        ('tonight', icon(mark), name, _tonight(lens, mine)),
       if (heads['movies'] case final shelf?)
         ('movies', icon(Icons.local_movies_rounded), l.exploreMoviesNow, shelf),
       if (heads['series'] case final shelf?)
@@ -270,6 +291,8 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
     ref.watchLive(todayProvider);
     final now = ref.read(clockProvider)();
     final lens = ref.watchLive(sunnyLensProvider);
+    ref.watchLive(hourTurnProvider);
+    final mine = ref.watchLive(myStreamersProvider);
     final streamers = awake
         ? ref.watchLive(exploreStreamersProvider)
         : const AsyncLoading<List<Streamer>>();
@@ -295,6 +318,8 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       liked: liked,
       genre: ref.watchLive(sunnyTopGenreProvider),
       streamers: streamers.value,
+      part: dayPartOf(now),
+      mine: mine,
     );
     AsyncValue<List<MovieResult>> ranking() => awake
         ? ref.watchLive(sunnyRankingProvider(lens.kind))
@@ -411,7 +436,13 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       shelves.add(
         keep(
           own(id),
-          [coming, items, title, if (upcoming) ref.read(todayProvider)],
+          [
+            coming,
+            items,
+            title,
+            if (upcoming) ref.read(todayProvider),
+            if (id == 'tonight') mine.isEmpty,
+          ],
           () => ExploreRow(
             key: ValueKey(own(id)),
             shelf: none
@@ -427,6 +458,9 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
                     moreLabel: l.movieShelfSeeAll,
                     accent: SunnyColors.sol,
                     title: title,
+                    detail: id != 'tonight'
+                        ? null
+                        : _tonightDetail(l, lens, mine),
                     lead: lead,
                     header: fromLiked ? _LikedHeader(liked!) : null,
                     count: coming ? null : items.length,
@@ -594,18 +628,31 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       ),
       SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
     ];
-    return ExplorePull(
-      onRenew: _renew,
-      child: AheadOfScroll(
-        reach: 2000,
-        builder: (context, ahead) => CustomScrollView(
-          key: const PageStorageKey('sunny:explorar'),
-          physics: const AlwaysScrollableScrollPhysics(),
-          scrollCacheExtent: ahead,
-          slivers: slivers,
+    return HeroSky(
+      child: ExplorePull(
+        onRenew: _renew,
+        child: AheadOfScroll(
+          reach: 2000,
+          builder: (context, ahead) => CustomScrollView(
+            key: const PageStorageKey('sunny:explorar'),
+            physics: const AlwaysScrollableScrollPhysics(),
+            scrollCacheExtent: ahead,
+            slivers: slivers,
+          ),
         ),
       ),
     );
+  }
+
+  static String _tonightDetail(
+    AppLocalizations l,
+    SunnyLens lens,
+    List<Streamer> mine,
+  ) {
+    final what = lens == SunnyLens.series
+        ? l.exploreTonightSeries(MovieFilters.shortEpisode)
+        : l.exploreTonightMovies(formatRuntime(l, MovieFilters.shortFilm));
+    return mine.isEmpty ? what : '$what · ${l.exploreOnMine}';
   }
 
   static const _comingCover = ComingCard.coverWidth * 3 / 2;

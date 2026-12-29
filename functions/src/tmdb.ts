@@ -292,6 +292,14 @@ function providers(list: unknown): Provider[] {
     .map((p) => ({ name: str(p.provider_name)!, logo: str(p.logo_path) }));
 }
 
+/** How many minutes a title of [/movie] or [/tv] lasts: the film, or one of its episodes. */
+export function minutesOf(raw: Record<string, unknown>, kind: Kind): number | null {
+  const each = Array.isArray(raw.episode_run_time) ? (raw.episode_run_time as unknown[]) : [];
+  const last = (raw.last_episode_to_air ?? {}) as Record<string, unknown>;
+  const n = kind === 'movie' ? raw.runtime : typeof each[0] === 'number' ? each[0] : last.runtime;
+  return typeof n === 'number' && n > 0 ? n : null;
+}
+
 /** TMDB's watch/providers for [region], or null when it has none there. */
 export function toWatch(raw: unknown, region: string): WatchProviders | null {
   const results = (raw as { results?: Record<string, Record<string, unknown>> } | undefined)?.results;
@@ -333,16 +341,13 @@ export function toDetails(
       people.push({ id: typeof c.id === 'number' ? c.id : null, name, character: null, photo: str(c.profile_path) });
     }
   }
-  const runtimes = Array.isArray(raw.episode_run_time) ? (raw.episode_run_time as unknown[]) : [];
-  const lastEpisode = (raw.last_episode_to_air ?? {}) as Record<string, unknown>;
-  const runtime = tv ? (typeof runtimes[0] === 'number' ? runtimes[0] : lastEpisode.runtime) : raw.runtime;
   const count = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null);
   const external = (raw.external_ids ?? {}) as Record<string, unknown>;
   const imdbId = str(raw.imdb_id) ?? str(external.imdb_id);
   return {
     ...base,
     releaseDate: str(tv ? raw.first_air_date : raw.release_date),
-    runtime: typeof runtime === 'number' && runtime > 0 ? runtime : null,
+    runtime: minutesOf(raw, tv ? 'tv' : 'movie'),
     tagline: str(raw.tagline),
     directors,
     makers: people,

@@ -9,6 +9,7 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
 import '../../../domain/logic/festivity.dart';
 import '../../../domain/logic/set_aside.dart';
+import '../../../domain/logic/tonight.dart' show DayPart, dayPartOf;
 import '../../../domain/entities/game_filters.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../../l10n/l10n.dart';
@@ -17,7 +18,7 @@ import '../../navigation/router.dart' show branchKeys;
 import '../../state/aside_providers.dart';
 import '../../state/explore_providers.dart';
 import '../../state/library_providers.dart'
-    show clockProvider, libraryActionsProvider, todayProvider;
+    show hourTurnProvider, clockProvider, libraryActionsProvider, todayProvider;
 import '../../state/live_watch.dart';
 import '../../state/season_providers.dart';
 import '../../state/search_providers.dart'
@@ -29,6 +30,8 @@ import '../../state/search_providers.dart'
 import '../../widgets/arrive.dart' show AheadOfScroll;
 import '../../widgets/explore/aside_list.dart';
 import '../../widgets/explore/explore_parts.dart';
+import '../../widgets/explore/hero_sky.dart';
+import '../../widgets/library/tonight_card.dart' show dayPartName;
 import '../../widgets/explore/explore_shapes.dart';
 import '../../widgets/explore/surprise.dart';
 import '../../widgets/game/game_visuals.dart';
@@ -64,6 +67,9 @@ class TsukiExploreScreen extends ConsumerStatefulWidget {
     era: GameEra.classic,
     sort: GameSort.rating,
   );
+
+  /// The best known of those over in an evening.
+  static const _tonight = GameFilters(short: true, sort: GameSort.popular);
 
   /// How many featured cards, and how many in the year's ranking.
   static const _featured = 5, _ranked = 10;
@@ -121,6 +127,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     required LikedWorld? liked,
     required String? genre,
     required List<PlatformFamily> families,
+    required DayPart part,
   }) {
     final l = context.l;
     Widget icon(IconData icon) => ExploreIcon(icon, color: AppColors.seron);
@@ -141,6 +148,8 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
             : l.exploreTopOn(TsukiExploreScreen._ranked, lens.label),
         lens == null ? null : mostPlayedOn(lens),
       ),
+      if (dayPartName(l, part) case (final name, final mark))
+        ('tonight', icon(mark), name, _on(lens, TsukiExploreScreen._tonight)),
       if (liked != null)
         (
           'liked:${liked.igdbId}',
@@ -201,6 +210,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
     final top = MediaQuery.paddingOf(context).top;
     ref.watchLive(todayProvider);
     final now = ref.read(clockProvider)();
+    ref.watchLive(hourTurnProvider);
     final families = ref.watchLive(exploreFamiliesProvider);
     final lens = ref.watchLive(tsukiLensProvider);
     // Their shapes until Explorar is first seen.
@@ -232,6 +242,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       liked: liked,
       genre: ref.watchLive(tsukiTopGenreProvider),
       families: families,
+      part: dayPartOf(now),
     );
     final asked = [
       for (final (id, _, _, filters) in rows)
@@ -343,6 +354,9 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
                     content: contentOf(came, _key),
                     idOf: coming ? null : (k) => _key(items[k]),
                     title: title,
+                    detail: id != 'tonight'
+                        ? null
+                        : l.exploreTonightWorlds(GameFilters.shortHours),
                     onMore: coming || fromLiked ? null : () => _more(filters),
                     moreLabel: l.movieShelfSeeAll,
                     accent: AppColors.seron,
@@ -365,6 +379,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
                       final r = items[k];
                       final tile = ResultTile(
                         result: r,
+                        timed: id == 'tonight',
                         onAside: () => _aside(r),
                       );
                       return switch (id) {
@@ -501,15 +516,17 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       ),
       SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
     ];
-    return ExplorePull(
-      onRenew: _renew,
-      child: AheadOfScroll(
-        reach: 2000,
-        builder: (context, ahead) => CustomScrollView(
-          key: const PageStorageKey('tsuki:explorar'),
-          physics: const AlwaysScrollableScrollPhysics(),
-          scrollCacheExtent: ahead,
-          slivers: slivers,
+    return HeroSky(
+      child: ExplorePull(
+        onRenew: _renew,
+        child: AheadOfScroll(
+          reach: 2000,
+          builder: (context, ahead) => CustomScrollView(
+            key: const PageStorageKey('tsuki:explorar'),
+            physics: const AlwaysScrollableScrollPhysics(),
+            scrollCacheExtent: ahead,
+            slivers: slivers,
+          ),
         ),
       ),
     );

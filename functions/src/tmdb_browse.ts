@@ -24,6 +24,8 @@ export interface MovieBrowse {
   occasion: Occasion | null;
   /** Only what a group of studios made (Disney, Pixar and the like). */
   studios: Studios | null;
+  /** Only what fits in an evening: a short film, a series of short episodes. */
+  short: boolean;
   sort: Sort;
   /** The least TMDB average (0-10) a title needs. */
   min: number | null;
@@ -34,6 +36,12 @@ export interface MovieBrowse {
 
 const ERAS = new Set<Era>(['upcoming', '2020s', '2010s', '2000s', '1990s', 'classic']);
 const SORTS = new Set<Sort>(['relevance', 'popular', 'rating', 'newest']);
+
+/** How many minutes a short film, or a series' episode, lasts: not a clip, not over it. */
+export const SHORT: Record<Kind, { from: number; to: number }> = {
+  movie: { from: 45, to: 100 },
+  tv: { from: 5, to: 30 },
+};
 
 /** With words, each of the app's pages is this many of TMDB's. */
 export const SEARCH_CHUNK = 2;
@@ -54,6 +62,7 @@ export function parseMovieBrowse(query: Record<string, string>, maxPages: number
   if (occasion === undefined) return null;
   const studios = parseStudios(query.studios);
   if (studios === undefined) return null;
+  if (query.length && query.length !== 'short') return null;
   const sort = (query.sort?.trim() || (q ? 'relevance' : 'popular')) as Sort;
   if (!SORTS.has(sort)) return null;
   const min = query.min ? Number(query.min) : null;
@@ -65,12 +74,12 @@ export function parseMovieBrowse(query: Record<string, string>, maxPages: number
   if (provider !== null && (provider.length > 12 || !provider.every((p) => Number.isInteger(p) && p > 0))) return null;
   const page = Math.trunc(Number(query.page ?? 1));
   if (!Number.isFinite(page) || page < 1 || page > maxPages) return null;
-  return { q, type, genre, era, occasion, studios, sort, min, provider, page };
+  return { q, type, genre, era, occasion, studios, short: query.length === 'short', sort, min, provider, page };
 }
 
 export function movieBrowseKey(f: MovieBrowse, language: string, region: string): string {
   return [
-    'bm4',
+    'bm5',
     language,
     f.provider ? region : '',
     f.q,
@@ -79,6 +88,7 @@ export function movieBrowseKey(f: MovieBrowse, language: string, region: string)
     f.era ?? '',
     f.occasion ?? '',
     f.studios ?? '',
+    f.short ? 'short' : '',
     f.sort,
     f.min ?? '',
     f.provider?.join('|') ?? '',
@@ -130,6 +140,10 @@ export function discoverParams(
   if (keywords.length) p.with_keywords = keywords.join('|');
   if (companies.length) p.with_companies = companies.join('|');
   if (f.genre) p.with_genres = genreIds(f.genre)[kind].join('|');
+  if (f.short) {
+    p['with_runtime.gte'] = String(SHORT[kind].from);
+    p['with_runtime.lte'] = String(SHORT[kind].to);
+  }
   if (f.era) {
     const { from, to } = eraDates(f.era, now);
     if (from) p[`${date}.gte`] = from;

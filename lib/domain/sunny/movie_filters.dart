@@ -48,6 +48,7 @@ class MovieFilters {
     this.era,
     this.festivity,
     this.cartoons = false,
+    this.short = false,
     this.sort,
     this.minRating,
     this.streamers = const {},
@@ -65,6 +66,14 @@ class MovieFilters {
   /// and the like: functions/src/studios.ts). Explorar's rows ask it.
   final bool cartoons;
 
+  /// Only what fits in an evening: films of up to [shortFilm] minutes,
+  /// series whose episodes last up to [shortEpisode]. Explorar's row for
+  /// tonight asks it.
+  final bool short;
+
+  /// As the backend has them (SHORT in functions/src/tmdb_browse.ts).
+  static const shortFilm = 100, shortEpisode = 30;
+
   /// Null: relevance with words, the most popular without.
   final GameSort? sort;
 
@@ -78,6 +87,7 @@ class MovieFilters {
       era == null &&
       festivity == null &&
       !cartoons &&
+      !short &&
       sort == null &&
       minRating == null &&
       streamers.isEmpty;
@@ -86,12 +96,14 @@ class MovieFilters {
   int get count =>
       [era, festivity, sort, minRating].where((x) => x != null).length +
       (cartoons ? 1 : 0) +
+      (short ? 1 : 0) +
       (streamers.isEmpty ? 0 : 1);
 
   MovieFilters copyWith({
     GameEra? era,
     Festivity? festivity,
     bool? cartoons,
+    bool? short,
     GameSort? sort,
     int? minRating,
     Set<Streamer>? streamers,
@@ -103,6 +115,7 @@ class MovieFilters {
     era: clearEra ? null : era ?? this.era,
     festivity: clearFestivity ? null : festivity ?? this.festivity,
     cartoons: cartoons ?? this.cartoons,
+    short: short ?? this.short,
     sort: clearSort ? null : sort ?? this.sort,
     minRating: clearRating ? null : minRating ?? this.minRating,
     streamers: streamers ?? this.streamers,
@@ -114,6 +127,7 @@ class MovieFilters {
     if (era != null) 'era': era!.wire,
     if (festivity != null) 'occasion': festivity!.wire,
     if (cartoons) 'studios': 'animation',
+    if (short) 'length': 'short',
     if (sort != null) 'sort': sort!.name,
     if (minRating != null) 'min': '$minRating',
     if (streamers.isNotEmpty)
@@ -125,6 +139,9 @@ class MovieFilters {
   /// festivity asked, none does).
   bool admits(MovieResult r, int nowYear) {
     if (festivity != null) return false;
+    if (short && (r.runtime ?? 999) > (r.isSeries ? shortEpisode : shortFilm)) {
+      return false;
+    }
     // A movie from this year can still be on its way: "upcoming" counts it.
     if (era != null && !era!.holds(r.year, nowYear - 1)) return false;
     if (minRating != null && (r.rating ?? -1) < minRating! * 10) return false;
@@ -137,6 +154,7 @@ class MovieFilters {
       other.era == era &&
       other.festivity == festivity &&
       other.cartoons == cartoons &&
+      other.short == short &&
       other.sort == sort &&
       other.minRating == minRating &&
       other.streamers.length == streamers.length &&
@@ -147,6 +165,7 @@ class MovieFilters {
     era,
     festivity,
     cartoons,
+    short,
     sort,
     minRating,
     Object.hashAllUnordered(streamers),

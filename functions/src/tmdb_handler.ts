@@ -5,6 +5,7 @@ import {
   type MovieResult,
   type Person,
   genreIds,
+  minutesOf,
   omdbRating,
   tmdbGet,
   tmdbLanguage,
@@ -26,6 +27,7 @@ import { correct, Dictionary, fitOf, found, keyPhrase, type Known, matches, rele
 import { keywordIdsOf, keywordNamed, type Occasion, OCCASION_MOVIES } from './occasion.js';
 import {
   browseKinds,
+  SHORT,
   discoverParams,
   fits,
   movieBrowseKey,
@@ -280,7 +282,7 @@ const MAX_PAGES = 50;
  *     (where each streams, for the logos on posters)
  * GET /facts?items=movie:1,tv:2 → { facts: { "movie:1": { runtime: 86 }, "tv:2": { episodes: 62 } } }
  *     (a movie's length or a series' episodes, for the line under a poster in Buscar)
- * GET /browse?q=&type=all&genre=terror&era=2010s&sort=rating&min=7&provider=8&region=CL
+ * GET /browse?q=&type=all&genre=terror&era=2010s&length=short&sort=rating&min=7&provider=8&region=CL
  *     → { results: MovieResult[], page, totalPages }  (Buscar with filters; with words a
  *       page is a few of TMDB's search pages, with what doesn't fit left out)
  * GET /streamers?region=CL → { providers: { id, name, logo }[] }  (the streaming services
@@ -800,6 +802,16 @@ async function keywordsOf(kind: Kind, id: number, deps: TmdbDeps): Promise<numbe
   return ids;
 }
 
+/** How many minutes a film, or an episode of a series, lasts (null: TMDB doesn't say), kept a week. */
+async function lengthOf(kind: Kind, id: number, deps: TmdbDeps): Promise<number | null> {
+  const key = `le1:${kind}:${id}`;
+  const cached = deps.cache.get(key);
+  if (cached) return cached.body as number | null;
+  const minutes = minutesOf(await tmdbGet(deps.fetch, deps.credential(), `/${kind}/${id}`, {}), kind);
+  deps.cache.set(key, { status: 200, body: minutes, maxAge: TTL.keywords }, TTL.keywords);
+  return minutes;
+}
+
 async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = true): Promise<TmdbResponse> {
   const f = parseMovieBrowse(req.query, MAX_PAGES);
   if (!f) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
@@ -894,6 +906,13 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         const by = await Promise.all(results.map((m) => known(companiesOf(m.kind, m.id, deps), [])));
         results = results.filter((_, i) => by[i]!.some((c) => makers.includes(c)));
       }
+      if (f.short) {
+        const lasts = await Promise.all(results.map((m) => known(lengthOf(m.kind, m.id, deps), null)));
+        results = results.filter((m, i) => {
+          const n = lasts[i];
+          return n !== null && n! >= SHORT[m.kind].from && n! <= SHORT[m.kind].to;
+        });
+      }
       const popularity = new Map(results.map((m) => [`${m.kind}:${m.id}`, fame.get(m)?.popularity ?? 0]));
       results = sortSearched(results, f.sort, popularity);
       // Past the first page, a page left empty by the filters isn't the end.
@@ -924,6 +943,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         totalPages,
         ...(corrected ? { corrected } : {}),
         ...(f.occasion ? { occasion: f.occasion } : {}),
+        ...(f.short ? { length: 'short' } : {}),
         // Without the known titles: the app doesn't keep it either.
         ...(soon ? { soon } : {}),
       },

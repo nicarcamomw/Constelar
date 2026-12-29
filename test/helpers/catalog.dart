@@ -43,7 +43,7 @@ class RichMovies extends DemoMovieSearch {
             year: 2025,
             releaseDate: out?.call(i),
             rating: 80,
-            backdrop: '/b.jpg',
+            backdrop: '/${name.hashCode.abs()}-$i.jpg',
             genres: genres,
             summary: 'Lo que pasa en $name $i. ' * 8,
           ),
@@ -124,6 +124,7 @@ class RichGames extends DemoGameSearch {
     int offset, {
     DateTime? out,
     Set<PlatformFamily> on = const {},
+    bool short = false,
   }) async => GamePage([
     for (var i = offset; i < offset + 24; i++)
       GameResult(
@@ -136,6 +137,7 @@ class RichGames extends DemoGameSearch {
             ? const ['Switch']
             : const ['PC', 'PlayStation 5'],
         genres: const ['RPG'],
+        timeToBeat: short ? const TimeToBeat(main: 2.5) : null,
       ),
   ], next: offset + 24);
 
@@ -152,6 +154,7 @@ class RichGames extends DemoGameSearch {
     offset,
     out: filters.era == GameEra.upcoming ? catalogDay : null,
     on: filters.families,
+    short: filters.short,
   );
 
   @override

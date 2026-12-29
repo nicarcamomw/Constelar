@@ -7284,6 +7284,36 @@ abstract class AppLocalizations {
   /// **'La estrella se perdió en el camino. Revisa tu conexión.'**
   String get surpriseFailed;
 
+  /// No description provided for @exploreTonightMovies.
+  ///
+  /// In es, this message translates to:
+  /// **'Películas de hasta {time}'**
+  String exploreTonightMovies(String time);
+
+  /// No description provided for @exploreTonightSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Con capítulos de {minutes} minutos o menos'**
+  String exploreTonightSeries(int minutes);
+
+  /// No description provided for @exploreTonightWorlds.
+  ///
+  /// In es, this message translates to:
+  /// **'Se terminan en {hours} horas o menos'**
+  String exploreTonightWorlds(int hours);
+
+  /// No description provided for @exploreOnMine.
+  ///
+  /// In es, this message translates to:
+  /// **'en tus plataformas'**
+  String get exploreOnMine;
+
+  /// No description provided for @filterShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Para una noche'**
+  String get filterShort;
+
   /// No description provided for @exploreCartoonsKind.
   ///
   /// In es, this message translates to:

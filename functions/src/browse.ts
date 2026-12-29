@@ -22,6 +22,8 @@ export interface BrowseFilters {
   era: Era | null;
   /** A time of the year (Christmas, Halloween...): what belongs to it. */
   occasion: Occasion | null;
+  /** Only worlds whose story is over in an evening. */
+  short: boolean;
   sort: Sort;
   offset: number;
   limit: number;
@@ -91,6 +93,7 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
   if (era !== null && !ERAS.has(era)) return null;
   const occasion = parseOccasion(query.occasion);
   if (occasion === undefined) return null;
+  if (query.length && query.length !== 'short') return null;
   const sort = (query.sort?.trim() || (q ? 'relevance' : 'popular')) as Sort;
   if (!SORTS.has(sort)) return null;
   const limit = Math.min(30, Math.max(1, Math.trunc(Number(query.limit ?? 24)) || 24));
@@ -102,6 +105,7 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
     genre,
     era,
     occasion,
+    short: query.length === 'short',
     sort,
     offset,
     limit,
@@ -110,7 +114,23 @@ export function parseBrowse(query: Record<string, string>): BrowseFilters | null
 
 /** A cache key: the same filters, the same answer. */
 export function browseKey(f: BrowseFilters): string {
-  return ['b5', f.q, f.families.join('+'), f.genre ?? '', f.era ?? '', f.occasion ?? '', f.sort, f.offset, f.limit].join(':');
+  return ['b6', f.q, f.families.join('+'), f.genre ?? '', f.era ?? '', f.occasion ?? '', f.short ? 'short' : '', f.sort, f.offset, f.limit].join(':');
+}
+
+/** A short world's story, in hours: more than a sketch, and over in an evening. */
+export const SHORT_HOURS = { from: 1, to: 5 };
+
+/** With its side content, a short world doesn't take longer than this. */
+const SHORT_WHOLE = 10;
+
+/** The short worlds players reported on the most (IGDB's game_time_to_beats). */
+export const shortWorldsQuery =
+  'fields game_id,hastily,normally,completely,count; ' +
+  `where hastily >= ${SHORT_HOURS.from * 3600} & hastily <= ${SHORT_HOURS.to * 3600}; sort count desc; limit 500;`;
+
+/** Whether one of those rows is a short world: one that takes days all the same was only rushed. */
+export function isShortWorld(row: Record<string, unknown>): boolean {
+  return typeof row.game_id === 'number' && !(typeof row.normally === 'number' && row.normally > SHORT_WHOLE * 3600);
 }
 
 const YEAR = (y: number) => Math.trunc(Date.UTC(y, 0, 1) / 1000);
@@ -131,6 +151,8 @@ export function browseQuery(
   nowSeconds: number,
   /** Among these games only (instead of searching the words). */
   only: number[] | null = null,
+  /** The worlds known to be short, for [BrowseFilters.short]. */
+  short: number[] = [],
 ): string {
   const now = Math.trunc(nowSeconds);
   const where = ['version_parent = null'];
@@ -146,6 +168,10 @@ export function browseQuery(
     if (kws.length) any.push(`keywords = (${kws.join(',')})`);
     // A genre only made of keywords IGDB doesn't know: nothing matches.
     where.push(any.length ? `(${any.join(' | ')})` : 'id = 0');
+  }
+  if (f.short) {
+    // With a story to finish: not a match of twenty minutes.
+    where.push('game_modes = (1)', short.length ? `id = (${short.join(',')})` : 'id = 0');
   }
   if (f.occasion) where.push(...occasionWhere(f.occasion, keywordIds));
   switch (f.era) {

@@ -15,6 +15,7 @@ import '../../../domain/logic/set_aside.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/explore_providers.dart'
     show exploreMissedProvider, exploreRoundProvider, exploreSeenProvider;
+import '../../state/picture_tone_provider.dart';
 import '../../navigation/hands_off.dart';
 import '../../navigation/tab_carousel.dart';
 import '../arrive.dart' show ArrivalLine, Arrive;
@@ -22,6 +23,7 @@ import '../library/status_arc.dart' show ArcFinger, ArcHold;
 import '../loading_block.dart';
 import '../net_image.dart';
 import '../pressable.dart';
+import 'hero_sky.dart';
 import '../unfold.dart';
 import '../glass/glass_controls.dart';
 
@@ -144,6 +146,12 @@ class _HeroPages extends StatefulWidget {
 }
 
 class _HeroPagesState extends State<_HeroPages> {
+  late final _tones = HeroTones(HeroSky.maybeOf(context));
+
+  /// Where these are, for what drifts in them: leaving, they stay put
+  /// while [widget.at] is already the next ones'.
+  final _own = ValueNotifier(0.0);
+
   late final _pages = PageController(viewportFraction: 0.88)
     ..addListener(_tell);
 
@@ -156,12 +164,18 @@ class _HeroPagesState extends State<_HeroPages> {
 
   void _tell() {
     if (!mounted || !_pages.hasClients) return;
-    if (_pages.position.haveDimensions) widget.at.value = _pages.page ?? 0;
+    if (_pages.position.haveDimensions) {
+      final at = _pages.page ?? 0;
+      widget.at.value = _own.value = at;
+      _tones.move(at);
+    }
   }
 
   @override
   void dispose() {
+    _tones.dispose();
     _pages.dispose();
+    _own.dispose();
     super.dispose();
   }
 
@@ -171,9 +185,14 @@ class _HeroPagesState extends State<_HeroPages> {
     key: PageStorageKey(widget.storageKey),
     controller: _pages,
     itemCount: widget.count,
-    itemBuilder: (context, i) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2),
-      child: widget.itemBuilder(context, i),
+    itemBuilder: (context, i) => HeroSlot(
+      index: i,
+      at: _own,
+      tones: _tones,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2),
+        child: widget.itemBuilder(context, i),
+      ),
     ),
   );
 }
@@ -280,7 +299,7 @@ class _Dot extends StatelessWidget {
 
 /// One featured title: its wide picture, darkened toward the foot, where
 /// its poster or cover sits beside its name and a line about it.
-class ExploreHeroCard extends StatefulWidget {
+class ExploreHeroCard extends ConsumerStatefulWidget {
   const ExploreHeroCard({
     super.key,
     required this.art,
@@ -324,11 +343,51 @@ class ExploreHeroCard extends StatefulWidget {
   final String? semantics;
 
   @override
-  State<ExploreHeroCard> createState() => _ExploreHeroCardState();
+  ConsumerState<ExploreHeroCard> createState() => _ExploreHeroCardState();
 }
 
-class _ExploreHeroCardState extends State<ExploreHeroCard> {
+class _ExploreHeroCardState extends ConsumerState<ExploreHeroCard> {
   final _cover = GlobalKey();
+
+  /// Its place among the cards, and the color it's asking its picture for.
+  HeroSlot? _slot;
+  ProviderSubscription<AsyncValue<Color?>>? _tone;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final slot = HeroSlot.maybeOf(context);
+    if (slot?.index == _slot?.index && slot?.tones == _slot?.tones) return;
+    _slot?.tones.drop(_slot!.index, this);
+    _slot = slot;
+    _askTone();
+  }
+
+  @override
+  void didUpdateWidget(ExploreHeroCard old) {
+    super.didUpdateWidget(old);
+    if (old.art != widget.art) _askTone();
+  }
+
+  void _askTone() {
+    _tone?.close();
+    _tone = null;
+    final slot = _slot, art = widget.art;
+    if (slot == null) return;
+    slot.tones.take(slot.index, this);
+    // No picture (yet): nothing to take a color from.
+    if (art == null) return;
+    _tone = ref.listenManual(pictureToneProvider(art), (_, tone) {
+      // Couldn't come: the sky keeps its own.
+      if (!tone.isLoading) slot.tones.show(slot.index, this, tone.value);
+    }, fireImmediately: true);
+  }
+
+  @override
+  void dispose() {
+    _slot?.tones.drop(_slot!.index, this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -351,6 +410,9 @@ class _ExploreHeroCardState extends State<ExploreHeroCard> {
     );
   }
 
+  /// How far ahead of its card the poster goes, and the name with it.
+  static const _coverDrift = 26.0, _nameDrift = 14.0;
+
   Widget _card(BuildContext context) {
     final ExploreHeroCard(:art, :cover, :title, :meta, :colors, :mark) = widget;
     return Pressable(
@@ -361,6 +423,8 @@ class _ExploreHeroCardState extends State<ExploreHeroCard> {
         child: LayoutBuilder(
           builder: (context, c) {
             final dpr = MediaQuery.devicePixelRatioOf(context);
+            // The picture past both edges by this much: its room to drift.
+            final past = c.maxWidth * 0.08;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -374,10 +438,19 @@ class _ExploreHeroCardState extends State<ExploreHeroCard> {
                   ),
                 ),
                 if (art != null)
-                  NetImage(
-                    url: art,
-                    decodeWidth: (c.maxWidth * dpr).round(),
-                    filterQuality: FilterQuality.medium,
+                  Positioned(
+                    left: -past,
+                    right: -past,
+                    top: 0,
+                    bottom: 0,
+                    child: HeroDrift(
+                      far: past,
+                      child: NetImage(
+                        url: art,
+                        decodeWidth: ((c.maxWidth + past * 2) * dpr).round(),
+                        filterQuality: FilterQuality.medium,
+                      ),
+                    ),
                   ),
                 // The foot darkened, so the name reads over any picture.
                 const DecoratedBox(
@@ -407,26 +480,32 @@ class _ExploreHeroCardState extends State<ExploreHeroCard> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      KeyedSubtree(key: _cover, child: cover),
+                      HeroDrift(
+                        far: -_coverDrift,
+                        child: KeyedSubtree(key: _cover, child: cover),
+                      ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppFonts.display(
-                                size: AppFontSize.titleLg,
+                        child: HeroDrift(
+                          far: -_nameDrift,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppFonts.display(
+                                  size: AppFontSize.titleLg,
+                                ),
                               ),
-                            ),
-                            if (meta.isNotEmpty) ...[
-                              const SizedBox(height: AppSpacing.xs),
-                              Wrap(runSpacing: 2, children: meta),
+                              if (meta.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Wrap(runSpacing: 2, children: meta),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ],
@@ -481,6 +560,7 @@ class ExploreShelf extends StatelessWidget {
     super.key,
     required this.storageKey,
     required this.title,
+    this.detail,
     required this.lead,
     required this.count,
     required this.tileWidth,
@@ -525,6 +605,9 @@ class ExploreShelf extends StatelessWidget {
 
   /// Null while it isn't known (the services of a country, on their way).
   final String? title;
+
+  /// What it goes by, in a line under its name.
+  final String? detail;
 
   /// What stands before the name: an icon, a service's logo.
   final Widget lead;
@@ -601,6 +684,22 @@ class ExploreShelf extends StatelessWidget {
                 ),
               ),
             ),
+        if (detail case final detail?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              2,
+              AppSpacing.page,
+              0,
+            ),
+            child: Text(
+              detail,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaDim,
+              ),
+            ),
+          ),
         const SizedBox(height: AppSpacing.md),
         SizedBox(
           height: height,
