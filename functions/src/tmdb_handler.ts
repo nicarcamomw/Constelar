@@ -98,6 +98,10 @@ const DICTIONARY_WAIT_MS = 2500;
 /** How long one that already found something does. */
 const DICTIONARY_GLANCE_MS = 400;
 
+/** An answer given without the dictionary, in seconds: by then it has likely
+ * been read, and the same search does better. */
+const SOON = 5;
+
 /** The best known titles that join a search's answer, at most. */
 const MOST_KNOWN = 12;
 
@@ -383,9 +387,9 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
         const [first, other, loose] = await Promise.all([search(q), also(twin), also(bare)]);
         const extra = [...(other?.results ?? []), ...(loose?.results ?? [])];
         const { results, meant, soon } = await widen(q, first.results, extra, type, language, deps);
-        if (soon) ttl = 60;
+        if (soon) ttl = SOON;
         // Not cut to [limit]: what's left out wouldn't be on the next page.
-        if (!meant) return { ...first, results };
+        if (!meant) return { ...first, results, ...(soon ? { soon } : {}) };
         // Nothing like the words: perhaps a typo ("intersteler").
         const again = await search(meant);
         return {
@@ -892,7 +896,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     // An occasion no keyword was found for, studios not found, or a title
     // left out for not answering, are asked again soon.
     const missing = unsure || (f.occasion && festive.length === 0) || (f.studios && makers.length === 0);
-    let ttl = soon ? 60 : missing ? TTL.partial : TTL.browse;
+    let ttl = soon ? SOON : missing ? TTL.partial : TTL.browse;
     // Words that found nothing like them, on the first page: perhaps a typo.
     if (fix && meant) {
       const again = await browse({ ...req, query: { ...req.query, q: meant, page: '1' } }, deps, language, false);
@@ -913,6 +917,8 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         totalPages,
         ...(corrected ? { corrected } : {}),
         ...(f.occasion ? { occasion: f.occasion } : {}),
+        // Without the known titles: the app doesn't keep it either.
+        ...(soon ? { soon } : {}),
       },
       maxAge: ttl,
     };

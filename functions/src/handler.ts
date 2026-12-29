@@ -51,6 +51,10 @@ interface KnownGame extends Known {
 /** How long a search that already found something waits for it. */
 const DICTIONARY_GLANCE_MS = 400;
 
+/** An answer given without the dictionary, in seconds: by then it has likely
+ * been read, and the same search does better. */
+const SOON = 5;
+
 /** The best known games that join a search's answer, at most. */
 const MOST_KNOWN = 10;
 
@@ -337,7 +341,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
     let results = games;
     let corrected: string | null = null;
     const { meant, soon } = (widened as Widened | null) ?? { meant: null, soon: false };
-    if (soon) ttl = 60;
+    if (soon) ttl = SOON;
     if (meant) {
       const more = rankSearch(await run(searchQuery(meant.toLowerCase(), limit)), meant);
       const again = (await unport(more, parentsOf)).map(toResult).filter((g): g is GameResult => g !== null);
@@ -432,7 +436,7 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     let { games, next, meant, soon } = await page(f, f.q !== '' && f.offset === 0);
     let corrected: string | null = null;
     let ttl = TTL.browse;
-    if (soon) ttl = 60;
+    if (soon) ttl = SOON;
     // Words that found nothing like them: perhaps a typo.
     if (meant) {
       const again = await page({ ...f, q: cleanSearch(meant).toLowerCase() });
@@ -444,7 +448,14 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     const out: IgdbResponse = {
       status: 200,
       // The occasion said back: the app knows by it that it was understood.
-      body: { results: games, next, ...(corrected ? { corrected } : {}), ...(f.occasion ? { occasion: f.occasion } : {}) },
+      body: {
+        results: games,
+        next,
+        ...(corrected ? { corrected } : {}),
+        ...(f.occasion ? { occasion: f.occasion } : {}),
+        // Without the known games: the app doesn't keep it either.
+        ...(soon ? { soon } : {}),
+      },
       maxAge: ttl,
     };
     deps.cache.set(key, out, ttl);

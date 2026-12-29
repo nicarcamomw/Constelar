@@ -156,7 +156,7 @@ void main() {
       expect(await keptPoster('https://i/w342/a.jpg', dir, get), a);
       expect(asked, 1);
       final b = await keptPoster('https://i/w342/b.jpg', dir, get);
-      expect(dir.listSync().single.path, b);
+      expect(dir.listSync().single.uri, File(b!).uri);
     });
 
     test('one that never comes is not waited for', () async {

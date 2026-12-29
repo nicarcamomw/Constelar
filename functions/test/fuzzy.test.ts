@@ -218,7 +218,9 @@ describe('searches that forgive', () => {
       const d = deps({}, null);
       const out = await handleIgdb({ method: 'GET', path: '/browse', query: { q: 'holow nite' }, ip: '1' }, d);
       expect(body(out).corrected).toBeUndefined();
-      expect(out.maxAge).toBe(60);
+      expect(out.maxAge).toBe(5);
+      // The app is told: it doesn't keep it for hours.
+      expect((out.body as { soon?: boolean }).soon).toBe(true);
     });
 
     it('/warm builds the dictionary ahead, for the despertador', async () => {

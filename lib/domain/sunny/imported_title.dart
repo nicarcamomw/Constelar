@@ -79,7 +79,11 @@ class ImportedTitle {
     final year = this.year;
     if (year == null) return same.where(titled).firstOrNull;
     return same.where((r) => r.year == year && titled(r)).firstOrNull ??
-        same.where((r) => r.year == year).firstOrNull ??
+        same.where((r) => r.year == year && alike(r)).firstOrNull ??
+        // By another of its names, which TMDB knows and doesn't say: only if
+        // no other came of that year. The search answers with the best known
+        // first, and one of those isn't the one that was seen.
+        same.where((r) => r.year == year).singleOrNull ??
         same
             .where(
               (r) => r.year != null && (r.year! - year).abs() <= 1 && alike(r),

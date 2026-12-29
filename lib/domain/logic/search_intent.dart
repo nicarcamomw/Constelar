@@ -1,6 +1,7 @@
 import '../catalog/platform_family.dart';
 import '../entities/game_filters.dart' show GameEra, GameSort;
 import 'festivity.dart';
+import 'fuzzy.dart' show fuzzyDistance;
 import 'library_query.dart' show normalize;
 
 /// What a phrase typed in Buscar describes, when it describes something
@@ -61,7 +62,53 @@ class SearchIntent {
     if (query.length > 80) return null;
     final text = normalize(query).replaceAll(_notWord, ' ').trim();
     if (text.isEmpty || _titles.contains(text)) return null;
+    final read = _readText(text, words);
+    if (read != null) return read;
+    // Mistyped ("peliculas de teror"): only for what says it describes,
+    // since a name is often a letter away from one of these words.
+    final spelled = _spelled(text, words);
+    if (spelled == null || _titles.contains(spelled)) return null;
+    final meant = _readText(spelled, words);
+    return meant != null && meant.named ? meant : null;
+  }
 
+  /// [text] with each unknown word as the known one it's a slip away from;
+  /// null if there's none, or one is like nothing known.
+  static String? _spelled(String text, Map<String, List<Object>> words) {
+    final known = _vocabulary[words] ??= {
+      for (final phrase in words.keys) ...phrase.split(' '),
+      ..._filler,
+    };
+    var changed = false;
+    final out = <String>[];
+    for (final w in text.split(' ')) {
+      if (known.contains(w)) {
+        out.add(w);
+        continue;
+      }
+      // Short ones are a letter away from too many others.
+      if (w.length < 5) return null;
+      var least = w.length >= 9 ? 3 : 2;
+      String? best;
+      for (final k in known) {
+        // The first letter is hardly ever the wrong one.
+        if (k.length < 5 || k[0] != w[0]) continue;
+        if ((k.length - w.length).abs() >= least) continue;
+        final d = fuzzyDistance(w, k);
+        if (d < least) (least, best) = (d, k);
+      }
+      if (best == null) return null;
+      out.add(best);
+      changed = true;
+    }
+    return changed ? out.join(' ') : null;
+  }
+
+  /// Every word of each table, once worked out.
+  static final _vocabulary =
+      Map<Map<String, List<Object>>, Set<String>>.identity();
+
+  static SearchIntent? _readText(String text, Map<String, List<Object>> words) {
     Festivity? festivity;
     String? genre;
     GameEra? era;
@@ -322,7 +369,8 @@ class SearchIntent {
       _Genre('aventura'),
     ],
     'animacion, animadas, animados, animada, dibujos animados, animation, '
-        'animated, アニメーション, アニメ': [
+        'animated, anime, animes, caricaturas, monitos, monitos animados, '
+        'cartoon, cartoons, アニメーション, アニメ': [
       _Genre('animacion'),
     ],
     'comedia, comedias, comicas, comica, comicos, comico, comedy, comedies, funny, risa, reir, コメディ':

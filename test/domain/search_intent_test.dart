@@ -50,6 +50,34 @@ void main() {
     expect(movies('serie cómica')?.genre, 'comedia');
   });
 
+  test('mistyped, what says it describes is still read', () {
+    expect(movies('peliculas de teror')?.genre, 'terror');
+    expect(movies('peliclas de comdia')?.genre, 'comedia');
+    expect(movies('series de ciencia ficsion')?.genre, 'cienciaFiccion');
+    expect(movies('pelis de animasion en netflix')?.service, 'Netflix');
+    expect(movies('pelis navidenias')?.festivity, Festivity.christmas);
+    expect(games('juegos de estratejia')?.genre, 'Estrategia');
+    expect(games('juegos de carrreras')?.genre, 'Carreras');
+    // Anime is animation, by whatever name.
+    for (final q in ['series de anime', 'caricaturas de los 90']) {
+      expect(movies(q)?.genre, 'animacion', reason: q);
+    }
+    // Names, a letter or two from one of the words.
+    for (final q in ['Juego de tronos', 'Game of Thrones', 'Terra', 'Tenor']) {
+      expect(movies(q), isNull, reason: q);
+      expect(games(q), isNull, reason: q);
+    }
+    for (final q in ['Los guardianes de', 'Horrible Bosses', 'Dramma']) {
+      expect(movies(q), isNull, reason: q);
+    }
+    for (final q in ['The Movie Critic', 'Show Dogs', 'Scary Movie 3']) {
+      expect(movies(q), isNull, reason: q);
+    }
+    for (final q in ['War Game', 'Game Dev Tycoon', 'The Quarry']) {
+      expect(games(q), isNull, reason: q);
+    }
+  });
+
   test('names stay names', () {
     for (final q in [
       '',

@@ -166,6 +166,39 @@ void main() {
     expect(found.corrected, 'Interstellar');
   });
 
+  test('an answer given while the backend wakes up isn\'t kept', () async {
+    var asked = 0;
+    final client = MockClient((req) async {
+      asked++;
+      return http.Response(
+        jsonEncode({
+          'results': <Object>[],
+          'page': 1,
+          'totalPages': 1,
+          if (asked.isOdd) 'soon': true,
+        }),
+        200,
+      );
+    });
+    final movies = HttpMovieSearch(
+      'https://example.test/tmdb',
+      lang: 'es',
+      client: client,
+    );
+    await movies.search('los guardianes de');
+    await movies.search('los guardianes de');
+    expect(asked, 2, reason: 'the first knew less than it could');
+    await movies.search('los guardianes de');
+    expect(asked, 2, reason: 'the second is kept');
+
+    asked = 0;
+    final games = HttpGameSearch('https://example.test/igdb', client: client);
+    for (var i = 0; i < 3; i++) {
+      await games.browse('the last of', const GameFilters());
+    }
+    expect(asked, 2);
+  });
+
   testWidgets('Buscar says what it searched instead; a tap puts it in the '
       'field', (tester) async {
     await tester.binding.setSurfaceSize(const Size(412, 900));

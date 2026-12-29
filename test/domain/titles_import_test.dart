@@ -181,6 +181,23 @@ void main() {
       expect(r?.id, 9);
     });
 
+    test('the best known of its year isn\'t it for being so', () {
+      const known = [
+        MovieResult(id: 1, title: 'Los juegos del hambre', year: 2012),
+        MovieResult(id: 2, title: 'Los vengadores', year: 2012),
+      ];
+      final film = ImportedTitle(name: 'The Hunt', year: 2012);
+      // Two of that year, neither called so: missing, rather than wrong.
+      expect(film.pick(known), isNull);
+      expect(
+        film.pick(const [
+          ...known,
+          MovieResult(id: 3, title: 'The Hunt: Jagten', year: 2012),
+        ])?.id,
+        3,
+      );
+    });
+
     test('a title in another script: only its own', () {
       final seven = ImportedTitle(name: '七人の侍', year: 1954);
       expect(

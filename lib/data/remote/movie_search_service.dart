@@ -98,12 +98,15 @@ abstract interface class MovieNow {
 /// between callers asking at once. A failure is forgotten, so it can be
 /// retried.
 class _Memo<K, V> {
-  _Memo({this.good, this.now = DateTime.now});
+  _Memo({this.good, this.now = DateTime.now, this.passing});
 
   /// How long an answer is good; past it, it's asked again (null: for as
   /// long as the app runs). Android may keep the app alive for days.
   final Duration? good;
   final DateTime Function() now;
+
+  /// An answer for now only: shown, and asked again the next time.
+  final bool Function(V)? passing;
   final _since = <K, DateTime>{};
 
   /// Only the latest answers stay in memory (a long session doesn't hold
@@ -116,12 +119,13 @@ class _Memo<K, V> {
     final known = _map.remove(key);
     if (known != null && !_old(key)) return _map[key] = known;
     final f = ask();
-    f.then<void>(
-      (_) {},
-      onError: (Object _) {
-        if (identical(_map[key], f)) _map.remove(key);
-      },
-    );
+    void forget() {
+      if (identical(_map[key], f)) _map.remove(key);
+    }
+
+    f.then<void>((v) {
+      if (passing?.call(v) ?? false) forget();
+    }, onError: (Object _) => forget());
     _map[key] = f;
     _since[key] = now();
     _trim();
@@ -206,6 +210,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
   late final _pages = _Memo<String, ResultPage<MovieResult>>(
     good: rowsFreshFor,
     now: _now,
+    passing: (p) => p.soon,
   );
   final _peoplePages = _Memo<String, ResultPage<PersonResult>>();
 
@@ -561,6 +566,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
     page: body['page'] as int? ?? page,
     totalPages: body['totalPages'] as int? ?? 1,
     corrected: body['corrected'] as String?,
+    soon: body['soon'] == true,
     people: [
       for (final p in body['people'] as List? ?? const [])
         PersonResult.fromJson(p as Map<String, dynamic>),

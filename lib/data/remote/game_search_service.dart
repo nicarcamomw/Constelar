@@ -340,6 +340,7 @@ class HttpGameSearch
               ],
               next: (body['next'] as num?)?.toInt(),
               corrected: body['corrected'] as String?,
+              soon: body['soon'] == true,
             );
     }
 
@@ -362,10 +363,14 @@ class HttpGameSearch
     );
     _pages[key] = f;
     _pagesSince[key] = _now();
-    f.catchError((Object _) {
+    void forget() {
       if (identical(_pages[key], f)) _pages.remove(key);
-      return const GamePage([]);
-    });
+    }
+
+    f.then<void>((p) {
+      // Shown, and asked again the next time.
+      if (p.soon) forget();
+    }, onError: (Object _) => forget());
     while (_pages.length > 60) {
       final first = _pages.keys.first;
       _pages.remove(first);
