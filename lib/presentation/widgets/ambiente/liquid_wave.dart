@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -11,8 +12,8 @@ import 'ambient_tide.dart';
 
 /// The wave between worlds as a liquid (`shaders/onda.frag`): plasma toward
 /// Sunny, cold water toward Tsuki, the old screen bent through it. The GPU
-/// works it out only in a band around the front; the rest of the old screen
-/// is one plain mesh.
+/// works it out only in a band that follows the front in and out, no wider
+/// than what shows; the rest of the old screen is one plain mesh.
 ///
 /// Where it can't run ([ready] false) the wave is the one drawn with meshes
 /// alone, as it always could be.
@@ -29,7 +30,7 @@ abstract final class LiquidWave {
   static const waver = 34.0;
 
   /// How far the swell and what's ahead of it reach.
-  static const _thick = 50.0, _ahead = 72.0;
+  static const _thick = 50.0, _ahead = 42.0;
 
   /// How long it takes from a touch: a tenth more than the wave of meshes,
   /// all of it at the start, for the drop to be seen.
@@ -64,13 +65,40 @@ abstract final class LiquidWave {
     if (kIsWeb) return;
     try {
       final program = await ui.FragmentProgram.fromAsset('shaders/onda.frag');
-      final shader = program.fragmentShader();
+      final shader = program.fragmentShader()
+        ..setImageSampler(1, await _grain(), filterQuality: FilterQuality.low);
       _flipped = await _readsFlipped(shader);
       _shader = shader;
     } catch (_) {
       _shader = null;
     }
   }();
+
+  /// Chance, a square of it that goes on into itself on every side: what
+  /// the flames and the swell's unevenness are read from.
+  static Future<ui.Image> _grain() {
+    const side = 65;
+    final chance = math.Random(7);
+    final bytes = Uint8List(side * side * 4);
+    for (var y = 0; y < side; y++) {
+      for (var x = 0; x < side; x++) {
+        final at = (y * side + x) * 4;
+        final from = (y % 64 * side + x % 64) * 4;
+        final value = at == from ? chance.nextInt(256) : bytes[from];
+        bytes.fillRange(at, at + 3, value);
+        bytes[at + 3] = 255;
+      }
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      bytes,
+      side,
+      side,
+      ui.PixelFormat.rgba8888,
+      done.complete,
+    );
+    return done.future;
+  }
 
   /// Looks at a picture white above and black below through the program,
   /// far from the front, where it's shown as it is.
@@ -96,7 +124,6 @@ abstract final class LiquidWave {
       shader,
       size: size,
       origin: const Offset(-900, 0),
-      radius: 0,
       thick: 1,
       grown: 0,
       held: 0,
@@ -124,7 +151,6 @@ abstract final class LiquidWave {
     ui.FragmentShader shader, {
     required Size size,
     required Offset origin,
-    required double radius,
     required double thick,
     required double grown,
     required double held,
@@ -141,18 +167,17 @@ abstract final class LiquidWave {
     ..setFloat(1, size.height)
     ..setFloat(2, origin.dx)
     ..setFloat(3, origin.dy)
-    ..setFloat(4, radius)
-    ..setFloat(5, thick)
-    ..setFloat(6, grown)
-    ..setFloat(7, held)
-    ..setFloat(8, clock)
-    ..setFloat(9, sunny ? 1 : 0)
-    ..setFloat(10, out)
-    ..setFloat(11, flipped ? 1 : 0)
-    ..setFloat(12, ball)
-    ..setFloat(13, fall)
-    ..setFloat(14, bead)
-    ..setFloat(15, neck);
+    ..setFloat(4, thick)
+    ..setFloat(5, grown)
+    ..setFloat(6, held)
+    ..setFloat(7, clock)
+    ..setFloat(8, sunny ? 1 : 0)
+    ..setFloat(9, out)
+    ..setFloat(10, flipped ? 1 : 0)
+    ..setFloat(11, ball)
+    ..setFloat(12, fall)
+    ..setFloat(13, bead)
+    ..setFloat(14, neck);
 
   static final ui.Image _nothing = () {
     final recorder = ui.PictureRecorder();
@@ -197,7 +222,41 @@ abstract final class LiquidWave {
     return order;
   }();
 
-  static final _band = Paint()..style = PaintingStyle.stroke;
+  // The band itself: a ring from just within the lip to where the mesh
+  // begins, both along the front as it wavers. As a circle wide enough for
+  // all of it, nearly half of what the GPU worked out showed nothing.
+  static final _bandAt = Float32List(_around * 4);
+  static final _bandOrder = Uint16List.sublistView(_order, 0, _around * 6);
+  static final _band = Paint();
+
+  /// How far the front runs past its circle each way: the shader's `waver`,
+  /// at the mesh's points.
+  static final _front = Float64List(_around);
+  static void _waver(double ball, double grown, double clock, bool sunny) {
+    final wide = 0.8 + ball * 0.003;
+    final reach = sunny ? _plasma : _water;
+    for (var i = 0; i < _around; i++) {
+      final way = _ways[i];
+      var sum = 0.0;
+      for (var k = 0; k < 4; k++) {
+        final (x, y, often, from, turning) = _swells[k];
+        sum +=
+            reach[k] *
+            math.sin(
+              (way.dx * x + way.dy * y) * often * wide + from + clock * turning,
+            );
+      }
+      _front[i] = sum * grown;
+    }
+  }
+
+  static const _water = [16.0, 9.0, 5.5, 3.0], _plasma = [12.0, 9.5, 7.5, 5.0];
+  static const _swells = [
+    (0.82, 0.57, 2.1, 0.6, 2.6),
+    (-0.64, 0.77, 3.7, 2.4, -3.4),
+    (0.97, -0.24, 6.1, 4.1, 4.6),
+    (0.31, 0.95, 9.7, 1.3, -6.2),
+  ];
 
   /// The old screen ([image]; [shot] paints it) with the wave at [v] of its
   /// way, let go of at [after], and nothing within it.
@@ -215,7 +274,7 @@ abstract final class LiquidWave {
     final shader = _shader!;
     final sunny = to == Ambiente.sunny;
     final r = reach * v, held = AmbientTide.held(v);
-    final (:ball, :fall, :past) = dropAt(r, after: after);
+    final (:ball, :fall, past: _) = dropAt(r, after: after);
     // From a drag let go it swells up from the still circle under the finger.
     final risen = ((v - after) * 9).clamp(0.0, 1.0);
     final thick = math.max(
@@ -228,27 +287,51 @@ abstract final class LiquidWave {
         (after > 0 ? math.min(1.0, r / 250) : _ease(0, 270, ball)) *
         held *
         risen;
-    final out = waver * grown + thick * 1.25 + _ahead + past;
+    final out = thick * 1.25 + _ahead;
+    final clock = v * 1.1;
+    // Drawn back into the button once the neck gives.
+    final bead = after > 0
+        ? -60.0
+        : math.min(r * 0.4, 17) - 60 * _ease(70, 200, r);
+    final neck = 46 - 26 * _ease(50, 120, r);
+    _waver(ball, grown, clock, sunny);
+    final middle = origin + Offset(0, fall);
+
+    /// How far from the [middle] the way [i] is [off] past the front, what
+    /// still hangs from the button with it.
+    double frontAt(int i, double off) {
+      final far = ball + _front[i] + off;
+      final round = bead + off;
+      if (bead <= -neck || round <= 0) return far;
+      final along = -_ways[i].dy * fall, across = _ways[i].dx * fall;
+      final left = round * round - across * across;
+      return left <= 0 ? far : math.max(far, along + math.sqrt(left));
+    }
 
     var k = 0, c = 0;
-    void ring(double off, double far) {
+    void ring(double Function(int) far, double off) {
       final dark = sunny
           ? 0.0
           : 0.58 * held * risen * math.exp(-math.max(off - 25, 0) / 130);
       final g = (255 * (1 - dark)).round();
       final shade = 0xFF000000 | g << 16 | g << 8 | g;
-      for (final way in _ways) {
-        _at[k++] = origin.dx + way.dx * far;
-        _at[k++] = origin.dy + way.dy * far;
+      for (var i = 0; i < _around; i++) {
+        final way = _ways[i], at = far(i);
+        _at[k++] = middle.dx + way.dx * at;
+        _at[k++] = middle.dy + way.dy * at;
         _shade[c++] = shade;
       }
     }
 
     for (final off in _rings) {
-      ring(out + off, r + out + off);
+      ring((i) => frontAt(i, out + off), out + off);
     }
     // Past the corners, also where its sides cut inside its points.
-    ring(2000, math.max(reach, r + out + _rings.last) * 1.01 + 2);
+    final corners = math.max(
+      reach + fall,
+      r + fall + waver + out + _rings.last,
+    );
+    ring((_) => corners * 1.01 + 2, 2000);
     final mesh = ui.Vertices.raw(
       VertexMode.triangles,
       _at,
@@ -267,28 +350,36 @@ abstract final class LiquidWave {
       shader,
       size: size,
       origin: origin,
-      radius: r,
       thick: thick,
       grown: grown,
       held: held * risen,
-      clock: v * 1.1,
+      clock: clock,
       sunny: sunny,
       out: out,
       flipped: _flipped,
       ball: ball,
       fall: fall,
-      // Drawn back into the button once the neck gives.
-      bead: after > 0 ? -60 : math.min(r * 0.4, 17) - 60 * _ease(70, 200, r),
-      neck: 46 - 26 * _ease(50, 120, r),
+      bead: bead,
+      neck: neck,
     );
-    final inner = math.max(0.0, ball - fall - waver * grown - thick * 0.8 - 2);
-    final outer = r + out;
-    canvas.drawCircle(
-      origin,
-      (inner + outer) / 2,
-      _band
-        ..strokeWidth = outer - inner
-        ..shader = shader,
+    for (var i = 0; i < _around; i++) {
+      final way = _ways[i];
+      // A slope brings the lip a little further in.
+      final inner = math.max(0.0, ball + _front[i] - thick * 0.9 - 6);
+      final outer = frontAt(i, out);
+      _bandAt[i * 2] = middle.dx + way.dx * inner;
+      _bandAt[i * 2 + 1] = middle.dy + way.dy * inner;
+      _bandAt[(_around + i) * 2] = middle.dx + way.dx * outer;
+      _bandAt[(_around + i) * 2 + 1] = middle.dy + way.dy * outer;
+    }
+    // With no colors nor places in a picture of its own, the program runs
+    // straight over it.
+    final band = ui.Vertices.raw(
+      VertexMode.triangles,
+      _bandAt,
+      indices: _bandOrder,
     );
+    canvas.drawVertices(band, BlendMode.srcOver, _band..shader = shader);
+    band.dispose();
   }
 }
