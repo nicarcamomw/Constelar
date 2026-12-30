@@ -2,26 +2,24 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 
 import '../../core/theme/ambient_palette.dart';
 import '../../domain/ambiente/ambiente.dart';
+import 'sky/sky_clock.dart';
 
-/// One clock for every loading block on screen: a single ticker, running
-/// only while some block is in sight, so twenty posters loading cost one
-/// animation, not twenty, and a tab built ahead with its blocks waiting
-/// costs none: left running for those, it asked for every frame the screen
-/// has, all the while Inicio was open.
+/// One clock for every loading block on screen: on the sky's own beat
+/// ([SkyClock.follow]), and only while some block is in sight. Twenty
+/// posters loading cost one, not twenty, and no frame but those the sky
+/// draws anyway; a tab built ahead with its blocks waiting costs none.
 class _WaitClock extends ChangeNotifier {
   _WaitClock._();
   static final instance = _WaitClock._();
-
-  Ticker? _ticker;
 
   /// Seconds it has run: it starts well into the lights' wandering, where
   /// they're spread over the screen.
   double t = _from;
   static const _from = 40.0;
+  Duration? _last;
 
   /// One clock for when each block came, so it knows how long it's shown.
   static final since = Stopwatch()..start();
@@ -29,22 +27,29 @@ class _WaitClock extends ChangeNotifier {
   /// When a block was last seen whole, on [since].
   static int seen = -1 << 40;
 
+  void _tick(Duration frame) {
+    final last = _last;
+    _last = frame;
+    // Away for a while, it carries on from where it was.
+    if (last != null && frame > last) {
+      t += math.min(0.1, (frame - last).inMicroseconds / 1e6);
+    }
+    notifyListeners();
+  }
+
   @override
   void addListener(VoidCallback listener) {
+    if (!hasListeners) {
+      _last = null;
+      SkyClock.follow(_tick);
+    }
     super.addListener(listener);
-    _ticker ??= Ticker((elapsed) {
-      t = _from + elapsed.inMicroseconds / 1e6;
-      notifyListeners();
-    })..start();
   }
 
   @override
   void removeListener(VoidCallback listener) {
     super.removeListener(listener);
-    if (!hasListeners) {
-      _ticker?.dispose();
-      _ticker = null;
-    }
+    if (!hasListeners) SkyClock.unfollow(_tick);
   }
 }
 

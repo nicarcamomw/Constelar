@@ -36,6 +36,8 @@ void main() {
 
     await tester.pumpWidget(tab(seen: true));
     await tester.pump(const Duration(milliseconds: 500));
+    // On the sky's beat: its next frame, a moment after this one.
+    tester.binding.delayed(const Duration(milliseconds: 40));
     expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
 
     await tester.pumpWidget(tab(seen: false));

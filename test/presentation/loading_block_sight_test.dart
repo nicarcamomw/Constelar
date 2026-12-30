@@ -23,8 +23,14 @@ void main() {
 
   testWidgets('in sight, its light sweeps', (tester) async {
     await show(tester, inSight: true);
+    // On the sky's beat: it asks for its next frame a moment after each.
+    bool moves() {
+      tester.binding.delayed(const Duration(milliseconds: 14));
+      return tester.binding.hasScheduledFrame;
+    }
+
     await tester.pump(const Duration(milliseconds: 16));
-    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(moves(), isTrue);
     // Gone out of sight, it stops.
     await show(tester, inSight: false);
     await tester.pump(const Duration(milliseconds: 16));

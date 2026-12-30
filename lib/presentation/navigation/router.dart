@@ -51,6 +51,7 @@ import '../widgets/gone_page.dart';
 import 'app_shell.dart';
 import 'back_preview.dart';
 import 'page_motion.dart';
+import 'surface_page.dart';
 import 'tab_carousel.dart';
 import 'warm_tab.dart';
 import '../widgets/settled_fade.dart';
@@ -70,8 +71,9 @@ final appRouter = GoRouter(
   errorBuilder: (_, _) => const GonePage(),
   routes: [
     StatefulShellRoute(
-      builder: (context, state, shell) =>
-          AppShell(shell: shell, branchKeys: branchKeys),
+      builder: (context, state, shell) => PageStill(
+        child: AppShell(shell: shell, branchKeys: branchKeys),
+      ),
       // Side by side: another tab slides in, through those between.
       navigatorContainerBuilder: (context, shell, children) =>
           TabCarousel(index: shell.currentIndex, children: children),
@@ -514,7 +516,7 @@ Widget _sharing(
 );
 
 /// A page over the whole screen, tab bar included.
-Page<void> _surfaced(GoRouterState state, Widget child) => CustomTransitionPage(
+Page<void> _surfaced(GoRouterState state, Widget child) => SurfacePage(
   key: state.pageKey,
   child: child,
   transitionDuration: const Duration(milliseconds: 340),

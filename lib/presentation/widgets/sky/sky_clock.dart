@@ -87,7 +87,43 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     }
     // Re-armed for real by the first clock that ticks; this only keeps the
     // beat alive if none can (every sky hidden right now).
-    if (_awake.isNotEmpty) _beat = Timer(_fallback, _fire);
+    if (_followers.isNotEmpty && !_called) {
+      _called = true;
+      SchedulerBinding.instance.scheduleFrameCallback((_) {
+        _called = false;
+        if (_followers.isEmpty) return;
+        final now = SchedulerBinding.instance.currentFrameTimeStamp;
+        _ticked(now);
+        for (final f in List.of(_followers)) {
+          f(now);
+        }
+      });
+    }
+    if (_beating) _beat = Timer(_fallback, _fire);
+  }
+
+  /// What moves on the same beat without being a sky (the light behind the
+  /// covers still loading): told of each frame of it, with a sky or without
+  /// one, so it asks for no frame the sky wouldn't have drawn.
+  static final _followers = <void Function(Duration frame)>{};
+  static bool _called = false;
+  static bool get _beating => _awake.isNotEmpty || _followers.isNotEmpty;
+
+  static void follow(void Function(Duration frame) follower) {
+    _followers.add(follower);
+    if (_beat == null) _arm(Duration.zero);
+  }
+
+  static void unfollow(void Function(Duration frame) follower) {
+    _followers.remove(follower);
+    _rest();
+  }
+
+  /// No one left to beat for: no beat.
+  static void _rest() {
+    if (_beating) return;
+    _beat?.cancel();
+    _beat = null;
   }
 
   static Duration _lastArmedFor = Duration.zero;
@@ -186,10 +222,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     } else {
       _awake.remove(this);
       if (_ticker.isActive) _ticker.stop();
-      if (_awake.isEmpty) {
-        _beat?.cancel();
-        _beat = null;
-      }
+      _rest();
     }
   }
 
@@ -230,10 +263,7 @@ class SkyClock extends ChangeNotifier with WidgetsBindingObserver {
     SkyRouteObserver.top.removeListener(_cover);
     SkyMoods.now.removeListener(_sync);
     _awake.remove(this);
-    if (_awake.isEmpty) {
-      _beat?.cancel();
-      _beat = null;
-    }
+    _rest();
     _ticker.dispose();
     super.dispose();
   }
