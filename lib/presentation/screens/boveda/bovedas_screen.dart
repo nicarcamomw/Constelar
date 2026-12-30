@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
+import '../../widgets/sliver_by_width.dart';
 import 'boveda_sheet.dart';
 
 /// Every Bóveda of the world around: rooms where time stands still, of
@@ -30,6 +32,7 @@ class BovedasScreen extends ConsumerWidget {
     final ambiente = palette.ambiente;
     final bovedas = ref.watch(bovedasInProvider(ambiente));
     final phase = ref.watch(syncControllerProvider).phase;
+    final alone = phase == SyncPhase.signedOut || phase == SyncPhase.failed;
     final l = context.l;
 
     Future<void> create() async {
@@ -48,143 +51,108 @@ class BovedasScreen extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           const Starfield(seed: 61),
-          ListView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.page,
-              MediaQuery.paddingOf(context).top + 76,
-              AppSpacing.page,
-              MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
-            ),
-            children: [
-              Text(switch (ambiente) {
-                Ambiente.tsuki => l.bovedasIntro,
-                Ambiente.sunny => l.bovedasIntroSunny,
-              }, style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5)),
-              const SizedBox(height: AppSpacing.lg),
-              GlassCard(
-                tint: palette.accent,
-                glow: 0.4,
-                onTap: () => context.push('/bovedas/publicas'),
-                child: Row(
-                  children: [
-                    Icon(Icons.public_rounded, color: palette.accent),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l.bovedasExplore,
-                            style: AppFonts.ui(
-                              size: AppFontSize.title,
-                              weight: FontWeight.w600,
-                            ),
+          CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  MediaQuery.paddingOf(context).top + 76,
+                  AppSpacing.page,
+                  AppSpacing.xl,
+                ),
+                sliver: const SliverToBoxAdapter(child: _PublicDoor()),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  0,
+                  AppSpacing.page,
+                  MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
+                ),
+                sliver: bovedas.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: _First(ambiente: ambiente, onCreate: create),
+                      )
+                    : SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: SectionLabel(l.bovedasOpen),
                           ),
-                          Text(
-                            l.bovedasExploreHint,
-                            style: AppFonts.ui(
-                              size: AppFontSize.caption,
-                              color: AppColors.lunaFaint,
+                          // One said to be public that nobody can see yet.
+                          if (alone && bovedas.any((b) => b.isPublic))
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppSpacing.xs,
+                                  0,
+                                  AppSpacing.xs,
+                                  AppSpacing.md,
+                                ),
+                                child: Text(
+                                  l.bovedaNeedsAccount,
+                                  style: AppFonts.ui(
+                                    color: AppColors.lunaDim,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                          _Shelf(bovedas: bovedas),
                         ],
                       ),
-                    ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.lunaFaint,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(l.bovedasOpen.toUpperCase(), style: AppFonts.label()),
-              const SizedBox(height: AppSpacing.xs),
-              _WithMenuIcon(
-                phase == SyncPhase.signedOut || phase == SyncPhase.failed
-                    ? '${l.bovedasPublicNote} ${l.bovedaNeedsAccount}'
-                    : l.bovedasPublicNote,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              if (bovedas.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                  child: BovedasEmpty(
-                    icon: Icons.inventory_2_outlined,
-                    text: l.bovedasEmpty,
-                  ),
-                ),
-              for (final (i, b) in bovedas.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: Settling(
-                    index: i,
-                    child: BovedaTile(boveda: b),
-                  ),
-                ),
-              const SizedBox(height: AppSpacing.sm),
-              Center(
-                child: BovedaButton(
-                  ambiente: ambiente,
-                  label: l.bovedaNew,
-                  icon: Icons.add_rounded,
-                  onPressed: create,
-                ),
               ),
             ],
           ),
           const TopScrim(firm: true),
-          ScreenTopBar(title: l.bovedasTitle),
+          ScreenTopBar(
+            title: l.bovedasTitle,
+            actions: [
+              GlassIconButton(
+                icon: Icons.add_rounded,
+                tooltip: l.bovedaNew,
+                onTap: create,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-/// A Bóveda in a list: a few of its covers, its name and how many worlds.
-class BovedaTile extends ConsumerWidget {
-  const BovedaTile({super.key, required this.boveda});
-  final Boveda boveda;
+/// The way to everyone's.
+class _PublicDoor extends StatelessWidget {
+  const _PublicDoor();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final items = ref.watch(bovedaItemsProvider(boveda.id));
-    final accent = AmbientPalette.forAmbiente(boveda.ambiente).accent;
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final accent = AmbientPalette.of(context).accent;
     return GlassCard(
-      onTap: () => context.push('/boveda/${boveda.id}'),
+      tint: accent,
+      glow: 0.4,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      onTap: () => context.push('/bovedas/publicas'),
       child: Row(
         children: [
-          _Covers(
-            items: bovedaFaces(boveda, items).take(3).toList(),
-            ambiente: boveda.ambiente,
-          ),
-          const SizedBox(width: AppSpacing.lg),
+          Icon(Icons.public_rounded, color: accent),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  boveda.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  l.bovedasExplore,
                   style: AppFonts.ui(
                     size: AppFontSize.title,
                     weight: FontWeight.w600,
                   ),
                 ),
-                if (boveda.note case final note?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      note,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(color: AppColors.lunaDim, height: 1.3),
-                    ),
-                  ),
-                const SizedBox(height: 2),
                 Text(
-                  bovedaCount(context.l, boveda.ambiente, items.length),
+                  l.bovedasExploreHint,
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     color: AppColors.lunaFaint,
@@ -193,20 +161,6 @@ class BovedaTile extends ConsumerWidget {
               ],
             ),
           ),
-          // Who sees it, at a glance: the open ones in color.
-          Tooltip(
-            message: boveda.isPublic
-                ? context.l.bovedaPublic
-                : context.l.bovedaPrivate,
-            child: Icon(
-              boveda.isPublic
-                  ? Icons.public_rounded
-                  : Icons.lock_outline_rounded,
-              size: 18,
-              color: boveda.isPublic ? accent : AppColors.lunaFaint,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
           const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
         ],
       ),
@@ -214,47 +168,237 @@ class BovedaTile extends ConsumerWidget {
   }
 }
 
-/// Up to three covers fanned out, or an empty room's door.
-class _Covers extends StatelessWidget {
-  const _Covers({required this.items, required this.ambiente});
-  final List<BovedaItem> items;
+/// None yet: what one is, who sees it, and the way to the first.
+class _First extends StatelessWidget {
+  const _First({required this.ambiente, required this.onCreate});
   final Ambiente ambiente;
-
-  static const _w = 46.0;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
-    final height = _w / bovedaAspect(ambiente);
-    if (items.isEmpty) {
-      final palette = AmbientPalette.forAmbiente(ambiente);
-      return Container(
-        width: _w,
-        height: height,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-          border: Border.all(color: palette.rimBright),
-          color: palette.accent.withValues(alpha: 0.06),
-        ),
-        child: const Icon(
-          Icons.inventory_2_outlined,
-          color: AppColors.lunaFaint,
-        ),
-      );
-    }
-    return SizedBox(
-      width: _w + 12.0 * (items.length - 1),
-      height: height,
-      child: Stack(
+    final l = context.l;
+    return GlassCard(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
         children: [
-          for (final (i, item) in items.reversed.indexed)
-            Positioned(
-              left: (items.length - 1 - i) * 12.0,
-              child: BovedaCover(item: item, width: _w, named: false),
-            ),
+          BovedasEmpty(
+            icon: Icons.inventory_2_outlined,
+            text: switch (ambiente) {
+              Ambiente.tsuki => l.bovedasIntro,
+              Ambiente.sunny => l.bovedasIntroSunny,
+            },
+            hint: l.bovedasPublicNote,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          BovedaButton(
+            ambiente: ambiente,
+            label: l.bovedaNew,
+            icon: Icons.add_rounded,
+            onPressed: onCreate,
+          ),
         ],
       ),
     );
   }
+}
+
+/// The Controller's Bóvedas side by side, each row as tall as its words
+/// need and made as it comes near.
+class _Shelf extends StatelessWidget {
+  const _Shelf({required this.bovedas});
+  final List<Boveda> bovedas;
+
+  static const _gap = AppSpacing.md;
+
+  @override
+  Widget build(BuildContext context) => SliverByWidth(
+    builder: (context, width) {
+      final letters = MediaQuery.textScalerOf(context).scale(1);
+      final least = (width > 600 ? 170.0 : 130.0) * letters.clamp(1.0, 3.0);
+      final cols = math.max(1, (width + _gap) ~/ (least + _gap));
+      final tile = (width - (cols - 1) * _gap) / cols;
+      return SliverList.builder(
+        itemCount: (bovedas.length / cols).ceil(),
+        itemBuilder: (context, row) {
+          final from = row * cols;
+          Widget at(int i) => Settling(
+            index: i,
+            child: BovedaTile(boveda: bovedas[i], width: tile),
+          );
+          return Padding(
+            padding: const EdgeInsets.only(bottom: _gap),
+            child: cols == 1
+                ? at(from)
+                : IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var k = 0; k < cols; k++) ...[
+                          if (k > 0) const SizedBox(width: _gap),
+                          SizedBox(
+                            width: tile,
+                            child: from + k < bovedas.length
+                                ? at(from + k)
+                                : null,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+          );
+        },
+      );
+    },
+  );
+}
+
+/// A Bóveda on the shelf: its face and two more of what it keeps, its name,
+/// how much there is and who sees it.
+class BovedaTile extends ConsumerWidget {
+  const BovedaTile({super.key, required this.boveda, required this.width});
+  final Boveda boveda;
+  final double width;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final items = ref.watch(bovedaItemsProvider(boveda.id));
+    final accent = AmbientPalette.forAmbiente(boveda.ambiente).accent;
+    final open = boveda.isPublic;
+    // Alone in its row (large letters, a narrow phone): the covers at one
+    // side, not across the whole of it.
+    final wide = width > 240;
+    final covers = _Covers(
+      items: bovedaFaces(boveda, items).take(3).toList(),
+      ambiente: boveda.ambiente,
+      width: wide ? 120 : width - AppSpacing.md * 2,
+    );
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          boveda.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppFonts.ui(
+            size: AppFontSize.bodyLg,
+            weight: FontWeight.w600,
+            height: 1.25,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                bovedaCount(l, boveda.ambiente, items.length),
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaDim,
+                ),
+              ),
+            ),
+            // Who sees it, at a glance: the open ones in color.
+            Tooltip(
+              message: open ? l.bovedaPublic : l.bovedaPrivate,
+              child: Icon(
+                open ? Icons.public_rounded : Icons.lock_outline_rounded,
+                size: 16,
+                color: open ? accent : AppColors.lunaFaint,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    return GlassCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      onTap: () => context.push('/boveda/${boveda.id}'),
+      child: wide
+          ? Row(
+              children: [
+                covers,
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(child: words),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                covers,
+                const SizedBox(height: AppSpacing.sm + 2),
+                words,
+              ],
+            ),
+    );
+  }
+}
+
+/// The face large and two more beside it, each at its own shape; a quiet
+/// frame where there's none yet.
+class _Covers extends StatelessWidget {
+  const _Covers({
+    required this.items,
+    required this.ambiente,
+    required this.width,
+  });
+  final List<BovedaItem> items;
+  final Ambiente ambiente;
+  final double width;
+
+  static const _gap = 5.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final aspect = bovedaAspect(ambiente);
+    // The two beside it, one over the other, as tall as the face.
+    final face = (width - _gap + _gap * aspect / 2) / 1.5;
+    final small = width - _gap - face;
+    Widget at(int i, double w) => i < items.length
+        ? BovedaCover(item: items[i], width: w, named: false)
+        : _NoCover(width: w, aspect: aspect, door: i == 0);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        at(0, face),
+        const SizedBox(width: _gap),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            at(1, small),
+            const SizedBox(height: _gap),
+            at(2, small),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _NoCover extends StatelessWidget {
+  const _NoCover({
+    required this.width,
+    required this.aspect,
+    required this.door,
+  });
+  final double width, aspect;
+
+  /// Nothing in it at all: an empty room's door.
+  final bool door;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: width / aspect,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(width * 0.1),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      color: Colors.white.withValues(alpha: 0.03),
+    ),
+    child: door
+        ? const Icon(Icons.inventory_2_outlined, color: AppColors.lunaFaint)
+        : null,
+  );
 }
 
 /// The note with the menu's own icon where it names it, not a character

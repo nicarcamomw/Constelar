@@ -84,8 +84,8 @@ void main() {
     await _settle(tester);
 
     final order = [
-      'EN LOS PRÓXIMOS 7 DÍAS',
-      'Mundo · Mañana',
+      'Mañana',
+      'Mundo a',
       'DICIEMBRE',
       'Película · En 11 días',
       'DURANTE 2027',
@@ -165,6 +165,52 @@ void main() {
     appRouter.pop();
     await tester.pump();
     expect(flies(first), isFalse);
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what comes the same day shares its card, the soonest apart', (
+    tester,
+  ) async {
+    final store = MemoryStore();
+    for (final id in ['a', 'b', 'c', 'd']) {
+      await store.games.save(
+        Game(
+          id: id,
+          title: 'Mundo $id',
+          status: GameStatus.pendiente,
+          addedAt: at,
+          updatedAt: at,
+        ),
+      );
+    }
+    await store.prefs.set(
+      'estrenos',
+      ReleaseCache(
+        checkedAt: now,
+        items: {
+          'g:a': ReleaseInfo(date: DateTime(2026, 12, 9)),
+          'g:b': ReleaseInfo(date: DateTime(2026, 12, 9)),
+          'g:c': ReleaseInfo(date: DateTime(2026, 12, 9)),
+          'g:d': ReleaseInfo(date: DateTime(2026, 12, 10)),
+        },
+      ).encode(),
+    );
+    appRouter.go('/inicio');
+    await open(tester, store);
+    await _settle(tester);
+    appRouter.push('/calendario').ignore();
+    await _settle(tester);
+    expect(find.text('En 2 días'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget, reason: 'b and c, one day');
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('Mundo · En 2 días'), findsNWidgets(2));
+    await tester.tap(find.text('Mundo c'));
+    await _settle(tester);
+    expect(appRouter.state.uri.path, '/juego/c');
+    appRouter.pop();
+    await _settle(tester);
+    appRouter.pop();
     await _settle(tester);
     expect(tester.takeException(), isNull);
   });

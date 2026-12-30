@@ -37,7 +37,7 @@ actualizado: 2026-12-07
   - Avisos en el teléfono el día que sale un juego que esperas o el próximo episodio de tus series, y a las 21:00 si tu racha está por apagarse (se apagan en Perfil → Ajustes).
   - Al abrir la app (cada 12 horas como máximo) pregunta a IGDB cuándo salen tus juegos pendientes y a TMDB qué episodios salieron de tus series y cuándo se estrenan las películas que tienes por ver.
   - Arriba de Biblioteca, "Recién salido": juegos estrenados en los últimos 14 días y episodios de los últimos 7, con fecha y número de episodio.
-  - "Próximos estrenos" (`/calendario`, desde Biblioteca): juegos, películas y episodios que esperas, por fecha. Primero los próximos 7 días, después mes a mes, y al final de cada año lo que solo tiene año.
+  - "Próximos estrenos" (`/calendario`, desde Biblioteca): juegos, películas y episodios que esperas, por fecha. Lo más próximo va en grande arriba. Debajo, una tarjeta por día: primero los próximos 7 días, después mes a mes, y al final de cada año lo que solo tiene año.
   - Los juegos pendientes que aún no salen muestran "Sale el ..." en su tarjeta.
   - Lo que aún no sale no se propone para hoy: queda fuera de "Para esta noche", de "¿Qué veo hoy?", del mundo por despertar de Inicio y del género o el pendiente que pide una Travesía (`notOutYetProvider`). Vuelve a contar el día de su estreno.
   - El detalle de una serie muestra la fecha del próximo episodio, y el total de episodios se actualiza solo.
@@ -167,7 +167,7 @@ actualizado: 2026-12-07
   - Temas de cielo que se compran con Seron.
 - **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo. En Sunny, de películas y series, con las recomendaciones de TMDB: se entra con «Explorar» junto a «Si te gustó, mira», al final de la ficha. Es la misma pantalla; de dónde salen los títulos está en `madriguera/burrow.dart`.
 - **Travesías** (`/travesias`): tres metas por semana y tres por mes. La dificultad se adapta.
-- **Bóvedas** (`/bovedas`): colecciones propias, privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas. Tsuki tiene las de juegos y Sunny las de películas y series: cada mundo muestra solo las suyas. Se entra desde la Biblioteca de cada uno, y se guarda desde la ficha con «Guardar en bóveda», o desde adentro con «Añadir»: toda la biblioteca para marcar y desmarcar, con buscador. Cada una lleva nombre, descripción, portada (el fondo de su página y la primera en las listas) y el orden que el Controlador le dé, desde su menú ⋯; las públicas se ven igual. De una bóveda pública solo se cargan portadas de IGDB y TMDB. Una de Sunny se reconoce por su id (`sunny…`), sin columna nueva.
+- **Bóvedas** (`/bovedas`): colecciones propias, en cuadrícula con su portada y dos más; el «+» de arriba crea una. Son privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas. Tsuki tiene las de juegos y Sunny las de películas y series: cada mundo muestra solo las suyas. Se entra desde la Biblioteca de cada uno, y se guarda desde la ficha con «Guardar en bóveda», o desde adentro con «Añadir»: toda la biblioteca para marcar y desmarcar, con buscador. Cada una lleva nombre, descripción, portada (el fondo de su página y la primera en las listas) y el orden que el Controlador le dé, desde su menú ⋯; las públicas se ven igual. De una bóveda pública solo se cargan portadas de IGDB y TMDB. Una de Sunny se reconoce por su id (`sunny…`), sin columna nueva.
 - **Estadísticas** (`/estadisticas`). Se abren con 2.000 Seron.
 
 ### 1.3 Sunny · películas y series
