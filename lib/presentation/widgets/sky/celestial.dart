@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../perf/lab.dart';
 import '../glass/glass_shader.dart';
+import 'body_fade.dart';
 import 'glow_batch.dart';
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
@@ -608,7 +609,13 @@ class Burst {
     }
   }
 
-  void paint(Canvas canvas, Size size, double radius, CelestialMotion motion) {
+  void paint(
+    Canvas canvas,
+    Size size,
+    double radius,
+    CelestialMotion motion, {
+    double opacity = 1,
+  }) {
     final p = motion.pulse;
     if (p == 0) return;
     if (_seed != motion.touches) _shuffle(motion.touches, motion.origin);
@@ -625,7 +632,7 @@ class Burst {
         c.dy + math.sin(a) * dist,
         _size[i] * (0.6 + 0.8 * life) * 3,
         _color[i],
-        life * (i % 3 == 0 ? 1 : 0.7),
+        life * (i % 3 == 0 ? 1 : 0.7) * opacity,
       );
     }
     _batch.draw(canvas);
@@ -691,7 +698,14 @@ class Inflow {
   final GlowBatch _batch;
 
   /// Particles start at the box's edge and arrive at [radius] around [c].
-  void paint(Canvas canvas, Size size, double radius, double t, double flow) {
+  void paint(
+    Canvas canvas,
+    Size size,
+    double radius,
+    double t,
+    double flow, {
+    double opacity = 1,
+  }) {
     final c = size.center(Offset.zero);
     final maxR = reach == null
         ? size.width / 2
@@ -708,7 +722,7 @@ class Inflow {
         c.dy + math.sin(a) * dist,
         _size[i] * (1.3 - k * 0.6) * scale,
         _rgb[i],
-        alpha,
+        alpha * opacity,
       );
     }
     _batch.draw(canvas);
@@ -743,8 +757,9 @@ class CelestialShaderPainter extends CustomPainter {
     this.tone,
     this.pixelRatio = 1,
     this.detail = 1,
+    this.fade,
     required this.pictures,
-  }) : super(repaint: Listenable.merge([clock, motion]));
+  }) : super(repaint: Listenable.merge([clock, motion, fade]));
 
   /// Its light and its face as last drawn: kept by whoever shows it, so a
   /// rebuild doesn't draw them again.
@@ -753,6 +768,9 @@ class CelestialShaderPainter extends CustomPainter {
   /// The screen's pixels to each of the painter's: what the face is kept at
   /// while a list moves (see [_Face]).
   final double pixelRatio;
+
+  /// How much of it is seen as it comes in, all of it without one.
+  final BodyFade? fade;
 
   /// How much of its size it's seen at, 0..1: in a sky zoomed out it's drawn
   /// small, and its face and its light need no more pixels than that.
@@ -772,7 +790,13 @@ class CelestialShaderPainter extends CustomPainter {
 
   /// What else the program draws, with the [Paint] given, under the face and
   /// then over it (`front`): the Moon's rocks.
-  final void Function(Canvas canvas, Offset center, Paint paint, bool front)?
+  final void Function(
+    Canvas canvas,
+    Offset center,
+    Paint paint,
+    bool front,
+    double opacity,
+  )?
   extra;
 
   /// The half that shows, if not all of it.
@@ -797,18 +821,12 @@ class CelestialShaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = motion.now, still = motion.faceNow;
     final a = motion.angle;
-    pictures._keepFor((
-      style,
-      radius,
-      flow,
-      half,
-      inflow,
-      pixelRatio,
-      detail,
-      // A new tone shows with the sky's next beats; held still there are
-      // none, and it's drawn whole at once.
-      clock.running ? null : tone,
-    ));
+    pictures._keepFor(
+      (style, radius, flow, half, inflow, pixelRatio, detail),
+      tone,
+      still: !clock.running,
+    );
+    final seenBy = fade?.value ?? 1.0;
     final wave = motion.wave;
     final boosted = math.min(1.0, flow + wave * 0.7);
     shader
@@ -856,6 +874,7 @@ class CelestialShaderPainter extends CustomPainter {
       live: wave > 0 || (moving && turning),
       odd: extra != null,
       detail: _Glow.detailOf(size, detail, touched: wave > 0),
+      opacity: seenBy,
       every: moving || Lab.frozen ? _movingEvery : _Glow.restEvery,
     );
     void rocks(bool front) {
@@ -864,7 +883,7 @@ class CelestialShaderPainter extends CustomPainter {
       shader
         ..setFloat(11, 2)
         ..setFloat(2, t);
-      extra!(canvas, size.center(Offset.zero), _paint, front);
+      extra!(canvas, size.center(Offset.zero), _paint, front, seenBy);
     }
 
     rocks(false);
@@ -882,6 +901,7 @@ class CelestialShaderPainter extends CustomPainter {
         // (or on each, while a touch's wave crosses it or it rolls).
         beat: 0,
         live: wave > 0 || turning,
+        opacity: seenBy,
       );
     } else if (Lab.oldWay) {
       pictures._face.drop();
@@ -906,6 +926,7 @@ class CelestialShaderPainter extends CustomPainter {
         // on one were the dearest frames of Inicio at rest, one in eight of
         // them late on a screen of 120.
         wait: lit,
+        opacity: seenBy,
       );
     }
     rocks(true);
@@ -913,8 +934,8 @@ class CelestialShaderPainter extends CustomPainter {
     // is done, not as it's asked for: left on the rocks, her face was drawn
     // as one of them. (All else she draws with it goes to its own picture.)
     if (extra != null) shader.setFloat(11, 0);
-    inflow?.paint(canvas, size, radius, t, boosted);
-    burst?.paint(canvas, size, radius, motion);
+    inflow?.paint(canvas, size, radius, t, boosted, opacity: seenBy);
+    burst?.paint(canvas, size, radius, motion, opacity: seenBy);
   }
 
   /// The box around a circle of [reach] at the middle, or its half toward
@@ -949,6 +970,7 @@ class CelestialShaderPainter extends CustomPainter {
       old.pictures != pictures ||
       old.pixelRatio != pixelRatio ||
       old.detail != detail ||
+      old.fade != fade ||
       (old.tone != tone && !clock.running);
 }
 
@@ -965,9 +987,17 @@ class CelestialPictures {
 
   Object? _for;
 
-  /// Drawn for a body as [look] says: another look, and they start over.
-  void _keepFor(Object look) {
-    if (look == _for) return;
+  /// The tone they were drawn in.
+  Object? _tone;
+
+  /// Drawn for a body as [look] says: another look, and they start over. A
+  /// new [tone] shows with the sky's next beats; held [still] there are none,
+  /// and it's drawn whole at once. Setting off is no reason to: what waited
+  /// drawn (the other world's body) is laid as it is.
+  void _keepFor(Object look, Object? tone, {required bool still}) {
+    final same = look == _for && (!still || tone == _tone);
+    _tone = tone;
+    if (same) return;
     _for = look;
     _glow.drop();
     _face.drop();
@@ -1007,7 +1037,9 @@ class _Face {
     double pixelRatio, {
     required int beat,
     required bool live,
+    double opacity = 1,
   }) {
+    _laid.color = Color.fromRGBO(0, 0, 0, opacity);
     _dropBands();
     final bounds = shape.getBounds();
     final w = (bounds.width * pixelRatio).ceil();
@@ -1066,7 +1098,9 @@ class _Face {
     required double spin,
     required bool live,
     bool wait = false,
+    double opacity = 1,
   }) {
+    _laid.color = Color.fromRGBO(0, 0, 0, opacity);
     if (_image != null) {
       _image!.dispose();
       _image = null;
@@ -1111,7 +1145,10 @@ class _Face {
       _nextBand = (_nextBand + 1) % bands;
     }
     for (var i = 0; i < bands; i++) {
-      final rows = (bottom(i) - top(i)).toDouble();
+      // Partly seen, the rows two bands share would show twice, a line
+      // across it: each stops where the next begins.
+      final end = opacity < 1 ? top(i + 1) : bottom(i);
+      final rows = (end - top(i)).toDouble();
       canvas.drawImageRect(
         _band[i]!,
         Rect.fromLTWH(0, 0, w.toDouble(), rows),
@@ -1175,6 +1212,7 @@ class _Glow {
     required bool odd,
     double detail = 1,
     double every = restEvery,
+    double opacity = 1,
   }) {
     final beat = (t / every + (odd ? 0.62 : 0.12)).floor();
     if (_ringFor != (size, radius, side)) {
@@ -1208,6 +1246,7 @@ class _Glow {
       // of these (fifteen a second) kept its share of the GPU's memory.
       last?.dispose();
     }
+    _laid.color = Color.fromRGBO(0, 0, 0, opacity);
     canvas.drawVertices(_ring!, BlendMode.srcOver, _laid);
     return anew;
   }

@@ -64,7 +64,7 @@ import '../../data/remote/cover_cache.dart';
 import '../../domain/sunny/movie_result.dart';
 import '../perf/lab.dart';
 import '../widgets/settled_fade.dart';
-import '../state/search_doors_providers.dart';
+import '../state/search_page_providers.dart';
 import '../widgets/explore/hero_sky.dart' show HeroLightLayer;
 import 'tab_carousel.dart';
 
@@ -242,8 +242,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       gameSearchHideOwnedProvider,
       gameRecentSearchesProvider,
       ownedMovieProvider,
-      gameDoorGenresProvider,
-      movieDoorGenresProvider,
+      gameFilterGenresProvider,
+      movieFilterGenresProvider,
       exploreFamiliesProvider,
       searchHideOwnedProvider,
       searchLogosProvider,
@@ -504,7 +504,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       canPop: _shell.currentIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        // In Buscar, first out of what's asked, to its doors.
+        // In Buscar, first out of what's asked, to its first screen.
         if (_shell.currentIndex == searchTab && _leaveSearch()) return;
         _select(0);
       },

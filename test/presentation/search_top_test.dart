@@ -8,12 +8,13 @@ import 'package:constelar/domain/sunny/movie_result.dart';
 import 'package:constelar/domain/sunny/people_search.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/search/search_screen.dart';
+import 'package:constelar/presentation/screens/search/search_filters.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_filters_bar.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_search_screen.dart';
 import 'package:constelar/presentation/state/ambiente_providers.dart';
 import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
 import 'package:constelar/presentation/widgets/search/people_found.dart';
-import 'package:constelar/presentation/widgets/search/recent_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -218,28 +219,26 @@ void main() {
         await _close(t);
       });
 
-      testWidgets('touched with nothing in it: the last searches and what '
-          'was opened; typing folds them', (t) async {
+      testWidgets('touched with nothing in it, nothing unfolds: what was '
+          'searched and opened is in the history', (t) async {
         final c = await _open(t, w);
-        final panel = _in(w, find.byType(RecentPanel));
-        Finder inside(Finder f) => find.descendant(of: panel, matching: f);
-        expect(t.getSize(panel).height, 0);
+        final below = _in(
+          w,
+          find.byType(w == 'sunny' ? MovieFilterBar : SearchFilterBar),
+        ).last;
+        final at = t.getBottomLeft(below).dy;
         await t.tap(_field(w));
         await _settle(t);
-        expect(inside(find.text('dune')), findsOneWidget);
-        expect(inside(find.bySemanticsLabel('Chihiro')), findsOneWidget);
-
-        await _type(t, w, 'ki');
-        expect(t.getSize(panel).height, 0);
-        // Cleared with its X: ready to type again, and there they are.
-        await t.tap(_in(w, find.byIcon(Icons.close_rounded)).first);
-        await _settle(t);
         expect(t.testTextInput.isVisible, isTrue);
-        expect(inside(find.text('kioto')), findsOneWidget);
+        expect(t.getBottomLeft(below).dy, at);
+        expect(find.text('dune'), findsNothing);
+        expect(find.bySemanticsLabel('Chihiro'), findsNothing);
 
-        await t.tap(inside(find.text('kioto')));
+        await t.tap(_in(w, find.byTooltip('Historial')));
+        await _settle(t);
+        expect(find.text('Chihiro'), findsOneWidget);
+        await t.tap(find.text('kioto'));
         await _settle(t, 20);
-        expect(t.getSize(panel).height, 0);
         expect(
           c.read(w == 'sunny' ? movieSearchQueryProvider : searchQueryProvider),
           'kioto',
@@ -255,29 +254,7 @@ void main() {
         await t.tap(_in(w, find.byTooltip('Historial')));
         await _settle(t);
         expect(t.testTextInput.isVisible, isFalse);
-        expect(t.getSize(_in(w, find.byType(RecentPanel))).height, 0);
         expect(find.text('LO QUE ABRISTE'), findsOneWidget);
-        await _close(t);
-      });
-
-      testWidgets('with no history, nothing opens', (t) async {
-        await _open(t, w, history: false);
-        await t.tap(_field(w));
-        await _settle(t);
-        expect(t.getSize(_in(w, find.byType(RecentPanel))).height, 0);
-        await _close(t);
-      });
-
-      testWidgets('let go by scrolling, it stays under the finger', (t) async {
-        await _open(t, w);
-        await t.tap(_field(w));
-        await _settle(t);
-        final panel = _in(w, find.byType(RecentPanel));
-        final tall = t.getSize(panel).height;
-        await t.drag(_screen(w), const Offset(0, -120));
-        await _settle(t);
-        expect(t.testTextInput.isVisible, isFalse);
-        expect(t.getSize(panel).height, tall);
         await _close(t);
       });
 

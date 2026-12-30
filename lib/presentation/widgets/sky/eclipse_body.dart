@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../../domain/logic/body_tone.dart';
 import '../../../domain/logic/eclipses.dart';
+import 'body_fade.dart';
 
 /// Tsuki or Sunny on the day of a real eclipse, and, any other day, for a
 /// moment when held: neither moves, only how it looks changes.
@@ -176,6 +177,7 @@ class _EclipseBodyState extends State<EclipseBody>
             _toneOf(kind, magnitude, widget.tone),
             amount,
           );
+    BodyFade.of(context)?.covered = kind.solar && amount > 0;
     return Stack(
       alignment: Alignment.center,
       clipBehavior: Clip.none,

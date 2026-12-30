@@ -91,6 +91,14 @@ class HomeScreen extends ConsumerWidget {
   /// Inicio has made its entrance this launch.
   static bool _entered = false;
 
+  /// Whether its entrance plays now: once a launch, and never after a launch
+  /// screen, under which it was simply there. That counts as entered: left
+  /// for later, it played on the first change of world, in the middle of it.
+  static bool get _entering {
+    if (LaunchCover.up) _entered = true;
+    return !_entered;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final top = MediaQuery.paddingOf(context).top;
@@ -98,7 +106,7 @@ class HomeScreen extends ConsumerWidget {
     // The entrance plays once a launch: later rebuilds (a game added, the
     // stats moving) don't fade glass in again, which costs a blur a frame.
     // Under the launch screen it's simply there when that fades.
-    final first = !_entered && !LaunchCover.up;
+    final first = _entering;
     if (first) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _entered = true);
     }
@@ -245,7 +253,7 @@ class _SunnyWorld extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Kept up to date while it waits out of sight: the switch only shows it.
     final watching = ref.watchLive(nowWatchingListProvider);
-    final first = !HomeScreen._entered && !LaunchCover.up;
+    final first = HomeScreen._entering;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
     final kept = ref.watchLive(
@@ -456,7 +464,7 @@ class _TsukiWorld extends ConsumerWidget {
     };
     final sleeping = ref.watchLive(sleepingWorldProvider);
     final liked = ref.watchLive(tsukiLikedProvider);
-    final first = !HomeScreen._entered && !LaunchCover.up;
+    final first = HomeScreen._entering;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
     final layout = ref.watchLive(homeLayoutProvider(Ambiente.tsuki));

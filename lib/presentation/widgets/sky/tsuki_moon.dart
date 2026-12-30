@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/body_tone.dart';
+import 'body_fade.dart';
 import 'celestial.dart';
 import 'moon_phase.dart';
 import 'sky_clock.dart';
@@ -145,6 +146,7 @@ class _TsukiMoonState extends State<TsukiMoon>
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
     _clock.attach(context);
+    final fade = BodyFade.of(context);
     final box = widget.size * 2.2;
     final radius = widget.size / 2;
     return CelestialGestures(
@@ -161,6 +163,7 @@ class _TsukiMoonState extends State<TsukiMoon>
             builder: (context, _, _) {
               final shader = _shader;
               final maps = shader == null ? null : CelestialShaders.tsukiMaps();
+              fade?.byItself = maps != null;
               return CustomPaint(
                 painter: shader == null || maps == null
                     ? _MoonPainter(
@@ -189,19 +192,24 @@ class _TsukiMoonState extends State<TsukiMoon>
                             MediaQuery.devicePixelRatioOf(context) *
                             widget.detail,
                         detail: widget.detail,
-                        extra: (canvas, center, paint, front) => _rocks.paint(
-                          canvas,
-                          center,
-                          shader,
-                          paint,
-                          front: front,
-                          pixelRatio: MediaQuery.devicePixelRatioOf(context),
-                          t: _motion.now,
-                          r: radius,
-                          wave: _motion.wave,
-                          out: widget.rocks?.value ?? 1,
-                          half: widget.half?.light,
-                        ),
+                        fade: fade,
+                        extra: (canvas, center, paint, front, opacity) =>
+                            _rocks.paint(
+                              canvas,
+                              center,
+                              shader,
+                              paint,
+                              front: front,
+                              opacity: opacity,
+                              pixelRatio: MediaQuery.devicePixelRatioOf(
+                                context,
+                              ),
+                              t: _motion.now,
+                              r: radius,
+                              wave: _motion.wave,
+                              out: widget.rocks?.value ?? 1,
+                              half: widget.half?.light,
+                            ),
                       ),
               );
             },
@@ -438,8 +446,10 @@ class MoonRocks {
     required double wave,
     required double out,
     required Offset? half,
+    double opacity = 1,
   }) {
     if (out <= 0) return;
+    _laid.color = Color.fromRGBO(0, 0, 0, opacity);
     final cell = _cell(r, pixelRatio);
     final beat = (t * (wave > 0 ? _looksLit : _looksRest)).floor();
     // Thrown out they grow as they go: taken anew on each frame of it.
@@ -531,7 +541,7 @@ class MoonRocks {
       if (own != null) {
         final picture = own.endRecording();
         final image = picture.toImageSync(cell, cell);
-        canvas.drawImage(image, Offset((i * cell).toDouble(), 0), _laid);
+        canvas.drawImage(image, Offset((i * cell).toDouble(), 0), Paint());
         picture.dispose();
         taken.add(image);
       }

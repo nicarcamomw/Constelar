@@ -129,6 +129,7 @@ class GameCover extends StatelessWidget {
             url: sizedCoverUrl(game.coverUrl, width),
             width: width,
             height: height,
+            radius: width * 0.1,
           ),
         ),
       ),
@@ -199,6 +200,7 @@ class CoverImage extends StatelessWidget {
     this.backdrop = false,
     this.opacity = 1,
     this.label,
+    this.radius = 0,
   });
 
   final String? url;
@@ -206,6 +208,9 @@ class CoverImage extends StatelessWidget {
 
   /// The name shown without a picture.
   final String? label;
+
+  /// How round whoever clips it is: the waiting glass has that very edge.
+  final double radius;
   final double width;
 
   /// Drawn this faint, in the picture's own paint: no layer around it.
@@ -259,8 +264,7 @@ class CoverImage extends StatelessWidget {
       url: url!,
       width: width,
       height: height,
-      // Loading: a grey block with a light sweeping, no letters.
-      placeholder: const LoadingBlock(radius: 0),
+      placeholder: LoadingBlock(radius: radius),
       error: fallback,
       backdrop: backdrop,
       opacity: opacity,

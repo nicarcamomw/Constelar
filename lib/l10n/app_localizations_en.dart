@@ -3841,15 +3841,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchGenres => 'Genres';
-
-  @override
-  String get searchEras => 'Eras';
-
-  @override
-  String get searchOtherConsoles => 'Other consoles';
-
-  @override
   String get searchSeveral => 'Several';
 
   @override
@@ -3895,9 +3886,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchOwn => 'In your library';
-
-  @override
-  String get searchRecent => 'Recent searches';
 
   @override
   String searchInWorld(String world) {

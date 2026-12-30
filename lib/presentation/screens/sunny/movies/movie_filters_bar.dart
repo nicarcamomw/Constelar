@@ -7,9 +7,13 @@ import '../../../../domain/sunny/movie_result.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../state/movie_providers.dart';
 import '../../../state/my_streamers_providers.dart';
+import '../../../state/search_page_providers.dart'
+    show movieFilterGenresProvider;
 import '../../../widgets/loading_block.dart';
+import '../../../widgets/search/pick_grid.dart';
 import '../../../widgets/search/refine.dart';
 import '../../../widgets/season/festivity_glyph.dart';
+import '../../../widgets/sky/sun_orbits.dart' show orbitHue;
 import '../../search/search_filters.dart'
     show FestivitySection, eraName, showLabel;
 import 'movie_visuals.dart';
@@ -113,8 +117,8 @@ class MovieFilterBar extends ConsumerWidget {
   }
 }
 
-/// Every filter of Sunny's Buscar at once: genre, when it came out, the
-/// order, the least rating and where it streams. Each tap applies.
+/// Every filter of Sunny's Buscar at once: genre, when it came out, where
+/// it streams, the order and the least rating. Each tap applies.
 ///
 /// Each section follows only its own filter, and keeps its chips: a tap
 /// redraws the chip that was on and the one that is now, not the sheet.
@@ -132,10 +136,10 @@ class MovieRefineSheet extends ConsumerWidget {
       sections: const [
         _GenreSection(),
         _EraSection(),
+        _StreamSection(),
         _FestivitySection(),
         _SortSection(),
         _RatingSection(),
-        _StreamSection(),
       ],
     );
   }
@@ -175,95 +179,70 @@ MovieFilters _now(WidgetRef ref) => ref.read(movieFiltersProvider);
 void _set(WidgetRef ref, MovieFilters f) =>
     ref.read(movieFiltersProvider.notifier).set(f);
 
-class _GenreSection extends ConsumerStatefulWidget {
+/// The genres as cards, each in the color of its orbit, the ones the
+/// Controller keeps the most first; only those the kind picked has.
+class _GenreSection extends ConsumerWidget {
   const _GenreSection();
-  @override
-  ConsumerState<_GenreSection> createState() => _GenreSectionState();
-}
-
-class _GenreSectionState extends ConsumerState<_GenreSection> {
-  final _chips = ChipKeep();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final genre = ref.watch(moviePickedGenreProvider);
-    final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
-    return RefineSection(
+    return PickGrid(
       title: l.filterGenre,
       icon: Icons.theaters_rounded,
       accent: _accent,
-      child: RefineChoices(
-        children: [
-          for (final g in MovieGenres.explore)
-            if (!series || MovieGenres.series.contains(g))
-              _chips(
-                g,
-                genre == g,
-                l,
-                () => RefineChip(
-                  label: movieGenreName(l, g),
-                  icon: movieGenreIcon(g),
-                  accent: _accent,
-                  selected: genre == g,
-                  onTap: () {
-                    final now = ref.read(moviePickedGenreProvider);
-                    ref
-                        .read(movieExploreGenreProvider.notifier)
-                        .set(now == g ? null : g);
-                  },
-                ),
-              ),
-        ],
-      ),
+      picks: [
+        for (final g in ref.watch(movieFilterGenresProvider))
+          Pick(
+            label: movieGenreName(l, g),
+            icon: movieGenreIcon(g),
+            color: orbitHue(g),
+            selected: genre == g,
+            onTap: () {
+              final now = ref.read(moviePickedGenreProvider);
+              ref
+                  .read(movieExploreGenreProvider.notifier)
+                  .set(now == g ? null : g);
+            },
+          ),
+      ],
     );
   }
 }
 
-class _EraSection extends ConsumerStatefulWidget {
+class _EraSection extends ConsumerWidget {
   const _EraSection();
-  @override
-  ConsumerState<_EraSection> createState() => _EraSectionState();
-}
-
-class _EraSectionState extends ConsumerState<_EraSection> {
-  final _chips = ChipKeep();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final era = ref.watch(movieFiltersProvider.select((f) => f.era));
-    return RefineSection(
+    return PickGrid(
       title: l.filterEra,
       icon: Icons.history_toggle_off_rounded,
       accent: _accent,
-      child: RefineChoices(
-        children: [
-          for (final e in GameEra.values)
-            _chips(
-              e,
-              era == e,
-              l,
-              () => RefineChip(
-                label: movieEraName(l, e),
-                icon: e == GameEra.upcoming
-                    ? Icons.upcoming_rounded
-                    : Icons.calendar_month_rounded,
-                accent: _accent,
-                selected: era == e,
-                onTap: () {
-                  final f = _now(ref);
-                  _set(
-                    ref,
-                    f.era == e
-                        ? f.copyWith(clearEra: true)
-                        : f.copyWith(era: e),
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
+      picks: [
+        for (final (i, e) in GameEra.values.indexed)
+          Pick(
+            label: movieEraName(l, e),
+            icon: e == GameEra.upcoming ? Icons.upcoming_rounded : null,
+            // From the newest to the oldest, one light into the other.
+            color: Color.lerp(
+              SunnyColors.sol,
+              SunnyColors.alba,
+              i / (GameEra.values.length - 1),
+            )!,
+            selected: era == e,
+            onTap: () {
+              final f = _now(ref);
+              _set(
+                ref,
+                f.era == e ? f.copyWith(clearEra: true) : f.copyWith(era: e),
+              );
+            },
+          ),
+      ],
     );
   }
 }
@@ -380,89 +359,78 @@ class _RatingSectionState extends ConsumerState<_RatingSection> {
   }
 }
 
-class _StreamSection extends ConsumerStatefulWidget {
+/// Where it streams, several at once: what's on any of them. The
+/// Controller's own all together first, or a way to choose them.
+class _StreamSection extends ConsumerWidget {
   const _StreamSection();
-  @override
-  ConsumerState<_StreamSection> createState() => _StreamSectionState();
-}
 
-class _StreamSectionState extends ConsumerState<_StreamSection> {
-  final _chips = ChipKeep();
+  static bool _onMine(Set<Streamer> picked, List<Streamer> mine) =>
+      mine.isNotEmpty &&
+      picked.length == mine.length &&
+      picked.containsAll(mine);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final picked = ref.watch(movieFiltersProvider.select((f) => f.streamers));
     final streamers = ref.watch(movieStreamersProvider);
     final list = streamers.value ?? const <Streamer>[];
     final mine = ref.watch(myStreamersProvider);
-    final onMine =
-        mine.isNotEmpty &&
-        picked.length == mine.length &&
-        picked.containsAll(mine);
-    return RefineSection(
+    return PickGrid(
       title: l.filterStreaming,
       icon: Icons.live_tv_rounded,
       accent: _accent,
-      child: RefineChoices(
-        children: [
-          // All of the Controller's own at once; or choose them.
-          RefineChip(
-            label: mine.isEmpty ? l.myStreamersPick : l.myStreamersTitle,
-            icon: mine.isEmpty ? Icons.add_rounded : Icons.favorite_rounded,
-            accent: _accent,
-            selected: onMine,
+      picks: [
+        Pick(
+          label: mine.isEmpty ? l.myStreamersPick : l.myStreamersTitle,
+          icon: mine.isEmpty ? Icons.add_rounded : Icons.favorite_rounded,
+          color: _accent,
+          selected: _onMine(picked, mine),
+          onTap: () {
+            final mine = ref.read(myStreamersProvider);
+            if (mine.isEmpty) {
+              showMyStreamersSheet(context);
+              return;
+            }
+            final f = _now(ref);
+            _set(
+              ref,
+              f.copyWith(
+                streamers: _onMine(f.streamers, mine) ? const {} : mine.toSet(),
+              ),
+            );
+          },
+        ),
+        for (final s in list)
+          Pick(
+            label: s.name,
+            mark: StreamerLogo(streamer: s),
+            color: SunnyColors.solDeep,
+            selected: picked.contains(s),
             onTap: () {
-              if (mine.isEmpty) {
-                showMyStreamersSheet(context);
-                return;
-              }
+              final f = _now(ref);
               _set(
                 ref,
-                _now(ref).copyWith(streamers: onMine ? const {} : mine.toSet()),
+                f.copyWith(
+                  streamers: f.streamers.contains(s)
+                      ? ({...f.streamers}..remove(s))
+                      : {...f.streamers, s},
+                ),
               );
             },
           ),
-          // Several at once: what streams on any of them.
-          for (final s in list)
-            _chips(
-              s,
-              picked.contains(s),
-              l,
-              () => RefineChip(
-                label: s.name,
-                leading: StreamerLogo(streamer: s),
-                accent: _accent,
-                selected: picked.contains(s),
-                onTap: () {
-                  final f = _now(ref);
-                  _set(
-                    ref,
-                    f.copyWith(
-                      streamers: f.streamers.contains(s)
-                          ? ({...f.streamers}..remove(s))
-                          : {...f.streamers, s},
-                    ),
-                  );
-                },
-              ),
-            ),
-          if (streamers.isLoading)
-            const SizedBox(
-              height: 44,
-              width: 120,
-              child: LoadingBlock(radius: AppRadius.pill),
-            )
-          else if (streamers.hasError || list.isEmpty)
-            RefineChip(
-              label: l.streamersFailed,
-              icon: Icons.refresh_rounded,
-              accent: _accent,
-              selected: false,
-              onTap: () => ref.invalidate(movieStreamersProvider),
-            ),
-        ],
-      ),
+        if (!streamers.isLoading && list.isEmpty)
+          Pick(
+            label: l.streamersFailed,
+            icon: Icons.refresh_rounded,
+            color: _accent,
+            selected: false,
+            onTap: () => ref.invalidate(movieStreamersProvider),
+          ),
+      ],
+      end: streamers.isLoading && list.isEmpty
+          ? const LoadingBlock(height: 56, radius: 16)
+          : null,
     );
   }
 }

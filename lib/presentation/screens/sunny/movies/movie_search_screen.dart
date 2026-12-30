@@ -13,16 +13,10 @@ import '../../../widgets/search/corrected_line.dart';
 import '../../../widgets/search/intent_line.dart';
 import '../../../state/own_first_providers.dart';
 import '../../../state/search_history_providers.dart' show SeenTitle;
-import '../../../state/my_streamers_providers.dart';
-import '../../../state/search_doors_providers.dart';
-import '../../../widgets/search/doors.dart';
-import '../../../widgets/sky/sun_orbits.dart' show orbitHue;
-import 'movie_visuals.dart' show movieGenreIcon;
-import 'my_streamers.dart' show StreamerLogo;
+import '../../../widgets/search/show_list.dart';
 import '../../../widgets/search/nothing_found.dart';
 import '../../../widgets/search/own_found.dart';
 import '../../../widgets/search/people_found.dart';
-import '../../../widgets/search/recent_panel.dart';
 import '../../../widgets/search/stuck_field.dart';
 import '../../../../domain/sunny/people_search.dart' show peopleNamed;
 import '../../../widgets/season/festivity_glyph.dart' show festivityName;
@@ -43,7 +37,7 @@ import '../../../widgets/sliver_fade.dart' show SliverFadeIn;
 import '../../../../domain/logic/own_first.dart' show answers;
 import '../../../../domain/logic/search_intent.dart';
 import '../../../../domain/sunny/movie_filters.dart'
-    show GameEra, MovieFilters, Streamer;
+    show MovieFilters, Streamer;
 
 export 'movie_grid.dart' show MovieTile;
 
@@ -237,16 +231,6 @@ class _MovieSearchScreenState extends ConsumerState<MovieSearchScreen> {
                 ),
                 // Only the filters that are on, to take off; nothing if none.
                 MovieFilterBar(away: people),
-                RecentPanel(
-                  ambiente: Ambiente.sunny,
-                  accent: SunnyColors.sol,
-                  focus: _focus,
-                  empty: empty,
-                  queries: recentAll,
-                  onQuery: _pick,
-                  onOpen: (t) => _openSeen(context, t),
-                  onShown: _bringUp,
-                ),
                 const OwnFound(Ambiente.sunny),
               ],
             ),
@@ -289,7 +273,7 @@ class _Titles extends ConsumerStatefulWidget {
 class _TitlesState extends ConsumerState<_Titles> {
   MovieFeed? _weekFeed;
 
-  /// Where this week's begins, under the doors.
+  /// Where this week's begins.
   final _list = GlobalKey();
   Widget? _week;
 
@@ -411,7 +395,7 @@ class _TitleResults extends ConsumerWidget {
       label: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (only != null) ...[const _FestiveWay(), const _Doors()],
+          if (only != null) const _FestiveWay(),
           // Everything searched: whoever goes by those words, too.
           if (only == null)
             PeopleFound(
@@ -556,79 +540,6 @@ void _show(WidgetRef ref, SearchIntent i, Streamer? streamer) {
     ref.read(movieExploreGenreProvider.notifier).set(g);
   }
   ref.read(movieFiltersProvider.notifier).set(movieFiltersOf(i, streamer, on));
-}
-
-/// With nothing typed: ways into the catalog, of the kind picked, over this
-/// week's.
-class _Doors extends ConsumerWidget {
-  const _Doors();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final genres = ref.watch(movieDoorGenresProvider);
-    final mine = ref.watch(myStreamersProvider);
-    // The Controller's services, or the country's biggest.
-    final places = mine.isNotEmpty
-        ? mine
-        : (ref.watch(movieStreamersProvider).value ?? const <Streamer>[])
-              .take(6)
-              .toList();
-    void go(MovieFilters filters) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      ref.read(movieFiltersProvider.notifier).set(filters);
-    }
-
-    return DoorSections(
-      children: [
-        DoorGrid(
-          title: l.searchGenres,
-          accent: SunnyColors.alba,
-          doors: [
-            for (final g in genres)
-              Door(
-                label: movieGenreName(l, g),
-                icon: movieGenreIcon(g),
-                color: orbitHue(g),
-                onTap: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  ref.read(movieExploreGenreProvider.notifier).set(g);
-                },
-              ),
-          ],
-        ),
-        DoorRow(
-          title: l.searchEras,
-          doors: [
-            for (final (i, e) in GameEra.values.indexed)
-              Door(
-                label: movieEraName(l, e),
-                icon: e == GameEra.upcoming ? Icons.upcoming_rounded : null,
-                color: Color.lerp(
-                  SunnyColors.sol,
-                  SunnyColors.alba,
-                  i / (GameEra.values.length - 1),
-                )!,
-                onTap: () => go(MovieFilters(era: e)),
-              ),
-          ],
-        ),
-        if (places.isNotEmpty)
-          DoorRow(
-            title: mine.isEmpty ? l.filterStreaming : l.myStreamersTitle,
-            doors: [
-              for (final s in places)
-                Door(
-                  label: s.name,
-                  mark: StreamerLogo(streamer: s),
-                  color: SunnyColors.solDeep,
-                  onTap: () => go(MovieFilters(streamers: {s})),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
 }
 
 /// While a festivity lasts, a way straight to its films.

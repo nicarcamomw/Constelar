@@ -26,10 +26,7 @@ import '../sunny/movies/movie_grid.dart'
 import 'game_hero_card.dart';
 import 'search_filters.dart';
 import '../../state/explore_providers.dart' show exploreFamiliesProvider;
-import '../../state/search_doors_providers.dart';
-import '../../widgets/game/genre_icons.dart' show genreIcon;
-import '../../widgets/search/doors.dart';
-import '../../widgets/sky/asobi_sky.dart' show constellationHue;
+import '../../widgets/search/show_list.dart';
 import '../../widgets/search/refine.dart'
     show FieldWithFilters, KindItem, KindSwitch, SearchSquare;
 import '../../widgets/search/history_sheet.dart';
@@ -45,7 +42,6 @@ import '../../widgets/search/corrected_line.dart';
 import '../../widgets/search/intent_line.dart';
 import '../../widgets/search/nothing_found.dart';
 import '../../widgets/search/own_found.dart';
-import '../../widgets/search/recent_panel.dart';
 import '../../widgets/search/stuck_field.dart';
 import '../../widgets/season/festivity_glyph.dart' show festivityName;
 import '../../state/season_providers.dart';
@@ -92,9 +88,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ref.listen(gameFeedProvider, (was, now) {
       if (was != now) _bringUp();
     });
-    final empty = ref.watch(searchTextProvider.select((t) => t.isEmpty));
-    final queries =
-        ref.watchLive(gameRecentSearchesProvider).value ?? const <String>[];
 
     return CustomScrollView(
       // Its own place kept: back from the other ambiente, it's where it
@@ -141,16 +134,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 const SizedBox(height: AppSpacing.md),
                 const _Consoles(),
                 const SearchFilterBar(),
-                RecentPanel(
-                  ambiente: Ambiente.tsuki,
-                  accent: AppColors.seron,
-                  focus: _focus,
-                  empty: empty,
-                  queries: queries,
-                  onQuery: ref.read(searchPickProvider.notifier).pick,
-                  onOpen: (t) => _openSeen(context, ref, t),
-                  onShown: _bringUp,
-                ),
                 const OwnFound(Ambiente.tsuki),
               ],
             ),
@@ -180,7 +163,7 @@ class _Trending extends ConsumerStatefulWidget {
 class _TrendingState extends ConsumerState<_Trending> {
   final _arrival = ArrivalWindow();
 
-  /// Where the list begins, under the doors.
+  /// Where the list begins.
   final _list = GlobalKey();
 
   /// The last list shown, kept on screen while the next one comes.
@@ -241,7 +224,6 @@ class _TrendingState extends ConsumerState<_Trending> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const _FestiveWay(),
-              const _Doors(),
               KeyedSubtree(
                 key: _list,
                 child: SectionLabel(context.l.searchTrending),
@@ -720,6 +702,7 @@ class ResultCover extends StatelessWidget {
             ),
             width: width,
             height: height,
+            radius: radius,
             label: named ? result.name : null,
           ),
         ),
@@ -903,72 +886,6 @@ class _Consoles extends ConsumerWidget {
           ),
         if (on.length > 1)
           KindItem(#several, l.searchSeveral, Icons.devices_other_rounded),
-      ],
-    );
-  }
-}
-
-/// With nothing typed: ways into the catalog, over this year's list.
-class _Doors extends ConsumerWidget {
-  const _Doors();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final genres = ref.watch(gameDoorGenresProvider);
-    final own = ref.watch(exploreFamiliesProvider);
-    void go(GameFilters filters) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      ref.read(gameFiltersProvider.notifier).set(filters);
-    }
-
-    return DoorSections(
-      children: [
-        DoorGrid(
-          title: l.searchGenres,
-          accent: AppColors.seron,
-          doors: [
-            for (final g in genres)
-              Door(
-                label: l.genre(g),
-                icon: genreIcon(g),
-                color: constellationHue(g),
-                onTap: () => go(GameFilters(genre: g)),
-              ),
-          ],
-        ),
-        DoorRow(
-          title: l.searchEras,
-          doors: [
-            for (final (i, e) in GameEra.values.indexed)
-              Door(
-                label: eraName(l, e),
-                icon: e == GameEra.upcoming
-                    ? Icons.rocket_launch_rounded
-                    : null,
-                color: Color.lerp(
-                  AppColors.seron,
-                  AppColors.astral,
-                  i / (GameEra.values.length - 1),
-                )!,
-                onTap: () => go(GameFilters(era: e)),
-              ),
-          ],
-        ),
-        // The Controller's own are in the bar above.
-        DoorRow(
-          title: l.searchOtherConsoles,
-          doors: [
-            for (final f in GameFilters.filterable)
-              if (!own.contains(f))
-                Door(
-                  label: f.label,
-                  mark: PlatformGlyph(f, size: 18, color: AppColors.astral),
-                  color: AppColors.astral,
-                  onTap: () => go(GameFilters(families: {f})),
-                ),
-          ],
-        ),
       ],
     );
   }

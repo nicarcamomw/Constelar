@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/tokens.dart';
-import '../../../domain/catalog/catalog.dart';
 import '../../widgets/glass/glass.dart' show SeronButton;
 import '../../../domain/entities/game_filters.dart';
 import '../../../domain/entities/game_result.dart';
 import '../../../domain/logic/festivity.dart';
 import '../../state/movie_providers.dart' show Paged;
-import '../../state/search_doors_providers.dart' show gameCountProvider;
+import '../../state/search_page_providers.dart'
+    show gameCountProvider, gameFilterGenresProvider;
 import '../../state/search_providers.dart';
 import '../../widgets/game/genre_icons.dart';
 import '../../widgets/game/platform_icons.dart';
+import '../../widgets/search/pick_grid.dart';
 import '../../widgets/search/refine.dart';
 import '../../widgets/season/festivity_glyph.dart';
+import '../../widgets/sky/asobi_sky.dart' show constellationHue;
 import '../../../l10n/l10n.dart';
 
 /// Buscar's filters, under the field: "Filtros" with how many are on, and
@@ -216,132 +218,97 @@ GameFilters _now(WidgetRef ref) => ref.read(gameFiltersProvider);
 void _set(WidgetRef ref, GameFilters f) =>
     ref.read(gameFiltersProvider.notifier).set(f);
 
-class _PlatformSection extends ConsumerStatefulWidget {
+class _PlatformSection extends ConsumerWidget {
   const _PlatformSection();
-  @override
-  ConsumerState<_PlatformSection> createState() => _PlatformSectionState();
-}
-
-class _PlatformSectionState extends ConsumerState<_PlatformSection> {
-  final _chips = ChipKeep();
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.l;
+  Widget build(BuildContext context, WidgetRef ref) {
     final families = ref.watch(gameFiltersProvider.select((f) => f.families));
-    return RefineSection(
-      title: l.filterPlatform,
+    return PickGrid(
+      title: context.l.filterPlatform,
       icon: Icons.sports_esports_rounded,
-      child: RefineChoices(
-        children: [
-          for (final x in GameFilters.filterable)
-            _chips(
-              x,
-              families.contains(x),
-              null,
-              () => RefineChip(
-                label: x.label,
-                leading: PlatformGlyph(x, size: 16),
-                accent: _accent,
-                selected: families.contains(x),
-                onTap: () =>
-                    ref.read(gameFiltersProvider.notifier).toggleFamily(x),
-              ),
-            ),
-        ],
-      ),
+      accent: _accent,
+      picks: [
+        for (final x in GameFilters.filterable)
+          Pick(
+            label: x.label,
+            mark: PlatformGlyph(x, size: 20, color: AppColors.astral),
+            color: AppColors.astral,
+            selected: families.contains(x),
+            onTap: () => ref.read(gameFiltersProvider.notifier).toggleFamily(x),
+          ),
+      ],
     );
   }
 }
 
-class _GenreSection extends ConsumerStatefulWidget {
+/// The genres as cards, each in the color of its constellation, the ones
+/// the Controller keeps the most first.
+class _GenreSection extends ConsumerWidget {
   const _GenreSection();
-  @override
-  ConsumerState<_GenreSection> createState() => _GenreSectionState();
-}
-
-class _GenreSectionState extends ConsumerState<_GenreSection> {
-  final _chips = ChipKeep();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final genre = ref.watch(gameFiltersProvider.select((f) => f.genre));
-    return RefineSection(
+    return PickGrid(
       title: l.filterGenre,
       icon: Icons.category_rounded,
-      child: RefineChoices(
-        children: [
-          for (final g in Catalog.genres)
-            _chips(
-              g,
-              genre == g,
-              l,
-              () => RefineChip(
-                label: l.genre(g),
-                icon: genreIcon(g),
-                accent: _accent,
-                selected: genre == g,
-                onTap: () {
-                  final f = _now(ref);
-                  _set(
-                    ref,
-                    f.genre == g
-                        ? f.copyWith(clearGenre: true)
-                        : f.copyWith(genre: g),
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
+      accent: _accent,
+      picks: [
+        for (final g in ref.watch(gameFilterGenresProvider))
+          Pick(
+            label: l.genre(g),
+            icon: genreIcon(g),
+            color: constellationHue(g),
+            selected: genre == g,
+            onTap: () {
+              final f = _now(ref);
+              _set(
+                ref,
+                f.genre == g
+                    ? f.copyWith(clearGenre: true)
+                    : f.copyWith(genre: g),
+              );
+            },
+          ),
+      ],
     );
   }
 }
 
-class _EraSection extends ConsumerStatefulWidget {
+class _EraSection extends ConsumerWidget {
   const _EraSection();
-  @override
-  ConsumerState<_EraSection> createState() => _EraSectionState();
-}
-
-class _EraSectionState extends ConsumerState<_EraSection> {
-  final _chips = ChipKeep();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final era = ref.watch(gameFiltersProvider.select((f) => f.era));
-    return RefineSection(
+    return PickGrid(
       title: l.filterEra,
       icon: Icons.history_toggle_off_rounded,
-      child: RefineChoices(
-        children: [
-          for (final e in GameEra.values)
-            _chips(
-              e,
-              era == e,
-              l,
-              () => RefineChip(
-                label: eraName(l, e),
-                icon: e == GameEra.upcoming
-                    ? Icons.rocket_launch_rounded
-                    : Icons.calendar_month_rounded,
-                accent: _accent,
-                selected: era == e,
-                onTap: () {
-                  final f = _now(ref);
-                  _set(
-                    ref,
-                    f.era == e
-                        ? f.copyWith(clearEra: true)
-                        : f.copyWith(era: e),
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
+      accent: _accent,
+      picks: [
+        for (final (i, e) in GameEra.values.indexed)
+          Pick(
+            label: eraName(l, e),
+            icon: e == GameEra.upcoming ? Icons.rocket_launch_rounded : null,
+            // From the newest to the oldest, one light into the other.
+            color: Color.lerp(
+              AppColors.seron,
+              AppColors.astral,
+              i / (GameEra.values.length - 1),
+            )!,
+            selected: era == e,
+            onTap: () {
+              final f = _now(ref);
+              _set(
+                ref,
+                f.era == e ? f.copyWith(clearEra: true) : f.copyWith(era: e),
+              );
+            },
+          ),
+      ],
     );
   }
 }

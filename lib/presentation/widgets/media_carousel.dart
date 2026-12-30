@@ -128,7 +128,7 @@ class _Frame extends StatelessWidget {
                   url: url,
                   width: MediaCarousel._width,
                   height: MediaCarousel._height,
-                  placeholder: const LoadingBlock(radius: 0),
+                  placeholder: const LoadingBlock(radius: AppRadius.chip),
                   error: const Center(
                     child: Icon(
                       Icons.image_not_supported_outlined,
@@ -141,7 +141,7 @@ class _Frame extends StatelessWidget {
               NetImage(
                 url: url,
                 decodeWidth: (MediaCarousel._width * dpr).round(),
-                placeholder: const LoadingBlock(radius: 0),
+                placeholder: const LoadingBlock(radius: AppRadius.chip),
                 error: const Center(
                   child: Icon(
                     Icons.image_not_supported_outlined,

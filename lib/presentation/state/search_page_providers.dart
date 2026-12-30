@@ -25,8 +25,8 @@ List<String> theirsFirst(List<String> all, Iterable<String> kept) {
   });
 }
 
-/// Tsuki's genres as Buscar offers them, the Controller's own first.
-final gameDoorGenresProvider = Provider<List<String>>(
+/// Tsuki's genres as Buscar's filters offer them, the Controller's own first.
+final gameFilterGenresProvider = Provider<List<String>>(
   // By name, so a world changing builds nothing again.
   (ref) => ref.watch(_gameGenresProvider).split('|'),
 );
@@ -39,7 +39,7 @@ final _gameGenresProvider = Provider<String>(
 );
 
 /// The same in Sunny, only the ones the kind picked has.
-final movieDoorGenresProvider = Provider<List<String>>((ref) {
+final movieFilterGenresProvider = Provider<List<String>>((ref) {
   final series = ref.watch(movieSearchKindProvider) == SearchKind.series;
   return [
     for (final g in ref.watch(_movieGenresProvider).split('|'))
@@ -72,8 +72,8 @@ final gameCountProvider = FutureProvider.autoDispose.family<int?, GameFilters>((
   return service.count(filters);
 }, retry: noRetry);
 
-/// Buscar was opened to see this week's (or this year's) whole list, which
-/// is under the doors: that world's screen goes to it, and takes this back.
+/// Buscar was opened to see this week's (or this year's) whole list: that
+/// world's screen goes to it, and takes this back.
 class ShowListNotifier extends Notifier<Ambiente?> {
   @override
   Ambiente? build() => null;

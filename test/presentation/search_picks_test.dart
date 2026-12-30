@@ -9,7 +9,7 @@ import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/search/search_filters.dart';
 import 'package:constelar/presentation/state/movie_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
-import 'package:constelar/presentation/widgets/search/doors.dart';
+import 'package:constelar/presentation/widgets/search/pick_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +37,13 @@ class _Counted extends DemoGameSearch implements GameCounter {
     return 1284;
   }
 }
+
+/// The genres as the filters offer them.
+List<Pick> _genres(WidgetTester tester) => _section(tester, 'Género').picks;
+
+PickGrid _section(WidgetTester tester, String title) => tester
+    .widgetList<PickGrid>(find.byType(PickGrid))
+    .singleWhere((g) => g.title == title);
 
 Future<void> _settle(WidgetTester tester, [int frames = 14]) async {
   for (var i = 0; i < frames; i++) {
@@ -93,24 +100,60 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(AppShell)));
   }
 
-  testWidgets('Tsuki: the genre most kept leads, and its door explores it; '
-      'back takes it off before leaving Buscar', (tester) async {
+  Future<void> filters(WidgetTester tester) async {
+    await tester.tap(find.byTooltip(RegExp('^Filtros')).hitTestable().first);
+    await _settle(tester);
+  }
+
+  testWidgets('Tsuki: the genres are cards among the filters, the most kept '
+      'first; one at a time, and back takes it off', (tester) async {
     final c = await open(tester, 'tsuki');
-    final doors = tester.widget<DoorGrid>(find.byType(DoorGrid)).doors;
-    expect(doors.first.label, 'Puzzle');
+    expect(find.byType(PickGrid), findsNothing);
+    await filters(tester);
+    expect(_genres(tester).first.label, 'Puzzle');
+    expect(_genres(tester).where((p) => p.selected), isEmpty);
 
     await tester.tap(find.text('Puzzle').hitTestable());
     await _settle(tester);
     expect(c.read(gameFiltersProvider).genre, 'Puzzle');
-    expect(find.byType(DoorGrid).hitTestable(), findsNothing);
+    expect(_genres(tester).singleWhere((p) => p.selected).label, 'Puzzle');
+    await tester.tap(find.text('Puzzle').hitTestable().first);
+    await _settle(tester);
+    expect(c.read(gameFiltersProvider).genre, isNull);
+    await tester.tap(find.text('Puzzle').hitTestable());
+    await _settle(tester);
 
     await tester.binding.handlePopRoute();
     await _settle(tester);
+    expect(find.byType(PickGrid), findsNothing);
+    expect(c.read(gameFiltersProvider).genre, 'Puzzle');
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
     expect(c.read(gameFiltersProvider).isEmpty, isTrue);
-    expect(find.byType(DoorGrid), findsOneWidget);
     await tester.binding.handlePopRoute();
     await _settle(tester);
     expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/inicio');
+  });
+
+  testWidgets('one picked among the rest is in sight as the filters open', (
+    tester,
+  ) async {
+    final c = await open(tester, 'tsuki');
+    await filters(tester);
+    final last = _genres(tester).last;
+    expect(find.text(last.label), findsNothing);
+    last.onTap();
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(c.read(gameFiltersProvider).genre, isNotNull);
+    await filters(tester);
+    expect(
+      find.descendant(
+        of: find.byType(PickGrid).at(1),
+        matching: find.text(last.label),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Tsuki: the bar has their consoles, one more while it\'s on', (
@@ -127,28 +170,47 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Todo').first);
     await _settle(tester);
     expect(c.read(gameFiltersProvider).isEmpty, isTrue);
-    final others = tester.widget<DoorRow>(find.byType(DoorRow).last);
-    expect(others.title, 'Otras consolas');
-    expect(others.doors.map((d) => d.label), isNot(contains('Switch')));
   });
 
-  testWidgets('Sunny: a kind keeps to its genres, and a door to the kind', (
+  testWidgets('Sunny: a kind keeps to its genres, and a genre to the kind', (
     tester,
   ) async {
     final c = await open(tester, 'sunny');
-    List<String> labels() => [
-      for (final d in tester.widget<DoorGrid>(find.byType(DoorGrid)).doors)
-        d.label,
-    ];
+    List<String> labels() => [for (final d in _genres(tester)) d.label];
+    await filters(tester);
     expect(labels(), contains('Terror'));
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
     await tester.tap(find.bySemanticsLabel('Series').first);
     await _settle(tester);
+    await filters(tester);
     expect(labels(), isNot(contains('Terror')));
     await tester.tap(find.text('Comedia').hitTestable());
     await _settle(tester);
     expect(c.read(movieExploreGenreProvider), 'comedia');
     expect(c.read(movieSearchKindProvider), SearchKind.series);
-    expect(find.text('Dune'), findsNothing);
+  });
+
+  testWidgets('with nothing asked Buscar is its list; the eras, the consoles '
+      'and where to watch are among the filters', (tester) async {
+    final c = await open(tester, 'sunny');
+    for (final what in ['Años 90', 'Comedia', 'Netflix']) {
+      expect(find.text(what).hitTestable(), findsNothing);
+    }
+    await filters(tester);
+    final era = _section(tester, 'Época');
+    era.picks.singleWhere((p) => p.label == 'Años 90').onTap();
+    await _settle(tester);
+    expect(c.read(movieFiltersProvider).era, GameEra.y1990s);
+    // Several services at once, and each taken off on its own.
+    for (final s in _section(tester, 'Dónde verla').picks.skip(1).take(2)) {
+      s.onTap();
+    }
+    await _settle(tester);
+    expect(c.read(movieFiltersProvider).streamers, hasLength(2));
+    _section(tester, 'Dónde verla').picks[1].onTap();
+    await _settle(tester);
+    expect(c.read(movieFiltersProvider).streamers, hasLength(1));
   });
 
   testWidgets('the button out of the filters says about how many there are', (
@@ -159,10 +221,10 @@ void main() {
     await tester.tap(find.byTooltip('Filtros').first);
     await _settle(tester);
     expect(find.text('Listo'), findsOneWidget);
-    await tester.tap(find.text('Terror').last);
+    await tester.tap(find.text('Puzzle').hitTestable());
     await _settle(tester);
     expect(find.text('Ver unos 1.200 resultados'), findsOneWidget);
-    expect(games.counted.single.genre, 'Terror');
+    expect(games.counted.single.genre, 'Puzzle');
   });
 
   test('how many: exact when all came, else said roundly', () {
@@ -179,10 +241,14 @@ void main() {
   });
 
   for (final world in ['tsuki', 'sunny']) {
-    testWidgets('$world: the doors fit a small phone with letters twice as '
+    testWidgets('$world: the cards fit a small phone with letters twice as '
         'big', (tester) async {
       await open(tester, world, size: const Size(320, 640), letters: 2);
       expect(tester.takeException(), isNull);
+      await filters(tester);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('Ver todo').last);
+      await _settle(tester, 3);
       await tester.tap(find.text('Ver todo').hitTestable().first);
       await _settle(tester);
       expect(tester.takeException(), isNull);

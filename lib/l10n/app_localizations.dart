@@ -5844,24 +5844,6 @@ abstract class AppLocalizations {
   /// **'Ver unos {n} resultados'**
   String filtersShowAbout(int n);
 
-  /// No description provided for @searchGenres.
-  ///
-  /// In es, this message translates to:
-  /// **'Géneros'**
-  String get searchGenres;
-
-  /// No description provided for @searchEras.
-  ///
-  /// In es, this message translates to:
-  /// **'Épocas'**
-  String get searchEras;
-
-  /// No description provided for @searchOtherConsoles.
-  ///
-  /// In es, this message translates to:
-  /// **'Otras consolas'**
-  String get searchOtherConsoles;
-
   /// No description provided for @searchSeveral.
   ///
   /// In es, this message translates to:
@@ -5945,12 +5927,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'En tu biblioteca'**
   String get searchOwn;
-
-  /// No description provided for @searchRecent.
-  ///
-  /// In es, this message translates to:
-  /// **'Búsquedas recientes'**
-  String get searchRecent;
 
   /// No description provided for @searchInWorld.
   ///

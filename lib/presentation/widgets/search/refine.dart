@@ -1172,12 +1172,16 @@ class RefineSection extends StatelessWidget {
     required this.icon,
     required this.child,
     this.accent,
+    this.trailing,
   });
 
   final String title;
   final IconData icon;
   final Widget child;
   final Color? accent;
+
+  /// Across from the title ("See all").
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -1191,11 +1195,18 @@ class RefineSection extends StatelessWidget {
             children: [
               Icon(icon, size: 16, color: accent),
               const SizedBox(width: 6),
-              Text(title.toUpperCase(), style: AppFonts.label(color: accent)),
+              Expanded(
+                child: Text(
+                  title.toUpperCase(),
+                  style: AppFonts.label(color: accent),
+                ),
+              ),
+              ?trailing,
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        // A button there is taller than the title: its own room is enough.
+        if (trailing == null) const SizedBox(height: AppSpacing.sm),
         child,
       ],
     );

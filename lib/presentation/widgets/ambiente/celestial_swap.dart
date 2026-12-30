@@ -6,6 +6,8 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
+import '../../navigation/launch_cover.dart';
+import '../sky/body_fade.dart';
 import '../sky/home_body.dart';
 import '../sky/sky_parallax.dart';
 import 'ambiente_warmup.dart';
@@ -56,6 +58,9 @@ class _CelestialSwapState extends State<CelestialSwap>
   /// taken once as the turn starts, so its own GPU work isn't done again on
   /// every frame of its way out.
   final _snaps = {for (final a in Ambiente.values) a: SnapshotController()};
+
+  /// How much of each is seen, for the one coming in to draw itself so.
+  final _fades = {for (final a in Ambiente.values) a: BodyFade()};
 
   /// How far apart the two sit on the wheel, in radians.
   static const _apart = 0.8;
@@ -133,6 +138,9 @@ class _CelestialSwapState extends State<CelestialSwap>
     for (final c in _snaps.values) {
       c.dispose();
     }
+    for (final f in _fades.values) {
+      f.dispose();
+    }
     super.dispose();
   }
 
@@ -140,7 +148,7 @@ class _CelestialSwapState extends State<CelestialSwap>
 
   @override
   Widget build(BuildContext context) {
-    final leaving = _leaving;
+    final leaving = _leaving, turning = leaving != null;
     final current = widget.ambiente;
     // To Sunny the wheel turns left (counterclockwise); to Tsuki, right.
     final sign = current == Ambiente.sunny ? 1.0 : -1.0;
@@ -151,10 +159,17 @@ class _CelestialSwapState extends State<CelestialSwap>
     Widget onWheel(Ambiente a, {required bool arriving, bool waiting = false}) {
       final place = _Place(
         sign: arriving ? sign : -sign,
-        arriving: arriving,
+        // Waiting, it's where the next turn ends: whole and in its place,
+        // for the one time it's drawn under the launch screen.
+        arriving: arriving || waiting,
         apart: _apart,
         curve: _curve,
       );
+      // The one going out is one picture, which fades with no layer; the
+      // one coming in, live, draws itself fainter (see [BodyFade]).
+      final fade = _fades[a]!, seen = _turn.drive(_Fade(place));
+      final itself = arriving && turning && fade.alone;
+      fade.opacity = itself ? seen : kAlwaysCompleteAnimation;
       return KeyedSubtree(
         key: ValueKey(a),
         // Going out it takes no touches, and its own motion rests: the
@@ -163,10 +178,10 @@ class _CelestialSwapState extends State<CelestialSwap>
           ignoring: !arriving,
           child: TickerMode(
             enabled: arriving,
-            child: Offstage(
-              offstage: waiting,
+            child: _Waiting(
+              waiting: waiting,
               child: SettledFade(
-                opacity: _turn.drive(_Fade(place)),
+                opacity: itself ? kAlwaysCompleteAnimation : seen,
                 child: MatrixTransition(
                   animation: _turn,
                   onTransform: (v) => place.matrix(v, _reach),
@@ -182,7 +197,9 @@ class _CelestialSwapState extends State<CelestialSwap>
                         controller: _snaps[a]!,
                         child: Padding(
                           padding: const EdgeInsets.all(_room),
-                          child: RepaintBoundary(child: _body(a)),
+                          child: RepaintBoundary(
+                            child: BodyFadeScope(fade: fade, child: _body(a)),
+                          ),
                         ),
                       ),
                     ),
@@ -195,7 +212,6 @@ class _CelestialSwapState extends State<CelestialSwap>
       );
     }
 
-    final turning = leaving != null;
     _built.add(current);
     return Stack(
       clipBehavior: Clip.none,
@@ -227,11 +243,29 @@ class _CelestialSwapState extends State<CelestialSwap>
             ),
           ),
         // Going out, under the one arriving.
-        if (turning) onWheel(leaving, arriving: false),
+        if (leaving != null) onWheel(leaving, arriving: false),
         onWheel(current, arriving: true),
       ],
     );
   }
+}
+
+/// Its child out of sight while it's [waiting], but for once as the app
+/// opens, under the launch screen ([LaunchCover.rehearsing]): its face, its
+/// light and its ground are drawn then, not on the first change to it.
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.waiting, required this.child});
+
+  final bool waiting;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: LaunchCover.rehearsing,
+    builder: (context, rehearsing, child) =>
+        Offstage(offstage: waiting && !rehearsing, child: child),
+    child: child,
+  );
 }
 
 /// Its child [room] larger on every side, centered over it.

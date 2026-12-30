@@ -3539,15 +3539,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get searchGenres => 'ジャンル';
-
-  @override
-  String get searchEras => '年代';
-
-  @override
-  String get searchOtherConsoles => 'ほかの機種';
-
-  @override
   String get searchSeveral => '複数';
 
   @override
@@ -3592,9 +3583,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchOwn => 'ライブラリにあるもの';
-
-  @override
-  String get searchRecent => '最近の検索';
 
   @override
   String searchInWorld(String world) {

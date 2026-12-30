@@ -244,6 +244,7 @@ class MoviePoster extends StatelessWidget {
             label: named ? title : null,
             width: width,
             height: height,
+            radius: width * 0.08,
             // TMDB posters are all 2:3, the frame's own shape.
             backdrop: false,
             opacity: opacity,

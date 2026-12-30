@@ -19,7 +19,7 @@ import '../../state/explore_providers.dart';
 import '../../state/library_providers.dart'
     show hourTurnProvider, clockProvider, todayProvider;
 import '../../state/live_watch.dart';
-import '../../state/search_doors_providers.dart' show showSearchListProvider;
+import '../../state/search_page_providers.dart' show showSearchListProvider;
 import '../../state/season_providers.dart';
 import '../../state/movie_providers.dart'
     show

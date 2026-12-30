@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/body_tone.dart';
 import '../../../domain/sunny/la_mancha.dart';
 import '../../../l10n/l10n.dart';
+import 'body_fade.dart';
 import 'celestial.dart';
 import 'sky_clock.dart';
 
@@ -171,6 +172,7 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     _clock.still = MediaQuery.disableAnimationsOf(context);
     _clock.attach(context);
+    final fade = BodyFade.of(context);
     final radius = widget.size / 2;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final sun = CelestialGestures(
@@ -198,6 +200,7 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
               final shader = _shader;
               final loop = SolarLoop.of(widget.look);
               if (!loop.ready) loop.prime().ignore();
+              fade?.byItself = shader != null && loop.ready;
               final CustomPainter painter;
               if (shader != null && loop.ready) {
                 painter = CelestialShaderPainter(
@@ -217,6 +220,7 @@ class _SunnySunState extends State<SunnySun> with TickerProviderStateMixin {
                   half: widget.half,
                   pixelRatio: dpr * widget.detail,
                   detail: widget.detail,
+                  fade: fade,
                 );
               } else {
                 final parts = _parts ??= _SunParts();
