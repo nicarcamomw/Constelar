@@ -848,6 +848,7 @@
   "frameBrasa": "Brasa",
   "storyComing": "Su historia todavía se está escribiendo.",
   "seeAll": "Ver todo",
+  "seeMore": "Ver más",
   "reqSolen": "Junta {amount} Solen",
   "@reqSolen": {
     "placeholders": {

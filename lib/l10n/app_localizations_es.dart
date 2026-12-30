@@ -1287,6 +1287,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seeAll => 'Ver todo';
 
   @override
+  String get seeMore => 'Ver más';
+
+  @override
   String reqSolen(String amount) {
     return 'Junta $amount Solen';
   }

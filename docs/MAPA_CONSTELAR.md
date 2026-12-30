@@ -49,15 +49,14 @@ actualizado: 2026-12-07
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.
 - **Racha compartida**. Un día cuenta si avanzaste en un juego o viste algo. Paga Seron a los 3, 7, 14, 30, 60 y 100 días. Cada premio se paga una vez por racha. Los días viajan con la cuenta (campo `steps` de cada documento de `seron`): un teléfono nuevo conserva la racha, no solo el total. Cambia de día a medianoche aunque la app siga abierta (`todayProvider`), igual que las Travesías.
 - **Perfil**
-  - Controlador: rango, nivel y Seron.
-  - Sunny: nivel y Solen.
+  - Controlador: retrato, rango y el nivel de cada mundo (Seron y Solen) en una sola tarjeta. Primero va siempre el mundo en que estás, aquí y en lo de abajo.
+  - Tu año y Metas, lado a lado.
   - Vitrina de Usurpadores.
-  - Crónica.
-  - Trascendencia.
-  - Registro "De dónde viene tu luz".
+  - Crónica: Tsuki, La pared blanca y Trascendencia en una tarjeta, cada línea abre lo suyo.
   - Cielo.
-  - Estadísticas.
-  - Sol de Sunny y marcos.
+  - Estadísticas: mundos y cine en números, lado a lado.
+  - Registro "De dónde viene tu luz": lo último, y "Ver más".
+  - Marcos y sol de Sunny.
   - **Ajustes** (el engranaje de arriba, `/inicio/perfil/ajustes`): cuenta, idioma, avisos, spoilers, movimiento, Buscar, mis plataformas, traer tu historial y respaldo.
   - **Cielo** (en Ajustes, `widgets/sky/sky_mood.dart`): Completo; Tranquilo (la mitad de los cuadros y sin estrellas fugaces) o Quieto (nada del cielo se mueve solo; el resto de la app sí). En Android, con el ahorro de batería encendido, Completo pasa solo a Tranquilo mientras dure. Queda en el teléfono, no en la cuenta.
 - **Cuenta con Google** y **sincronización con Firestore**. La app funciona sin cuenta y sin internet: los datos se guardan primero en el teléfono y después se mezclan con la nube.

@@ -1256,6 +1256,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAll => 'See all';
 
   @override
+  String get seeMore => 'Show more';
+
+  @override
   String reqSolen(String amount) {
     return 'Gather $amount Solen';
   }

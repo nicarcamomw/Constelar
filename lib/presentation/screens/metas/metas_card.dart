@@ -157,8 +157,23 @@ class MetasAsk extends ConsumerWidget {
           : ambiente == Ambiente.sunny
           ? context.l.metasAskBodySunny
           : context.l.metasAskBody,
+      tile: tile,
       onTap: () => context.push('/metas', extra: year),
     ),
+  );
+}
+
+/// The way to [year]'s goals with none set yet, in half a line.
+class MetasDoor extends StatelessWidget {
+  const MetasDoor({super.key, required this.year});
+  final int year;
+
+  @override
+  Widget build(BuildContext context) => _Ask(
+    title: context.l.metasTitle,
+    body: context.l.metasEmpty('$year'),
+    tile: true,
+    onTap: () => context.push('/metas', extra: year),
   );
 }
 
@@ -214,17 +229,25 @@ class _Goal extends ConsumerWidget {
 }
 
 class _Ask extends StatelessWidget {
-  const _Ask({required this.title, required this.body, required this.onTap});
+  const _Ask({
+    required this.title,
+    required this.body,
+    required this.onTap,
+    this.tile = false,
+  });
   final String title;
 
-  /// Null: the title alone, in half a line.
+  /// Null: the title alone.
   final String? body;
+
+  /// In half a line.
+  final bool tile;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => GlassCard(
     onTap: onTap,
-    padding: EdgeInsets.all(body == null ? AppSpacing.md : AppSpacing.lg),
+    padding: EdgeInsets.all(tile ? AppSpacing.md : AppSpacing.lg),
     child: Row(
       children: [
         Icon(Icons.flag_rounded, color: AmbientPalette.of(context).accent),
@@ -236,7 +259,7 @@ class _Ask extends StatelessWidget {
               Text(
                 title,
                 style: AppFonts.display(
-                  size: body == null ? AppFontSize.bodyLg : AppFontSize.title,
+                  size: tile ? AppFontSize.bodyLg : AppFontSize.title,
                 ),
               ),
               if (body case final body?) ...[
@@ -253,7 +276,7 @@ class _Ask extends StatelessWidget {
             ],
           ),
         ),
-        if (body != null)
+        if (!tile)
           const Icon(Icons.chevron_right_rounded, color: AppColors.lunaDim),
       ],
     ),

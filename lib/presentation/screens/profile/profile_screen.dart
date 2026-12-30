@@ -5,8 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../metas/metas_card.dart';
-import '../year/year_card.dart';
+import '../year/year_and_metas.dart';
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -27,6 +26,7 @@ import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/movie_providers.dart';
 import '../../widgets/bleed.dart';
+import '../../widgets/even_row.dart';
 import '../../widgets/ambiente/ambiente_scroll_memory.dart';
 import '../../widgets/sky/sun_orbits.dart' show SunSkyThumbnail;
 import '../../state/sky_providers.dart';
@@ -38,7 +38,6 @@ import '../../../l10n/l10n.dart';
 import '../stats/stats_screen.dart' show insightsGlimpseProvider;
 import '../sunny/movies/cine_stats_screen.dart' show cineGlimpseProvider;
 import '../sunny/ciclo_picker.dart' show CicloPicker;
-import '../../widgets/metallic_text.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
 import '../../widgets/usurpador/trophy_tile.dart';
 import '../../widgets/pressable.dart';
@@ -71,10 +70,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final standing = ref.watch(seronStandingProvider);
     final stats = ref.watch(libraryStatsProvider);
     final earned = ref.watch(earnedByIdProvider);
-    final faceless = ref.watch(avatarUsurpadorProvider) == null;
     final sunnyHere = AmbientScope.of(context) == Ambiente.sunny;
-    final sky = ref.watch(monthSkyProvider);
-    final monthStars = (sunnyHere ? sky.sunny : sky.tsuki).length;
     final progress = ref.watch(controllerProgressProvider);
     final ledger =
         ref.watch(lightEntriesProvider).value ?? const <SeronEntry>[];
@@ -84,103 +80,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // Who the Controller is and what they've earned; then their sky, their
     // numbers and how they show. One under the other, or side by side.
     final first = <Widget>[
-      GlassCard(
-        tint: AppColors.seron,
-        glow: 0.5,
-        child: Row(
-          children: [
-            const FramedAvatar(size: 56, live: true),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l.controllerOfAsobi, style: AppFonts.label()),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${context.l.rank(standing.rank)} · ${context.l.levelShort(standing.level)}',
-                    style: AppFonts.ui(
-                      size: AppFontSize.titleLg,
-                      weight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${formatSeron(standing.seron)} Seron · ${context.l.starsCount(stats.stars)}',
-                    style: AppFonts.ui(color: AppColors.lunaDim),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  GlowProgress(value: standing.levelProgress, height: 4),
-                  // At the top there's no next one.
-                  if (!standing.atTop) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l.toNextLevel(
-                        formatSeron(standing.toNextLevel),
-                        standing.level + 1,
-                      ),
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.lunaFaint,
-                      ),
-                    ),
-                  ],
-                  // What the stars around the avatar are.
-                  if (monthStars > 0) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.auto_awesome_rounded,
-                          size: 13,
-                          color: AmbientPalette.of(context).accent,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            (sunnyHere
-                                ? context.l.avatarSkySeen
-                                : context.l.avatarSkyWorlds)(
-                              DateFormat.MMMM(Intl.getCurrentLocale())
-                                  .format(ref.watch(todayProvider)),
-                              monthStars,
-                            ),
-                            style: AppFonts.ui(
-                              size: AppFontSize.caption,
-                              color: AppColors.lunaDim,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  // Only here, never on Inicio: what the 面 waits for.
-                  if (faceless) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      context.l.avatarNoFace,
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: AppColors.lunaDim,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: AppSpacing.md),
+      _Controller(stars: stats.stars),
       // Only in a measuring build: first, to find it at once.
       if (FrameLog.enabled) ...[
+        const SizedBox(height: AppSpacing.md),
         const SectionLabel('Medición'),
         const FrameLogCard(),
-        const SizedBox(height: AppSpacing.xl),
       ],
-      const _SolenCard(),
-      const YearCard(),
-      MetasCard(
+      YearAndMetas(
         ambiente: sunnyHere ? Ambiente.sunny : Ambiente.tsuki,
         always: true,
       ),
@@ -197,20 +104,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _TrophyRow(earned: earned, progress: progress),
       const SizedBox(height: AppSpacing.xl),
       SectionLabel(context.l.cronicaTitle),
-      // Each ambiente's own half first.
-      sunnyHere ? const _ParedCard() : const _VitralesCard(),
-      const SizedBox(height: AppSpacing.md),
-      sunnyHere ? const _VitralesCard() : const _ParedCard(),
-      const SizedBox(height: AppSpacing.md),
-      _TranscendCard(
+      _CronicaDoors(
+        sunnyFirst: sunnyHere,
         level: standing.level,
         sunnyLevel: ref.watch(solenStandingProvider).level,
       ),
-      if (ledger.isNotEmpty) ...[
-        const SizedBox(height: AppSpacing.xl),
-        SectionLabel(context.l.lightLedger),
-        _Ledger(entries: ledger.take(6).toList()),
-      ],
     ];
     final second = <Widget>[
       // Each ambiente its own sky.
@@ -223,16 +121,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ],
       const SizedBox(height: AppSpacing.xl),
       SectionLabel(context.l.statsTitle),
-      const _StatsCard(),
-      const SizedBox(height: AppSpacing.md),
-      const _CineStatsCard(),
+      _Numbers(sunnyFirst: sunnyHere),
+      const SizedBox(height: AppSpacing.xl),
+      if (ledger.isNotEmpty) ...[
+        SectionLabel(context.l.lightLedger),
+        _Ledger(entries: ledger),
+        const SizedBox(height: AppSpacing.xl),
+      ],
+      SectionLabel(context.l.frameLabel),
+      const _FramePicker(),
       const SizedBox(height: AppSpacing.xl),
       // Which sun Sunny shows: one of the Ciclos it has opened.
       SectionLabel(context.l.cicloSection),
       const CicloPicker(),
-      const SizedBox(height: AppSpacing.xl),
-      SectionLabel(context.l.frameLabel),
-      const _FramePicker(),
     ];
 
     // Each ambiente's Perfil kept where it was left. Opened from the avatar
@@ -282,187 +183,301 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-/// The door to the stats: a glimpse when open, the Seron they ask for when not.
-class _StatsCard extends ConsumerWidget {
-  const _StatsCard();
+/// Who the Controller is, and how far along in each world: the one shown
+/// first.
+class _Controller extends ConsumerWidget {
+  const _Controller({required this.stars});
+  final int stars;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final standing = ref.watch(seronStandingProvider);
+    final sunnyHere = AmbientScope.of(context) == Ambiente.sunny;
+    final sky = ref.watch(monthSkyProvider);
+    final monthStars = (sunnyHere ? sky.sunny : sky.tsuki).length;
+    final levels = [
+      _WorldLevel(standing: standing, sunny: false),
+      _WorldLevel(standing: ref.watch(solenStandingProvider), sunny: true),
+    ];
+    return GlassCard(
+      tint: AmbientPalette.of(context).accent,
+      glow: 0.5,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const FramedAvatar(size: 64, live: true),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.controllerOfAsobi, style: AppFonts.label()),
+                    const SizedBox(height: 2),
+                    Text(
+                      l.rank(standing.rank),
+                      style: AppFonts.ui(
+                        size: AppFontSize.headline,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l.starsCount(stars),
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          // What the stars around the avatar are.
+          if (monthStars > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 13,
+                  color: AmbientPalette.of(context).accent,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    (sunnyHere ? l.avatarSkySeen : l.avatarSkyWorlds)(
+                      DateFormat.MMMM(Intl.getCurrentLocale())
+                          .format(ref.watch(todayProvider)),
+                      monthStars,
+                    ),
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          // Only here, never on Inicio: what the 面 waits for.
+          if (ref.watch(avatarUsurpadorProvider) == null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l.avatarNoFace,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaDim,
+              ),
+            ),
+          ],
+          for (final level in sunnyHere ? levels.reversed : levels) ...[
+            const SizedBox(height: AppSpacing.lg),
+            level,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A world's level: its light so far, and what the next one asks.
+class _WorldLevel extends StatelessWidget {
+  const _WorldLevel({required this.standing, required this.sunny});
+  final SeronStanding standing;
+  final bool sunny;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final color = sunny ? SunnyColors.sol : AppColors.seron;
+    final light = formatSeron(standing.seron);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(
+              sunny ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+              size: 16,
+              color: color,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                '${sunny ? l.sunnyTitle : 'Tsuki'} · '
+                '${l.levelShort(standing.level)}',
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              '$light ${sunny ? 'Solen' : 'Seron'}',
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                weight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        GlowProgress(value: standing.levelProgress, color: color, height: 4),
+        // At the top there's no next one.
+        if (!standing.atTop) ...[
+          const SizedBox(height: 4),
+          Text(
+            l.toNextLevel(
+              formatSeron(standing.toNextLevel),
+              standing.level + 1,
+            ),
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: AppColors.lunaFaint,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The doors to both worlds in numbers, the one shown first: side by side,
+/// or one under the other with big letters.
+class _Numbers extends ConsumerWidget {
+  const _Numbers({required this.sunnyFirst});
+  final bool sunnyFirst;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final tile = MediaQuery.textScalerOf(context).scale(10) <= 12;
     final seron = ref.watch(seronTotalProvider);
     final open = Insights.unlockedAt(seron);
     final i = ref.watch(insightsGlimpseProvider);
-    // Nothing played yet: what they'll tell, not zeros.
-    final some = i.hours > 0 || i.finishRate > 0;
-    return GlassCard(
-      tint: open ? AppColors.astral : null,
-      glow: open ? 0.35 : 0,
-      onTap: () => context.push('/estadisticas'),
-      child: Row(
-        children: [
-          Icon(
-            Icons.insights_rounded,
-            color: open ? AppColors.astral : AppColors.lunaFaint,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l.statsCardOpen,
-                  style: AppFonts.ui(
-                    size: AppFontSize.bodyLg,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  open || some
-                      ? context.l.statsCardGlimpse(
-                          formatHours(i.hours),
-                          (i.finishRate * 100).round(),
-                        )
-                      : context.l.statsCardLocked,
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaDim,
-                  ),
-                ),
-                if (!open) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  GlowProgress(value: seron / Insights.seron, height: 4),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    context.l.statsOpensWith(formatSeron(Insights.seron)),
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaFaint,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
-        ],
-      ),
-    );
-  }
-}
-
-/// Sunny's own level beside Tsuki's: the Solen of what the Controller
-/// watches. A tap opens the cinema in numbers.
-class _SolenCard extends ConsumerWidget {
-  const _SolenCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final s = ref.watch(solenStandingProvider);
-    return GlassCard(
-      tint: SunnyColors.sol,
-      glow: 0.4,
-      onTap: () => context.push('/cine'),
-      child: Row(
-        children: [
-          const SizedBox(
-            width: 56,
-            child: Icon(
-              Icons.wb_sunny_rounded,
-              size: 34,
-              color: SunnyColors.sol,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                MetallicText(
-                  '${l.sunnyTitle} · ${l.sunnyEpithet}'.toUpperCase(),
-                  size: AppFontSize.micro,
-                  label: true,
-                  align: TextAlign.start,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l.solenLevelLine(s.level, formatSeron(s.seron)),
-                  style: AppFonts.ui(
-                    size: AppFontSize.titleLg,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                GlowProgress(
-                  value: s.levelProgress,
-                  color: SunnyColors.sol,
-                  height: 4,
-                ),
-                if (!s.atTop) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    l.solenToNext(formatSeron(s.toNextLevel), s.level + 1),
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaFaint,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The door to Sunny's cinema in numbers.
-class _CineStatsCard extends ConsumerWidget {
-  const _CineStatsCard();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
     final c = ref.watch(cineGlimpseProvider);
-    return GlassCard(
-      tint: SunnyColors.sol,
-      glow: 0.25,
-      onTap: () => context.push('/cine'),
-      child: Row(
-        children: [
-          const Icon(Icons.movie_filter_rounded, color: SunnyColors.sol),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.cineStatsTitle,
-                  style: AppFonts.ui(
-                    size: AppFontSize.bodyLg,
-                    weight: FontWeight.w600,
-                  ),
+    final doors = [
+      _NumbersDoor(
+        icon: Icons.insights_rounded,
+        color: AppColors.astral,
+        title: l.statsCardOpen,
+        // Nothing played yet: what they'll tell, not zeros.
+        body: open || i.hours > 0 || i.finishRate > 0
+            ? l.statsCardGlimpse(
+                formatHours(i.hours),
+                (i.finishRate * 100).round(),
+              )
+            : l.statsCardLocked,
+        path: '/estadisticas',
+        tile: tile,
+        // The Seron they ask for.
+        opening: open
+            ? null
+            : (
+                seron / Insights.seron,
+                l.statsOpensWith(formatSeron(Insights.seron)),
+              ),
+      ),
+      _NumbersDoor(
+        icon: Icons.movie_filter_rounded,
+        color: SunnyColors.sol,
+        title: l.cineStatsTitle,
+        body: c.empty
+            ? l.cineStatsEmpty
+            : '${c.seen} ${l.cineStatsMovies(c.seen)} · '
+                  '${formatHours(c.hours)}',
+        path: '/cine',
+        tile: tile,
+      ),
+    ];
+    final inOrder = sunnyFirst ? doors.reversed.toList() : doors;
+    return tile
+        ? EvenRow(gap: AppSpacing.sm, children: inOrder)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              inOrder.first,
+              const SizedBox(height: AppSpacing.md),
+              inOrder.last,
+            ],
+          );
+  }
+}
+
+class _NumbersDoor extends StatelessWidget {
+  const _NumbersDoor({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.body,
+    required this.path,
+    required this.tile,
+    this.opening,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title, body, path;
+
+  /// In half a line.
+  final bool tile;
+
+  /// Not whole yet: how near it is (0..1), and what it asks.
+  final (double, String)? opening;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    tint: opening == null ? color : null,
+    glow: opening == null ? 0.3 : 0,
+    padding: EdgeInsets.all(tile ? AppSpacing.md : AppSpacing.lg),
+    onTap: () => context.push(path),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: opening == null ? color : AppColors.lunaFaint),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                title,
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg,
+                  weight: FontWeight.w600,
+                  height: 1.25,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  c.empty
-                      ? l.cineStatsEmpty
-                      : '${c.seen} ${l.cineStatsMovies(c.seen)} · '
-                            '${formatHours(c.hours)}',
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaDim,
-                  ),
-                ),
-              ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          body,
+          style: AppFonts.ui(
+            size: AppFontSize.caption,
+            color: AppColors.lunaDim,
+            height: 1.35,
+          ),
+        ),
+        if (opening case (final value, final asks)?) ...[
+          const SizedBox(height: AppSpacing.sm),
+          GlowProgress(value: value, height: 4),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            asks,
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              color: AppColors.lunaFaint,
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
         ],
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
 
 /// A glimpse of the trophy case: the ones earned (latest first), then the
@@ -539,124 +554,160 @@ class _TrophyRow extends StatelessWidget {
   }
 }
 
-/// The road to the last level in both worlds, where a Controller transcends.
-class _TranscendCard extends StatelessWidget {
-  const _TranscendCard({required this.level, required this.sunnyLevel});
+/// Both halves of the Crónica and the road beyond them, in one card: the
+/// world shown first, then the other, then Trascendencia.
+class _CronicaDoors extends StatelessWidget {
+  const _CronicaDoors({
+    required this.sunnyFirst,
+    required this.level,
+    required this.sunnyLevel,
+  });
+
+  final bool sunnyFirst;
 
   /// Tsuki's level (Seron) and Sunny's (Solen).
-  final int level;
-  final int sunnyLevel;
+  final int level, sunnyLevel;
 
   @override
   Widget build(BuildContext context) {
-    final open =
+    final l = context.l;
+    final vitrales = Cronica.openAt(level);
+    final pared = CronicaSunny.openAt(sunnyLevel);
+    final halves = [
+      _CronicaLine(
+        chapters: Cronica.chapters,
+        open: vitrales,
+        icon: Icons.auto_stories_rounded,
+        color: AppColors.astral,
+        path: '/cronica',
+        place: 'Tsuki',
+        progress: l.cronicaProgress(vitrales, Cronica.chapters.length),
+      ),
+      _CronicaLine(
+        chapters: CronicaSunny.chapters,
+        open: pared,
+        icon: Icons.wb_sunny_rounded,
+        color: SunnyColors.sol,
+        path: '/pared',
+        place: l.paredTitle,
+        progress: l.paredProgress(pared, CronicaSunny.chapters.length),
+      ),
+    ];
+    final beyond =
         level >= Cronica.finalLevel && sunnyLevel >= Cronica.finalLevel;
-    double part(int l) => (l / Cronica.finalLevel).clamp(0.0, 1.0);
     return GlassCard(
-      tint: open ? AppColors.astral : null,
-      glow: open ? 0.45 : 0,
-      onTap: () => context.push('/trascender'),
-      child: Row(
+      tint: beyond ? AppColors.astral : null,
+      glow: beyond ? 0.45 : 0,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            Icons.auto_awesome_rounded,
-            color: open ? AppColors.astral : AppColors.lunaFaint,
+          for (final half in sunnyFirst ? halves.reversed : halves) ...[
+            half,
+            const _Between(),
+          ],
+          _DoorLine(
+            icon: Icons.auto_awesome_rounded,
+            color: beyond ? AppColors.astral : AppColors.lunaFaint,
+            path: '/trascender',
+            children: [
+              Text(
+                l.transcendTitle,
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg,
+                  weight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                beyond ? l.transcendCardOpen : l.transcendCardLocked,
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaDim,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l.transcendTitle,
-                  style: AppFonts.ui(
-                    size: AppFontSize.title,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  open
-                      ? context.l.transcendCardOpen
-                      : context.l.transcendCardLocked,
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaDim,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                GlowProgress(
-                  value: part(level),
-                  color: AppColors.astral,
-                  height: 4,
-                ),
-                const SizedBox(height: 4),
-                GlowProgress(
-                  value: part(sunnyLevel),
-                  color: SunnyColors.sol,
-                  height: 4,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Tsuki ${context.l.levelShort(level)} · '
-                  'Sunny ${context.l.levelShort(sunnyLevel)}',
-                  style: AppFonts.ui(
-                    size: AppFontSize.micro,
-                    color: AppColors.lunaFaint,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
         ],
       ),
     );
   }
 }
 
-/// Tsuki's half of the Crónica: Sora's vitrales.
-class _VitralesCard extends ConsumerWidget {
-  const _VitralesCard();
+/// The thin line between two doors of a card.
+class _Between extends StatelessWidget {
+  const _Between();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final open = Cronica.openAt(ref.watch(seronStandingProvider).level);
-    return _CronicaCard(
-      chapters: Cronica.chapters,
-      open: open,
-      icon: Icons.auto_stories_rounded,
-      color: AppColors.astral,
-      path: '/cronica',
-      place: 'Tsuki',
-      progress: context.l.cronicaProgress(open, Cronica.chapters.length),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    height: 1,
+    margin: const EdgeInsets.only(
+      left: AppSpacing.lg + _DoorLine.mark + AppSpacing.md,
+      right: AppSpacing.lg,
+    ),
+    color: AppColors.luna.withValues(alpha: 0.07),
+  );
 }
 
-/// Sunny's half: the white wall.
-class _ParedCard extends ConsumerWidget {
-  const _ParedCard();
+/// One of the doors of a card.
+class _DoorLine extends StatelessWidget {
+  const _DoorLine({
+    required this.icon,
+    required this.color,
+    required this.path,
+    required this.children,
+  });
+
+  static const mark = 32.0;
+
+  final IconData icon;
+  final Color color;
+  final String path;
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final open = CronicaSunny.openAt(ref.watch(solenStandingProvider).level);
-    return _CronicaCard(
-      chapters: CronicaSunny.chapters,
-      open: open,
-      icon: Icons.wb_sunny_rounded,
-      color: SunnyColors.sol,
-      path: '/pared',
-      place: context.l.paredTitle,
-      progress: context.l.paredProgress(open, CronicaSunny.chapters.length),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Pressable(
+      radius: AppRadius.card,
+      onTap: () => context.push(path),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: mark,
+              height: mark,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withValues(alpha: 0.14),
+                border: Border.all(color: color.withValues(alpha: 0.4)),
+              ),
+              child: Icon(icon, size: 16, color: color),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: children,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Where the Controller is in one half of the Crónica, and the way in.
-class _CronicaCard extends ConsumerWidget {
-  const _CronicaCard({
+class _CronicaLine extends ConsumerWidget {
+  const _CronicaLine({
     required this.chapters,
     required this.open,
     required this.icon,
@@ -680,50 +731,38 @@ class _CronicaCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final latest = chapters[open - 1];
-    return GlassCard(
-      tint: color,
-      glow: 0.25,
-      onTap: () => context.push(path),
-      child: Row(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(place.toUpperCase(), style: AppFonts.label(color: color)),
-                const SizedBox(height: 2),
-                Text(
-                  '${context.l.tomoLabel(latest.tomo.numeral)} · ${loreOf(context, ref).chapter(latest).title}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppFonts.ui(
-                    size: AppFontSize.title,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  progress,
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaDim,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                GlowProgress(
-                  value: open / chapters.length,
-                  color: color,
-                  height: 4,
-                ),
-              ],
+    return _DoorLine(
+      icon: icon,
+      color: color,
+      path: path,
+      children: [
+        Text(place.toUpperCase(), style: AppFonts.label(color: color)),
+        const SizedBox(height: 2),
+        Text(
+          '${context.l.tomoLabel(latest.tomo.numeral)} · ${loreOf(context, ref).chapter(latest).title}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          label: progress,
+          excludeSemantics: true,
+          child: LabeledProgress(
+            bar: GlowProgress(
+              value: open / chapters.length,
+              color: color,
+              height: 4,
+            ),
+            label: '$open / ${chapters.length}',
+            style: AppFonts.ui(
+              size: AppFontSize.caption,
+              weight: FontWeight.w600,
+              color: AppColors.lunaFaint,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaFaint),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -923,13 +962,23 @@ class _SkyCard extends ConsumerWidget {
   }
 }
 
-/// The latest lines of the ledger: where the Seron came from.
-class _Ledger extends ConsumerWidget {
+/// The latest lines of the ledger, where the light came from: a few, and
+/// some more if asked.
+class _Ledger extends ConsumerStatefulWidget {
   const _Ledger({required this.entries});
   final List<SeronEntry> entries;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Ledger> createState() => _LedgerState();
+}
+
+class _LedgerState extends ConsumerState<_Ledger> {
+  static const _few = 3, _more = 15;
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = widget.entries.take(_open ? _more : _few);
     final travesias = {
       for (final t in ref.watch(travesiasProvider).value ?? const <Travesia>[])
         t.id: t,
@@ -982,6 +1031,17 @@ class _Ledger extends ConsumerWidget {
               ),
             ),
           ],
+          if (!_open && widget.entries.length > _few)
+            TextButton(
+              onPressed: () => setState(() => _open = true),
+              child: Text(
+                context.l.seeMore,
+                style: AppFonts.ui(
+                  weight: FontWeight.w600,
+                  color: AmbientPalette.of(context).accent,
+                ),
+              ),
+            ),
         ],
       ),
     );

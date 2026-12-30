@@ -19,7 +19,7 @@ import '../week/week_card.dart';
 import 'home_layout_sheet.dart';
 import 'memory_card.dart';
 import 'tsuki_card.dart';
-import 'year_and_metas.dart';
+import '../year/year_and_metas.dart';
 import '../../../domain/ambiente/home_layout.dart';
 import '../../state/estrenos_providers.dart'
     show notOutYetProvider, tonightProvider;

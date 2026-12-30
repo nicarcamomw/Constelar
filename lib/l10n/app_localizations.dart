@@ -2050,6 +2050,12 @@ abstract class AppLocalizations {
   /// **'Ver todo'**
   String get seeAll;
 
+  /// No description provided for @seeMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más'**
+  String get seeMore;
+
   /// No description provided for @reqSolen.
   ///
   /// In es, this message translates to:

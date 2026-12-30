@@ -325,6 +325,7 @@
   "frameBrasa": "Ember",
   "storyComing": "Their story is still being written.",
   "seeAll": "See all",
+  "seeMore": "Show more",
   "reqSolen": "Gather {amount} Solen",
   "reqSeen": "{count, plural, =1{Watch a movie or series to the end} other{Watch {count} movies or series to the end}}",
   "reqSeenGenre": "{count, plural, =1{Watch a movie or series · {genre}} other{Watch {count} movies or series · {genre}}}",

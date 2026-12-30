@@ -1131,6 +1131,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seeAll => 'すべて見る';
 
   @override
+  String get seeMore => 'もっと見る';
+
+  @override
   String reqSolen(String amount) {
     return '$amountソレンを集める';
   }
