@@ -116,7 +116,10 @@ class _FlashPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     // Swells fast, fades slow.
     final glow = math.pow(math.sin(math.pi * math.pow(v, 0.6)), 1.4).toDouble();
-    final r = radius * (1.1 + 1.3 * Curves.easeOut.transform(v));
+    // Its light from its own edge out, like a breath: no line of its own,
+    // which hung over what's written below.
+    final r = radius * (1.2 + 0.62 * Curves.easeOut.transform(v));
+    final edge = radius / r;
     canvas.drawCircle(
       c,
       r,
@@ -126,24 +129,13 @@ class _FlashPainter extends CustomPainter {
           c,
           r,
           [
-            color.withValues(alpha: 0.42 * glow),
-            color.withValues(alpha: 0.16 * glow),
+            color.withValues(alpha: 0),
+            color.withValues(alpha: 0.62 * glow),
+            color.withValues(alpha: 0.22 * glow),
             color.withValues(alpha: 0),
           ],
-          const [0.35, 0.65, 1],
+          [edge * 0.8, edge, edge + (1 - edge) * 0.4, 1],
         ),
-    );
-    // A thin ring running out, gone as it slows: left to fade on its own
-    // time it hung still over what's written below.
-    final out = Curves.easeOutCubic.transform(v);
-    canvas.drawCircle(
-      c,
-      radius * (1.05 + 1.2 * out),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..blendMode = BlendMode.plus
-        ..color = color.withValues(alpha: 0.5 * (1 - out)),
     );
   }
 

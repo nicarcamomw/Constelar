@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../perf/lab.dart';
+import '../ambiente/liquid_wave.dart';
 import '../glass/glass_shader.dart';
 import 'body_fade.dart';
 import 'glow_batch.dart';
@@ -66,6 +67,8 @@ abstract final class CelestialShaders {
   static Future<void> load() => _loading ??= _load();
 
   static Future<void> _load() async {
+    // On its own: a wave without it is still a wave.
+    LiquidWave.load().ignore();
     try {
       final loaded = await Future.wait([
         ui.FragmentProgram.fromAsset('shaders/tsuki.frag'),

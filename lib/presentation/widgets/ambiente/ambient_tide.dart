@@ -33,7 +33,8 @@ abstract final class AmbientTide {
   static double held(double v) => 1 - math.pow(v, 11).toDouble();
 
   /// Painted under the rim: [r] is where it is now, out of [reach], at [v]
-  /// (0..1) of the opening, which was let go of at [after] (0 if touched).
+  /// (0..1) of the opening, which was let go of at [after] (0 if touched);
+  /// the night's shade left out if it's [shaded] already.
   static void paint(
     Canvas canvas,
     Size size,
@@ -42,6 +43,7 @@ abstract final class AmbientTide {
     required double reach,
     required double v,
     double after = 0,
+    bool shaded = false,
   }) {
     // Grown from where it sets off, never there at once.
     final grown = ((v - after) * 14).clamp(0.0, 1.0);
@@ -52,7 +54,7 @@ abstract final class AmbientTide {
         case Ambiente.sunny:
           _dawn(canvas, origin, reach * v, v, fade, grown * held(v));
         case Ambiente.tsuki:
-          _dusk(canvas, origin, reach * v, grown * held(v));
+          if (!shaded) _dusk(canvas, origin, reach * v, grown * held(v));
       }
     }
     if (Lab.dustless) return;

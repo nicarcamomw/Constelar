@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -9,8 +10,10 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../navigation/launch_cover.dart';
 import '../../navigation/steady_controller.dart';
 import '../sky/body_fade.dart';
+import '../sky/glow_batch.dart';
 import '../sky/home_body.dart';
 import '../sky/sky_parallax.dart';
+import 'ambient_backdrop.dart';
 import 'ambiente_warmup.dart';
 import 'world_rehearsal.dart';
 import '../settled_fade.dart';
@@ -263,6 +266,30 @@ class _CelestialSwapState extends State<CelestialSwap>
           ),
         // Going out, under the one arriving.
         if (leaving != null) onWheel(leaving, arriving: false),
+        // The wave's light over it as it goes by.
+        if (turning)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _Lit(
+                    _turn,
+                    place: _Place(
+                      sign: -sign,
+                      arriving: false,
+                      apart: _apart,
+                      curve: _curve,
+                    ),
+                    light: current == Ambiente.sunny
+                        ? const Color(0xFFFFC25C)
+                        : const Color(0xFF8FE0FF),
+                    reach: _reach,
+                    here: () => context.findRenderObject() as RenderBox?,
+                  ),
+                ),
+              ),
+            ),
+          ),
         onWheel(current, arriving: true),
       ],
     );
@@ -354,6 +381,102 @@ class _Fade extends Animatable<double> {
   @override
   double transform(double t) =>
       (1 - math.pow(place.off(t), 2.2)).clamp(0.0, 1.0).toDouble();
+}
+
+/// The body going out, lit by the wave as it goes by: the light runs down
+/// both its sides with the edge of the wave, and is left behind on it for a
+/// moment. One small mesh, and nothing once it's past.
+class _Lit extends CustomPainter {
+  _Lit(
+    this.turn, {
+    required this.place,
+    required this.light,
+    required this.reach,
+    required this.here,
+  }) : super(repaint: waveFront);
+
+  final Animation<double> turn;
+  final _Place place;
+  final Color light;
+  final double reach;
+  final RenderBox? Function() here;
+
+  static const _around = 96;
+
+  /// Across its edge, from within to without: how far (in radii), how lit.
+  static const _across = [
+    (0.55, 0.0),
+    (0.8, 0.14),
+    (0.94, 0.5),
+    (0.99, 1.0),
+    (1.015, 0.7),
+    (1.07, 0.22),
+    (1.2, 0.0),
+  ];
+
+  /// How long the light stays behind the wave's edge, in logical pixels.
+  static const _stays = 105.0;
+
+  static final _at = Float32List(_across.length * _around * 2);
+  static final _tint = Int32List(_across.length * _around);
+  static final _order = () {
+    final order = Uint16List((_across.length - 1) * _around * 6);
+    var k = 0;
+    for (var ring = 0; ring < _across.length - 1; ring++) {
+      for (var i = 0; i < _around; i++) {
+        final a = ring * _around + i, b = ring * _around + (i + 1) % _around;
+        for (final p in [a, b, a + _around, b, b + _around, a + _around]) {
+          order[k++] = p;
+        }
+      }
+    }
+    return order;
+  }();
+  static final _add = Paint()..blendMode = BlendMode.plus;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final front = waveFront.value, box = here();
+    if (front == null || box == null || !box.hasSize) return;
+    final o = box.globalToLocal(front.origin);
+    final matrix = place.matrix(turn.value, reach);
+    final mid = size.center(Offset.zero);
+    final c = mid + MatrixUtils.transformPoint(matrix, Offset.zero);
+    final body = HomeBody.size / 2 * (1 - 0.22 * place.off(turn.value));
+    final far = (c - o).distance;
+    if (front.radius < far - body * 1.3 ||
+        front.radius > far + body + _stays * 2.4) {
+      return;
+    }
+    final rgb = rgbOf(light);
+    var any = false;
+    for (var i = 0; i < _around; i++) {
+      final a = i * 2 * math.pi / _around;
+      final way = Offset(math.cos(a), math.sin(a));
+      final behind = (front.radius - (c + way * body - o).distance) / _stays;
+      final lit = math.exp(-behind * behind * (behind < 0 ? 6 : 1.1));
+      for (final (ring, (out, strong)) in _across.indexed) {
+        final k = ring * _around + i;
+        _at[k * 2] = c.dx + way.dx * body * out;
+        _at[k * 2 + 1] = c.dy + way.dy * body * out;
+        final alpha = (strong * lit * 0.95 * 255).round();
+        if (alpha > 1) any = true;
+        _tint[k] = (alpha << 24) | rgb;
+      }
+    }
+    if (!any) return;
+    final mesh = ui.Vertices.raw(
+      VertexMode.triangles,
+      _at,
+      colors: _tint,
+      indices: _order,
+    );
+    canvas.drawVertices(mesh, BlendMode.dst, _add);
+    mesh.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_Lit old) => true;
 }
 
 /// The wheel's rim while it turns: a thin arc through both bodies' path,

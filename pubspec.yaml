@@ -54,6 +54,7 @@ flutter:
     - shaders/sunny.frag
     - shaders/junte.frag
     - shaders/glass.frag
+    - shaders/onda.frag
   assets:
     - assets/usurpadores/
     # The story in English and in Japanese, written by tool/lore/traducir.py

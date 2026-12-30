@@ -27,6 +27,7 @@ import '../sky/celestial.dart';
 import '../sky/sky_parallax.dart';
 import 'ambient_tide.dart';
 import 'ambiente_warmup.dart';
+import 'liquid_wave.dart';
 import 'world_rehearsal.dart';
 import '../../navigation/launch_cover.dart';
 import '../../navigation/steady_controller.dart';
@@ -430,8 +431,13 @@ class _AmbientScreenState extends State<AmbientScreen> {
 }
 
 /// How far the wave has opened over the new screen, while it opens; null
-/// at rest, and until it sets off.
-final _hole = ValueNotifier<({Offset? origin, double v})?>(null);
+/// at rest, and until it sets off. [past] is how much further than its
+/// circle the new screen may be seen.
+final _hole = ValueNotifier<({Offset? origin, double v, double past})?>(null);
+
+/// Where the edge of the wave is now, on the screen: for what it lights as
+/// it goes by. Null when there's none.
+final waveFront = ValueNotifier<({Offset origin, double radius})?>(null);
 
 /// The new screen under the wave, drawn only inside the circle: the rest of
 /// it lies under the picture of the old one, and drawing that too was most
@@ -447,10 +453,6 @@ class _Revealed extends SingleChildRenderObjectWidget {
 
 class _RenderRevealed extends RenderProxyBox {
   final _clip = LayerHandle<ClipRRectLayer>();
-
-  /// The picture's hole is a many-sided one, and the rim's light lies on
-  /// its edge: a little past it nothing is missed.
-  static const _past = 3.0;
 
   // Apart from what's around: a frame of the wave only cuts it anew.
   @override
@@ -482,7 +484,7 @@ class _RenderRevealed extends RenderProxyBox {
       return super.paint(context, offset);
     }
     final o = _originIn(size, hole.origin);
-    final r = _reach(size, o) * hole.v + _past;
+    final r = _reach(size, o) * hole.v + hole.past;
     _clip.layer = context.pushClipRRect(
       needsCompositing,
       offset,
@@ -554,6 +556,9 @@ class _AmbientWaveState extends State<AmbientWave>
 
   AmbienteWave? _wave;
   Paint? _paint;
+
+  /// Drawn as a liquid: settled as it sets off, the same to its end.
+  var _liquid = false;
   VoidCallback? _stopWarm;
   var _gen = 0;
 
@@ -578,7 +583,20 @@ class _AmbientWaveState extends State<AmbientWave>
     final wave = _wave;
     _hole.value = wave == null || _open.value <= wave.from || _open.value >= 1
         ? null
-        : (origin: wave.origin, v: _open.value);
+        : (
+            origin: wave.origin,
+            v: _open.value,
+            // The picture's hole is a many-sided one, and the rim's light
+            // lies on its edge: a little past it nothing is missed.
+            past: 3 + (_liquid ? LiquidWave.waver : 0),
+          );
+    final size = context.size;
+    if (_hole.value == null || size == null) {
+      waveFront.value = null;
+    } else {
+      final o = _originIn(size, wave!.origin);
+      waveFront.value = (origin: o, radius: _reach(size, o) * _open.value);
+    }
   }
 
   /// Lets go of the shader that draws the old screen: it holds the whole
@@ -586,6 +604,7 @@ class _AmbientWaveState extends State<AmbientWave>
   /// kept a screenful of the GPU's memory for who knows how long. Once
   /// nothing paints with it any more.
   void _drop(Paint? paint) {
+    LiquidWave.letGo();
     final shader = paint?.shader;
     paint?.shader = null;
     shader?.dispose();
@@ -596,6 +615,7 @@ class _AmbientWaveState extends State<AmbientWave>
     if (!mounted || wave == null || identical(wave.shot, _wave?.shot)) return;
     final gen = ++_gen;
     _drop(_paint);
+    _liquid = LiquidWave.ready;
     final ratio = 1 / MediaQuery.devicePixelRatioOf(context);
     setState(() {
       _wave = wave;
@@ -646,6 +666,7 @@ class _AmbientWaveState extends State<AmbientWave>
   void _end(AmbienteWave wave) {
     ambienteOpening.value = false;
     _hole.value = null;
+    waveFront.value = null;
     // A drag let go into it is over with it.
     ambientePeek.value = null;
     if (identical(ambienteWave.value?.shot, wave.shot)) {
@@ -675,10 +696,22 @@ class _AmbientWaveState extends State<AmbientWave>
       child: RepaintBoundary(
         child: CustomPaint(
           size: Size.infinite,
-          painter: _ShotPainter(_open, wave.origin, paint, wave.from),
+          painter: _ShotPainter(
+            _open,
+            wave.origin,
+            paint,
+            wave.from,
+            liquid: _liquid ? (image: wave.shot, to: to) : null,
+          ),
           child: CustomPaint(
             size: Size.infinite,
-            painter: _RimPainter(_open, wave.origin, to, after: wave.from),
+            painter: _RimPainter(
+              _open,
+              wave.origin,
+              to,
+              after: wave.from,
+              liquid: _liquid,
+            ),
           ),
         ),
       ),
@@ -690,12 +723,16 @@ class _AmbientWaveState extends State<AmbientWave>
 /// rim: one draw, a mesh of rings from the rim to past the corners, whose
 /// points say which part of the picture lands on them.
 class _ShotPainter extends CustomPainter {
-  _ShotPainter(this.open, this.origin, this.shot, this.from)
+  _ShotPainter(this.open, this.origin, this.shot, this.from, {this.liquid})
     : super(repaint: open);
 
   final Animation<double> open;
   final Offset? origin;
   final Paint shot;
+
+  /// The picture itself and the world it opens to, to draw it as a liquid
+  /// ([LiquidWave]); null for the mesh alone.
+  final ({ui.Image image, Ambiente to})? liquid;
 
   /// Where the opening starts (0, or where a drag was let go): the push
   /// grows from there, under the finger there was none.
@@ -744,6 +781,20 @@ class _ShotPainter extends CustomPainter {
     // screen may not be drawn yet (seen through the hole, it blinked empty).
     if (v <= from || r < 0.5) {
       canvas.drawRect(Offset.zero & size, shot);
+      return;
+    }
+    if (liquid case final liquid?) {
+      LiquidWave.paint(
+        canvas,
+        size,
+        image: liquid.image,
+        shot: shot,
+        origin: o,
+        reach: reach,
+        v: v,
+        after: from,
+        to: liquid.to,
+      );
       return;
     }
     final push = math.min(
@@ -852,9 +903,14 @@ class _Circle extends CustomClipper<RRect> {
 /// it ([AmbientTide]: the day breaking, the night falling). Not an even hoop: the light gathers in crests here and
 /// there along it, which slide round as it opens, as on a real wave.
 class _RimPainter extends CustomPainter {
-  _RimPainter(this.reveal, this.origin, this.to, {this.after = 0})
-    : color = AmbientPalette.forAmbiente(to).accent,
-      super(repaint: reveal);
+  _RimPainter(
+    this.reveal,
+    this.origin,
+    this.to, {
+    this.after = 0,
+    this.liquid = false,
+  }) : color = AmbientPalette.forAmbiente(to).accent,
+       super(repaint: reveal);
 
   final Animation<double> reveal;
   final Offset? origin;
@@ -863,6 +919,10 @@ class _RimPainter extends CustomPainter {
 
   /// Nothing up to here: it's in the picture of the screen still ([_ShotPainter]).
   final double after;
+
+  /// The edge is the liquid's own ([LiquidWave]): here only what the world
+  /// brings with it, and the touch's spark.
+  final bool liquid;
 
   /// How far the glow reaches ahead of the line and behind it.
   static const _ahead = 20.0, _behind = 72.0;
@@ -917,8 +977,10 @@ class _RimPainter extends CustomPainter {
       reach: reach,
       v: v,
       after: after,
+      shaded: liquid,
     );
     _spark(canvas, o, r, v);
+    if (liquid) return;
     // Lit from the touch, and to the very edge of the screen: gone only as
     // it leaves it.
     final fade = math.min(1.0, v * 20) * AmbientTide.held(v);
