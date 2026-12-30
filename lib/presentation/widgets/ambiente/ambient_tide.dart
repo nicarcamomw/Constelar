@@ -34,7 +34,8 @@ abstract final class AmbientTide {
 
   /// Painted under the rim: [r] is where it is now, out of [reach], at [v]
   /// (0..1) of the opening, which was let go of at [after] (0 if touched);
-  /// the night's shade left out if it's [shaded] already.
+  /// the night's shade left out if it's [shaded] already. The day shines out of
+  /// the [drop] the wave is born as, if it's one.
   static void paint(
     Canvas canvas,
     Size size,
@@ -44,6 +45,7 @@ abstract final class AmbientTide {
     required double v,
     double after = 0,
     bool shaded = false,
+    ({double ball, double fall, double past})? drop,
   }) {
     // Grown from where it sets off, never there at once.
     final grown = ((v - after) * 14).clamp(0.0, 1.0);
@@ -52,13 +54,22 @@ abstract final class AmbientTide {
     if (!Lab.unlit) {
       switch (to) {
         case Ambiente.sunny:
-          _dawn(canvas, origin, reach * v, v, fade, grown * held(v));
+          _dawn(
+            canvas,
+            origin + Offset(0, drop?.fall ?? 0),
+            drop?.ball ?? reach * v,
+            v,
+            fade,
+            grown * held(v),
+            // In a drop its light is even; the rays come as it opens.
+            drop == null ? 1 : math.min(1.0, drop.ball / 260),
+          );
         case Ambiente.tsuki:
           if (!shaded) _dusk(canvas, origin, reach * v, grown * held(v));
       }
     }
     if (Lab.dustless) return;
-    _stir(canvas, size, origin, reach, v, after, to);
+    _stir(canvas, size, origin, reach, v, after, to, near: drop == null);
   }
 
   // ── The light and the shade ──
@@ -156,8 +167,10 @@ abstract final class AmbientTide {
     double v,
     double fade,
     double edge,
+    double rays,
   ) {
     for (final (ring, (off, color, strong, parted)) in _day.indexed) {
+      final apart = parted * rays;
       // The rays turn a little as they reach out.
       _ring(ring, o, math.max(0, r + off), 0.22 * v);
       final rgb = rgbOf(color);
@@ -165,7 +178,7 @@ abstract final class AmbientTide {
         final a =
             strong *
             (off >= -40 ? edge : fade) *
-            (1 - parted + parted * _rays[i] * 1.5);
+            (1 - apart + apart * _rays[i] * 1.5);
         _tint[ring * _around + i] =
             ((a.clamp(0.0, 1.0) * 255).round() << 24) | rgb;
       }
@@ -288,8 +301,9 @@ abstract final class AmbientTide {
     double reach,
     double v,
     double after,
-    Ambiente to,
-  ) {
+    Ambiente to, {
+    required bool near,
+  }) {
     if (_waysFor != (size, o, reach)) {
       _waysFor = (size, o, reach);
       for (var i = 0; i < _all; i++) {
@@ -344,6 +358,8 @@ abstract final class AmbientTide {
           math.min(1.0, age * 11) *
           left *
           (cloud ? 1 : 0.8 + 0.2 * math.sin(i + age * 11)) *
+          // None by a drop: it's the wave that stirs it.
+          (near ? 1 : math.min(1.0, math.pow(born * reach / 300, 3))) *
           end;
       if (lit < 0.004) continue;
       final k = n * 8;

@@ -19,6 +19,10 @@ uniform float uClock;   // for what moves in it
 uniform float uSunny;   // 1 toward Sunny (plasma), 0 toward Tsuki (water)
 uniform float uOut;     // how far past the front the band reaches
 uniform float uFlip;    // 1 where a picture is read upside down
+uniform float uBall;    // the drop it's born as: its size (then the front's)
+uniform float uFall;    // how far it hangs below the touch
+uniform float uBead;    // what of it stays there, or none under -uNeck
+uniform float uNeck;    // how readily the two run together
 uniform sampler2D uShot; // the old screen
 
 out vec4 fragColor;
@@ -45,7 +49,7 @@ vec3 shot(vec2 p) {
 // How far the front runs past (or lags) its circle on the way [dir], and how
 // that changes round it: four swells crossing. Never over 34 (LiquidWave).
 vec2 waver(vec2 dir, vec2 side) {
-  float wide = 0.8 + uRadius * 0.003;
+  float wide = 0.8 + uBall * 0.003;
   vec4 reach = mix(vec4(16.0, 9.0, 5.5, 3.0), vec4(12.0, 9.5, 7.5, 5.0), uSunny);
   vec4 often = vec4(2.1, 3.7, 6.1, 9.7) * wide;
   // Four ways across the screen, one a column.
@@ -57,17 +61,27 @@ vec2 waver(vec2 dir, vec2 side) {
 
 void main() {
   vec2 p = FlutterFragCoord().xy;
-  vec2 d = p - uOrigin;
+  vec2 o = p - uOrigin, d = o - vec2(0.0, uFall);
+  // From the touch: what the mesh past the band goes by.
+  float far = length(o) - uRadius;
   float l = max(length(d), 0.001);
   vec2 dir = d / l, side = vec2(-dir.y, dir.x);
 
   vec2 w = waver(dir, side);
-  float slope = w.y / max(uRadius, 40.0);
+  float slope = w.y / max(uBall, 40.0);
   // How far from the front itself, not from its circle.
-  float s = (l - uRadius - w.x) * inversesqrt(1.0 + slope * slope);
+  float s = (l - uBall - w.x) * inversesqrt(1.0 + slope * slope);
   vec2 n = normalize(dir - side * slope);
+  if (uBead > -uNeck) {
+    // Still hanging from the button, by a neck that thins until it parts.
+    float up = length(o), bead = up - uBead;
+    float h = clamp(0.5 + 0.5 * (bead - s) / uNeck, 0.0, 1.0);
+    s = mix(bead, s, h) - uNeck * h * (1.0 - h);
+    vec2 both = mix(o / max(up, 0.001), n, h);
+    n = both / max(length(both), 0.001);
+  }
   // All of it is over before the band is.
-  float ending = 1.0 - smoothstep(uOut - 45.0, uOut - 4.0, l - uRadius);
+  float ending = 1.0 - smoothstep(uOut - 45.0, uOut - 4.0, far);
 
   // The swell: a thick, smooth roll along the front, its crest just past it.
   // Its slope is what bends the light, none at its feet.
@@ -96,7 +110,7 @@ void main() {
                 shot(p + n * (off - part) + slip).b);
     // Night falling ahead of the water. LiquidWave goes on with it past the
     // band: the same there.
-    past *= 1.0 - (1.0 - uSunny) * 0.58 * uHeld * exp(-max(l - uRadius - 25.0, 0.0) / 130.0);
+    past *= 1.0 - (1.0 - uSunny) * 0.58 * uHeld * exp(-max(far - 25.0, 0.0) / 130.0);
   }
   float deep = uThick * 0.78;
   if (s < 0.8 && s > -deep) {
@@ -130,13 +144,13 @@ void main() {
     // Plasma licking out ahead of it.
     float up = max(s, 0.0) / 74.0;
     if (up < 1.4 && s > -26.0) {
-      vec2 q = dir * (2.0 + uRadius * 0.013);
+      vec2 q = dir * (2.0 + uBall * 0.013);
       float lick = noise(q * 1.8 - dir * uClock * 2.2 + side * up * 0.8) * 0.6 +
                    noise(q * 4.2 - dir * uClock * 4.2 + side * up * 1.5) * 0.4;
       float flame = smoothstep(0.02, 0.5, lick - 0.26 - up * 0.55) *
                     smoothstep(-26.0, 6.0, s) * exp(-up * 1.1);
       light += mix(vec3(1.0, 0.27, 0.10), gold, smoothstep(0.1, 0.75, flame)) * flame * 0.6 *
-               min(1.0, uRadius / 110.0);
+               min(1.0, uBall / 110.0);
     }
   } else if (near < 60.0) {
     // Cold sparks caught in the water.

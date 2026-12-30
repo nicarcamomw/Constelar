@@ -128,6 +128,52 @@ void main() {
     );
   }
 
+  test('the drop it is born as grows into the wave without a leap, and a drag '
+      'let go has none', () {
+    var before = LiquidWave.dropAt(0);
+    expect(before, (ball: 0.0, fall: 0.0, past: 0.0));
+    for (var r = 1.0; r <= 500; r++) {
+      final now = LiquidWave.dropAt(r);
+      expect(now.ball, greaterThan(before.ball), reason: 'at $r');
+      expect(now.ball, lessThanOrEqualTo(r), reason: 'at $r');
+      // Its foot never goes back up, nor jumps.
+      final foot = now.ball + now.fall - before.ball - before.fall;
+      expect(foot, inInclusiveRange(0, 3), reason: 'at $r');
+      expect(now.ball + now.fall, lessThanOrEqualTo(r + now.past + 1e-9));
+      before = now;
+    }
+    expect(before, (ball: 500.0, fall: 0.0, past: 0.0));
+    expect(LiquidWave.dropAt(90, after: 0.1), (
+      ball: 90.0,
+      fall: 0.0,
+      past: 0.0,
+    ));
+  });
+
+  testWidgets('touched, it hangs from the button and parts from it before it '
+      'opens', (tester) async {
+    await open(tester, Ambiente.sunny);
+    ambienteWave.value = (shot: ambienteSnapshot!()!, origin: origin, from: 0);
+    set(() => ambiente = Ambiente.tsuki);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    var ms = 0;
+    while (AmbientWave.curve.transform(ms / 800) * reach < 135) {
+      ms++;
+    }
+    await run(tester, ms);
+    final pixels = await pixelsOf(tester);
+    // The new screen (black) in the drop, the old one (blue) all round it,
+    // also between it and the button.
+    expect(at(pixels, 150, 120, 2), lessThan(70), reason: 'the drop');
+    expect(at(pixels, 150, 52, 2), greaterThan(100), reason: 'the gap');
+    expect(at(pixels, 20, 120, 2), greaterThan(75), reason: 'beside it');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(ambienteWave.value, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('let go of a drag, it swells up from the circle under the '
       'finger, never leaping from it', (tester) async {
     await open(tester, Ambiente.sunny);

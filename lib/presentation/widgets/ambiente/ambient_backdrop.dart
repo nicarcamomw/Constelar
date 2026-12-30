@@ -581,22 +581,29 @@ class _AmbientWaveState extends State<AmbientWave>
   /// Tells the screen under it how much of it shows now.
   void _cut() {
     final wave = _wave;
-    _hole.value = wave == null || _open.value <= wave.from || _open.value >= 1
-        ? null
-        : (
-            origin: wave.origin,
-            v: _open.value,
-            // The picture's hole is a many-sided one, and the rim's light
-            // lies on its edge: a little past it nothing is missed.
-            past: 3 + (_liquid ? LiquidWave.waver : 0),
-          );
     final size = context.size;
-    if (_hole.value == null || size == null) {
+    if (wave == null ||
+        size == null ||
+        _open.value <= wave.from ||
+        _open.value >= 1) {
+      _hole.value = null;
       waveFront.value = null;
-    } else {
-      final o = _originIn(size, wave!.origin);
-      waveFront.value = (origin: o, radius: _reach(size, o) * _open.value);
+      return;
     }
+    final o = _originIn(size, wave.origin);
+    final r = _reach(size, o) * _open.value;
+    _hole.value = (
+      origin: wave.origin,
+      v: _open.value,
+      // The picture's hole is a many-sided one, and the rim's light
+      // lies on its edge: a little past it nothing is missed.
+      past:
+          3 +
+          (_liquid
+              ? LiquidWave.waver + LiquidWave.dropAt(r, after: wave.from).past
+              : 0),
+    );
+    waveFront.value = (origin: o, radius: r);
   }
 
   /// Lets go of the shader that draws the old screen: it holds the whole
@@ -968,6 +975,7 @@ class _RimPainter extends CustomPainter {
     final reach = _reach(size, o);
     final r = reach * v;
     if (r < 1) return;
+    final drop = liquid ? LiquidWave.dropAt(r, after: after) : null;
     // What its world brings with it, under the line.
     AmbientTide.paint(
       canvas,
@@ -978,8 +986,9 @@ class _RimPainter extends CustomPainter {
       v: v,
       after: after,
       shaded: liquid,
+      drop: drop,
     );
-    _spark(canvas, o, r, v);
+    _spark(canvas, o, drop?.ball ?? r, v);
     if (liquid) return;
     // Lit from the touch, and to the very edge of the screen: gone only as
     // it leaves it.

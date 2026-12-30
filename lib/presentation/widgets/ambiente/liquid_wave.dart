@@ -31,6 +31,28 @@ abstract final class LiquidWave {
   /// How far the swell and what's ahead of it reach.
   static const _thick = 50.0, _ahead = 72.0;
 
+  /// How far the front has to go for the drop to be all wave.
+  static const _whole = 440.0;
+
+  static double _ease(double from, double to, double x) {
+    final t = ((x - from) / (to - from)).clamp(0.0, 1.0);
+    return t * t * (3 - 2 * t);
+  }
+
+  /// Touched, it's born as a drop: it swells out of the button, hangs from
+  /// it by a neck, parts, and only then opens into the wave. How big it is
+  /// and how far below the touch with the front at [r]; [past] is how much
+  /// further than [r] it gets. One let go of from a drag is a circle by then.
+  static ({double ball, double fall, double past}) dropAt(
+    double r, {
+    double after = 0,
+  }) {
+    if (after > 0 || r >= _whole) return (ball: r, fall: 0, past: 0);
+    final ball = r * (0.42 + 0.58 * _ease(110, _whole, r));
+    final fall = 100 * _ease(15, 130, r) * (1 - _ease(160, _whole, r));
+    return (ball: ball, fall: fall, past: math.max(0, ball + fall - r));
+  }
+
   static Future<void> load() => _loading ??= () async {
     // One program for every frame needs each draw to take its numbers as it
     // is asked for; the web reads them later.
@@ -77,6 +99,7 @@ abstract final class LiquidWave {
       sunny: true,
       out: 60,
       flipped: false,
+      ball: 0,
     );
     shader.setImageSampler(0, shot);
     final seen = drawn(
@@ -104,6 +127,10 @@ abstract final class LiquidWave {
     required bool sunny,
     required double out,
     required bool flipped,
+    required double ball,
+    double fall = 0,
+    double bead = -9,
+    double neck = 1,
   }) => shader
     ..setFloat(0, size.width)
     ..setFloat(1, size.height)
@@ -116,7 +143,11 @@ abstract final class LiquidWave {
     ..setFloat(8, clock)
     ..setFloat(9, sunny ? 1 : 0)
     ..setFloat(10, out)
-    ..setFloat(11, flipped ? 1 : 0);
+    ..setFloat(11, flipped ? 1 : 0)
+    ..setFloat(12, ball)
+    ..setFloat(13, fall)
+    ..setFloat(14, bead)
+    ..setFloat(15, neck);
 
   static final ui.Image _nothing = () {
     final recorder = ui.PictureRecorder();
@@ -179,16 +210,20 @@ abstract final class LiquidWave {
     final shader = _shader!;
     final sunny = to == Ambiente.sunny;
     final r = reach * v, held = AmbientTide.held(v);
+    final (:ball, :fall, :past) = dropAt(r, after: after);
     // From a drag let go it swells up from the still circle under the finger.
     final risen = ((v - after) * 9).clamp(0.0, 1.0);
     final thick = math.max(
       2.0,
-      (12 + (_thick - 12) * math.min(1.0, r / 170)) *
+      (12 + (_thick - 12) * math.min(1.0, ball / 170)) *
           (0.35 + 0.65 * held) *
           risen,
     );
-    final grown = math.min(1.0, r / 250) * held * risen;
-    final out = waver * grown + thick * 1.25 + _ahead;
+    final grown =
+        (after > 0 ? math.min(1.0, r / 250) : _ease(0, 270, ball)) *
+        held *
+        risen;
+    final out = waver * grown + thick * 1.25 + _ahead + past;
 
     var k = 0, c = 0;
     void ring(double off, double far) {
@@ -235,8 +270,13 @@ abstract final class LiquidWave {
       sunny: sunny,
       out: out,
       flipped: _flipped,
+      ball: ball,
+      fall: fall,
+      // Drawn back into the button once the neck gives.
+      bead: after > 0 ? -60 : math.min(r * 0.4, 17) - 60 * _ease(70, 200, r),
+      neck: 46 - 26 * _ease(50, 120, r),
     );
-    final inner = math.max(0.0, r - waver * grown - thick * 0.8 - 2);
+    final inner = math.max(0.0, ball - fall - waver * grown - thick * 0.8 - 2);
     final outer = r + out;
     canvas.drawCircle(
       origin,
