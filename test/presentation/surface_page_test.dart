@@ -158,4 +158,39 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(_Busy), findsOneWidget);
   });
+
+  testWidgets('a title on a flying cover keeps the style of its list', (
+    tester,
+  ) async {
+    Widget cover(double size) => Material(
+      child: Center(
+        child: Hero(
+          tag: 'cover',
+          flightShuttleBuilder: flyFromBelow,
+          child: SizedBox.square(dimension: size, child: const Text('Aurora')),
+        ),
+      ),
+    );
+    await tester.pumpWidget(MaterialApp(home: cover(60)));
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    void plain() {
+      final flying = find.descendant(
+        of: find.byType(FittedBox),
+        matching: find.byType(RichText),
+      );
+      final text = tester.widget<RichText>(flying).text;
+      expect(text.style?.decoration, isNot(TextDecoration.underline));
+    }
+
+    nav.push(page(cover(240)).createRoute(nav.context));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    plain();
+    await tester.pumpAndSettle();
+    nav.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    plain();
+    await tester.pumpAndSettle();
+  });
 }

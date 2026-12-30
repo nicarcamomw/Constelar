@@ -17,9 +17,8 @@ Widget flyFromBelow(
   BuildContext fromContext,
   BuildContext toContext,
 ) {
-  final below = direction == HeroFlightDirection.push
-      ? fromContext.widget
-      : toContext.widget;
+  final list = direction == HeroFlightDirection.push ? fromContext : toContext;
+  final below = list.widget;
   if (direction == HeroFlightDirection.pop) {
     final tag = (below as Hero).tag;
     late final AnimationStatusListener landed;
@@ -34,7 +33,12 @@ Widget flyFromBelow(
     };
     animation.addStatusListener(landed);
   }
-  return FittedBox(fit: BoxFit.fill, child: (below as Hero).child);
+  // Over every page there's no text style but the one that warns of it in
+  // yellow lines: the title on a cover with no picture keeps its list's.
+  return DefaultTextStyle(
+    style: DefaultTextStyle.of(list).style,
+    child: FittedBox(fit: BoxFit.fill, child: (below as Hero).child),
+  );
 }
 
 /// A cover a ficha's cover can fly back to, by its hero's [tag]: when it
