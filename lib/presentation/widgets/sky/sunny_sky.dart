@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -13,11 +14,11 @@ import 'starfield.dart' show SkyHour, softCloud;
 
 /// Sunny's sky behind every screen: a warm dusk lit by a sun just beyond the
 /// top-right corner. Same two layers as the [Starfield]:
-/// - a still one (gradient, glows, faint stars, high clouds the sun
-///   catches), painted once;
-/// - a living one (two fans of sun rays swaying against each other, and
-///   golden dust rising), driven by a single [SkyClock] that pauses in the
-///   background and with reduced motion.
+/// - a still one (gradient, glows, faint stars, the disc of golden dust that
+///   goes round the sun), painted once;
+/// - a living one (two fans of sun rays swaying against each other, sparks
+///   rising and sparks going round with the disc), driven by a single
+///   [SkyClock] that pauses in the background and with reduced motion.
 ///
 /// Per frame it costs two images and a few atlas calls.
 ///
@@ -108,6 +109,9 @@ void prewarmSunnySky(Size size, double devicePixelRatio, {int seed = 7}) {
 
 /// Where the sun stands, as fractions of the screen: just off the top-right.
 const _sunX = 0.82, _sunY = -0.06;
+
+/// What Sunny's dust goes round, further off than its light.
+Offset _heartOf(Size size) => Offset(size.width * 1.3, -size.height * 0.14);
 
 /// The light of the hour on Sunny's sky, kept faint: its dusk is still
 /// the sky, the hour only leans on it. Rose low down at dawn, a golden
@@ -279,77 +283,165 @@ class _StillSunnyPainter extends CustomPainter {
         star,
       );
     }
-    // In front of the stars, as clouds are.
-    _clouds(canvas, size, sun);
+    _disc(canvas, size);
   }
 
-  /// High thin clouds, combed by the wind up there, catching the sun that's
-  /// already gone: gold near it, copper and rose further off, and out of its
-  /// reach only a violet shade. Painted once with the still sky: they cost
-  /// nothing per frame.
-  void _clouds(Canvas canvas, Size size, Offset sun) {
+  /// Sunny's own river of light, as the Milky Way is Tsuki's: the disc of
+  /// golden dust that goes round its sun, seen from within it. Broad arcs of
+  /// many fine rings, with dark gaps swept between them; looked into,
+  /// thousands of grains. Painted once with the still sky.
+  void _disc(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final rnd = math.Random(seed * 29 + 3);
+    final rnd = math.Random(seed * 41 + 11);
     double gauss() =>
         (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble()) / 1.5 - 1;
-    // Strong on a layer of its own, laid faint: see Tsuki's Milky Way.
+    // It goes round something further off than the sun's own light: the arcs
+    // sweep across, none hangs like a garland.
+    final heart = _heartOf(size);
+    Offset at(double far, double turn) =>
+        heart + Offset(math.cos(turn), math.sin(turn)) * (far * h);
+
+    // How much dust there is [far] out: its broad arcs, each of fine rings.
+    double fine(double far) =>
+        0.675 +
+        0.13 * math.sin(far * 97) +
+        0.11 * math.sin(far * 171 + 1) +
+        0.085 * math.sin(far * 283 + 2);
+    double thick(double far) {
+      var sum = 0.0;
+      for (final (mid, wide, much) in _arcs) {
+        final d = (far - mid) / wide;
+        sum += much * math.exp(-d * d);
+      }
+      return sum * fine(far);
+    }
+
+    // And along them: thicker here, thinner there, drawn out by the turning.
+    double along(double far, double turn) =>
+        0.62 +
+        0.24 * math.sin(turn * 4.2 + far * 7) +
+        0.14 * math.sin(turn * 9.1 - far * 13 + 2);
+
+    Color tone(double far) => far < 0.75
+        ? Color.lerp(SunnyColors.corazon, SunnyColors.sol, far / 0.75)!
+        : Color.lerp(
+            SunnyColors.sol,
+            _copper,
+            math.min(1, (far - 0.75) / 0.3),
+          )!;
+
+    // Its glow, strong on a layer of its own and laid faint (see Tsuki's
+    // Milky Way).
     const firm = 4.0;
+    final lit = 0.8 + 0.2 * hour.sun;
     canvas.saveLayer(
       Offset.zero & size,
       Paint()
         ..color = const Color.fromRGBO(0, 0, 0, 1 / firm)
-        // Light added to the sky's, not paint over it: over the glow of the
-        // sun they'd be brown.
         ..blendMode = BlendMode.plus,
     );
-    // Each bank: where its middle is, how long and thick, how it slants, and
-    // how many wisps it's made of.
-    for (final (x, y, long, thick, slant, wisps) in const [
-      (0.58, 0.120, 1.25, 0.034, -0.20, 60),
-      (0.20, 0.235, 1.10, 0.030, -0.23, 46),
-      (0.90, 0.300, 0.95, 0.026, -0.18, 40),
-      (0.36, 0.460, 1.30, 0.034, -0.15, 50),
-      (0.78, 0.690, 1.20, 0.036, -0.10, 40),
-      (0.20, 0.880, 1.40, 0.040, -0.06, 44),
-    ]) {
-      final dir = Offset.fromDirection(slant);
-      final normal = Offset(-dir.dy, dir.dx);
-      for (var i = 0; i < wisps; i++) {
-        final u = gauss();
-        final c =
-            Offset(x * w, y * h) +
-            dir * (u * long * w * 0.55) +
-            normal *
-                (gauss() * thick * h + math.sin(u * 5 + x * 9) * h * 0.008);
-        // How much of the sun reaches it: all beside it, none far below.
-        final near = math.exp(-(c - sun).distance / (h * 0.30));
-        final color = near > 0.4
-            ? Color.lerp(_copper, SunnyColors.sol, (near - 0.4) / 0.35)!
-            : Color.lerp(_shade, _copper, near / 0.4)!;
-        // A few broad veils that hold the bank together, the rest wisps.
-        final veil = i % 8 == 0;
-        final rx = w * (veil ? 0.42 : 0.07 + 0.22 * rnd.nextDouble());
+    const from = 1.45, to = 3.05, parts = 7;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _ringStep * h * 3;
+    for (var far = _discIn; far < _discOut; far += _ringStep) {
+      final much = thick(far);
+      if (much < 0.02) continue;
+      final color = tone(far);
+      ring.shader = ui.Gradient.sweep(
+        heart,
+        [
+          for (var i = 0; i <= parts; i++)
+            color.withValues(
+              alpha: math.min(
+                1,
+                firm *
+                    _discLight *
+                    lit *
+                    much *
+                    along(far, from + (to - from) * i / parts),
+              ),
+            ),
+        ],
+        [for (var i = 0; i <= parts; i++) i / parts],
+        TileMode.clamp,
+        from,
+        to,
+      );
+      canvas.drawCircle(heart, far * h, ring);
+    }
+    // Loose wisps over them, so they're dust and not a drawing of rings.
+    for (final (mid, wide, much) in _arcs) {
+      for (var i = 0; i < 46; i++) {
+        final far = mid + gauss() * wide * 1.6;
+        final turn = from + (to - from) * rnd.nextDouble();
+        final rx = w * (0.12 + 0.3 * rnd.nextDouble());
         softCloud(
           canvas,
-          c,
+          at(far, turn),
           rx,
-          rx * (veil ? 0.16 : 0.025 + 0.06 * rnd.nextDouble()),
-          slant + (rnd.nextDouble() - 0.5) * 0.12,
-          color.withValues(
-            alpha:
-                firm *
-                (veil ? 0.5 : 1) *
-                (0.022 + 0.055 * near) *
-                (1 - 0.5 * u.abs()) *
-                (0.8 + 0.2 * hour.sun),
-          ),
+          rx * (0.05 + 0.13 * rnd.nextDouble()),
+          turn + math.pi / 2,
+          tone(far)
+              .withValues(alpha: firm * 0.07 * lit * much * along(far, turn)),
         );
       }
     }
     canvas.restore();
+
+    // Its grains, by how bright they are: one draw each. Worked out once for
+    // a size: the hour turns, they stay.
+    if (_grainsFor != (seed, size)) {
+      final grains = List.generate(6, (_) => <double>[]);
+      for (final (mid, wide, much) in _arcs) {
+        for (var i = 0; i < 9500 * much * much; i++) {
+          final far = mid + gauss() * wide * 2.5;
+          final turn = from + (to - from) * rnd.nextDouble();
+          final p = at(far, turn);
+          if (p.dx < 0 || p.dx > w || p.dy < 0 || p.dy > h) continue;
+          final a = along(far, turn);
+          if (rnd.nextDouble() > fine(far) * a * a * 1.7) continue;
+          final k = (math.pow(rnd.nextDouble(), 13) * 5.99).floor();
+          grains[k]
+            ..add(p.dx)
+            ..add(p.dy);
+        }
+      }
+      _grains = [for (final g in grains) Float32List.fromList(g)];
+      _grainsFor = (seed, size);
+    }
+    for (final (k, points) in _grains.indexed) {
+      canvas.drawRawPoints(
+        ui.PointMode.points,
+        points,
+        Paint()
+          ..strokeCap = StrokeCap.round
+          ..blendMode = BlendMode.plus
+          ..strokeWidth = 0.6 + 0.2 * k
+          ..color = Color.lerp(
+            SunnyColors.sol,
+            const Color(0xFFFFF0D8),
+            k / 6,
+          )!.withValues(alpha: 0.2 + 0.13 * k),
+      );
+    }
   }
 
-  static const _copper = Color(0xFFFF8E5E), _shade = Color(0xFFB0567E);
+  static var _grains = <Float32List>[];
+  static (int, Size)? _grainsFor;
+
+  /// The arcs of the disc: how far out (of the screen's height), how wide,
+  /// and how much dust.
+  static const _arcs = [
+    (0.485, 0.042, 0.75),
+    (0.715, 0.075, 1.0),
+    (0.885, 0.035, 0.6),
+    (1.08, 0.060, 0.5),
+  ];
+  static const _discIn = 0.38, _discOut = 1.24, _ringStep = 0.0046;
+  static const _discLight = 0.115;
+
+  static const _copper = Color(0xFFFF8E5E);
 
   @override
   bool shouldRepaint(_StillSunnyPainter old) =>
@@ -561,9 +653,10 @@ class _WarmStars {
 }
 
 class _Motes {
-  _Motes(this.far, this.near, this.stars);
+  _Motes(this.far, this.near, this.round, this.stars);
 
   final _Dust far, near;
+  final _Orbiting round;
   final _WarmStars stars;
 
   factory _Motes.generate(int seed) {
@@ -575,10 +668,11 @@ class _Motes {
     ];
     return _Motes(
       // Far sparks: tiny, many, slow.
-      _Dust.generate(rnd, hues, 64, rise: 0.006, size: 0.45, spread: 0.75),
+      _Dust.generate(rnd, hues, 34, rise: 0.006, size: 0.45, spread: 0.75),
       // A few nearer embers: a touch bigger and quicker, never a disc
       // over what's read.
       _Dust.generate(rnd, hues, 10, rise: 0.009, size: 0.9, spread: 0.7),
+      _Orbiting(rnd, hues, 30),
       _WarmStars(rnd, 16),
     );
   }
@@ -670,6 +764,50 @@ class _Dust {
   }
 }
 
+/// Sparks that go round with the disc ([_StillSunnyPainter._arcs]), the
+/// nearer its heart the quicker, as what orbits does.
+class _Orbiting {
+  _Orbiting(math.Random rnd, List<int> hues, this.count)
+    : far = List.generate(
+        count,
+        (i) => 0.5 + 0.62 * ((i + rnd.nextDouble()) / count),
+      ),
+      turn = List.generate(count, (_) => rnd.nextDouble()),
+      phase = List.generate(count, (_) => rnd.nextDouble() * math.pi * 2),
+      r = List.generate(count, (_) => 0.5 + rnd.nextDouble() * 0.8),
+      rgb = List.generate(count, (_) => hues[rnd.nextInt(2)]),
+      halos = GlowBatch(count),
+      cores = GlowBatch(count, sprite: () => CoreSprite.image);
+
+  final int count;
+  final List<double> far, turn, phase, r;
+  final List<int> rgb;
+  final GlowBatch halos, cores;
+
+  /// The part of the turn the screen can see, and how much of it the
+  /// quickest go through in a second.
+  static const _from = 1.4, _seen = 1.75, _pace = 0.0045;
+
+  void paint(Canvas canvas, Size size, double t, double alpha) {
+    final heart = _heartOf(size);
+    for (var i = 0; i < count; i++) {
+      final f = far[i];
+      final k = (turn[i] + t * _pace / (f * math.sqrt(f))) % 1.0;
+      final a = _from + _seen * k;
+      final x = heart.dx + math.cos(a) * f * size.height;
+      final y = heart.dy + math.sin(a) * f * size.height;
+      final lit =
+          alpha *
+          math.min(1.0, math.min(k, 1 - k) * 8) *
+          (0.7 + 0.3 * math.sin(t * 1.1 + phase[i]));
+      halos.set(i, x, y, r[i] * 7, rgb[i], lit * 0.42);
+      cores.set(i, x, y, r[i] * 2, 0xFFF0D8, lit);
+    }
+    halos.draw(canvas);
+    cores.draw(canvas);
+  }
+}
+
 class _LivingSunnyPainter extends CustomPainter {
   _LivingSunnyPainter(this.motes, this.clock, this.rays, [this.stars = 1])
     : super(repaint: clock);
@@ -703,6 +841,7 @@ class _LivingSunnyPainter extends CustomPainter {
       halo: 6,
       haloAlpha: 0.45,
     );
+    motes.round.paint(canvas, size, t, 0.85);
     motes.near.paint(
       canvas,
       w,
