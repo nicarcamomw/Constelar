@@ -83,7 +83,7 @@ void main() {
     n = both / max(length(both), 0.001);
   }
   // All of it is over before the band is.
-  float ending = 1.0 - smoothstep(uOut - 42.0, uOut - 8.0, far);
+  float ending = 1.0 - smoothstep(uOut - mix(42.0, 26.0, uSunny), uOut - 8.0, far);
 
   // The swell: a thick, smooth roll along the front, its crest just past it.
   // Its slope is what bends the light, none at its feet.

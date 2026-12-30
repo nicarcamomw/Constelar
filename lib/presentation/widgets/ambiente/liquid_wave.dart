@@ -29,8 +29,9 @@ abstract final class LiquidWave {
   /// The most the front runs past its circle, or lags it.
   static const waver = 34.0;
 
-  /// How far the swell and what's ahead of it reach.
-  static const _thick = 50.0, _ahead = 42.0;
+  /// How far the swell reaches, and what's ahead of it: the water's ripples,
+  /// or the last of the flames.
+  static const _thick = 50.0, _ripples = 42.0, _flames = 26.0;
 
   /// How long it takes from a touch: a tenth more than the wave of meshes,
   /// all of it at the start, for the drop to be seen.
@@ -287,7 +288,7 @@ abstract final class LiquidWave {
         (after > 0 ? math.min(1.0, r / 250) : _ease(0, 270, ball)) *
         held *
         risen;
-    final out = thick * 1.25 + _ahead;
+    final out = thick * 1.25 + (sunny ? _flames : _ripples);
     final clock = v * 1.1;
     // Drawn back into the button once the neck gives.
     final bead = after > 0

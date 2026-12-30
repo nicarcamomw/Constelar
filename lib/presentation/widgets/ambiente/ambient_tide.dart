@@ -90,6 +90,20 @@ abstract final class AmbientTide {
     (-560.0, SunnyColors.solDeep, 0.0, 1.0),
   ];
 
+  /// The same with a liquid, which has a light of its own ahead of it: half
+  /// as wide, for all of it is added over the whole screen on every frame,
+  /// and its far ends were too faint to be seen.
+  static const _liquidDay = [
+    (44.0, SunnyColors.alba, 0.0, 0.0),
+    (14.0, SunnyColors.solDeep, 0.22, 0.25),
+    (0.0, SunnyColors.corazon, 0.46, 0.3),
+    (-40.0, SunnyColors.sol, 0.38, 0.55),
+    (-90.0, SunnyColors.sol, 0.325, 0.7),
+    (-150.0, SunnyColors.sol, 0.26, 0.85),
+    (-230.0, SunnyColors.sol, 0.16, 0.92),
+    (-340.0, SunnyColors.solDeep, 0.0, 1.0),
+  ];
+
   /// The night's shade, only ahead of the rim: behind it, the night itself.
   static const _shade = Color(0xFF030716);
   static const _night = [(330.0, 0.0), (180.0, 0.22), (70.0, 0.5), (0.0, 0.68)];
@@ -123,6 +137,7 @@ abstract final class AmbientTide {
   static final _at = Float32List(_most * _around * 2);
   static final _tint = Int32List(_most * _around);
   static final _dayOrder = _ringsOf(_day.length);
+  static final _liquidOrder = _ringsOf(_liquidDay.length);
   static final _nightOrder = _ringsOf(_night.length);
   static final _light = Paint()..blendMode = BlendMode.plus;
   static final _dark = Paint();
@@ -175,7 +190,8 @@ abstract final class AmbientTide {
     double edge,
     double? liquid,
   ) {
-    for (final (ring, (off, color, strong, parted)) in _day.indexed) {
+    final day = liquid == null ? _day : _liquidDay;
+    for (final (ring, (off, color, strong, parted)) in day.indexed) {
       // From a liquid the light lies along its edge, and parts into rays only
       // there: none run together where it was touched, a star left behind it
       // that moved as the drop opened.
@@ -199,7 +215,12 @@ abstract final class AmbientTide {
             ((a.clamp(0.0, 1.0) * 255).round() << 24) | rgb;
       }
     }
-    _mesh(canvas, _day.length, _dayOrder, _light);
+    _mesh(
+      canvas,
+      day.length,
+      liquid == null ? _dayOrder : _liquidOrder,
+      _light,
+    );
   }
 
   static void _dusk(Canvas canvas, Offset o, double r, double fade) {
@@ -341,7 +362,9 @@ abstract final class AmbientTide {
     const side = GlowSprite.side;
     final dust = _dust, ways = _ways;
     var n = 0;
-    for (var i = 0; i < _all; i++) {
+    // The soft clouds of it go unseen in the liquid day's own light.
+    final all = sunny && !near ? _grains : _all;
+    for (var i = 0; i < all; i++) {
       final born = ways[i * 3 + 2];
       if (born < after || born >= v) continue;
       final d = i * _told;
