@@ -149,9 +149,13 @@ void main() {
         )
         .every((mode) => mode.enabled);
     final first = find.descendant(of: covers().first, matching: _hero).first;
-    expect(flies(first), isTrue);
-    await tester.tap(find.text('Mundo 0'));
+    // Even with the same cover on a tab behind: the one touched.
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('Mundo 0')),
+    );
+    await finger.up();
     await tester.pump();
+    expect(flies(first), isTrue);
     await tester.pump(const Duration(milliseconds: 80));
     expect(appRouter.state.uri.path, '/juego/g0');
     await _settle(tester);
