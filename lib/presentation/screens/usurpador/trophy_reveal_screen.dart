@@ -297,11 +297,13 @@ class _TrophyRevealScreenState extends ConsumerState<TrophyRevealScreen>
                                 color: c,
                               ),
                             ),
-                            Text(
-                              loreOf(context, ref).name(u),
-                              textAlign: TextAlign.center,
-                              style: AppFonts.display(
-                                size: AppFontSize.hero - 4,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                loreOf(context, ref).name(u),
+                                style: AppFonts.display(
+                                  size: AppFontSize.hero - 4,
+                                ),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xs),

@@ -30,6 +30,7 @@ import '../state/estrenos_providers.dart';
 import '../state/explore_providers.dart'
     show exploreFamiliesProvider, exploreKnownProvider, exploreMissedProvider;
 import '../state/library_providers.dart' show gamesProvider;
+import '../state/lore_providers.dart';
 import '../state/movie_providers.dart'
     show
         moviesProvider,
@@ -173,6 +174,14 @@ class _AppShellState extends ConsumerState<AppShell> {
           if (!mounted) return;
           _keepSearchReady();
           _warmUpSearch();
+          // The story in the app's language, so the first chapter opened
+          // never shows a moment of the original.
+          ref
+              .read(
+                loreTextsProvider(Localizations.localeOf(context).languageCode)
+                    .future,
+              )
+              .ignore();
         }),
       );
       // Then the library's latest fichas, one by one: kept on the phone,

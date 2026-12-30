@@ -56,6 +56,9 @@ flutter:
     - shaders/glass.frag
   assets:
     - assets/usurpadores/
+    # The story in English and in Japanese, written by tool/lore/traducir.py
+    # (the original, in Spanish, is code: lib/domain/lore).
+    - assets/lore/
     # The real Moon (NASA's Scientific Visualization Studio, CGI Moon Kit) and
     # the real Sun (courtesy of NASA/SDO and the AIA science team).
     - assets/celestial/

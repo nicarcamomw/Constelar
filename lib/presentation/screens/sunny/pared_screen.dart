@@ -46,7 +46,6 @@ class ParedScreen extends ConsumerWidget {
     // The first one not read yet; with all of them read, the last one lit.
     final here = all[math.min(seen?.upTo ?? 0, open - 1)];
     final next = open < all.length ? all[open] : null;
-    final spanishOnly = Localizations.localeOf(context).languageCode != 'es';
 
     return AmbientScope(
       ambiente: Ambiente.sunny,
@@ -106,16 +105,6 @@ class ParedScreen extends ConsumerWidget {
                     style: AppFonts.ui(
                       size: AppFontSize.caption,
                       color: AppColors.lunaDim,
-                    ),
-                  ),
-                ],
-                if (spanishOnly) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    l.cronicaSpanishOnly,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaFaint,
                     ),
                   ),
                 ],

@@ -37,7 +37,7 @@ class LaManchaSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${LaMancha.name} · ${LaMancha.kanji}'.toUpperCase(),
+            '${l.manchaName} · ${LaMancha.kanji}'.toUpperCase(),
             textAlign: TextAlign.center,
             style: AppFonts.label(color: SunnyColors.sol),
           ),
@@ -55,14 +55,17 @@ class LaManchaSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(d.name, style: AppFonts.display(size: AppFontSize.display)),
+              Text(
+                l.manchaDweller,
+                style: AppFonts.display(size: AppFontSize.display),
+              ),
               const SizedBox(width: AppSpacing.sm),
               Text(d.kanji, style: AppFonts.kanji(size: AppFontSize.headline)),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            d.epithet,
+            l.manchaEpithet,
             textAlign: TextAlign.center,
             style: AppFonts.ui(
               size: AppFontSize.title,
@@ -92,7 +95,7 @@ class LaManchaSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          for (final p in LaMancha.lore) ...[
+          for (final p in [l.manchaLoreLight, l.manchaLoreDweller]) ...[
             Text(
               p,
               style: AppFonts.ui(
@@ -104,7 +107,7 @@ class LaManchaSheet extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
           ],
           Text(
-            '“${d.hint}”',
+            '“${l.manchaHint}”',
             textAlign: TextAlign.center,
             style: AppFonts.ui(
               size: AppFontSize.body,

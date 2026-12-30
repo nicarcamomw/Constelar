@@ -125,16 +125,6 @@ class _LazosScreenState extends ConsumerState<LazosScreen> {
                 said(open, total),
                 style: AppFonts.label(color: AppColors.astral),
               ),
-              if (Localizations.localeOf(context).languageCode != 'es') ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l.cronicaSpanishOnly,
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaFaint,
-                  ),
-                ),
-              ],
               const SizedBox(height: AppSpacing.lg),
               ...switch (_view) {
                 LazosView.mapa => [

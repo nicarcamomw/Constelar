@@ -370,10 +370,14 @@ class _Title extends ConsumerWidget {
               style: AppFonts.kanji(size: AppFontSize.headline, color: c),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              lore.name(u),
-              textAlign: TextAlign.center,
-              style: AppFonts.display(size: AppFontSize.hero - 6),
+            // One line, smaller if it has to be: Japanese would break a long
+            // name anywhere and leave its last letter alone.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                lore.name(u),
+                style: AppFonts.display(size: AppFontSize.hero - 6),
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(

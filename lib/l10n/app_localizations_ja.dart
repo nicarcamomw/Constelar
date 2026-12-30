@@ -1017,14 +1017,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rachaTodayCounts => '今日はもう記録済み。明日もう一歩で、火は消えない。';
 
   @override
-  String get rachaRelight => 'どこかの世界の前進か、Sunnyの下で観た何かが、また灯す。';
+  String get rachaRelight => 'どこかの世界の前進か、サニーの下で観た何かが、また灯す。';
 
   @override
   String get rachaUntilMidnight => '今日はまだ記録なし。真夜中まで間に合う。';
 
   @override
   String get rachaLore =>
-      'コントローラーが世界を進めた日、Sunnyの下で何かを観た日、光は途切れずに昇る。ツキとSunnyは同じ炎を守る。続くほど深く燃える。';
+      'コントローラーが世界を進めた日、サニーの下で何かを観た日、光は途切れずに昇る。ツキとサニーは同じ炎を守る。続くほど深く燃える。';
 
   @override
   String rachaBest(int count) {
@@ -1226,7 +1226,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String storySealedPared(int number, int level) {
-    return 'Sunnyでの日々は、白い壁の第$number章が灯る（SunnyのLv.$level）と読める。';
+    return 'サニーでの日々は、白い壁の第$number章が灯る（サニーのLv.$level）と読める。';
   }
 
   @override
@@ -1359,14 +1359,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get levelGiftChapter => '年代記の章が灯った';
 
   @override
-  String get cronicaSpanishOnly => '年代記は現在スペイン語のみです。';
-
-  @override
   String get paredTitle => '白い壁';
 
   @override
-  String get paredIntro =>
-      '座って見つめた者たちが語る、Sunnyの年代記。Sunnyのレベルが上がるたびに、少しずつ照らされる。';
+  String get paredIntro => '座って見つめた者たちが語る、サニーの年代記。サニーのレベルが上がるたびに、少しずつ照らされる。';
 
   @override
   String paredProgress(int count, int total) {
@@ -1375,12 +1371,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String paredNext(int number, int level, String solen) {
-    return '第$number章はSunnyのLv.$levelで点灯:あと$solen Solen';
+    return '第$number章はサニーのLv.$levelで点灯:あと$solen ソレン';
   }
 
   @override
   String paredLocked(int count) {
-    return 'SunnyのLv.$countで点灯';
+    return 'サニーのLv.$countで点灯';
   }
 
   @override
@@ -1399,13 +1395,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paredLightUp => '明かりを上げる';
 
   @override
-  String get paredToCronica => 'もう半分はTsukiのステンドグラスで語られる';
+  String get paredToCronica => 'もう半分はツキのステンドグラスで語られる';
 
   @override
   String get paredReadLast => '「真ん中の石」を読む';
 
   @override
-  String get cronicaToPared => 'もう半分はSunnyの白い壁で語られる';
+  String get cronicaToPared => 'もう半分はサニーの白い壁で語られる';
 
   @override
   String get chapterUnread => '未読';
@@ -1417,7 +1413,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lazosTitle => '絆';
 
   @override
-  String get lazosIntro => '二人のウスルパドールの物語。年代記の外にある。二人とも揃うと開く。';
+  String get lazosIntro => '二人の簒奪者の物語。年代記の外にある。二人とも揃うと開く。';
 
   @override
   String lazosProgress(int count, int total) {
@@ -1431,11 +1427,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lazoLockedRarity(String rarity) {
-    return '$rarityのウスルパドールを獲得すると開く';
+    return '$rarityの簒奪者を獲得すると開く';
   }
 
   @override
-  String get lazoLockedBoth => '二人のウスルパドールが揃うと開く';
+  String get lazoLockedBoth => '二人の簒奪者が揃うと開く';
 
   @override
   String get lazoAmor => '愛';
@@ -1531,25 +1527,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transcendTitle => '超越';
 
   @override
-  String get transcendCardLocked => 'TsukiとSunnyの両方でLv. 1000 · エーテル界。';
+  String get transcendCardLocked => 'ツキとサニーの両方でLv. 1000 · エーテル界。';
 
   @override
   String get transcendCardOpen => '両方の世界で最高レベルに到達。超越できる。';
 
   @override
   String get transcendIntro =>
-      'ほとんど誰も辿り着かない。超越するには、TsukiとSunnyの両方をLv. 1000にしなければならない。何百もの世界を渡り、何千もの世界を観ること。辿り着いた者はエーテル界へ昇り、ウスルパドールとなり、力をどこから得るかを選ぶ。これは本当に打ち込んだ者への贈り物。申請した者には、その姿・クラス・力・血統を持つ自分だけのウスルパドールが作られる。';
+      'ほとんど誰も辿り着かない。超越するには、ツキとサニーの両方をLv. 1000にしなければならない。何百もの世界を渡り、何千もの世界を観ること。辿り着いた者はエーテル界へ昇り、簒奪者となり、力をどこから得るかを選ぶ。これは本当に打ち込んだ者への贈り物。申請した者には、その姿・クラス・力・血統を持つ自分だけの簒奪者が作られる。';
 
   @override
   String transcendLocked(int tsuki, int sunny) {
-    return 'TsukiはLv. $tsuki、SunnyはLv. $sunny。両方が1000に達する必要がある。';
+    return 'ツキはLv. $tsuki、サニーはLv. $sunny。両方が1000に達する必要がある。';
   }
 
   @override
   String get transcendRequest => '変身を申請する';
 
   @override
-  String get transcendCopied => '申請をコピーした。送信すれば、あなたのウスルパドールを創る。';
+  String get transcendCopied => '申請をコピーした。送信すれば、あなたの簒奪者を創る。';
 
   @override
   String transcendSendTo(String contact) {
@@ -1566,7 +1562,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String source,
     String date,
   ) {
-    return '超越申請 · Tsuki Lv. $level · $seron セロン · 星$stars · Sunny Lv. $sunnyLevel · $solen ソレン · 力：$source · $date';
+    return '超越申請 · ツキ Lv. $level · $seron セロン · 星$stars · サニー Lv. $sunnyLevel · $solen ソレン · 力：$source · $date';
   }
 
   @override
@@ -1920,10 +1916,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get manchaHere => 'ここに住む者';
 
   @override
-  String get manchaSealed => '封印中。その姿と物語、目覚めさせる方法は、Sunnyのエネルギーとともに訪れる。';
+  String get manchaName => 'ラ・マンチャ';
 
   @override
-  String get manchaSemantics => 'ラ・マンチャ、Sunnyの死の領域';
+  String get manchaDweller => 'アフェリオ';
+
+  @override
+  String get manchaEpithet => '終わらない日蝕';
+
+  @override
+  String get manchaHint => '太陽のなかで、その光からいちばん遠いところに住んでいる。';
+
+  @override
+  String get manchaLoreLight =>
+      'サニーの顔には、光の戻らない場所がある。ラ・マンチャである。サニーで燃えるものはみな、遅かれ早かれその近くを通り、そこに落ちたものは消える。けれど、何ものもなくなりはしない。変わるのだ。ラ・マンチャで死んだ光は、その底まで下りて、熾火になる。';
+
+  @override
+  String get manchaLoreDweller =>
+      'そこに、アフェリオが住んでいる。まるごと見た者はいない。見えるのは息だけだ。いちばん深いところで、灯っては消える赤い熾火。セレスは月蝕、アフェリオは日蝕。ツキがサニーを覆う日、ふたりは同時に目を開けるのだという。';
+
+  @override
+  String get manchaSealed => '封印中。その姿と物語、目覚めさせる方法は、サニーのエネルギーとともに訪れる。';
+
+  @override
+  String get manchaSemantics => 'ラ・マンチャ、サニーの死の領域';
 
   @override
   String cicloLabel(String numeral) {
@@ -1960,14 +1976,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String cicloNext(String numeral, int level, String seron) {
-    return 'サイクル $numeral はSunny Lv.$level · あと$seronソレン';
+    return 'サイクル $numeral はサニー Lv.$level · あと$seronソレン';
   }
 
   @override
   String get cicloSection => 'サニーの太陽';
 
   @override
-  String get cicloNewTitle => 'Sunnyが新しいサイクルに入った';
+  String get cicloNewTitle => 'サニーが新しいサイクルに入った';
 
   @override
   String get cicloNewSee => '見る';
@@ -1990,7 +2006,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieTrending => '今週の話題';
 
   @override
-  String get movieSearchUnreachable => 'Sunnyに届きませんでした';
+  String get movieSearchUnreachable => 'サニーに届きませんでした';
 
   @override
   String get movieSearchNotConnectedBody => 'それまでは映画やシリーズを手動で追加できます。';
@@ -2574,7 +2590,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'これから見る$count件からSunnyが選びます',
+      other: 'これから見る$count件からサニーが選びます',
     );
     return '$_temp0';
   }
@@ -2583,7 +2599,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieTonight => '今日は何を見る？';
 
   @override
-  String get movieTonightPick => 'Sunnyのおすすめ';
+  String get movieTonightPick => 'サニーのおすすめ';
 
   @override
   String get movieTonightGo => 'これにする';
@@ -2593,7 +2609,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String ledgerSolenObra(String title) {
-    return '$titleがSunnyに入った';
+    return '$titleがサニーに入った';
   }
 
   @override
@@ -2704,27 +2720,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String solenLevelUp(int level) {
-    return 'SunnyがLv. $levelに到達';
+    return 'サニーがLv. $levelに到達';
   }
 
   @override
   String get transcendChoose => '力をどこから得る？';
 
   @override
-  String get transcendChooseTsuki => 'Tsukiから奪う';
+  String get transcendChooseTsuki => 'ツキから奪う';
 
   @override
-  String get transcendChooseTsukiBody => '月へ降り、そこに眠るセロンを奪う。昔からのウスルパドールのように。';
+  String get transcendChooseTsukiBody => '月へ降り、そこに眠るセロンを奪う。昔からの簒奪者のように。';
 
   @override
-  String get transcendChooseSunny => 'Sunnyを周回する';
+  String get transcendChooseSunny => 'サニーを周回する';
 
   @override
   String get transcendChooseSunnyBody =>
-      'Sunnyからは奪えない。その炎は燃やさず、分解する。近くに浮かぶ土の球「トゥムルト」から、その力を周回することしかできない。';
+      'サニーからは奪えない。その炎は燃やさず、分解する。近くに浮かぶ土の球「トゥムルト」から、その力を周回することしかできない。';
 
   @override
-  String get transcendMaxReached => 'TsukiとSunnyの両方で最高レベルに到達';
+  String get transcendMaxReached => 'ツキとサニーの両方で最高レベルに到達';
 
   @override
   String get cineStatsTitle => '数字で見るシネマ';
@@ -2818,10 +2834,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cineStatsByStatusA11y => '状態別の作品';
 
   @override
-  String get cineStatsSolen => 'ソーレンの出どころ';
+  String get cineStatsSolen => 'ソレンの出どころ';
 
   @override
-  String get cineStatsSolenA11y => '出どころ別のソーレン';
+  String get cineStatsSolenA11y => '出どころ別のソレン';
 
   @override
   String get cineStatsFavorite => 'お気に入り';
@@ -2851,7 +2867,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソーレン、ウスルパドール、ボベダ、旅路、レビュー）、公開ボベダ、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
+      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソレン、簒奪者、保管庫、旅路、レビュー）、公開保管庫、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
 
   @override
   String get accountDeleteClearPhone => 'この端末に保存したデータも削除する';
@@ -2879,7 +2895,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'ログインしたのと同じGoogleアカウントを選んでください。何も削除されていません。';
 
   @override
-  String get navHoldToSwitch => '長押しでツキとSunnyを切り替え';
+  String get navHoldToSwitch => '長押しでツキとサニーを切り替え';
 
   @override
   String get navProfileNew => '新しいお知らせがあります';
@@ -2995,7 +3011,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get avisoRachaBody => '真夜中までに、世界での一歩か、Sunnyで観た何かがあれば、灯りは続く。';
+  String get avisoRachaBody => '真夜中までに、世界での一歩か、サニーで観た何かがあれば、灯りは続く。';
 
   @override
   String avisoRachaBestTitle(int count) {
@@ -3828,16 +3844,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skyMoodStillBody => '星も月も太陽も動きません。アプリのほかの動きはそのままです。';
 
   @override
-  String get bridgeInSunny => 'Sunnyで';
+  String get bridgeInSunny => 'サニーで';
 
   @override
-  String get bridgeFromTsuki => 'Tsukiから';
+  String get bridgeFromTsuki => 'ツキから';
 
   @override
-  String get bridgeWorldFinished => 'この世界を終えました。物語はSunnyへ続きます。';
+  String get bridgeWorldFinished => 'この世界を終えました。物語はサニーへ続きます。';
 
   @override
-  String get bridgeMovieSeen => '見終わりました。生まれた世界がTsukiで待っています。';
+  String get bridgeMovieSeen => '見終わりました。生まれた世界がツキで待っています。';
 
   @override
   String searchCorrected(String title) {
@@ -4135,7 +4151,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get steamMissingHint => 'Tsukiで手動で探せます。';
+  String get steamMissingHint => 'ツキで手動で探せます。';
 
   @override
   String get steamAgain => 'もう一度Steamを見る';
@@ -4205,7 +4221,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get importMissingHint => 'Sunnyで手動で探せます。';
+  String get importMissingHint => 'サニーで手動で探せます。';
 
   @override
   String get importAgain => '別のファイルを取り込む';
@@ -4371,7 +4387,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get respaldoBody =>
-      'ワールド、シネマ、セロン、ウスルパドール、ボベダ、旅路をすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。';
+      'ワールド、シネマ、セロン、簒奪者、保管庫、旅路をすべて好きな場所に保存して、この端末や別の端末に戻せます。アカウントは不要です。';
 
   @override
   String get respaldoSave => 'バックアップを保存';
@@ -4414,7 +4430,7 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '+$countString Solen';
+    return '+$countString ソレン';
   }
 
   @override
@@ -5084,10 +5100,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get firstStepsSunnyBody =>
-      '観たものを記し、星をつけ、シリーズは一話ずつ追いかけよう。観たものすべてが、太陽の光Solenになる。';
+      '観たものを記し、星をつけ、シリーズは一話ずつ追いかけよう。観たものすべてが、太陽の光ソレンになる。';
 
   @override
-  String get firstStepsPerMinute => '1分の視聴で+1 Solen';
+  String get firstStepsPerMinute => '1分の視聴で+1 ソレン';
 
   @override
   String firstStepsPerMovie(int count) {

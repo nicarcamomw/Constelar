@@ -1541,9 +1541,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get levelGiftChapter => 'Se encendió un capítulo de la Crónica';
 
   @override
-  String get cronicaSpanishOnly => 'La Crónica todavía está solo en español.';
-
-  @override
   String get paredTitle => 'La pared blanca';
 
   @override
@@ -2129,6 +2126,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manchaHere => 'Aquí vive';
+
+  @override
+  String get manchaName => 'La Mancha';
+
+  @override
+  String get manchaDweller => 'Afelio';
+
+  @override
+  String get manchaEpithet => 'el Eclipse que no termina';
+
+  @override
+  String get manchaHint =>
+      'Vive dentro del sol, lo más lejos de su luz que se puede estar.';
+
+  @override
+  String get manchaLoreLight =>
+      'En la cara de Sunny hay un lugar donde la luz no vuelve: la Mancha. Todo lo que arde en Sunny pasa cerca tarde o temprano, y lo que cae ahí se apaga. Pero nada desaparece: se transforma. La luz que muere en la Mancha baja hasta su fondo y se vuelve brasa.';
+
+  @override
+  String get manchaLoreDweller =>
+      'Ahí vive Afelio. Nadie lo ha visto entero, solo su respiración: una brasa roja que se enciende y se apaga en lo más hondo. Celes es 月蝕, el eclipse de la luna; Afelio es 日蝕, el del sol. Dicen que el día en que Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.';
 
   @override
   String get manchaSealed =>

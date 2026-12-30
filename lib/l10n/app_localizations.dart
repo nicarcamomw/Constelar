@@ -2266,12 +2266,6 @@ abstract class AppLocalizations {
   /// **'Se encendió un capítulo de la Crónica'**
   String get levelGiftChapter;
 
-  /// No description provided for @cronicaSpanishOnly.
-  ///
-  /// In es, this message translates to:
-  /// **'La Crónica todavía está solo en español.'**
-  String get cronicaSpanishOnly;
-
   /// No description provided for @paredTitle.
   ///
   /// In es, this message translates to:
@@ -3179,6 +3173,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Aquí vive'**
   String get manchaHere;
+
+  /// No description provided for @manchaName.
+  ///
+  /// In es, this message translates to:
+  /// **'La Mancha'**
+  String get manchaName;
+
+  /// No description provided for @manchaDweller.
+  ///
+  /// In es, this message translates to:
+  /// **'Afelio'**
+  String get manchaDweller;
+
+  /// No description provided for @manchaEpithet.
+  ///
+  /// In es, this message translates to:
+  /// **'el Eclipse que no termina'**
+  String get manchaEpithet;
+
+  /// No description provided for @manchaHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Vive dentro del sol, lo más lejos de su luz que se puede estar.'**
+  String get manchaHint;
+
+  /// No description provided for @manchaLoreLight.
+  ///
+  /// In es, this message translates to:
+  /// **'En la cara de Sunny hay un lugar donde la luz no vuelve: la Mancha. Todo lo que arde en Sunny pasa cerca tarde o temprano, y lo que cae ahí se apaga. Pero nada desaparece: se transforma. La luz que muere en la Mancha baja hasta su fondo y se vuelve brasa.'**
+  String get manchaLoreLight;
+
+  /// No description provided for @manchaLoreDweller.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahí vive Afelio. Nadie lo ha visto entero, solo su respiración: una brasa roja que se enciende y se apaga en lo más hondo. Celes es 月蝕, el eclipse de la luna; Afelio es 日蝕, el del sol. Dicen que el día en que Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.'**
+  String get manchaLoreDweller;
 
   /// No description provided for @manchaSealed.
   ///

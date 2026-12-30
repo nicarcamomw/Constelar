@@ -356,8 +356,8 @@ actualizado: 2026-12-07
 - [ ] **Nombres de los rangos del Controlador** (Viajero, Cartógrafo, Archivista, Astrónomo, Heraldo, Usurpador). Siguen como propuesta.
 - [ ] **Personajes nuevos** (las máscaras pasan a ser personajes): catálogo, arte, rarezas, etiquetas de categoría para los especiales, tintes, secretos con acertijo.
 - [x] **La Crónica de Sunny** en la app (`/pared`), con un capítulo de su casa para cada uno de los 18.
-- [ ] **Historias de los Usurpadores** en inglés y japonés (hoy solo en español).
-- [ ] **Traducir las dos Crónicas** a inglés y japonés (cuando la de Sunny esté lista).
+- [x] **Historias de los Usurpadores** en inglés y japonés, con los lazos, los duelos, las hermandades y la Mancha.
+- [x] **Las dos Crónicas** en inglés y japonés (`tool/lore/en`, `tool/lore/ja` → `assets/lore`).
 - [x] **Sincronizar las Travesías** con la nube (y en el respaldo): la misma en dos teléfonos cuenta como cumplida si lo está en cualquiera.
 - [ ] **Probar en un teléfono real de gama media:** rendimiento de los shaders, del cielo y de la madriguera.
 - [x] **Fase 8 · Compartir:** tarjeta del cielo (Tsuki y Sunny, desde cada cielo) y resumen del año (al final de «Tu año», junto a su cielo).

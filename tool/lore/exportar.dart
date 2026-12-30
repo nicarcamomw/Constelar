@@ -15,7 +15,8 @@ import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
 void main(List<String> args) {
   final folder = Directory(args.single)..createSync(recursive: true);
   void write(String name, Iterable<String> lines) =>
-      File('${folder.path}/$name.txt').writeAsStringSync('${lines.join('\n')}\n');
+      File('${folder.path}/$name.txt')
+          .writeAsStringSync('${lines.join('\n')}\n');
   Iterable<String> chapter(StoryChapter c) => ['# ${c.title}', ...c.paragraphs];
   Iterable<String> tomo(Tomo t) => [
     '= ${t.title}',
@@ -41,10 +42,17 @@ void main(List<String> args) {
     for (final z in Lazos.all) ...['@ ${z.id}', ...chapter(z.chapter)],
   ]);
   write('duelos', [
-    for (final d in Duelos.all) ...['@ ${d.id}', '= ${d.why}', ...chapter(d.chapter)],
+    for (final d in Duelos.all) ...[
+      '@ ${d.id}',
+      '= ${d.why}',
+      ...chapter(d.chapter),
+    ],
   ]);
   write('hermandades', [
-    for (final h in Hermandades.all)
-      ...['@ ${h.id}', '= ${h.line}', ...chapter(h.chapter)],
+    for (final h in Hermandades.all) ...[
+      '@ ${h.id}',
+      '= ${h.line}',
+      ...chapter(h.chapter),
+    ],
   ]);
 }

@@ -68,13 +68,15 @@ class TrophyTile extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            unlocked ? lore.name(u) : '???',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.ui(
-              size: compact ? AppFontSize.body : AppFontSize.title,
-              weight: FontWeight.w600,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              unlocked ? lore.name(u) : '???',
+              maxLines: 1,
+              style: AppFonts.ui(
+                size: compact ? AppFontSize.body : AppFontSize.title,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
           // Room for two lines on every tile, so the figures stand level.

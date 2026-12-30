@@ -1,5 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:constelar/domain/lore/cronica.dart';
 import 'package:constelar/domain/lore/cronica_sunny.dart';
+import 'package:constelar/domain/lore/duelos.dart';
+import 'package:constelar/domain/lore/hermandades.dart';
 import 'package:constelar/domain/lore/lazos.dart';
 import 'package:constelar/domain/lore/lore_texts.dart';
 import 'package:constelar/domain/usurpadores/naturaleza.dart';
@@ -87,6 +92,68 @@ void main() {
     );
     expect(lore.tomoTitle(Cronica.tomos[0]), Cronica.tomos[0].title);
   });
+
+  for (final (language, wrong) in [
+    ('en', RegExp(r'\b(video ?games?|gam(e|es|er|ers|ing)|players?)\b')),
+    ('ja', RegExp('ゲーム|プレイ')),
+  ]) {
+    test(
+      'the whole story is in $language, piece by piece like the original',
+      () {
+        final lore = LoreTexts.translated(
+          jsonDecode(File('assets/lore/$language.json').readAsStringSync())
+              as Map<String, dynamic>,
+        );
+        // A piece that was missing would come back as the original itself.
+        void chapter(String of, StoryChapter said, StoryChapter original) {
+          expect(said, isNot(same(original)), reason: '$language $of');
+          expect(
+            said.paragraphs,
+            hasLength(original.paragraphs.length),
+            reason: '$language $of: ${original.title}',
+          );
+          expect(said.after, original.after);
+          expect(said.afterSunny, original.afterSunny);
+          for (final (i, p) in [said.title, ...said.paragraphs].indexed) {
+            expect(p.trim(), isNotEmpty, reason: '$language $of');
+            expect(wrong.hasMatch(p.toLowerCase()), isFalse, reason: p);
+            final first = [original.title, ...original.paragraphs][i];
+            expect(
+              p.contains('{NOMBRE}'),
+              first.contains('{NOMBRE}'),
+              reason: '$language $of: $first',
+            );
+          }
+        }
+
+        for (final c in [...Cronica.chapters, ...CronicaSunny.chapters]) {
+          chapter(c.tomo.title, lore.chapter(c), c.chapter);
+        }
+        for (final t in [...Cronica.tomos, ...CronicaSunny.tomos]) {
+          expect(lore.tomoTitle(t), isNot(t.title));
+          expect(lore.tomoSubtitle(t), isNot(t.subtitle));
+        }
+        for (final u in UsurpadorCatalog.all) {
+          expect(lore.epithet(u), isNot(u.epithet), reason: u.id);
+          expect(lore.hint(u), isNot(u.hint), reason: u.id);
+          for (final (i, said) in lore.story(u).indexed) {
+            chapter(u.id, said, u.story[i]);
+          }
+        }
+        for (final z in Lazos.all) {
+          chapter(z.id, lore.lazo(z), z.chapter);
+        }
+        for (final d in Duelos.all) {
+          expect(lore.dueloWhy(d), isNot(d.why));
+          chapter(d.id, lore.duelo(d), d.chapter);
+        }
+        for (final h in Hermandades.all) {
+          expect(lore.hermandadLine(h), isNot(h.line));
+          chapter(h.id, lore.hermandad(h), h.chapter);
+        }
+      },
+    );
+  }
 
   test('Lazos tie two different Usurpadores, open with both, and never talk about playing', () {
     final ids = {for (final u in UsurpadorCatalog.all) u.id};

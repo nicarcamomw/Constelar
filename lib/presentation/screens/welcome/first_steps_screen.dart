@@ -18,6 +18,7 @@ import '../../../l10n/l10n.dart';
 import '../../state/ambiente_providers.dart';
 import '../../state/cloud_providers.dart';
 import '../../state/library_providers.dart';
+import '../../state/lore_providers.dart';
 import '../../state/movie_providers.dart';
 import '../../state/sky_providers.dart' show prefsRepositoryProvider;
 import '../../widgets/arrive.dart';
@@ -399,7 +400,9 @@ class _FirstStepsScreenState extends ConsumerState<FirstStepsScreen> {
       accent: AppColors.astral,
       title: l.firstStepsUsurpadoresTitle,
       // Akane asks for one finished game and the Seron that game gives.
-      body: l.firstStepsUsurpadoresBody(UsurpadorCatalog.kael.name),
+      body: l.firstStepsUsurpadoresBody(
+        loreOf(context, ref).name(UsurpadorCatalog.kael),
+      ),
       marks: [
         (
           Icons.lock_open_rounded,

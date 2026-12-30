@@ -43,7 +43,6 @@ class CronicaScreen extends ConsumerWidget {
     final next = Cronica.chapters.where((c) => !c.openAt(level)).firstOrNull;
     final goOn = ref.watch(cronicaGoOnProvider);
     final earned = ref.watch(earnedByIdProvider).keys.toSet();
-    final spanishOnly = Localizations.localeOf(context).languageCode != 'es';
     var i = 0;
     Widget enter(Widget w) => Settling(index: i++, child: w);
 
@@ -118,18 +117,6 @@ class CronicaScreen extends ConsumerWidget {
               if (goOn != null && goOn.openAt(level)) ...[
                 const SizedBox(height: AppSpacing.lg),
                 enter(_GoOn(goOn)),
-              ],
-              if (spanishOnly) ...[
-                const SizedBox(height: AppSpacing.md),
-                enter(
-                  Text(
-                    context.l.cronicaSpanishOnly,
-                    style: AppFonts.ui(
-                      size: AppFontSize.caption,
-                      color: AppColors.lunaFaint,
-                    ),
-                  ),
-                ),
               ],
               for (final tomo in Cronica.tomos) ...[
                 const SizedBox(height: AppSpacing.xl),

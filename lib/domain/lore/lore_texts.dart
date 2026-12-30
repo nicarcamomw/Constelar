@@ -9,8 +9,8 @@ import 'lazos.dart';
 /// the Lazos, the duels and the brotherhoods.
 ///
 /// Spanish is the original and lives in the code. The translations come from
-/// `assets/lore/<language>.json`, written by tool/lore/build.py, and only
-/// hold words: what opens when, who is tied to whom and in what order is
+/// `assets/lore/<language>.json`, written by tool/lore/traducir.py, and
+/// only hold words: what opens when, who is tied to whom and in what order is
 /// always read from the original. Anything a translation lacks shows in
 /// Spanish instead of leaving a hole.
 class LoreTexts {

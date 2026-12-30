@@ -8,12 +8,12 @@ import '../usurpadores/usurpador.dart';
 /// It is a place on Sunny itself, so it turns with the Sun: round the axis,
 /// behind it and back. [at] says where it shows once Sunny has turned;
 /// `shaders/sunny.frag` draws it there, and a tap on it opens its dweller.
+/// What it says is in the ARB files (`mancha…`).
 ///
 /// A proposal for the canon (docs/DOS_AMBIENTES.md, "Lore de Sunny"): the
 /// dweller's name is provisional, and their art, story and requirements come
 /// with Sunny's own energy (phase S9).
 abstract final class LaMancha {
-  static const name = 'La Mancha';
   static const kanji = '黒点';
 
   /// Where it sits on Sunny's face before it turns, in solar radii from its
@@ -42,24 +42,10 @@ abstract final class LaMancha {
     return dx * dx + dy * dy <= reach * reach;
   }
 
-  static const lore = [
-    'En la cara de Sunny hay un lugar donde la luz no vuelve: la Mancha. Todo '
-        'lo que arde en Sunny pasa cerca tarde o temprano, y lo que cae ahí se '
-        'apaga. Pero nada desaparece: se transforma. La luz que muere en la '
-        'Mancha baja hasta su fondo y se vuelve brasa.',
-    'Ahí vive Afelio. Nadie lo ha visto entero, solo su respiración: una brasa '
-        'roja que se enciende y se apaga en lo más hondo. Celes es 月蝕, el '
-        'eclipse de la luna; Afelio es 日蝕, el del sol. Dicen que el día en que '
-        'Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.',
-  ];
-
   static const dweller = SunnyDweller(
     id: 'afelio',
     kanji: '日蝕',
-    name: 'Afelio',
-    epithet: 'el Eclipse que no termina',
     rarity: Rarity.ul,
-    hint: 'Vive dentro del sol, lo más lejos de su luz que se puede estar.',
   );
 }
 
@@ -69,16 +55,10 @@ class SunnyDweller {
   const SunnyDweller({
     required this.id,
     required this.kanji,
-    required this.name,
-    required this.epithet,
     required this.rarity,
-    required this.hint,
   });
 
   final String id;
   final String kanji;
-  final String name;
-  final String epithet;
   final Rarity rarity;
-  final String hint;
 }
