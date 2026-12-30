@@ -61,8 +61,7 @@ abstract final class AmbientTide {
             v,
             fade,
             grown * held(v),
-            // In a drop its light is even; the rays come as it opens.
-            drop == null ? 1 : math.min(1.0, drop.ball / 260),
+            drop == null ? null : reach * v,
           );
         case Ambiente.tsuki:
           if (!shaded) _dusk(canvas, origin, reach * v, grown * held(v));
@@ -84,7 +83,9 @@ abstract final class AmbientTide {
     (14.0, SunnyColors.solDeep, 0.24, 0.25),
     (0.0, SunnyColors.corazon, 0.46, 0.3),
     (-40.0, SunnyColors.sol, 0.38, 0.55),
+    (-90.0, SunnyColors.sol, 0.325, 0.7),
     (-150.0, SunnyColors.sol, 0.27, 0.85),
+    (-230.0, SunnyColors.sol, 0.217, 0.92),
     (-330.0, SunnyColors.solDeep, 0.15, 1.0),
     (-560.0, SunnyColors.solDeep, 0.0, 1.0),
   ];
@@ -160,6 +161,11 @@ abstract final class AmbientTide {
     mesh.dispose();
   }
 
+  static double _ease(double x) {
+    final t = x.clamp(0.0, 1.0);
+    return t * t * (3 - 2 * t);
+  }
+
   static void _dawn(
     Canvas canvas,
     Offset o,
@@ -167,16 +173,26 @@ abstract final class AmbientTide {
     double v,
     double fade,
     double edge,
-    double rays,
+    double? liquid,
   ) {
     for (final (ring, (off, color, strong, parted)) in _day.indexed) {
-      final apart = parted * rays;
+      // From a liquid the light lies along its edge, and parts into rays only
+      // there: none run together where it was touched, a star left behind it
+      // that moved as the drop opened.
+      final out = math.max(0.0, r + off);
+      final close = liquid == null
+          ? 1.0
+          : _ease(out / 420) * _ease((liquid - 240) / 220);
+      final lit = liquid == null || off > -40
+          ? strong
+          : strong * (0.3 + 0.7 * _ease(out / 300));
+      final apart = parted * close;
       // The rays turn a little as they reach out.
-      _ring(ring, o, math.max(0, r + off), 0.22 * v);
+      _ring(ring, o, out, 0.22 * v);
       final rgb = rgbOf(color);
       for (var i = 0; i < _around; i++) {
         final a =
-            strong *
+            lit *
             (off >= -40 ? edge : fade) *
             (1 - apart + apart * _rays[i] * 1.5);
         _tint[ring * _around + i] =
