@@ -70,7 +70,7 @@ class BakedPaint extends StatefulWidget {
   /// The shared pictures kept at most: the least recently used go. Not
   /// disposed when they go (one may still be on screen this frame): the
   /// image is freed once nothing holds it.
-  static const _keep = 48;
+  static const _keep = 72;
 
   static _Bake _sharedFor(Object key) {
     final bake = _shared.remove(key) ?? _Bake();

@@ -118,7 +118,9 @@ class _WarmTabState extends State<WarmTab> {
 /// sight under the launch screen and let go: what it reads is worked out
 /// then, its text shaped and its pictures decoded, so the first time it's
 /// opened it builds as fast as any time after. Opened first, it was one
-/// frame of over 80 ms on a phone; after, under 20.
+/// frame of over 80 ms on a phone; after, under 20. And drawn once there,
+/// under the launch screen: only built, its first drawing was still a frame
+/// of 90 ms for the GPU, halfway through its coming in.
 ///
 /// Only while the launch screen is up: with none, nothing at all.
 class WarmUnderCover extends StatefulWidget {
@@ -134,6 +136,7 @@ class WarmUnderCover extends StatefulWidget {
 
 class _WarmUnderCoverState extends State<WarmUnderCover> {
   var _on = false;
+  var _drawn = false;
 
   @override
   void initState() {
@@ -147,14 +150,23 @@ class _WarmUnderCoverState extends State<WarmUnderCover> {
     // Lifted already: not now, in the middle of the first touches.
     if (!mounted || !LaunchCover.up) return;
     setState(() => _on = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _on = false);
+    void then(VoidCallback next) =>
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) next();
+        });
+    void gone() => setState(() => _on = _drawn = false);
+    // Built on one frame, drawn on the next, gone on the one after.
+    then(() {
+      if (!LaunchCover.up) return gone();
+      setState(() => _drawn = true);
+      then(gone);
     });
   }
 
   @override
   Widget build(BuildContext context) => _on
       ? Offstage(
+          offstage: !_drawn,
           child: TickerMode(
             enabled: false,
             child: HeroMode(

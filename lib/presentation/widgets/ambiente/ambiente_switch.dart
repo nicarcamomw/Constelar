@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import '../../state/ambiente_providers.dart';
 import '../../state/estrenos_providers.dart';
 import '../../state/library_providers.dart';
 import '../glass/glass.dart';
+import '../settled_fade.dart';
 import '../still_raster.dart';
 import 'ambiente_warmup.dart';
 
@@ -289,7 +291,6 @@ class _Half extends StatelessWidget {
     final idle = inHours
         ? Color.lerp(AppColors.lunaFaint, light, 0.2)!
         : AppColors.lunaFaint;
-    final tint = selected ? light : idle;
     void go() {
       final box = context.findRenderObject() as RenderBox?;
       final from = box?.localToGlobal(box.size.center(Offset.zero));
@@ -322,22 +323,12 @@ class _Half extends StatelessWidget {
                 scale: selected ? 1.08 : 0.92,
                 duration: AppMotion.normal,
                 curve: AppMotion.move,
-                child: TweenAnimationBuilder<Color?>(
-                  tween: ColorTween(end: tint),
-                  duration: AppMotion.normal,
-                  // Its glow is a blur: taken once into a picture, not
-                  // drawn again on every frame of the sky.
-                  builder: (context, c, _) => StillRaster(
-                    bleed: 10,
-                    child: CustomPaint(
-                      size: const Size.square(20),
-                      painter: ambiente == Ambiente.tsuki
-                          ? _MoonGlyph(c ?? tint, glow: selected)
-                          : _SunGlyph(c ?? tint, glow: selected),
-                      // Something waits there: a small star by its glyph.
-                      foregroundPainter: news ? _NewsStar(light) : null,
-                    ),
-                  ),
+                child: _Glyph(
+                  ambiente: ambiente,
+                  light: light,
+                  idle: idle,
+                  selected: selected,
+                  news: news,
                 ),
               ),
             ),
@@ -365,6 +356,80 @@ class _Half extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A half's glyph, unlit and lit: two pictures, each taken once, the lit one
+/// fading in over the other. Its glow is a blur, and one glyph whose color
+/// moved had its picture taken again on every frame of the change: eighty of
+/// them for the two, while the wave was already all the GPU could do.
+class _Glyph extends StatefulWidget {
+  const _Glyph({
+    required this.ambiente,
+    required this.light,
+    required this.idle,
+    required this.selected,
+    required this.news,
+  });
+
+  final Ambiente ambiente;
+  final Color light, idle;
+  final bool selected, news;
+
+  @override
+  State<_Glyph> createState() => _GlyphState();
+}
+
+class _GlyphState extends State<_Glyph> with SingleTickerProviderStateMixin {
+  late final _lit = AnimationController(
+    vsync: this,
+    duration: AppMotion.normal,
+    value: widget.selected ? 1 : 0,
+  );
+
+  /// The unlit one: whole under the other until that covers it.
+  late final _under = _lit.drive(const _Until());
+
+  @override
+  void didUpdateWidget(_Glyph old) {
+    super.didUpdateWidget(old);
+    if (old.selected == widget.selected) return;
+    widget.selected ? _lit.forward() : _lit.reverse();
+  }
+
+  @override
+  void dispose() {
+    _lit.dispose();
+    super.dispose();
+  }
+
+  Widget _picture(Color color, {required bool lit}) => StillRaster(
+    bleed: 10,
+    child: CustomPaint(
+      size: const Size.square(20),
+      painter: widget.ambiente == Ambiente.tsuki
+          ? _MoonGlyph(color, glow: lit)
+          : _SunGlyph(color, glow: lit),
+      // Something waits there: a small star by its glyph.
+      foregroundPainter: widget.news && !lit ? _NewsStar(widget.light) : null,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      SettledFade(opacity: _under, child: _picture(widget.idle, lit: false)),
+      SettledFade(opacity: _lit, child: _picture(widget.light, lit: true)),
+    ],
+  );
+}
+
+/// All there until the end, then gone.
+class _Until extends Animatable<double> {
+  const _Until();
+
+  @override
+  double transform(double t) => t < 1 ? 1 : 0;
 }
 
 /// A small star of [color] at a glyph's upper corner, with a faint halo.
@@ -457,12 +522,21 @@ class _EclipsePainter extends CustomPainter {
     final moon = c + Offset((toSunny ? along : -along) * 13, 0);
     // How well they meet: 1 at totality.
     final meet = (1 - (moon - c).distance / (2 * r)).clamp(0.0, 1.0);
+    // Its glow: a gradient, not a blur (another size on every frame).
+    final far = r * (1.6 + 0.9 * meet) + 9;
     canvas.drawCircle(
       c,
-      r * (1.6 + 0.9 * meet),
+      far,
       Paint()
-        ..color = SunnyColors.sol.withValues(alpha: 0.35 * shown)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        ..shader = ui.Gradient.radial(
+          c,
+          far,
+          [
+            for (final a in const [0.33, 0.24, 0.08, 0.0])
+              SunnyColors.sol.withValues(alpha: a * shown),
+          ],
+          const [0, 0.4, 0.75, 1],
+        ),
     );
     canvas.drawCircle(
       c,

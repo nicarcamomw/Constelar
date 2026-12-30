@@ -96,6 +96,7 @@ actualizado: 2026-12-07
 ### 1.1.1 Fluidez entre pestañas y mundos
 - **Los dos mundos quedan armados** en Biblioteca, Buscar y Explorar (`PorAmbiente`): cambiar de mundo solo muestra el otro lado, no rehace nada. Mientras la app abre, bajo la cubierta de inicio, se arma y se dibuja una vez cada pestaña en ambos mundos (`LaunchCover`, `TabCarousel`).
 - **Nada se arma en plena animación:** lo que llega de internet mientras se deslizan las pestañas o se abre un mundo espera a que termine (`BigMoves` en `navigation/hands_off.dart`), y lo pesado de fondo espera a que nadie toque la pantalla (`QuietJob`).
+- **Las fotos de las tarjetas** (`Still`) también esperan: lo dibujado bajo la cubierta queda listo para fotografiarse, y hacerlo al aparecer caía justo en la onda o en el deslizamiento. Perfil se arma y se dibuja una vez bajo la cubierta (`WarmUnderCover`), igual que los brillos de la luz de la barra en cada largo al que se estira (`GlideLight`).
 - **La luz de Explorar es del cielo**, no de la página (`HeroLightLayer`): se queda quieta y aparece o se apaga según cuánto de Explorar se ve.
 
 ### 1.2 Tsuki · juegos

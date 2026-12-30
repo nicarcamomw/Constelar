@@ -103,11 +103,12 @@ void main() {
     expect(_covered(tester), isFalse);
   });
 
-  testWidgets('a page built ahead under it (Perfil) is built once, out of '
-      'sight and still, and let go before it lifts', (tester) async {
+  testWidgets('a page built ahead under it (Perfil) is built and drawn '
+      'once, still, and let go before it lifts', (tester) async {
     LaunchCover.markForTest = await tester.runAsync(_mark);
     LaunchCover.raise();
     final seen = <bool>[];
+    var drawn = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: LaunchCover(
@@ -119,7 +120,7 @@ void main() {
                 child: Builder(
                   builder: (context) {
                     seen.add(TickerMode.valuesOf(context).enabled);
-                    return const Text('Perfil');
+                    return CustomPaint(painter: _Drawn(() => drawn++));
                   },
                 ),
               ),
@@ -133,8 +134,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(seen, [false], reason: 'built once, its tickers stopped');
+    expect(drawn, 1, reason: 'the GPU has met it');
     expect(LaunchCover.up, isFalse);
-    expect(find.text('Perfil', skipOffstage: false), findsNothing);
+    expect(find.byType(WarmUnderCover), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is _Drawn,
+        skipOffstage: false,
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('it leaves both worlds of every tab built, and Explorar with '
@@ -220,6 +229,18 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(done, ['skies']);
   });
+}
+
+/// Says each time it's drawn.
+class _Drawn extends CustomPainter {
+  _Drawn(this.told);
+  final VoidCallback told;
+
+  @override
+  void paint(Canvas canvas, Size size) => told();
+
+  @override
+  bool shouldRepaint(_Drawn old) => false;
 }
 
 /// An image in the cache that's still loading, for as long as it's held.

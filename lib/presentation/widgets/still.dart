@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../navigation/hands_off.dart';
 import '../perf/lab.dart';
 import 'sky/sky_parallax.dart';
 
@@ -166,6 +167,7 @@ class RenderStill extends RenderProxyBox {
     // trading places: wait again.
     if (_changes != _waitedFrom ||
         _moving ||
+        BigMoves.on ||
         (SkyParallax.moving && !SkyParallax.scrolling)) {
       return _wait();
     }
@@ -215,6 +217,13 @@ class RenderStill extends RenderProxyBox {
     if (!_drawn && !_taking) {
       _drawn = true;
       if (_timer == null && !_ripe) _wait();
+    }
+    // Ready since before it was in sight (drawn once under the launch
+    // screen), and in sight now because its tab slides in or its world
+    // opens: live until that's over, then its picture.
+    if (_ripe && _parts == null && BigMoves.on) {
+      _ripe = false;
+      if (_timer == null) _wait();
     }
     if (!_ripe ||
         _deep ||

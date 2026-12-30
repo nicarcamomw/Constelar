@@ -10,6 +10,7 @@ import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
 import 'package:constelar/presentation/widgets/sky/sunny_sun.dart';
 import 'package:constelar/presentation/widgets/sky/tsuki_moon.dart';
 import 'package:constelar/presentation/widgets/sky/sky_mood.dart';
+import 'package:constelar/presentation/widgets/still_raster.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +69,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 60));
     }
     await g.up();
+    await _settle(tester);
+    expect(await store.prefs.watch('ambiente').first, 'sunny');
+  });
+
+  testWidgets('the switch\'s glyphs light up without being drawn again on '
+      'every frame', (tester) async {
+    final store = await open(tester);
+    final glyphs = find.descendant(
+      of: find.byType(AmbienteSwitch),
+      matching: find.byType(StillRaster, skipOffstage: false),
+      skipOffstage: false,
+    );
+    expect(glyphs, findsNWidgets(4), reason: 'each half, unlit and lit');
+    await tester.tap(find.text('Sunny'));
+    final before = StillRaster.taken;
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // The two that weren't seen yet, and the odd word elsewhere on Inicio:
+    // not two on each of twenty frames.
+    expect(StillRaster.taken - before, lessThan(10));
     await _settle(tester);
     expect(await store.prefs.watch('ambiente').first, 'sunny');
   });

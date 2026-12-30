@@ -19,6 +19,10 @@ class StillRaster extends SingleChildRenderObjectWidget {
   /// kept in the picture instead of cut at the edge.
   final double bleed;
 
+  /// Pictures taken so far, by all of them.
+  @visibleForTesting
+  static var taken = 0;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderStillRaster(bleed, MediaQuery.devicePixelRatioOf(context));
@@ -67,6 +71,7 @@ class _RenderStillRaster extends RenderProxyBox {
     own.paintChild(child, Offset.zero);
     // ignore: invalid_use_of_protected_member
     own.stopRecordingIfNeeded();
+    StillRaster.taken++;
     final image = layer.toImageSync(area, pixelRatio: _pixelRatio);
     layer.dispose();
     // The picture already laid holds its own image until it's replaced.

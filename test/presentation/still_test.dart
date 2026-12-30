@@ -1,3 +1,4 @@
+import 'package:constelar/presentation/navigation/hands_off.dart';
 import 'package:constelar/presentation/widgets/still.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,42 @@ void main() {
     expect(still(tester).holding, isFalse);
     await wait(tester, RenderStill.quiet * 3);
     expect(still(tester).holding, isTrue);
+  });
+
+  testWidgets('ready since before it was seen, its picture waits for the '
+      'slide or the wave that shows it to be over', (tester) async {
+    final shown = ValueNotifier(true);
+    final mover = Object();
+    addTearDown(() => BigMoves.end(mover));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: ValueListenableBuilder(
+            valueListenable: shown,
+            builder: (_, v, child) => Offstage(offstage: !v, child: child),
+            child: const Still(
+              child: SizedBox(width: 200, height: 80, child: Text('Hollow')),
+            ),
+          ),
+        ),
+      ),
+    );
+    RenderStill card() => tester.renderObject<RenderStill>(
+      find.byType(Still, skipOffstage: false),
+    );
+    // Drawn once, then out of sight: ready, with no picture yet.
+    shown.value = false;
+    await wait(tester, RenderStill.quiet * 3);
+    expect(card().holding, isFalse);
+
+    BigMoves.start(mover);
+    shown.value = true;
+    await wait(tester, RenderStill.quiet * 2);
+    expect(card().holding, isFalse, reason: 'not while it comes in');
+    BigMoves.end(mover);
+    await wait(tester, RenderStill.quiet * 3);
+    expect(card().holding, isTrue);
   });
 
   testWidgets('a change inside draws it live again, then held anew', (

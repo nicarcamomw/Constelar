@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../navigation/launch_cover.dart';
 import '../cover_glow.dart';
 import '../sky/baked_paint.dart';
 
@@ -53,6 +54,44 @@ class _GlideLightState extends State<GlideLight>
   late double _from = widget.index.toDouble();
 
   @override
+  void initState() {
+    super.initState();
+    // Its glow at every length it stretches to, made under the launch
+    // screen: a first long glide made them one a frame as the tab came in.
+    if (LaunchCover.up) {
+      LaunchCover.during(6, _warm, otherwise: Duration.zero);
+    }
+  }
+
+  void _warm() {
+    if (!mounted || !LaunchCover.up) return;
+    final size = context.size;
+    if (size == null || size.isEmpty) return;
+    final places = widget.count.floor();
+    final glows = <Object, Rect>{};
+    for (var from = 0; from < places; from++) {
+      for (var to = 0; to < places; to++) {
+        if (from == to) continue;
+        final light = _painter(widget.color, from.toDouble(), to);
+        for (var t = 0.0; t <= 1; t += 0.02) {
+          final box = light._shape(size, t).outerRect;
+          glows.putIfAbsent(light._glowKey(box), () => box);
+        }
+      }
+    }
+    for (final MapEntry(:key, value: box) in glows.entries) {
+      BakedPaint.prewarm(
+        cacheKey: key,
+        painter: _painter(widget.color, 0, 0)._glow(box),
+        size: box.size,
+        devicePixelRatio: 1,
+        maxScale: 1,
+        bleed: _GlideLightPainter._blur * 1.5,
+      );
+    }
+  }
+
+  @override
   void didUpdateWidget(GlideLight old) {
     super.didUpdateWidget(old);
     if (old.index == widget.index) return;
@@ -76,22 +115,25 @@ class _GlideLightState extends State<GlideLight>
     super.dispose();
   }
 
+  _GlideLightPainter _painter(Color color, double from, int to) =>
+      _GlideLightPainter(
+        move: _move,
+        from: from,
+        to: to.toDouble(),
+        count: widget.count,
+        vertical: widget.vertical,
+        color: color,
+        radius: widget.radius,
+        stops: widget.stops,
+      );
+
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: widget.color),
       duration: AppMotion.slow,
       builder: (context, color, _) => CustomPaint(
-        painter: _GlideLightPainter(
-          move: _move,
-          from: _from,
-          to: widget.index.toDouble(),
-          count: widget.count,
-          vertical: widget.vertical,
-          color: color ?? widget.color,
-          radius: widget.radius,
-          stops: widget.stops,
-        ),
+        painter: _painter(color ?? widget.color, _from, widget.index),
       ),
     );
   }
@@ -147,9 +189,9 @@ class _GlideLightPainter extends CustomPainter {
     return (math.min(a, b), math.max(a, b) + 1);
   }
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final (start, end) = span(from, to, move.value);
+  /// Where the light lies in a row of [size], [t] of the way.
+  RRect _shape(Size size, double t) {
+    final (start, end) = span(from, to, t);
     final long = vertical ? size.height : size.width;
     final (a, b) = (_along(start) * long, _along(end) * long);
     final rect = vertical
@@ -158,7 +200,7 @@ class _GlideLightPainter extends CustomPainter {
     // A little slimmer while it stretches, as a drop thins out.
     final stretch = (end - start) - 1;
     final thin = 1 - 0.08 * stretch.clamp(0.0, 1.0);
-    final shape = RRect.fromRectAndRadius(
+    return RRect.fromRectAndRadius(
       vertical
           ? Rect.fromCenter(
               center: rect.center,
@@ -172,17 +214,28 @@ class _GlideLightPainter extends CustomPainter {
             ),
       Radius.circular(radius),
     );
+  }
+
+  double _corner(Rect box) =>
+      math.max(0.0, math.min(radius, box.shortestSide / 2) - 4).roundToDouble();
+
+  /// Which picture its glow is for a light this size: near sizes share one.
+  Object _glowKey(Rect box) =>
+      ('glide', _corner(box), glowStep(box.width), glowStep(box.height));
+
+  GlowPainter _glow(Rect box) => GlowPainter(_corner(box), _blur, -4);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = _shape(size, move.value);
     // Its glow, blurred once and then only laid: it's under the nav bar on
     // every screen, and the sky behind has it drawn again all the time.
     final box = shape.outerRect;
-    final corner = math
-        .max(0.0, math.min(radius, box.shortestSide / 2) - 4)
-        .roundToDouble();
     layBaked(
       canvas,
       box,
-      cacheKey: ('glide', corner, glowStep(box.width), glowStep(box.height)),
-      painter: GlowPainter(corner, _blur, -4),
+      cacheKey: _glowKey(box),
+      painter: _glow(box),
       scale: 1,
       bleed: _blur * 1.5,
       tint: color.withValues(alpha: 0.26),
