@@ -79,7 +79,10 @@ class _PickGridState extends State<PickGrid> {
       builder: (context, box) {
         // Two on a phone; one, with the largest letters on a narrow one.
         final least = MediaQuery.textScalerOf(context).scale(118) + 24;
-        final cols = (box.maxWidth / least).floor().clamp(1, 4);
+        // One alone takes the whole line.
+        final cols = picks.length == 1
+            ? 1
+            : (box.maxWidth / least).floor().clamp(1, 4);
         // Whole lines only, before the rest.
         final shown = more ? (first ~/ cols) * cols : picks.length;
         // One picked is never behind "See all" as the filters open.

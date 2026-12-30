@@ -10,7 +10,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../domain/sunny/movie.dart';
 import '../../../../domain/sunny/movie_query.dart';
-import '../../../../domain/sunny/movie_result.dart' show MovieGenres;
 import '../../../../l10n/l10n.dart';
 import '../../../navigation/app_shell.dart';
 import '../../../state/ambiente_providers.dart';
@@ -22,6 +21,7 @@ import '../../../widgets/glass/glass.dart';
 import '../../../widgets/estrenos/estrenos_section.dart';
 import '../../../widgets/glass/glass_controls.dart';
 import 'movie_filters_bar.dart' show movieEraName;
+import 'movie_library_filters.dart';
 import 'movie_grid.dart' show PosterSkeleton, posterColumns;
 import 'movie_visuals.dart';
 import '../../../widgets/search/refine.dart';
@@ -118,7 +118,6 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
     final query = ref.watchLive(movieQueryProvider);
     final top = MediaQuery.paddingOf(context).top;
     final empty = loaded && all.isEmpty;
-    final genres = ref.watchLive(movieKindsProvider).genres;
     final shelves = ref.watchLive(libraryShelvesProvider);
     // By shelves every status at once (each picked inside its own); as a
     // grid, the status its pills pick.
@@ -240,7 +239,6 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                 statuses: !shelves,
                 all: all,
                 query: query,
-                genres: genres,
                 // Her numbers and what just came out, folded away while
                 // there are words in the field.
                 between: Unfold(
@@ -395,7 +393,6 @@ class _Filters extends ConsumerWidget {
     required this.statuses,
     required this.all,
     required this.query,
-    required this.genres,
     required this.field,
     required this.between,
   });
@@ -404,7 +401,6 @@ class _Filters extends ConsumerWidget {
   final bool statuses;
   final List<Movie> all;
   final MovieQuery query;
-  final Set<String> genres;
   final Widget field;
 
   /// Between the field and the statuses, which stay right above what they
@@ -415,22 +411,9 @@ class _Filters extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final notifier = ref.read(movieQueryProvider.notifier);
-    final orderedGenres = [
-      for (final g in MovieGenres.all)
-        if (genres.contains(g)) g,
-    ];
-    final series = all.where((m) => m.isSeries).length;
     int count(MovieStatus s) => all.where((m) => m.status == s).length;
-    // Films and series both kept: which to show is a choice.
-    final mixed = series > 0 && series < all.length;
-    void open() => showRefineSheet(
-      context,
-      _LibraryRefineSheet(
-        genres: orderedGenres,
-        kinds: mixed,
-        layout: statuses,
-      ),
-    );
+    void open() =>
+        showRefineSheet(context, MovieLibraryRefineSheet(layout: statuses));
     final active = <ActiveFilter>[
       if (query.series case final only?)
         ActiveFilter(
@@ -456,13 +439,12 @@ class _Filters extends ConsumerWidget {
           icon: Icons.calendar_month_rounded,
           onRemove: () => notifier.toggleEra(era),
         ),
-      for (final g in orderedGenres)
-        if (query.genres.contains(g))
-          ActiveFilter(
-            label: movieGenreName(l, g),
-            icon: Icons.theaters_rounded,
-            onRemove: () => notifier.toggleGenre(g),
-          ),
+      for (final g in query.genres)
+        ActiveFilter(
+          label: movieGenreName(l, g),
+          icon: movieGenreIcon(g),
+          onRemove: () => notifier.toggleGenre(g),
+        ),
       if (query.sort != MovieSort.recientes)
         ActiveFilter(
           label: librarySortName(l, query.sort),
@@ -547,220 +529,6 @@ class _Filters extends ConsumerWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// The library's filters at once: films or series, the order and the
-/// genres. Each tap filters the grid behind at once; no button to apply.
-class _LibraryRefineSheet extends ConsumerWidget {
-  const _LibraryRefineSheet({
-    required this.genres,
-    required this.kinds,
-    required this.layout,
-    this.shelf,
-  });
-
-  /// The one shelf behind the sheet; none, the whole library.
-  final MovieStatus? shelf;
-
-  /// All together (not by shelves): posters or spines is a choice.
-  final bool layout;
-
-  /// The genres the library has, in their usual order.
-  final List<String> genres;
-
-  /// Both films and series are kept: the choice between them shows.
-  final bool kinds;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
-    final query = ref.watch(movieQueryProvider);
-    final notifier = ref.read(movieQueryProvider.notifier);
-    final spines = ref.watch(librarySpinesProvider);
-    const accent = SunnyColors.sol;
-    IconData sortIcon(MovieSort s) => switch (s) {
-      MovieSort.recientes => Icons.history_rounded,
-      MovieSort.titulo => Icons.sort_by_alpha_rounded,
-      MovieSort.anio => Icons.calendar_month_rounded,
-      MovieSort.nota => Icons.wb_sunny_rounded,
-      MovieSort.corto => Icons.hourglass_bottom_rounded,
-    };
-    // Both ticked shows both; one of them can't be left with neither.
-    final films = query.series != true, shows = query.series != false;
-    final eras = ref.watch(movieKindsProvider).eras;
-    // What's behind the sheet, counted as it's shown there.
-    final behind = shelf != null
-        ? query.copyWith(status: shelf, search: '')
-        : layout
-        ? query
-        : query.copyWith(status: null);
-    final found = behind
-        .apply(ref.watch(moviesProvider).value ?? const [])
-        .length;
-    return RefineSheet(
-      canClear: query.narrowing > 0 || query.sort != MovieSort.recientes,
-      onClear: notifier.clearNarrowing,
-      found: l.foundTitles(found),
-      sections: [
-        if (kinds)
-          RefineSection(
-            title: l.filterKind,
-            icon: Icons.local_movies_rounded,
-            accent: accent,
-            child: RefineChecks(
-              children: [
-                RefineCheck(
-                  label: l.movieKindMovies,
-                  icon: Icons.movie_rounded,
-                  accent: accent,
-                  checked: films,
-                  onTap: () =>
-                      notifier.setSeries(films ? (shows ? true : false) : null),
-                ),
-                RefineCheck(
-                  label: l.movieKindSeries,
-                  icon: Icons.live_tv_rounded,
-                  accent: accent,
-                  checked: shows,
-                  onTap: () =>
-                      notifier.setSeries(shows ? (films ? false : true) : null),
-                ),
-              ],
-            ),
-          ),
-        // Only with something marked (or with the filter still on).
-        if (query.again || ref.watch(movieKindsProvider).again > 0)
-          RefineSection(
-            title: l.movieShelfVistas,
-            icon: Icons.wb_sunny_rounded,
-            accent: accent,
-            child: RefineChecks(
-              children: [
-                RefineCheck(
-                  label: l.movieAgain,
-                  icon: Icons.event_repeat_rounded,
-                  accent: accent,
-                  checked: query.again,
-                  onTap: () => notifier.setAgain(!query.again),
-                ),
-              ],
-            ),
-          ),
-        RefineSection(
-          title: l.filterSort,
-          icon: Icons.sort_rounded,
-          accent: accent,
-          child: RefineChoices(
-            children: [
-              for (final s in MovieSort.values)
-                RefineChip(
-                  label: librarySortName(l, s),
-                  icon: sortIcon(s),
-                  accent: accent,
-                  selected: query.sort == s,
-                  onTap: () => notifier.setSort(s),
-                ),
-            ],
-          ),
-        ),
-        RefineSection(
-          title: l.filterLength,
-          icon: Icons.hourglass_bottom_rounded,
-          accent: accent,
-          child: RefineChoices(
-            children: [
-              for (final m in MovieQuery.lengths)
-                RefineChip(
-                  label: l.filterUpTo(formatRuntimeShort(l, m)),
-                  accent: accent,
-                  selected: query.maxMinutes == m,
-                  onTap: () => notifier.toggleMaxMinutes(m),
-                ),
-            ],
-          ),
-        ),
-        // All from the same years: no choice to make.
-        if (eras.length > 1 || query.era != null)
-          RefineSection(
-            title: l.filterEra,
-            icon: Icons.history_toggle_off_rounded,
-            accent: accent,
-            child: RefineChoices(
-              children: [
-                for (final e in MovieQuery.eras)
-                  if (eras.contains(e) || query.era == e)
-                    RefineChip(
-                      label: movieEraName(l, e),
-                      icon: Icons.calendar_month_rounded,
-                      accent: accent,
-                      selected: query.era == e,
-                      onTap: () => notifier.toggleEra(e),
-                    ),
-              ],
-            ),
-          ),
-        if (layout)
-          RefineSection(
-            title: l.libraryLayoutSection,
-            icon: Icons.view_quilt_rounded,
-            accent: accent,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                RefineChoices(
-                  children: [
-                    RefineChip(
-                      label: l.libraryLayoutCovers,
-                      icon: Icons.grid_view_rounded,
-                      accent: accent,
-                      selected: !spines,
-                      onTap: () => setLibrarySpines(ref, false),
-                    ),
-                    RefineChip(
-                      label: l.libraryLayoutSpines,
-                      icon: Icons.view_week_rounded,
-                      accent: accent,
-                      selected: spines,
-                      onTap: () => setLibrarySpines(ref, true),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                RefineChecks(
-                  children: [
-                    RefineCheck(
-                      label: l.libraryGroupByStatus,
-                      icon: Icons.segment_rounded,
-                      accent: accent,
-                      checked: ref.watch(sunnyGroupedProvider),
-                      onTap: () =>
-                          setSunnyGrouped(ref, !ref.read(sunnyGroupedProvider)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        if (genres.isNotEmpty)
-          RefineSection(
-            title: l.filterGenre,
-            icon: Icons.theaters_rounded,
-            accent: accent,
-            child: RefineChecks(
-              children: [
-                for (final g in genres)
-                  RefineCheck(
-                    label: movieGenreName(l, g),
-                    accent: accent,
-                    checked: query.genres.contains(g),
-                    onTap: () => notifier.toggleGenre(g),
-                  ),
-              ],
-            ),
-          ),
-      ],
     );
   }
 }
@@ -1373,7 +1141,6 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
       if (m.status == _status) shown.add(m);
     }
     int count(MovieStatus s) => counts[s] ?? 0;
-    final (:genres, :series, eras: _, again: _) = ref.watch(movieKindsProvider);
     final on = query.narrowing + (query.sort != MovieSort.recientes ? 1 : 0);
     return TabTopPage(
       title: shelfTitle(l, _status),
@@ -1385,15 +1152,7 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
             accent: SunnyColors.sol,
             onTap: () => showRefineSheet(
               context,
-              _LibraryRefineSheet(
-                genres: [
-                  for (final g in MovieGenres.all)
-                    if (genres.contains(g)) g,
-                ],
-                kinds: series > 0 && series < all.length,
-                layout: false,
-                shelf: _status,
-              ),
+              MovieLibraryRefineSheet(shelf: _status),
             ),
           ),
         ),
@@ -1432,14 +1191,6 @@ class _MovieShelfScreenState extends ConsumerState<MovieShelfScreen> {
     );
   }
 }
-
-String librarySortName(AppLocalizations l, MovieSort s) => switch (s) {
-  MovieSort.recientes => l.movieSortRecent,
-  MovieSort.titulo => l.movieSortTitle,
-  MovieSort.anio => l.movieSortYear,
-  MovieSort.nota => l.movieSortRating,
-  MovieSort.corto => l.sortShortest,
-};
 
 class _LibraryTile extends ConsumerWidget {
   const _LibraryTile({

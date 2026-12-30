@@ -54,6 +54,23 @@ final _movieGenresProvider = Provider<String>(
   ]).join('|'),
 );
 
+/// The genres Sunny's library has (or is filtered by), the ones it has the
+/// most first.
+final movieLibraryGenresProvider = Provider.autoDispose<List<String>>((ref) {
+  final kept = [
+    for (final m in ref.watch(moviesProvider).value ?? const <Movie>[])
+      ...m.genres,
+  ];
+  final here = {
+    ...kept,
+    ...ref.watch(movieQueryProvider.select((q) => q.genres)),
+  };
+  return [
+    for (final g in theirsFirst(MovieGenres.all, kept))
+      if (here.contains(g)) g,
+  ];
+});
+
 /// About how many worlds there are with some filters and no words; null
 /// when nobody can tell. Asked a moment after they're picked: several taps,
 /// one question.

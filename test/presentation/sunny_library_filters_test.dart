@@ -5,7 +5,7 @@ import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_visuals.dart';
 import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
-import 'package:constelar/presentation/widgets/search/refine.dart';
+import 'package:constelar/presentation/widgets/search/pick_grid.dart';
 import 'package:constelar/presentation/widgets/library/tonight_card.dart';
 
 import 'package:constelar/presentation/widgets/library/shelves.dart';
@@ -33,10 +33,10 @@ Finder _cover(String title) => find.byElementPredicate(
       e.findAncestorWidgetOfExactType<TonightCard>() == null,
 );
 
-/// A tick in the filters sheet (its name also shows in the pills of
+/// A card in the filters sheet (its name also shows in the pills of
 /// what's on).
-Finder _tick(String label) =>
-    find.descendant(of: find.byType(RefineCheck), matching: find.text(label));
+Finder _card(String label) =>
+    find.descendant(of: find.byType(PickGrid), matching: find.text(label));
 
 /// A status's shelf by its name (the numbers on top use the same words).
 Finder _shelf(String title) =>
@@ -116,15 +116,15 @@ void main() {
     expect(find.text('ORDEN'), findsOneWidget);
     // No button to apply: each tick filters the grid behind at once.
     expect(find.text('Ver resultados'), findsNothing);
-    await tester.tap(_tick('Animación'));
+    await tester.tap(_card('Animación'));
     await _settle(tester, 4);
     expect(_cover('Dune'), findsNothing);
     expect(_cover('El viaje de Chihiro'), findsOneWidget);
     // Several genres together: a title with any of them.
-    await tester.tap(_tick('Aventura'));
+    await tester.tap(_card('Aventura'));
     await _settle(tester, 4);
     expect(_cover('Dune'), findsOneWidget);
-    await tester.tap(_tick('Aventura'));
+    await tester.tap(_card('Aventura'));
     await _settle(tester, 4);
     expect(_cover('Dune'), findsNothing);
     // Closed like any sheet.
@@ -174,7 +174,9 @@ void main() {
     // The same from the filters.
     await tester.tap(find.bySemanticsLabel('Filtros'));
     await _settle(tester);
-    await tester.tap(_tick('Volver a ver'));
+    await tester.ensureVisible(_card('Volver a ver'));
+    await tester.pump();
+    await tester.tap(_card('Volver a ver'));
     await _settle(tester);
     expect(_cover('El viaje de Chihiro'), findsNothing);
   });
@@ -309,23 +311,21 @@ void main() {
     await tester.tap(find.widgetWithText(GlassChip, 'Vistas'));
     await _settle(tester, 6);
 
-    // Films and series: two ticks in the corner's filters, both on.
+    // Films or series: a card each in the corner's filters. One picked
+    // leaves only that kind; none, both.
     await tester.tap(find.bySemanticsLabel('Filtros'));
     await _settle(tester);
-    await tester.tap(_tick('Series'));
+    await tester.tap(_card('Películas'));
     await _settle(tester, 6);
     expect(_cover(films[1].title), findsOneWidget);
     expect(_cover(serie.title), findsNothing);
-    // The last one ticked stays: never neither.
-    await tester.tap(_tick('Películas'));
-    await _settle(tester, 6);
-    expect(_cover(films[1].title), findsOneWidget);
-    await tester.tap(_tick('Series'));
-    await _settle(tester, 6);
-    expect(_cover(serie.title), findsOneWidget);
-    await tester.tap(_tick('Películas'));
+    await tester.tap(_card('Series'));
     await _settle(tester, 6);
     expect(_cover(films[1].title), findsNothing);
+    expect(_cover(serie.title), findsOneWidget);
+    await tester.tap(_card('Series'));
+    await _settle(tester, 6);
+    expect(_cover(films[1].title), findsOneWidget);
     expect(_cover(serie.title), findsOneWidget);
     sem.dispose();
   });
