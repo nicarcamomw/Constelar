@@ -5,7 +5,10 @@ import '../../../core/theme/tokens.dart';
 import '../../../domain/catalog/catalog.dart';
 import '../../widgets/glass/glass.dart' show SeronButton;
 import '../../../domain/entities/game_filters.dart';
+import '../../../domain/entities/game_result.dart';
 import '../../../domain/logic/festivity.dart';
+import '../../state/movie_providers.dart' show Paged;
+import '../../state/search_doors_providers.dart' show gameCountProvider;
 import '../../state/search_providers.dart';
 import '../../widgets/game/genre_icons.dart';
 import '../../widgets/game/platform_icons.dart';
@@ -67,8 +70,9 @@ class SearchFilterBar extends ConsumerWidget {
   ) {
     final l = context.l;
     return [
+      // One alone is the bar's, right above.
       for (final x in GameFilters.filterable)
-        if (f.families.contains(x))
+        if (f.families.length > 1 && f.families.contains(x))
           ActiveFilter(
             label: x.label,
             icon: Icons.sports_esports_rounded,
@@ -124,7 +128,6 @@ class GameRefineSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
     final some = ref.watch(gameFiltersProvider.select((f) => f.count > 0));
     final hide = ref.watch(gameSearchHideOwnedProvider);
     return RefineSheet(
@@ -133,13 +136,7 @@ class GameRefineSheet extends ConsumerWidget {
         ref.read(gameFiltersProvider.notifier).clear();
         setGameSearchHideOwned(ref, false);
       },
-      done: Center(
-        child: SeronButton(
-          label: l.filtersShow,
-          icon: Icons.check_rounded,
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      done: const Center(child: _ShowButton()),
       sections: const [
         _PlatformSection(),
         _GenreSection(),
@@ -150,6 +147,66 @@ class GameRefineSheet extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Closes the sheet, saying how many are waiting behind it.
+class _ShowButton extends ConsumerWidget {
+  const _ShowButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final feed = ref.watch(gameFeedProvider);
+    final asked = feed.query.isNotEmpty || !feed.filters.isEmpty;
+    final paged = asked ? ref.watch(gameBrowsePagesProvider(feed)) : null;
+    final owned = ref.watch(gameSearchHideOwnedProvider)
+        ? ref.watch(libraryByIgdbProvider)
+        : null;
+    // Only for a list that goes on: a whole one is counted as it is.
+    final about =
+        paged != null && paged.started && paged.hasMore && feed.query.isEmpty;
+    return SeronButton(
+      label: showLabel(
+        context.l,
+        paged,
+        visible: owned == null ? null : (GameResult r) => owned[r.id] == null,
+        total: about ? ref.watch(gameCountProvider(feed.filters)).value : null,
+      ),
+      icon: Icons.check_rounded,
+      onPressed: () => Navigator.pop(context),
+    );
+  }
+}
+
+/// What the button out of the filters says: how many are left, when all of
+/// them have come ([visible]: only those shown), or about how many of
+/// [total]; else, only that they're there. With nothing asked ([paged]
+/// null), that it's done.
+String showLabel<T>(
+  AppLocalizations l,
+  Paged<T>? paged, {
+  bool Function(T)? visible,
+  int? total,
+}) {
+  if (paged == null) return l.done;
+  if (paged.done) {
+    return l.filtersShowExact(
+      visible == null ? paged.items.length : paged.items.where(visible).length,
+    );
+  }
+  // How many of theirs are among them, no one says.
+  if (!paged.started || total == null || total < 1 || visible != null) {
+    return l.filtersShow;
+  }
+  return l.filtersShowAbout(roughly(total));
+}
+
+/// [n] as it's said out loud: its first two figures.
+int roughly(int n) {
+  var unit = 1;
+  while (n ~/ unit >= 100) {
+    unit *= 10;
+  }
+  return n ~/ unit * unit;
 }
 
 const _accent = AppColors.seron;

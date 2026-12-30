@@ -7,6 +7,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../navigation/launch_cover.dart';
+import '../../state/ambiente_providers.dart' show ambienteProvider;
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -900,24 +902,21 @@ const exploreAheadAfter = Duration(milliseconds: 3500);
 mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   var awake = false;
   ValueListenable<TickerModeData>? _sight;
-  Timer? _ahead;
+  QuietJob? _ahead;
 
-  /// Asks after [wait], out of sight: later if the screen is touched
-  /// meanwhile, or the app is away.
+  /// Asks out of sight, once [wait] has gone by quietly.
   void _askAhead(Duration wait) {
-    final mark = HandsOff.mark;
     _ahead?.cancel();
-    _ahead = Timer(wait, () {
-      if (!mounted || awake) return;
-      final state = WidgetsBinding.instance.lifecycleState;
-      if (HandsOff.since(mark) ||
-          (state != null && state != AppLifecycleState.resumed)) {
-        return _askAhead(HandsOff.more);
-      }
-      _sight?.removeListener(_look);
-      setState(() => awake = true);
-      _seen();
-    });
+    _ahead = QuietJob(wait, _wake);
+  }
+
+  /// Asks now, if it hadn't.
+  void _wake() {
+    if (!mounted || awake) return;
+    _ahead?.cancel();
+    _sight?.removeListener(_look);
+    setState(() => awake = true);
+    _seen();
   }
 
   /// Which title goes in which row: each in one only.
@@ -1009,8 +1008,9 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     super.didChangeDependencies();
     _made.clear();
     if (awake) return;
-    // Seen before (this one is the other world's, come with a change).
-    if (ref.read(exploreSeenProvider)) {
+    final here = AmbientScope.of(context) == ref.read(ambienteProvider);
+    // Seen before: made again.
+    if (here && ref.read(exploreSeenProvider)) {
       awake = true;
       return;
     }
@@ -1022,27 +1022,28 @@ mixin ExploreAwake<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       sight.removeListener(_look);
       awake = true;
       _seen();
+    } else if (here && LaunchCover.up) {
+      // As the app opens: what the phone kept of its rows is there when the
+      // launch screen goes.
+      LaunchCover.during(25, _wake, otherwise: Duration.zero);
     } else {
-      _askAhead(exploreAheadAfter);
+      // The world the app isn't in, after the other's.
+      _askAhead(exploreAheadAfter * (here ? 1 : 2));
     }
   }
 
+  /// Gone to before it asked: it slides in with its shapes, and asks once
+  /// it's in place. Its rows come together, and made on the way in they
+  /// stopped the slide halfway.
   void _look() {
     if (awake || !_sight!.value.enabled) return;
     _ahead?.cancel();
-    _sight!.removeListener(_look);
-    // Heard while the tabs change (mid-build): woken on the frame's end,
-    // or at once when asked from didChangeDependencies.
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => awake = true);
-        _seen();
-      });
-    } else if (mounted) {
-      setState(() => awake = true);
-      _seen();
-    }
+    // Heard while the tabs change (mid-build): on the frame's end.
+    SchedulerBinding.instance
+      ..addPostFrameCallback(
+        (_) => unawaited(BigMoves.over().then((_) => _wake())),
+      )
+      ..ensureVisualUpdate();
   }
 
   /// Told after the frame: a provider isn't changed mid-build.
@@ -1143,6 +1144,8 @@ void jumpTabToTop(BuildContext? root) {
       found = e.state as ScrollableState;
       return;
     }
+    // The other world's side of the tab isn't it.
+    if (e.widget case Offstage(offstage: true)) return;
     e.visitChildren(visit);
   }
 

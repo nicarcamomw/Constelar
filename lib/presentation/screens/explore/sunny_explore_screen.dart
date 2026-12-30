@@ -19,6 +19,7 @@ import '../../state/explore_providers.dart';
 import '../../state/library_providers.dart'
     show hourTurnProvider, clockProvider, todayProvider;
 import '../../state/live_watch.dart';
+import '../../state/search_doors_providers.dart' show showSearchListProvider;
 import '../../state/season_providers.dart';
 import '../../state/movie_providers.dart'
     show
@@ -84,6 +85,10 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       null => SearchKind.all,
     });
     ref.read(movieFiltersProvider.notifier).set(shelf.filters);
+    // This week's own is further down that page.
+    if (shelf.genre == null && shelf.filters.isEmpty) {
+      ref.read(showSearchListProvider.notifier).ask(Ambiente.sunny);
+    }
     context.go('/buscar');
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => jumpTabToTop(branchKeys[searchTab].currentContext),
@@ -628,6 +633,7 @@ class _SunnyExploreState extends ConsumerState<SunnyExploreScreen>
       SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
     ];
     return HeroSky(
+      world: Ambiente.sunny,
       child: ExplorePull(
         onRenew: _renew,
         child: AheadOfScroll(

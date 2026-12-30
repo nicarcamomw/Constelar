@@ -46,7 +46,7 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   Future<void> pump(WidgetTester tester, MovieSearchService service) async {
-    await tester.binding.setSurfaceSize(const Size(412, 1400));
+    await tester.binding.setSurfaceSize(const Size(412, 2200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
@@ -72,8 +72,8 @@ void main() {
     await tester.ensureVisible(titled(option).last);
     await tester.tap(titled(option).last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(titled('Ver resultados'));
-    await tester.tap(titled('Ver resultados'));
+    await tester.ensureVisible(showButton);
+    await tester.tap(showButton);
     await tester.pumpAndSettle();
   }
 
@@ -129,8 +129,8 @@ void main() {
     await tester.ensureVisible(titled('Mejor valoradas'));
     await tester.tap(titled('Mejor valoradas'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(titled('Ver resultados'));
-    await tester.tap(titled('Ver resultados'));
+    await tester.ensureVisible(showButton);
+    await tester.tap(showButton);
     await tester.pumpAndSettle();
     expect(titled('Mejor valoradas'), findsOneWidget, reason: 'its pill');
     expect(find.bySemanticsLabel('Filtros, 1 activos'), findsOneWidget);

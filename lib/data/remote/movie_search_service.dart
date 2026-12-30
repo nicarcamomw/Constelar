@@ -570,6 +570,7 @@ class HttpMovieSearch implements MovieSearchService, MovieNow {
     _results(body),
     page: body['page'] as int? ?? page,
     totalPages: body['totalPages'] as int? ?? 1,
+    total: (body['total'] as num?)?.toInt(),
     corrected: body['corrected'] as String?,
     soon: body['soon'] == true,
     people: [

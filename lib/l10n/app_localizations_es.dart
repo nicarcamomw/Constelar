@@ -3868,6 +3868,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filtersShow => 'Ver resultados';
 
   @override
+  String filtersShowExact(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ver $nString resultados',
+      one: 'Ver 1 resultado',
+      zero: 'Sin resultados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filtersShowAbout(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Ver unos $nString resultados';
+  }
+
+  @override
+  String get searchGenres => 'Géneros';
+
+  @override
+  String get searchEras => 'Épocas';
+
+  @override
+  String get searchOtherConsoles => 'Otras consolas';
+
+  @override
+  String get searchSeveral => 'Varias';
+
+  @override
   String filtersOn(int n) {
     return 'Filtros, $n activos';
   }

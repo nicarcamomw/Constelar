@@ -143,6 +143,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.bySemanticsLabel('Series'));
     await _settle(tester, 4);
+    await toSearchList(tester);
     expect(titled('Dune'), findsNothing, reason: 'only series');
     // A series under its poster: its year and how many episodes it has.
     expect(find.text('2008 · 62 caps.'), findsOneWidget);
@@ -242,6 +243,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.bySemanticsLabel('Series'));
     await _settle(tester, 4);
+    await toSearchList(tester);
     await tester.tap(titled('Breaking Bad'));
     await _settle(tester);
     await tester.scrollUntilVisible(
@@ -409,6 +411,7 @@ void main() {
     await tester.tap(titled('Buscar').last);
     await _settle(tester);
 
+    await toSearchList(tester);
     // Held: where to keep it, by the finger; Por ver, with a way back.
     await tester.longPress(titled('Dune'));
     await _settle(tester, 4);
@@ -458,6 +461,7 @@ void main() {
     WidgetTester tester, {
     List<Override> extra = const [],
     Future<void> Function(MemoryStore)? before,
+    bool list = true,
   }) async {
     tester.view.physicalSize = const Size(412, 900);
     tester.view.devicePixelRatio = 1;
@@ -475,6 +479,7 @@ void main() {
     await _settle(tester);
     await tester.tap(titled('Buscar').last);
     await _settle(tester);
+    if (list) await toSearchList(tester);
     return store;
   }
 
@@ -606,6 +611,7 @@ void main() {
     appRouter.pop();
     await _settle(tester);
     expect(tester.takeException(), isNull);
+    await _settle(tester, 2);
   });
 
   testWidgets('a title not yet kept opens its full page, and keeping it '
@@ -680,6 +686,7 @@ void main() {
     await _settle(tester);
     expect((await store.movies.watch('x').first)!.episodesSeen, 8);
     expect(tester.takeException(), isNull);
+    await _settle(tester, 2);
   });
 
   testWidgets('"Quitar de" under the status retires a title: the page '
@@ -710,7 +717,7 @@ void main() {
   testWidgets('Buscar por persona: Zendaya, and her titles with her role', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, list: false);
     await tester.tap(find.bySemanticsLabel('Personas'));
     await _settle(tester);
     expect(titled('PERSONAS POPULARES'), findsOneWidget);
@@ -781,7 +788,7 @@ void main() {
   testWidgets('the keyboard stays down once the filters show results', (
     tester,
   ) async {
-    await open(tester);
+    await open(tester, list: false);
     await tester.tap(find.byType(TextField));
     await tester.enterText(find.byType(TextField), 'dune');
     await _settle(tester, 4);
@@ -790,7 +797,7 @@ void main() {
     await _settle(tester);
     await tester.tap(titled('Comedia'));
     await _settle(tester, 4);
-    await tester.tap(titled('Ver resultados'));
+    await tester.tap(showButton);
     await _settle(tester);
     expect(tester.testTextInput.isVisible, isFalse);
     // The words stay.
@@ -800,14 +807,12 @@ void main() {
   testWidgets('a genre, from the filters; series only offer their genres', (
     tester,
   ) async {
-    await open(tester);
-    // Not on the page itself: in the filters.
-    expect(titled('Comedia'), findsNothing);
+    await open(tester, list: false);
     await tester.tap(find.bySemanticsLabel('Filtros'));
     await _settle(tester);
-    await tester.tap(titled('Comedia'));
+    await tester.tap(titled('Comedia').last);
     await _settle(tester, 4);
-    await tester.tap(titled('Ver resultados'));
+    await tester.tap(showButton);
     await _settle(tester);
     expect(titled('COMEDIA'), findsOneWidget);
     expect(titled('Parásitos'), findsOneWidget);
@@ -821,10 +826,11 @@ void main() {
     // Comedia is a series genre too (picked, and as its pill behind).
     expect(titled('Comedia'), findsWidgets);
     expect(titled('Terror'), findsNothing);
-    await tester.tap(titled('Ver resultados'));
+    await tester.tap(showButton);
     await _settle(tester);
     await tester.tap(titled('Quitar género'));
     await _settle(tester);
+    await toSearchList(tester);
     expect(titled('ESTA SEMANA'), findsOneWidget);
     expect(titled('Breaking Bad'), findsOneWidget);
   });
@@ -852,10 +858,10 @@ void main() {
     final pages = _Pages();
     await open(
       tester,
+      list: false,
       extra: [movieSearchServiceProvider.overrideWithValue(pages)],
     );
     expect(pages.asked, [1]);
-    expect(titled('Película 1'), findsOneWidget);
     final vertical = find
         .byWidgetPredicate(
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down,

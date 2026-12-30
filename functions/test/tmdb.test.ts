@@ -194,6 +194,7 @@ describe('handler', () => {
       res(200, {
         results: String(url).includes('/discover/tv') ? [{ ...breakingBad }] : [dune, { ...dune, id: 2, title: 'Dos' }],
         total_pages: 7,
+        total_results: 130,
       }),
     );
     const out = await handleTmdb(get('/discover', { genre: 'aventura' }), deps(fetch));
@@ -203,6 +204,7 @@ describe('handler', () => {
     const body = out.body as { results: { title: string; kind: string }[]; totalPages: number };
     expect(body.results.map((r) => r.title)).toEqual(['Dune', 'Breaking Bad', 'Dos']);
     expect(body.totalPages).toBe(7);
+    expect(body).toMatchObject({ total: 260 });
     // Terror has no series genre in TMDB: movies only. An unknown one: no.
     await handleTmdb(get('/discover', { genre: 'terror' }), deps(fetch));
     expect((await handleTmdb(get('/discover', { genre: 'nada' }), deps(fetch))).status).toBe(400);

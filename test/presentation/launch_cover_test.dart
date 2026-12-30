@@ -2,8 +2,20 @@ import 'dart:ui' as ui;
 
 import 'package:constelar/presentation/navigation/launch_cover.dart';
 import 'package:constelar/presentation/navigation/warm_tab.dart';
+import 'package:constelar/presentation/screens/explore/sunny_explore_screen.dart';
+import 'package:constelar/presentation/screens/explore/tsuki_explore_screen.dart';
+import 'package:constelar/presentation/screens/library/library_screen.dart';
+import 'package:constelar/presentation/screens/search/search_screen.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
+import 'package:constelar/presentation/screens/sunny/movies/movie_search_screen.dart';
+import 'package:constelar/presentation/widgets/explore/explore_parts.dart';
+import 'package:constelar/main.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/memory_store.dart';
 
 Future<ui.Image> _mark() async {
   final recorder = ui.PictureRecorder();
@@ -123,6 +135,50 @@ void main() {
     expect(seen, [false], reason: 'built once, its tickers stopped');
     expect(LaunchCover.up, isFalse);
     expect(find.text('Perfil', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('it leaves both worlds of every tab built, and Explorar with '
+      'its rows', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    LaunchCover.markForTest = await tester.runAsync(_mark);
+    LaunchCover.raise();
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'tsuki');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    var rehearsed = false;
+    for (var i = 0; i < 180 && LaunchCover.up; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      rehearsed |= LaunchCover.rehearsing.value;
+    }
+    expect(LaunchCover.up, isFalse, reason: 'done before its time is up');
+    expect(rehearsed, isTrue);
+    expect(LaunchCover.rehearsing.value, isFalse);
+    for (final page in [
+      LibraryScreen,
+      MovieLibraryScreen,
+      SearchScreen,
+      MovieSearchScreen,
+      TsukiExploreScreen,
+      SunnyExploreScreen,
+    ]) {
+      expect(find.byType(page, skipOffstage: false), findsOne, reason: '$page');
+      expect(find.byType(page), findsNothing, reason: '$page');
+    }
+    expect(
+      find.descendant(
+        of: find.byType(TsukiExploreScreen, skipOffstage: false),
+        matching: find.byType(ExploreHeroCard, skipOffstage: false),
+        skipOffstage: false,
+      ),
+      findsWidgets,
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('with no cover, nothing is built ahead', (tester) async {

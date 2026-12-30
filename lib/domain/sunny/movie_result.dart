@@ -463,6 +463,7 @@ class ResultPage<T> {
     this.items, {
     this.page = 1,
     this.totalPages = 1,
+    this.total,
     this.people = const [],
     this.corrected,
     this.soon = false,
@@ -482,6 +483,9 @@ class ResultPage<T> {
   final List<PersonResult> people;
   final int page;
   final int totalPages;
+
+  /// How many there are in all, when the backend knows.
+  final int? total;
 
   bool get hasMore => page < totalPages;
 }

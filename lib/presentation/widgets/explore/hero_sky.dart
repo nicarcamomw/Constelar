@@ -2,35 +2,64 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../domain/ambiente/ambiente.dart';
+import '../../state/ambiente_providers.dart';
+
+/// The light one world's Explorar gives the sky: its color, and how far up
+/// the page is.
+class HeroLight {
+  final color = ValueNotifier(const Color(0x00000000));
+  final scroll = ValueNotifier(0.0);
+}
+
+/// Each world's, one while the app runs: Explorar lights it ([HeroSky]), and
+/// it's drawn behind the tabs ([HeroLightLayer]).
+final heroLightProvider = Provider.family<HeroLight, Ambiente>(
+  (_, _) => HeroLight(),
+);
 
 /// Explorar's page with the sky behind it taking the color of the large
 /// card in front ([HeroTones]): it turns with them as they slide, and stays
 /// behind as the page goes up.
-class HeroSky extends StatefulWidget {
-  const HeroSky({super.key, required this.child});
+///
+/// The light isn't the page's: drawn in it, it slid away with it to another
+/// tab, and its edge was seen crossing the screen.
+class HeroSky extends ConsumerStatefulWidget {
+  const HeroSky({super.key, required this.world, required this.child});
 
+  final Ambiente world;
   final Widget child;
 
   static HeroSkyState? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_HeroSkyScope>()?.sky;
 
   @override
-  State<HeroSky> createState() => HeroSkyState();
+  ConsumerState<HeroSky> createState() => HeroSkyState();
 }
 
-class HeroSkyState extends State<HeroSky> with SingleTickerProviderStateMixin {
+class HeroSkyState extends ConsumerState<HeroSky>
+    with SingleTickerProviderStateMixin {
   static const _none = Color(0x00000000);
 
   /// How long it takes to cover most of the way to another color.
   static const _ease = 160.0;
 
   late final Ticker _ticker = createTicker(_tick);
-  final _shown = ValueNotifier(_none);
-  final _scroll = ValueNotifier(0.0);
+  late final HeroLight _light;
+  ValueNotifier<Color> get _shown => _light.color;
+  ValueNotifier<double> get _scroll => _light.scroll;
   Color _target = _none;
   Object? _owner;
   var _last = Duration.zero;
   var _still = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _light = ref.read(heroLightProvider(widget.world));
+  }
 
   @override
   void didChangeDependencies() {
@@ -89,40 +118,18 @@ class HeroSkyState extends State<HeroSky> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _ticker.dispose();
-    _shown.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => _HeroSkyScope(
     sky: this,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        IgnorePointer(
-          child: ClipRect(
-            child: ValueListenableBuilder(
-              valueListenable: _scroll,
-              // Farther than the page: it goes up slower.
-              builder: (context, at, child) => Transform.translate(
-                offset: Offset(0, -math.max(0, at) * 0.7),
-                child: child,
-              ),
-              child: RepaintBoundary(
-                child: CustomPaint(painter: _Light(_shown)),
-              ),
-            ),
-          ),
-        ),
-        NotificationListener<ScrollMetricsNotification>(
-          onNotification: (n) => _moved(n.metrics, n.depth),
-          child: NotificationListener<ScrollUpdateNotification>(
-            onNotification: (n) => _moved(n.metrics, n.depth),
-            child: widget.child,
-          ),
-        ),
-      ],
+    child: NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _moved(n.metrics, n.depth),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) => _moved(n.metrics, n.depth),
+        child: widget.child,
+      ),
     ),
   );
 }
@@ -135,32 +142,70 @@ class _HeroSkyScope extends InheritedWidget {
   bool updateShouldNotify(_HeroSkyScope old) => old.sky != sky;
 }
 
+/// Explorar's light, still behind the tabs as they slide: it comes in with
+/// the page, growing down from the top, and goes out as it leaves.
+///
+/// One rectangle, drawn again only when the color, the page or the tabs
+/// move; nothing at all while Explorar is out of sight.
+class HeroLightLayer extends ConsumerWidget {
+  const HeroLightLayer({super.key, required this.at, required this.tab});
+
+  /// Where the tabs are ([TabCarousel.at]), and which one is Explorar.
+  final ValueNotifier<double> at;
+  final int tab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => IgnorePointer(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        painter: _LightPainter(
+          ref.watch(heroLightProvider(ref.watch(ambienteProvider))),
+          at,
+          tab,
+        ),
+      ),
+    ),
+  );
+}
+
 /// The light itself: strongest behind the cards, gone well before the foot.
-class _Light extends CustomPainter {
-  _Light(this.color) : super(repaint: color);
-  final ValueNotifier<Color> color;
+class _LightPainter extends CustomPainter {
+  _LightPainter(this.light, this.at, this.tab)
+    : super(repaint: Listenable.merge([light.color, light.scroll, at]));
+
+  final HeroLight light;
+  final ValueNotifier<double> at;
+  final int tab;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = color.value;
-    if (c.a == 0) return;
-    Color at(double strength) => c.withValues(alpha: c.a * strength);
+    final c = light.color.value;
+    // How much of Explorar is in sight.
+    final near = (1 - (at.value - tab).abs()).clamp(0.0, 1.0);
+    if (c.a == 0 || near == 0) return;
+    final seen = Curves.easeInOut.transform(near);
+    Color lit(double strength) => c.withValues(alpha: c.a * strength * seen);
     // Not as tall as the screen on a tall one: it's the cards' own.
-    final area = Offset.zero & Size(size.width, math.min(size.height, 900));
+    final height = math.min(size.height, 900.0) * (0.7 + 0.3 * seen);
+    // Farther than the page: it goes up slower.
+    final top = -math.max(0.0, light.scroll.value) * 0.7;
+    if (top + height <= 0) return;
+    final area = Rect.fromLTWH(0, top, size.width, height);
     canvas.drawRect(
       area,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [at(0.13), at(0.3), at(0.25), at(0.08), at(0)],
+          colors: [lit(0.13), lit(0.3), lit(0.25), lit(0.08), lit(0)],
           stops: const [0, 0.34, 0.52, 0.78, 1],
         ).createShader(area),
     );
   }
 
   @override
-  bool shouldRepaint(_Light old) => old.color != color;
+  bool shouldRepaint(_LightPainter old) =>
+      old.light != light || old.at != at || old.tab != tab;
 }
 
 /// The colors of the large cards, as each comes to be known, and where they

@@ -603,8 +603,8 @@ class _WorldsState extends State<_Worlds> {
           if (_built.contains(a))
             KeyedSubtree(
               key: ValueKey(a),
-              child: Offstage(
-                offstage: a != widget.shown,
+              child: WorldSide(
+                shown: a == widget.shown,
                 child: TickerMode(
                   enabled: a == widget.shown,
                   child: _Shown(

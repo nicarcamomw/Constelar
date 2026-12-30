@@ -5832,6 +5832,42 @@ abstract class AppLocalizations {
   /// **'Ver resultados'**
   String get filtersShow;
 
+  /// No description provided for @filtersShowExact.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{Sin resultados} =1{Ver 1 resultado} other{Ver {n} resultados}}'**
+  String filtersShowExact(int n);
+
+  /// No description provided for @filtersShowAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver unos {n} resultados'**
+  String filtersShowAbout(int n);
+
+  /// No description provided for @searchGenres.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get searchGenres;
+
+  /// No description provided for @searchEras.
+  ///
+  /// In es, this message translates to:
+  /// **'Épocas'**
+  String get searchEras;
+
+  /// No description provided for @searchOtherConsoles.
+  ///
+  /// In es, this message translates to:
+  /// **'Otras consolas'**
+  String get searchOtherConsoles;
+
+  /// No description provided for @searchSeveral.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias'**
+  String get searchSeveral;
+
   /// No description provided for @filtersOn.
   ///
   /// In es, this message translates to:

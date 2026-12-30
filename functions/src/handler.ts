@@ -1,7 +1,7 @@
 import { TtlCache } from './cache.js';
 import { byRelease, type GameDetails, type GameResult, cleanSearch, containsQuery, pickSaga, sagaOfQuery, sagaQuery,
   sagaWorthy, studioGamesQuery, studioQuery, timesToBeatQuery, type TimeToBeat, toTimeToBeat, gameQuery, knownGamesQuery, mapFranchises, NOT_A_GAME, originalsQuery, timeToBeatQuery, idsQuery, queryGames, searchQuery, similarIdsQuery, toDetails, toResult, trendingQuery, unport } from './igdb.js';
-import { browseKey, browseQuery, GENRE_IDS, keywordIdsQuery, isShortWorld, numeralTwin, parseBrowse, rankSearch, shortWorldsQuery, sortPage } from './browse.js';
+import { type BrowseFilters, browseKey, browseQuery, countQuery, GENRE_IDS, keywordIdsQuery, isShortWorld, numeralTwin, parseBrowse, rankSearch, shortWorldsQuery, sortPage } from './browse.js';
 import type { Limiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, fitOf, found, type Known, matches } from './fuzzy.js';
@@ -169,6 +169,9 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, bro
  * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&length=short&sort=rating&offset=0
  *                             → { results: GameResult[], next: number | null }  (search and explore
  *                                with filters, a page at a time; [next] is the next page's offset)
+ * GET /count?platforms=&genre=&era=…
+ *                             → { total: number }  (about how many /browse has with those filters,
+ *                                without words: IGDB doesn't count a text search)
  */
 export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   if (req.method === 'OPTIONS') return { status: 204, body: '', maxAge: 0 };
@@ -176,6 +179,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
 
   const path = req.path.replace(/\/+$/, '') || '/';
   if (path === '/browse') return browse(req, deps);
+  if (path === '/count') return count(req, deps);
   if (path === '/saga') return saga(req, deps);
   if (path === '/studio') return studio(req, deps);
   if (path === '/ttb') return times(req, deps);
@@ -404,6 +408,39 @@ export function resetBrowseMemory(): void {
   shortWorlds = null;
 }
 
+type Run = (body: string, endpoint?: string) => Promise<Record<string, unknown>[]>;
+
+/** The ids of the keywords [f] needs, if it needs any: asked once, then kept. */
+async function keywordsFor(f: BrowseFilters, run: Run): Promise<Map<string, number>> {
+  if (!f.occasion && !(f.genre && GENRE_IDS[f.genre].keywords)) return new Map();
+  keywordIds ??= run(keywordIdsQuery(), 'keywords').then((rows) => {
+    const m = new Map<string, number>();
+    for (const r of rows) if (typeof r.slug === 'string' && typeof r.id === 'number') m.set(r.slug, r.id);
+    return m;
+  });
+  try {
+    return await keywordIds;
+  } catch (err) {
+    // These genres are only keywords (and an occasion mostly): without
+    // them the answer would be "nothing", and kept. The app offers to try again instead.
+    keywordIds = null;
+    throw err;
+  }
+}
+
+async function count(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
+  const f = parseBrowse({ ...req.query, offset: '0' });
+  if (!f || f.q) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
+  return answer(req, deps, `n1:${browseKey(f)}`, TTL.browse, async (run) => {
+    const ids = await keywordsFor(f, run);
+    const now = (deps.now ?? Date.now)() / 1000;
+    const short = f.short ? [...(await shortTimes(now, run)).keys()] : [];
+    const [row] = await run(countQuery(f, ids, now, short), 'games/count');
+    if (typeof row?.count !== 'number') throw new Error('igdb: no count');
+    return { total: row.count };
+  });
+}
+
 async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   const f = parseBrowse(req.query);
   if (!f) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
@@ -414,22 +451,7 @@ async function browse(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   const run = (body: string, endpoint?: string) =>
     queryGames(deps.fetch, deps.token, deps.clientId(), body, endpoint);
   try {
-    let ids = new Map<string, number>();
-    if (f.occasion || (f.genre && GENRE_IDS[f.genre].keywords)) {
-      keywordIds ??= run(keywordIdsQuery(), 'keywords').then((rows) => {
-        const m = new Map<string, number>();
-        for (const r of rows) if (typeof r.slug === 'string' && typeof r.id === 'number') m.set(r.slug, r.id);
-        return m;
-      });
-      try {
-        ids = await keywordIds;
-      } catch (err) {
-        // These genres are only keywords (and an occasion mostly): without
-        // them the answer would be "nothing", and kept. The app offers to try again instead.
-        keywordIds = null;
-        throw err;
-      }
-    }
+    const ids = await keywordsFor(f, run);
     const now = (deps.now ?? Date.now)() / 1000;
     const times = f.short ? await shortTimes(now, run) : new Map<number, TimeToBeat>();
     const short = [...times.keys()];

@@ -5,6 +5,7 @@ import 'keep_a_while.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../navigation/hands_off.dart' show BigMoves;
 import '../../data/remote/movie_search_service.dart';
 import '../../data/repositories/movie_repositories.dart';
 import '../../domain/entities/capsule.dart';
@@ -402,6 +403,7 @@ class Paged<T> {
     this.items = const [],
     this.page = 0,
     this.totalPages = 1,
+    this.total,
     this.loading = false,
     this.error,
     this.corrected,
@@ -420,6 +422,9 @@ class Paged<T> {
   /// The last page that came (0: none yet).
   final int page;
   final int totalPages;
+
+  /// How many there are in all, when it's known ([ResultPage.total]).
+  final int? total;
 
   /// A page is on its way.
   final bool loading;
@@ -476,6 +481,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         ],
         page: 1,
         totalPages: p.totalPages,
+        total: p.total,
         corrected: p.corrected,
         people: p.people,
       );
@@ -498,6 +504,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         items: state.items,
         page: state.page,
         totalPages: state.totalPages,
+        total: state.total,
         loading: true,
         corrected: state.corrected,
         people: state.people,
@@ -505,6 +512,8 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
     }
     try {
       final p = await fetch(page);
+      // Its titles are built once the tab is in place, not on the way.
+      if (BigMoves.on) await BigMoves.over();
       if (gone()) return;
       final seen = {for (final i in state.items) keyOf(i)};
       state = Paged(
@@ -516,6 +525,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         page: page,
         // A page that brings nothing ends the list.
         totalPages: p.items.isEmpty ? page : p.totalPages,
+        total: page == 1 ? p.total : state.total,
         corrected: page == 1 ? p.corrected : state.corrected,
         people: page == 1 ? p.people : state.people,
       );
@@ -525,6 +535,7 @@ abstract class PagedNotifier<T> extends Notifier<Paged<T>> {
         items: state.items,
         page: state.page,
         totalPages: state.totalPages,
+        total: state.total,
         error: e,
         corrected: state.corrected,
         people: state.people,

@@ -2621,6 +2621,28 @@
   },
   "filtersTitle": "Filtros",
   "filtersShow": "Ver resultados",
+  "filtersShowExact": "{n, plural, =0{Sin resultados} =1{Ver 1 resultado} other{Ver {n} resultados}}",
+  "@filtersShowExact": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "filtersShowAbout": "Ver unos {n} resultados",
+  "@filtersShowAbout": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchGenres": "Géneros",
+  "searchEras": "Épocas",
+  "searchOtherConsoles": "Otras consolas",
+  "searchSeveral": "Varias",
   "filtersOn": "Filtros, {n} activos",
   "@filtersOn": {
     "placeholders": {

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/frame_log.dart';
+import 'hands_off.dart';
 
 /// The phone's launch screen, carried on by the app while it gets ready:
 /// the void and the eclipse, the same picture at the same size, so the
@@ -32,7 +33,15 @@ class LaunchCover extends StatefulWidget {
   static const markSize = 288.0;
 
   /// The most it stays up, from the first frame.
-  static const longest = Duration(milliseconds: 2200);
+  static const longest = Duration(milliseconds: 3200);
+
+  /// The most it waits for pictures once all else is done.
+  static const _pictures = Duration(milliseconds: 900);
+
+  /// The world the app isn't in is the one drawn, for a few frames under the
+  /// cover: the first change to it finds its text, its pictures and its GPU
+  /// programs there already. See [WorldSide].
+  static final rehearsing = ValueNotifier(false);
 
   static const _fade = Duration(milliseconds: 420);
 
@@ -81,6 +90,7 @@ class LaunchCover extends StatefulWidget {
   @visibleForTesting
   static void reset() {
     _up = false;
+    rehearsing.value = false;
     _jobs.clear();
   }
 
@@ -91,11 +101,30 @@ class LaunchCover extends StatefulWidget {
   State<LaunchCover> createState() => _LaunchCoverState();
 }
 
+/// One world's side of something that keeps both built: drawn when it's the
+/// one [shown], and once more while the app opens, out of sight
+/// ([LaunchCover.rehearsing]).
+class WorldSide extends StatelessWidget {
+  const WorldSide({super.key, required this.shown, required this.child});
+
+  final bool shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: LaunchCover.rehearsing,
+    builder: (context, other, child) =>
+        Offstage(offstage: other == shown, child: child),
+    child: child,
+  );
+}
+
 class _LaunchCoverState extends State<LaunchCover>
     with TickerProviderStateMixin {
   late final bool _shown = LaunchCover._up;
   var _gone = !LaunchCover._up;
   Timer? _longest;
+  var _waited = Duration.zero;
 
   /// A slow breath while it waits: it never looks frozen, and a frame late
   /// under the work doesn't show in so slow a move.
@@ -150,8 +179,11 @@ class _LaunchCoverState extends State<LaunchCover>
 
   void _waitPictures() {
     if (!mounted || _out.isAnimating || _gone) return;
-    if (PaintingBinding.instance.imageCache.pendingImageCount > 0) {
-      Timer(const Duration(milliseconds: 32), _waitPictures);
+    if (PaintingBinding.instance.imageCache.pendingImageCount > 0 &&
+        _waited < LaunchCover._pictures) {
+      const step = Duration(milliseconds: 32);
+      _waited += step;
+      Timer(step, _waitPictures);
       return;
     }
     // A job that came in late (a tab that asked while the others were
@@ -171,13 +203,19 @@ class _LaunchCoverState extends State<LaunchCover>
     if (!mounted || _out.isAnimating || _gone) return;
     _longest?.cancel();
     LaunchCover._up = false;
-    var i = 0;
-    for (final list in LaunchCover._jobs.values) {
-      for (final job in list) {
-        Timer(Duration(milliseconds: 600 * ++i), job);
-      }
-    }
+    LaunchCover.rehearsing.value = false;
+    final left = [for (final jobs in LaunchCover._jobs.values) ...jobs];
     LaunchCover._jobs.clear();
+    // One after another, apart, and not under a finger.
+    void next() {
+      if (left.isEmpty) return;
+      QuietJob(const Duration(milliseconds: 600), () {
+        left.removeAt(0)();
+        next();
+      });
+    }
+
+    next();
     FrameLog.mark('cubierta se va');
     // Touches go through to Inicio as soon as it starts to fade.
     setState(() {});

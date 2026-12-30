@@ -315,8 +315,9 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
         TickerMode(
           key: ValueKey(a),
           enabled: moving,
-          child: Offstage(
-            offstage: !shown,
+          child: WorldSide(
+            // While one opens over the other, both.
+            shown: shown,
             child: _Sky(
               ambiente: a,
               snap: _snaps[a]!,

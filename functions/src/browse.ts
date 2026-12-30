@@ -140,20 +140,13 @@ const FIELDS =
   // parent_game: what a port was ported from, to show it once, as its original.
   'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent,parent_game;';
 
-/**
- * The IGDB query for [f]. IGDB won't sort a text search, so with words the
- * order is its relevance and the handler re-sorts the page if asked.
- * [keywordIds] are the ids of [KEYWORD_SLUGS] that IGDB knows.
- */
-export function browseQuery(
+/** What [f] asks of a game, whatever the order: IGDB's conditions. */
+function conditions(
   f: BrowseFilters,
   keywordIds: Map<string, number>,
   nowSeconds: number,
-  /** Among these games only (instead of searching the words). */
-  only: number[] | null = null,
-  /** The worlds known to be short, for [BrowseFilters.short]. */
-  short: number[] = [],
-): string {
+  short: number[],
+): string[] {
   const now = Math.trunc(nowSeconds);
   const where = ['version_parent = null'];
   if (f.families.length) {
@@ -194,17 +187,13 @@ export function browseQuery(
       where.push(`first_release_date < ${YEAR(1990)}`);
       break;
   }
+  return where;
+}
 
-  // IGDB pages can lose a few rows (bundles, DLCs dropped afterwards), so
-  // it's asked for a little more than shown.
-  // Words ask for IGDB's whole first answer: it is re-ranked by how well
-  // each name fits and how known the game is (rankSearch).
-  if (only) return `${FIELDS} where ${[`id = (${only.join(',')})`, ...where].join(' & ')}; limit 50;`;
-  const ask = f.q ? 50 : Math.min(50, f.limit + 8);
-  const page = `limit ${ask}; offset ${f.offset};`;
-  if (f.q) {
-    return `search "${f.q}"; ${FIELDS} where ${where.join(' & ')}; ${page}`;
-  }
+/** The order of an exploration (no words), and what it asks of a game besides. */
+function ordered(f: BrowseFilters, nowSeconds: number): { where: string[]; sort: string } {
+  const now = Math.trunc(nowSeconds);
+  const where: string[] = [];
   let sort: string;
   if (f.era === 'upcoming') {
     // What's coming, soonest first; only what people are waiting for.
@@ -225,7 +214,46 @@ export function browseQuery(
         sort = 'total_rating_count desc';
     }
   }
-  return `${FIELDS} where ${where.join(' & ')}; sort ${sort}; ${page}`;
+  return { where, sort };
+}
+
+/** How many games an exploration has in all, for IGDB's games/count. */
+export function countQuery(
+  f: BrowseFilters,
+  keywordIds: Map<string, number>,
+  nowSeconds: number,
+  short: number[] = [],
+): string {
+  return `where ${[...conditions(f, keywordIds, nowSeconds, short), ...ordered(f, nowSeconds).where].join(' & ')};`;
+}
+
+/**
+ * The IGDB query for [f]. IGDB won't sort a text search, so with words the
+ * order is its relevance and the handler re-sorts the page if asked.
+ * [keywordIds] are the ids of [KEYWORD_SLUGS] that IGDB knows.
+ */
+export function browseQuery(
+  f: BrowseFilters,
+  keywordIds: Map<string, number>,
+  nowSeconds: number,
+  /** Among these games only (instead of searching the words). */
+  only: number[] | null = null,
+  /** The worlds known to be short, for [BrowseFilters.short]. */
+  short: number[] = [],
+): string {
+  const where = conditions(f, keywordIds, nowSeconds, short);
+  // IGDB pages can lose a few rows (bundles, DLCs dropped afterwards), so
+  // it's asked for a little more than shown.
+  // Words ask for IGDB's whole first answer: it is re-ranked by how well
+  // each name fits and how known the game is (rankSearch).
+  if (only) return `${FIELDS} where ${[`id = (${only.join(',')})`, ...where].join(' & ')}; limit 50;`;
+  const ask = f.q ? 50 : Math.min(50, f.limit + 8);
+  const page = `limit ${ask}; offset ${f.offset};`;
+  if (f.q) {
+    return `search "${f.q}"; ${FIELDS} where ${where.join(' & ')}; ${page}`;
+  }
+  const { where: also, sort } = ordered(f, nowSeconds);
+  return `${FIELDS} where ${[...where, ...also].join(' & ')}; sort ${sort}; ${page}`;
 }
 
 /** A searched page in the asked order (IGDB only gives relevance). */

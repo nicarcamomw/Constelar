@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/catalog/platform_family.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/logic/own_first.dart';
 import '../../domain/sunny/movie.dart';
@@ -15,18 +16,26 @@ const _most = 8;
 ///
 /// What's kept or taken out meanwhile doesn't change it, only the words do:
 /// a result kept from the grid doesn't push the grid down under the finger.
-/// None with filters on, or while Buscar leaves out what's theirs.
+/// Only those of the console picked, if one is. None with other filters on,
+/// or while Buscar leaves out what's theirs.
 final ownWorldsFoundProvider = Provider<List<String>>((ref) {
   final typed = ref.watch(searchTextProvider);
   if (typed.trim().length < 2 ||
       ref.watch(gameSearchHideOwnedProvider) ||
-      ref.watch(gameFiltersProvider.select((f) => !f.isEmpty))) {
+      ref.watch(
+        gameFiltersProvider.select(
+          (f) => !f.copyWith(families: const {}).isEmpty,
+        ),
+      )) {
     return const [];
   }
   // Not come yet: found once it does.
   if (!ref.watch(gamesProvider.select((g) => g.hasValue))) return const [];
-  final games = [...ref.read(gamesProvider).value!]
-    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  final on = ref.watch(gameFiltersProvider.select((f) => f.families));
+  final games = [
+    for (final g in ref.read(gamesProvider).value!)
+      if (_isOn(g.platform, on)) g,
+  ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   return [
     for (final g in namedBy<Game>(
       typed,
@@ -36,6 +45,15 @@ final ownWorldsFoundProvider = Provider<List<String>>((ref) {
       g.id,
   ];
 });
+
+/// Whether a world of [platform] is on any of [families] (none: anywhere).
+/// One with no console said may be.
+bool _isOn(String? platform, Set<PlatformFamily> families) {
+  if (families.isEmpty || platform == null) return true;
+  final f = PlatformFamily.of(platform);
+  return f == null ||
+      families.contains(f == PlatformFamily.steamDeck ? PlatformFamily.pc : f);
+}
 
 /// The same in Sunny, of the kind picked; by who made them, too.
 final ownMoviesFoundProvider = Provider<List<String>>((ref) {

@@ -1,3 +1,5 @@
+import 'hands_off.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -25,7 +27,7 @@ import '../state/avisos_providers.dart';
 import '../state/read_awake.dart';
 import '../state/estrenos_providers.dart';
 import '../state/explore_providers.dart'
-    show exploreKnownProvider, exploreMissedProvider;
+    show exploreFamiliesProvider, exploreKnownProvider, exploreMissedProvider;
 import '../state/library_providers.dart' show gamesProvider;
 import '../state/movie_providers.dart'
     show
@@ -62,6 +64,9 @@ import '../../data/remote/cover_cache.dart';
 import '../../domain/sunny/movie_result.dart';
 import '../perf/lab.dart';
 import '../widgets/settled_fade.dart';
+import '../state/search_doors_providers.dart';
+import '../widgets/explore/hero_sky.dart' show HeroLightLayer;
+import 'tab_carousel.dart';
 
 /// The frame around every tab: one sky behind everything (so it never
 /// restarts between tabs, and opens the other ambiente's sky when the
@@ -82,16 +87,18 @@ const searchTab = 2;
 const exploreTab = 3;
 
 /// Asks Buscar's field for the keyboard: bumped when Buscar is tapped while
-/// already open. The search screen listens and takes focus.
-class SearchFocusNotifier extends Notifier<int> {
+/// already open. That world's search screen listens and takes focus (the
+/// other waits built, and would hear of it as its world comes).
+class SearchFocusNotifier extends Notifier<(int, Ambiente?)> {
   @override
-  int build() => 0;
-  void request() => state++;
+  (int, Ambiente?) build() => (0, null);
+  void request(Ambiente world) => state = (state.$1 + 1, world);
 }
 
-final searchFocusProvider = NotifierProvider<SearchFocusNotifier, int>(
-  SearchFocusNotifier.new,
-);
+final searchFocusProvider =
+    NotifierProvider<SearchFocusNotifier, (int, Ambiente?)>(
+      SearchFocusNotifier.new,
+    );
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell, this.branchKeys});
@@ -137,6 +144,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    ambienteWave.addListener(_waved);
     // The session ends (signed out, the account deleted): back to the login,
     // over Inicio.
     _signedIn = ref.listenManual(cloudUserProvider, (before, now) {
@@ -234,6 +242,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       gameSearchHideOwnedProvider,
       gameRecentSearchesProvider,
       ownedMovieProvider,
+      gameDoorGenresProvider,
+      movieDoorGenresProvider,
+      exploreFamiliesProvider,
       searchHideOwnedProvider,
       searchLogosProvider,
       movieRecentSearchesProvider,
@@ -311,8 +322,15 @@ class _AppShellState extends ConsumerState<AppShell> {
     showLoginAfterSignOut(context);
   }
 
+  /// A world coming in: what would build meanwhile waits ([BigMoves]).
+  void _waved() => ambienteWave.value == null
+      ? BigMoves.end(ambienteWave)
+      : BigMoves.start(ambienteWave);
+
   @override
   void dispose() {
+    ambienteWave.removeListener(_waved);
+    BigMoves.end(ambienteWave);
     _signedIn.close();
     for (final t in _later) {
       t.cancel();
@@ -350,13 +368,25 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (again && i == searchTab && !_deeper(i)) {
       // Buscar, tapped again on its own page: up to the field, keyboard open.
       _toTop(i);
-      ref.read(searchFocusProvider.notifier).request();
+      ref
+          .read(searchFocusProvider.notifier)
+          .request(ref.read(ambienteProvider));
       return;
     }
     // A page open over the tab's first: tapped again, back to the first
     // (the scroll to the top is for the first page itself).
     if (again && !_deeper(i) && _toTop(i)) return;
     _shell.goBranch(i, initialLocation: again);
+  }
+
+  /// What's asked in the Buscar in sight, taken off. False if nothing was.
+  bool _leaveSearch() {
+    final left = switch (ref.read(ambienteProvider)) {
+      Ambiente.tsuki => leaveGameSearch(ref),
+      Ambiente.sunny => leaveMovieSearch(ref),
+    };
+    if (left) _toTop(searchTab);
+    return left;
   }
 
   /// Whether the tab has a page open over its first one.
@@ -375,6 +405,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         found = e.state as ScrollableState;
         return;
       }
+      // The other world's side of the tab isn't it.
+      if (e.widget case Offstage(offstage: true)) return;
       e.visitChildren(visit);
     }
 
@@ -471,7 +503,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       // Back from another tab goes home first; from home, it leaves.
       canPop: _shell.currentIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _select(0);
+        if (didPop) return;
+        // In Buscar, first out of what's asked, to its doors.
+        if (_shell.currentIndex == searchTab && _leaveSearch()) return;
+        _select(0);
       },
       child: BackdropGroup(
         child: Scaffold(
@@ -507,6 +542,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       const SeasonSky(),
       // The streak, low on the sky, over either ambiente.
       const RachaHorizon(),
+      // Explorar's light: of the sky, so it doesn't slide with the tabs.
+      HeroLightLayer(at: TabCarousel.at, tab: exploreTab),
       // The tabs paint apart from the bar and the sky: one moving
       // never repaints the others.
       RepaintBoundary(

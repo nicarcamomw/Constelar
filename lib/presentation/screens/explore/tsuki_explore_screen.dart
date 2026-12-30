@@ -19,6 +19,7 @@ import '../../state/explore_providers.dart';
 import '../../state/library_providers.dart'
     show hourTurnProvider, clockProvider, libraryActionsProvider, todayProvider;
 import '../../state/live_watch.dart';
+import '../../state/search_doors_providers.dart' show showSearchListProvider;
 import '../../state/season_providers.dart';
 import '../../state/search_providers.dart'
     show
@@ -90,6 +91,10 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
   void _more(GameFilters? filters) {
     ref.read(searchTextProvider.notifier).setNow('');
     ref.read(gameFiltersProvider.notifier).set(filters ?? const GameFilters());
+    // This year's own is further down that page.
+    if (filters == null || filters.isEmpty) {
+      ref.read(showSearchListProvider.notifier).ask(Ambiente.tsuki);
+    }
     context.go('/buscar');
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => jumpTabToTop(branchKeys[searchTab].currentContext),
@@ -517,6 +522,7 @@ class _TsukiExploreState extends ConsumerState<TsukiExploreScreen>
       SliverToBoxAdapter(child: SizedBox(height: navBarClearance(context))),
     ];
     return HeroSky(
+      world: Ambiente.tsuki,
       child: ExplorePull(
         onRenew: _renew,
         child: AheadOfScroll(

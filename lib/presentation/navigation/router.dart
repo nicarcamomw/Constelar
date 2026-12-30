@@ -115,6 +115,7 @@ final appRouter = GoRouter(
                 const WarmTab(
                   order: 1,
                   child: PorAmbiente(
+                    order: 1,
                     tsuki: LibraryScreen(),
                     sunny: MovieLibraryScreen(),
                   ),
@@ -166,6 +167,7 @@ final appRouter = GoRouter(
               builder: (_, _) => const WarmTab(
                 order: 0,
                 child: PorAmbiente(
+                  order: 0,
                   tsuki: SearchScreen(),
                   sunny: MovieSearchScreen(),
                 ),
@@ -184,6 +186,7 @@ final appRouter = GoRouter(
               builder: (_, _) => const WarmTab(
                 order: 2,
                 child: PorAmbiente(
+                  order: 2,
                   tsuki: TsukiExploreScreen(),
                   sunny: SunnyExploreScreen(),
                 ),

@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../navigation/launch_cover.dart';
+
 /// When the other world (Inicio's own, the header's and the nav bar's side
 /// of it) is made ready, built and waiting out of sight, so that the switch
 /// between Tsuki and Sunny only shows it.
 ///
-/// Soon after the app opens, once Inicio's entrance is done: the switch then
+/// Under the launch screen as the app opens, or soon after with none, once
+/// Inicio's entrance is done: the switch then
 /// never has to build a world on its touch. And at once if a finger lands on
 /// the switch before that: it's built while the finger is still down, before
 /// the change asks for it.
@@ -47,7 +50,11 @@ VoidCallback whenWarm(VoidCallback then, {Duration delay = Duration.zero}) {
     });
   }
 
-  if (AmbienteWarmup.ready.value) {
+  if (LaunchCover.up) {
+    // While the app opens, under its launch screen: one thing a frame.
+    AmbienteWarmup.ready.addListener(fire);
+    LaunchCover.during(5, fire, otherwise: Duration.zero);
+  } else if (AmbienteWarmup.ready.value) {
     // Already called for: on the next frame, not inside this one's build.
     WidgetsBinding.instance.addPostFrameCallback((_) => fire());
   } else {

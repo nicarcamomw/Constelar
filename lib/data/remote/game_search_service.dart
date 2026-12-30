@@ -135,6 +135,12 @@ abstract interface class GameBrowser {
   Future<GamePage> browse(String query, GameFilters filters, {int offset = 0});
 }
 
+/// A backend that knows how many worlds some filters leave.
+abstract interface class GameCounter {
+  /// About how many there are with [filters], without words.
+  Future<int?> count(GameFilters filters);
+}
+
 /// Searches or explores with [service]; one that can't filter (an older
 /// fake) searches as before and the phone filters what comes.
 Future<GamePage> browseGames(
@@ -267,6 +273,7 @@ class HttpGameSearch
         GameSearchService,
         GameNow,
         GameBrowser,
+        GameCounter,
         GameWorlds,
         SteamSource {
   HttpGameSearch(
@@ -305,6 +312,13 @@ class HttpGameSearch
     keepFor: again ? Duration.zero : const Duration(days: 3),
     now: _now,
   );
+
+  @override
+  Future<int?> count(GameFilters filters) async {
+    final text = await _getText('/count', filters.toQuery());
+    final body = jsonDecode(text) as Map<String, dynamic>;
+    return (body['total'] as num?)?.toInt();
+  }
 
   /// How long one of Explorar's rows is good without asking again.
   static const rowsFreshFor = Duration(hours: 3);

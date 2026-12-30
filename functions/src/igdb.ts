@@ -932,7 +932,9 @@ export async function queryGames(
     }
     if (!res.ok) throw new Error(`igdb ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const json = await res.json();
-    return Array.isArray(json) ? (json as Record<string, unknown>[]) : [];
+    if (Array.isArray(json)) return json as Record<string, unknown>[];
+    // A count comes alone ({ count: 412 }), not in a list.
+    return json && typeof json === 'object' ? [json as Record<string, unknown>] : [];
   }
   throw new Error('igdb: unauthorized');
 }

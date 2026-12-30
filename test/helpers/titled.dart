@@ -16,3 +16,33 @@ Finder titled(String title, {bool skipOffstage = true}) =>
       description: 'titled "$title"',
       skipOffstage: skipOffstage,
     );
+
+/// The button that closes Buscar's filters, whatever it says is waiting.
+final showButton = find
+    .byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          (w.data == 'Listo' ||
+              w.data == 'Sin resultados' ||
+              RegExp(r'^Ver .*resultados?$').hasMatch(w.data ?? '')),
+      description: 'the button out of the filters',
+    )
+    .last;
+
+/// With nothing asked, Buscar's list is under its doors: down to it.
+Future<void> toSearchList(WidgetTester tester) async {
+  await tester.ensureVisible(
+    find.byElementPredicate(
+      (e) => switch (e.widget) {
+        // Not the other world's, which waits built.
+        Text(data: 'ESTA SEMANA' || 'BRILLANDO ESTE AÑO') =>
+          TickerMode.getValuesNotifier(e).value.enabled,
+        _ => false,
+      },
+      skipOffstage: false,
+    ),
+  );
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}

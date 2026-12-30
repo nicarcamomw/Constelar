@@ -3814,6 +3814,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filtersShow => 'Show results';
 
   @override
+  String filtersShowExact(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Show $nString results',
+      one: 'Show 1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filtersShowAbout(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return 'Show about $nString results';
+  }
+
+  @override
+  String get searchGenres => 'Genres';
+
+  @override
+  String get searchEras => 'Eras';
+
+  @override
+  String get searchOtherConsoles => 'Other consoles';
+
+  @override
+  String get searchSeveral => 'Several';
+
+  @override
   String filtersOn(int n) {
     return 'Filters, $n on';
   }

@@ -93,6 +93,11 @@ actualizado: 2026-12-07
 - **Toques de temporada:** nieve (todo diciembre hasta el 30), fuegos artificiales (31 y 1), pétalos (13 y 14 de febrero) y murciélagos (desde el 24 de octubre) detrás de las pestañas, y el saludo del día. Se apagan en Ajustes y no se ven con las animaciones reducidas.
 - **Travesías de temporada** (`lib/domain/travesias/season_travesias.dart`): además de las de la semana y el mes, una por mundo mientras dura la festividad, mejor pagada. Navidad: 10 horas / 2 familiares. Año Nuevo: terminar un mundo / 3 películas. San Valentín: 3 días / un romance. Halloween: terminar uno de terror (u 8 horas) / 3 de terror. En Inicio hasta cumplirla, y arriba en `/travesias`. Cuenta lo hecho desde el primer día de la festividad.
 
+### 1.1.1 Fluidez entre pestañas y mundos
+- **Los dos mundos quedan armados** en Biblioteca, Buscar y Explorar (`PorAmbiente`): cambiar de mundo solo muestra el otro lado, no rehace nada. Mientras la app abre, bajo la cubierta de inicio, se arma y se dibuja una vez cada pestaña en ambos mundos (`LaunchCover`, `TabCarousel`).
+- **Nada se arma en plena animación:** lo que llega de internet mientras se deslizan las pestañas o se abre un mundo espera a que termine (`BigMoves` en `navigation/hands_off.dart`), y lo pesado de fondo espera a que nadie toque la pantalla (`QuietJob`).
+- **La luz de Explorar es del cielo**, no de la página (`HeroLightLayer`): se queda quieta y aparece o se apaga según cuánto de Explorar se ve.
+
 ### 1.2 Tsuki · juegos
 - **Biblioteca:** estados, filtros, orden, búsqueda y agregar a mano.
   - Filtro **Comprados** (aparece si tienes alguno): se suma al estado, por ejemplo "Pendientes que ya tengo". Cada juego comprado lleva una bolsita junto a su estado. Comprado tiene su propio color (verde lima).
@@ -101,6 +106,9 @@ actualizado: 2026-12-07
   - **Recientes:** al tocar el campo vacío salen las últimas búsquedas y lo último que se abrió, a un toque; se pliegan al escribir (`widgets/search/recent_panel.dart`). El historial completo sigue en el reloj. Apretar Enter guarda la búsqueda, se abra algo o no.
   - **Lo tuyo primero:** desde dos letras, lo que ya está en la biblioteca sale en «En tu biblioteca», sobre los resultados, a cada letra y sin esperar a internet (o sin señal). Perdona errores de tipeo y, en Sunny, respeta el tipo elegido y encuentra también por quien la dirigió. No sale con filtros ni con «Ocultar los míos» (`domain/logic/own_first.dart`, `widgets/search/own_found.dart`).
   - **El que se buscaba, en grande:** si el primer resultado se llama como lo escrito, sale en una tarjeta ancha con imagen, año y nota, y el resto sigue en la grilla. Si ya es tuyo y está arriba en «En tu biblioteca», no se repite en grande (`lead` en `PagedGrid`; las tarjetas son las de Explorar: `movie_hero_card.dart` y `game_hero_card.dart`).
+  - **Por dónde entrar:** sin nada escrito, tarjetas de géneros (primero los que más tienes), épocas y, en Tsuki, las consolas que no están en la barra; en Sunny, dónde verla (tus servicios, o los más grandes del país). Tocar una pone ese filtro. La lista del año o de la semana sigue debajo, y a ella llega el «Ver todo» del ranking de Explorar. Atrás quita lo buscado antes de salir (`widgets/search/doors.dart`, `state/search_doors_providers.dart`).
+  - **Barra de consolas (Tsuki):** Todo y las del Controlador, como la de tipos en Sunny. Una sola consola no cuenta como filtro ni sale como pastilla; con varias dice «Varias».
+  - **Cuántos hay:** el botón de los filtros dice cuántos quedan, exacto si ya llegaron todos y redondeado («Ver unos 1.200 resultados») si no. En Tsuki lo cuenta `/count`; en Sunny viene como `total` en las respuestas.
   - **Sin resultados hay por dónde seguir:** quitar los filtros, buscar lo mismo en el otro mundo y, en Sunny, en todo o entre personas (`widgets/search/nothing_found.dart`).
   - **Personas en Todo (Sunny):** quien se llama como lo escrito sale en una fila sobre los títulos, solo si tiene foto (`peopleNamed` en `domain/sunny/people_search.dart`). «Ver todo» pasa a Personas.
 - **Buscar (IGDB):** portadas, géneros, plataformas, año y lanzamientos por consola.

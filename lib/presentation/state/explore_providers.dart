@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../navigation/hands_off.dart' show BigMoves;
 import '../../data/remote/game_search_service.dart' show browseGames;
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/catalog/platform_family.dart';
@@ -139,7 +140,10 @@ class ExploreMissed {
     void Function()? again,
   }) async {
     try {
-      return await ask();
+      final came = await ask();
+      // Not in the middle of the way to the tab.
+      if (BigMoves.on) await BigMoves.over();
+      return came;
     } on Object {
       if (ref.mounted) _refs[ref] = again;
       rethrow;

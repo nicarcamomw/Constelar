@@ -3513,6 +3513,44 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filtersShow => '結果を見る';
 
   @override
+  String filtersShowExact(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$nString件を見る',
+      zero: '見つかりません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filtersShowAbout(int n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return '約$nString件を見る';
+  }
+
+  @override
+  String get searchGenres => 'ジャンル';
+
+  @override
+  String get searchEras => '年代';
+
+  @override
+  String get searchOtherConsoles => 'ほかの機種';
+
+  @override
+  String get searchSeveral => '複数';
+
+  @override
   String filtersOn(int n) {
     return '絞り込み、$n件';
   }

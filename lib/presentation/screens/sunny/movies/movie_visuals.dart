@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -20,6 +21,30 @@ import '../../../widgets/rating_icons.dart';
 import '../../../widgets/open_link.dart';
 
 export '../../../../l10n/l10n.dart' show movieGenreName;
+
+/// Each genre's mark, as Tsuki's have theirs ([genreIcon]).
+IconData movieGenreIcon(String genre) => switch (genre) {
+  'accion' => Icons.bolt_rounded,
+  'aventura' => Icons.explore_rounded,
+  'animacion' => Icons.brush_rounded,
+  'comedia' => FontAwesomeIcons.masksTheater.data,
+  'crimen' => FontAwesomeIcons.handcuffs.data,
+  'documental' => Icons.videocam_rounded,
+  'drama' => Icons.water_drop_rounded,
+  'familia' => Icons.family_restroom_rounded,
+  'fantasia' => FontAwesomeIcons.wandMagicSparkles.data,
+  'historia' => Icons.account_balance_rounded,
+  'terror' => FontAwesomeIcons.ghost.data,
+  'musica' => Icons.music_note_rounded,
+  'misterio' => FontAwesomeIcons.magnifyingGlass.data,
+  'romance' => Icons.favorite_rounded,
+  'cienciaFiccion' => Icons.rocket_launch_rounded,
+  'suspenso' => FontAwesomeIcons.eye.data,
+  'belica' => Icons.military_tech_rounded,
+  'western' => FontAwesomeIcons.hatCowboy.data,
+  'telefilme' => Icons.tv_rounded,
+  _ => Icons.sell_rounded,
+};
 
 /// How each status looks and is called in Sunny.
 extension MovieStatusLook on MovieStatus {

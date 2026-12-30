@@ -142,9 +142,10 @@ void main() {
   Future<MemoryGameRepository> pump(
     WidgetTester tester,
     GameSearchService service, {
+    double high = 900,
     List<Game> games = const [],
   }) async {
-    await tester.binding.setSurfaceSize(const Size(412, 900));
+    await tester.binding.setSurfaceSize(Size(412, high));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repo = MemoryGameRepository(games);
     await tester.pumpWidget(
@@ -168,16 +169,16 @@ void main() {
 
   testWidgets('a genre explores without words; clearing goes back to what '
       'shines', (tester) async {
-    await pump(tester, DemoGameSearch());
+    await pump(tester, DemoGameSearch(), high: 2200);
     expect(titled('BRILLANDO ESTE AÑO'), findsOneWidget);
 
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(titled('Metroidvania'));
-    await tester.tap(titled('Metroidvania'));
+    await tester.ensureVisible(titled('Metroidvania').last);
+    await tester.tap(titled('Metroidvania').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(titled('Ver resultados'));
-    await tester.tap(titled('Ver resultados'));
+    await tester.ensureVisible(showButton);
+    await tester.tap(showButton);
     await tester.pumpAndSettle();
 
     expect(titled('EXPLORANDO'), findsOneWidget);
@@ -200,15 +201,20 @@ void main() {
   });
 
   testWidgets('consoles: several at once', (tester) async {
-    await pump(tester, DemoGameSearch());
+    await pump(tester, DemoGameSearch(), high: 2200);
     await tester.tap(find.byType(FilterSquare));
     await tester.pumpAndSettle();
-    await tester.tap(titled('PlayStation'));
+    // (Behind, its door.)
+    await tester.tap(titled('PlayStation').last);
+    await tester.tap(titled('Xbox').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(titled('Ver resultados'));
-    await tester.tap(titled('Ver resultados'));
+    await tester.ensureVisible(showButton);
+    await tester.tap(showButton);
     await tester.pumpAndSettle();
-    expect(titled('PlayStation'), findsOneWidget); // its pill says it
+    // Their pills say it, and the bar that there are several.
+    expect(titled('PlayStation'), findsOneWidget);
+    expect(titled('Xbox'), findsOneWidget);
+    expect(titled('Varias'), findsOneWidget);
     expect(titled('Resident Evil 4'), findsOneWidget);
     expect(titled('Celeste'), findsNothing);
   });
@@ -230,8 +236,8 @@ void main() {
     await tester.ensureVisible(titled('Mejor valorados'));
     await tester.tap(titled('Mejor valorados'));
     await wait();
-    await tester.ensureVisible(titled('Ver resultados'));
-    await tester.tap(titled('Ver resultados'));
+    await tester.ensureVisible(showButton);
+    await tester.tap(showButton);
     await wait();
     expect(service.asked.single.$3, 0);
     expect(service.asked.single.$2.sort, GameSort.rating);
@@ -307,8 +313,8 @@ void main() {
     await tester.ensureVisible(titled('Ocultar los míos'));
     await tester.tap(titled('Ocultar los míos'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(titled('Ver resultados'));
-    await tester.tap(titled('Ver resultados'));
+    await tester.ensureVisible(showButton);
+    await tester.tap(showButton);
     await tester.pumpAndSettle();
     expect(titled('Celeste'), findsNothing);
     expect(titled('1 oculto porque ya lo tienes'), findsOneWidget);

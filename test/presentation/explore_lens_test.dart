@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../helpers/titled.dart' show toSearchList;
 import '../helpers/catalog.dart';
 import '../helpers/explore_page.dart';
 
@@ -364,6 +365,7 @@ void main() {
 
     appRouter.go('/buscar');
     await settle(tester, 25);
+    await toSearchList(tester);
     await tester.longPress(find.byType(MovieTile).hitTestable().first);
     await settle(tester, 6);
     expect(find.byIcon(Icons.arrow_forward_rounded), findsWidgets);

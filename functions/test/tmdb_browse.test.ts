@@ -155,6 +155,8 @@ describe('Sunny filters', () => {
     const body = out.body as { results: { title: string }[]; page: number; totalPages: number };
     expect(body.results.map((r) => r.title)).toEqual(['It Chapter Two', 'It']);
     expect(body).toMatchObject({ page: 1, totalPages: 5 });
+    // Filtered here: how many there are in all isn't known.
+    expect(body).not.toHaveProperty('total');
   });
 
   it('with words and a service: only what streams there', async () => {
@@ -207,13 +209,14 @@ describe('Sunny filters', () => {
           ? [{ id: 9, name: 'Dark', first_air_date: '2017-12-01', vote_average: 8.4, vote_count: 900, genre_ids: [18] }]
           : [movie(1, 'It', '2017-09-06', 7.2)],
         total_pages: 4,
+        total_results: String(url).includes('/discover/tv') ? 30 : 70,
       }),
     );
     const out = await handleTmdb(get('/browse', { era: '2010s', provider: '8' }), deps(fetch));
     const urls = fetch.mock.calls.map((c) => String(c[0]));
     expect(urls.some((u) => u.includes('/discover/movie') && u.includes('with_watch_providers=8'))).toBe(true);
     expect(urls.some((u) => u.includes('/discover/tv') && u.includes('first_air_date.gte=2010-01-01'))).toBe(true);
-    expect(out.body).toMatchObject({ results: [{ title: 'It' }, { title: 'Dark' }], page: 1, totalPages: 4 });
+    expect(out.body).toMatchObject({ results: [{ title: 'It' }, { title: 'Dark' }], page: 1, totalPages: 4, total: 100 });
   });
 
   it('/streamers answers the country list', async () => {

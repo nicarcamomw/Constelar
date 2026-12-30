@@ -283,7 +283,7 @@ const MAX_PAGES = 50;
  * GET /facts?items=movie:1,tv:2 → { facts: { "movie:1": { runtime: 86 }, "tv:2": { episodes: 62 } } }
  *     (a movie's length or a series' episodes, for the line under a poster in Buscar)
  * GET /browse?q=&type=all&genre=terror&era=2010s&length=short&sort=rating&min=7&provider=8&region=CL
- *     → { results: MovieResult[], page, totalPages }  (Buscar with filters; with words a
+ *     → { results: MovieResult[], page, totalPages, total? }  (Buscar with filters; with words a
  *       page is a few of TMDB's search pages, with what doesn't fit left out)
  * GET /streamers?region=CL → { providers: { id, name, logo }[] }  (the streaming services
  *     in that country, the biggest first, for the Plataforma filter)
@@ -314,6 +314,9 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
   const page = clamp(Number(req.query.page ?? 1), 1, MAX_PAGES);
   const pages = (body: Record<string, unknown>) =>
     Math.min(MAX_PAGES, typeof body.total_pages === 'number' && body.total_pages > 0 ? body.total_pages : 1);
+  // How many titles there are in all, for the app to say so.
+  const totalOf = (body: Record<string, unknown>) =>
+    typeof body.total_results === 'number' ? { total: body.total_results } : {};
   const list = async (p: string, params: Record<string, string>, kind?: Kind, withPeople = false) => {
     const body = await get(p, page > 1 ? { ...params, page: String(page) } : params);
     const results = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
@@ -334,6 +337,7 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
         : {}),
       page,
       totalPages: pages(body),
+      ...totalOf(body),
     };
   };
   const details = (kind: Kind) => {
@@ -489,7 +493,13 @@ export async function handleTmdb(req: TmdbRequest, deps: TmdbDeps): Promise<Tmdb
         for (let i = 0; i < Math.max(...lists.map((l) => l.results.length)); i++) {
           for (const l of lists) if (l.results[i]) mixed.push(l.results[i]!);
         }
-        return { results: mixed, page, totalPages: Math.max(...lists.map((l) => l.totalPages)) };
+        const total = sumOf(lists.map((l) => (l as { total?: number }).total));
+        return {
+          results: mixed,
+          page,
+          totalPages: Math.max(...lists.map((l) => l.totalPages)),
+          ...(total === null ? {} : { total }),
+        };
       };
       break;
     }
@@ -812,6 +822,11 @@ async function lengthOf(kind: Kind, id: number, deps: TmdbDeps): Promise<number 
   return minutes;
 }
 
+/** The sum of [counts], or null if any is missing. */
+function sumOf(counts: unknown[]): number | null {
+  return counts.every((n): n is number => typeof n === 'number') ? counts.reduce((a, n) => a + n, 0) : null;
+}
+
 async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = true): Promise<TmdbResponse> {
   const f = parseMovieBrowse(req.query, MAX_PAGES);
   if (!f) return { status: 400, body: { error: 'filters' }, maxAge: 0 };
@@ -830,6 +845,8 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
     const kinds = browseKinds(f);
     let results: MovieResult[] = [];
     let totalPages = 1;
+    // How many titles in all; unknown for words, whose filters are applied here.
+    let titles: number | null = null;
     let meant: string | null = null;
     let soon = false;
     // Some title couldn't be asked about, and was left out for it.
@@ -849,7 +866,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
       const lists = await Promise.all(
         kinds.map(async (k) => {
           const body = await get(`/discover/${k}`, discoverParams(f, k, region, now, festive, makers));
-          return { total: totalOf(body), rows: rowsOf(body).map((r) => toMovie(r, k)).filter((m): m is MovieResult => m !== null) };
+          return { total: totalOf(body), titles: body.total_results, rows: rowsOf(body).map((r) => toMovie(r, k)).filter((m): m is MovieResult => m !== null) };
         }),
       );
       // Both kinds: one of each in turn.
@@ -857,6 +874,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         for (const l of lists) if (l.rows[i]) results.push(l.rows[i]!);
       }
       totalPages = Math.min(MAX_PAGES, Math.max(...lists.map((l) => l.total)));
+      titles = sumOf(lists.map((l) => l.titles));
     } else {
       const path = f.type === 'all' ? '/search/multi' : `/search/${f.type}`;
       const first = (f.page - 1) * SEARCH_CHUNK + 1;
@@ -941,6 +959,7 @@ async function browse(req: TmdbRequest, deps: TmdbDeps, language: string, fix = 
         results,
         page: f.page,
         totalPages,
+        ...(titles === null ? {} : { total: titles }),
         ...(corrected ? { corrected } : {}),
         ...(f.occasion ? { occasion: f.occasion } : {}),
         ...(f.short ? { length: 'short' } : {}),

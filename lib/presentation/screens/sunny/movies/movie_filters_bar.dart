@@ -10,7 +10,8 @@ import '../../../state/my_streamers_providers.dart';
 import '../../../widgets/loading_block.dart';
 import '../../../widgets/search/refine.dart';
 import '../../../widgets/season/festivity_glyph.dart';
-import '../../search/search_filters.dart' show FestivitySection, eraName;
+import '../../search/search_filters.dart'
+    show FestivitySection, eraName, showLabel;
 import 'movie_visuals.dart';
 import 'my_streamers.dart';
 
@@ -38,7 +39,7 @@ class MovieFilterBar extends ConsumerWidget {
       if (genre != null)
         ActiveFilter(
           label: movieGenreName(l, genre),
-          icon: Icons.theaters_rounded,
+          icon: movieGenreIcon(genre),
           onRemove: () =>
               ref.read(movieExploreGenreProvider.notifier).set(null),
         ),
@@ -122,17 +123,12 @@ class MovieRefineSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l;
     final empty = ref.watch(movieFiltersProvider.select((f) => f.isEmpty));
     final genre = ref.watch(moviePickedGenreProvider);
     return RefineSheet(
       canClear: !empty || genre != null,
       onClear: () => clearMovieFilters(ref),
-      done: SunButton(
-        label: l.filtersShow,
-        icon: Icons.check_rounded,
-        onPressed: () => Navigator.pop(context),
-      ),
+      done: const _ShowButton(),
       sections: const [
         _GenreSection(),
         _EraSection(),
@@ -141,6 +137,33 @@ class MovieRefineSheet extends ConsumerWidget {
         _RatingSection(),
         _StreamSection(),
       ],
+    );
+  }
+}
+
+/// Closes the sheet, saying how many are waiting behind it.
+class _ShowButton extends ConsumerWidget {
+  const _ShowButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final feed = ref.watch(movieFeedProvider);
+    final asked =
+        feed.query.isNotEmpty || feed.genre != null || !feed.filters.isEmpty;
+    final paged = asked ? ref.watch(movieFeedPagesProvider(feed)) : null;
+    final owned = ref.watch(searchHideOwnedProvider)
+        ? ref.watch(ownedMovieProvider)
+        : null;
+    return SunButton(
+      label: showLabel(
+        context.l,
+        paged,
+        visible: owned == null ? null : (MovieResult r) => owned(r) == null,
+        // Words are filtered as they come: how many is known at the end.
+        total: feed.query.isEmpty ? paged?.total : null,
+      ),
+      icon: Icons.check_rounded,
+      onPressed: () => Navigator.pop(context),
     );
   }
 }
@@ -180,6 +203,7 @@ class _GenreSectionState extends ConsumerState<_GenreSection> {
                 l,
                 () => RefineChip(
                   label: movieGenreName(l, g),
+                  icon: movieGenreIcon(g),
                   accent: _accent,
                   selected: genre == g,
                   onTap: () {

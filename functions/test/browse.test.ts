@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { browseQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from '../src/browse.js';
+import { browseQuery, countQuery, numeralTwin, parseBrowse, rankSearch, sortPage } from '../src/browse.js';
 import { TtlCache } from '../src/cache.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse, resetBrowseMemory } from '../src/handler.js';
 import { type Fetch, TwitchToken } from '../src/igdb.js';
@@ -53,6 +53,17 @@ describe('browse filters', () => {
     expect(q).toContain(`first_release_date > ${NOW}`);
     expect(q).toContain('hypes > 0');
     expect(q).toContain('sort first_release_date asc;');
+  });
+
+  it('counts what the same filters list, with no order nor page', () => {
+    const f = parseBrowse({ platforms: 'nintendo', genre: 'RPG', sort: 'rating' })!;
+    const q = countQuery(f, new Map(), NOW);
+    expect(q).toMatch(/^where .*;$/);
+    expect(q).toContain('platforms = (508,130)');
+    expect(q).toContain('total_rating_count >= 10');
+    expect(q).not.toMatch(/fields|sort |limit|offset/);
+    // The very conditions of the list.
+    expect(browseQuery(f, new Map(), NOW)).toContain(q.slice(0, -1));
   });
 
   it('a searched page is re-sorted when asked', () => {
@@ -144,6 +155,25 @@ describe('/browse', () => {
     down = false;
     const again = await handleIgdb(get({ genre: 'Metroidvania' }), d);
     expect((again.body as { results: unknown[] }).results).toHaveLength(3);
+  });
+
+  it('/count: how many there are, asked once; words are not counted', async () => {
+    const { d, fetch } = deps(3);
+    const up = fetch.getMockImplementation()!;
+    fetch.mockImplementation(async (url, init) => (url.endsWith('/games/count') ? res(200, { count: 412 }) : up(url, init)));
+    const count = (query: Record<string, string>) => handleIgdb({ ...get(query), path: '/count' }, d);
+    expect(await count({ genre: 'Metroidvania' })).toMatchObject({ status: 200, body: { total: 412 } });
+    await count({ genre: 'Metroidvania' });
+    const asked = fetch.mock.calls.filter(([u]) => u.endsWith('/games/count'));
+    expect(asked).toHaveLength(1);
+    expect(String(asked[0][1]?.body)).toContain('keywords = (77)');
+    expect((await count({ q: 'mario' })).status).toBe(400);
+    expect((await count({ platforms: 'n64' })).status).toBe(400);
+  });
+
+  it('/count without an answer is an error, never a zero', async () => {
+    const { d } = deps(3);
+    expect((await handleIgdb({ ...get({ genre: 'RPG' }), path: '/count' }, d)).status).toBe(502);
   });
 
   it('bad filters are a 400', async () => {

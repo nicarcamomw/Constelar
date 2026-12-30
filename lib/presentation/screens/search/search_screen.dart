@@ -25,7 +25,13 @@ import '../sunny/movies/movie_grid.dart'
     show PagedGrid, PosterSkeleton, posterColumns;
 import 'game_hero_card.dart';
 import 'search_filters.dart';
-import '../../widgets/search/refine.dart' show FieldWithFilters, SearchSquare;
+import '../../state/explore_providers.dart' show exploreFamiliesProvider;
+import '../../state/search_doors_providers.dart';
+import '../../widgets/game/genre_icons.dart' show genreIcon;
+import '../../widgets/search/doors.dart';
+import '../../widgets/sky/asobi_sky.dart' show constellationHue;
+import '../../widgets/search/refine.dart'
+    show FieldWithFilters, KindItem, KindSwitch, SearchSquare;
 import '../../widgets/search/history_sheet.dart';
 import '../../widgets/search/search_header.dart';
 import '../../state/search_history_providers.dart';
@@ -132,6 +138,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const SizedBox(height: AppSpacing.md),
+                const _Consoles(),
                 const SearchFilterBar(),
                 RecentPanel(
                   ambiente: Ambiente.tsuki,
@@ -172,6 +180,9 @@ class _Trending extends ConsumerStatefulWidget {
 class _TrendingState extends ConsumerState<_Trending> {
   final _arrival = ArrivalWindow();
 
+  /// Where the list begins, under the doors.
+  final _list = GlobalKey();
+
   /// The last list shown, kept on screen while the next one comes.
   List<GameResult>? _shown;
 
@@ -198,6 +209,7 @@ class _TrendingState extends ConsumerState<_Trending> {
       );
     }
     final hidden = widget.hidden;
+    goToSearchList(ref, Ambiente.tsuki, _list, there: !hidden);
     return SliverOffstage(
       offstage: hidden,
       sliver: TickerMode(
@@ -229,7 +241,11 @@ class _TrendingState extends ConsumerState<_Trending> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const _FestiveWay(),
-              SectionLabel(context.l.searchTrending),
+              const _Doors(),
+              KeyedSubtree(
+                key: _list,
+                child: SectionLabel(context.l.searchTrending),
+              ),
               SizedBox(
                 height: 2,
                 child: stale == null
@@ -358,7 +374,9 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   @override
   Widget build(BuildContext context) {
     final empty = ref.watch(searchTextProvider.select((t) => t.isEmpty));
-    ref.listen(searchFocusProvider, (_, _) => _focus.requestFocus());
+    ref.listen(searchFocusProvider, (_, asked) {
+      if (asked.$2 == Ambiente.tsuki) _focus.requestFocus();
+    });
     final text = ref.read(searchTextProvider.notifier);
     // Words set from elsewhere (a link shared from another app): into the
     // field.
@@ -853,6 +871,108 @@ String gameIntentLabel(AppLocalizations l, SearchIntent i) => intentLabel(
       if (i.families.contains(f)) f.label,
   ],
 );
+
+/// Todo and the Controller's consoles, as Sunny's kinds: the one picked is
+/// the filter itself. Another one picked in the filters has its place at the
+/// end while it's on, and so do several.
+class _Consoles extends ConsumerWidget {
+  const _Consoles();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final own = ref.watch(exploreFamiliesProvider);
+    final on = ref.watch(gameFiltersProvider.select((f) => f.families));
+    final one = on.length == 1 ? on.first : null;
+    return KindSwitch<Object?>(
+      accent: AppColors.seron,
+      value: on.length > 1 ? #several : one,
+      onChanged: (x) {
+        final filters = ref.read(gameFiltersProvider);
+        ref
+            .read(gameFiltersProvider.notifier)
+            .set(filters.copyWith(families: {if (x is PlatformFamily) x}));
+      },
+      items: [
+        KindItem(null, l.movieKindAll, Icons.auto_awesome_mosaic_rounded),
+        for (final f in [...own, if (one != null && !own.contains(one)) one])
+          KindItem.drawn(
+            f,
+            f.label,
+            (size, color) => PlatformGlyph(f, size: size, color: color),
+          ),
+        if (on.length > 1)
+          KindItem(#several, l.searchSeveral, Icons.devices_other_rounded),
+      ],
+    );
+  }
+}
+
+/// With nothing typed: ways into the catalog, over this year's list.
+class _Doors extends ConsumerWidget {
+  const _Doors();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final genres = ref.watch(gameDoorGenresProvider);
+    final own = ref.watch(exploreFamiliesProvider);
+    void go(GameFilters filters) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      ref.read(gameFiltersProvider.notifier).set(filters);
+    }
+
+    return DoorSections(
+      children: [
+        DoorGrid(
+          title: l.searchGenres,
+          accent: AppColors.seron,
+          doors: [
+            for (final g in genres)
+              Door(
+                label: l.genre(g),
+                icon: genreIcon(g),
+                color: constellationHue(g),
+                onTap: () => go(GameFilters(genre: g)),
+              ),
+          ],
+        ),
+        DoorRow(
+          title: l.searchEras,
+          doors: [
+            for (final (i, e) in GameEra.values.indexed)
+              Door(
+                label: eraName(l, e),
+                icon: e == GameEra.upcoming
+                    ? Icons.rocket_launch_rounded
+                    : null,
+                color: Color.lerp(
+                  AppColors.seron,
+                  AppColors.astral,
+                  i / (GameEra.values.length - 1),
+                )!,
+                onTap: () => go(GameFilters(era: e)),
+              ),
+          ],
+        ),
+        // The Controller's own are in the bar above.
+        DoorRow(
+          title: l.searchOtherConsoles,
+          doors: [
+            for (final f in GameFilters.filterable)
+              if (!own.contains(f))
+                Door(
+                  label: f.label,
+                  mark: PlatformGlyph(f, size: 18, color: AppColors.astral),
+                  color: AppColors.astral,
+                  onTap: () => go(GameFilters(families: {f})),
+                ),
+          ],
+        ),
+      ],
+    );
+  }
+}
 
 /// While a festivity lasts, a way straight to its games.
 class _FestiveWay extends ConsumerWidget {
