@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/ambient_palette.dart';
 import '../../../core/theme/app_theme.dart';
@@ -9,13 +8,11 @@ import '../../../domain/entities/boveda.dart';
 import '../../../l10n/l10n.dart';
 import '../../navigation/pop_if_shown.dart';
 import '../../state/boveda_providers.dart';
-import '../../widgets/arrive.dart';
 import '../../widgets/boveda/boveda_pieces.dart';
 import '../../widgets/gone_page.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/sky/starfield.dart';
-import '../../widgets/sliver_by_width.dart';
 import '../../widgets/library/priority_sheet.dart';
 import 'boveda_cover_sheet.dart';
 import 'boveda_picker.dart';
@@ -42,7 +39,7 @@ class BovedaScreen extends ConsumerWidget {
         children: [
           const Starfield(seed: 67),
           if (boveda != null)
-            CustomScrollView(
+            BovedaScroll(
               slivers: [
                 SliverToBoxAdapter(
                   child: BovedaHeader(
@@ -119,32 +116,13 @@ class BovedaScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    0,
-                    AppSpacing.page,
-                    MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
-                  ),
-                  sliver: SliverByWidth(
-                    builder: (context, width) => SliverGrid.builder(
-                      itemCount: items.length,
-                      gridDelegate: bovedaGrid(
-                        context,
-                        width,
-                        aspect: bovedaAspect(ambiente),
-                      ),
-                      itemBuilder: (context, i) {
-                        final item = items[i];
-                        return Settling(
-                          index: i,
-                          child: BovedaCell(
-                            item: item,
-                            onTap: () => context.push(item.route),
-                          ),
-                        );
-                      },
-                    ),
+                BovedaGrid(
+                  ambiente: ambiente,
+                  count: items.length,
+                  cell: (i) => (
+                    item: items[i],
+                    route: items[i].route,
+                    heroTag: items[i].heroTag,
                   ),
                 ),
               ],

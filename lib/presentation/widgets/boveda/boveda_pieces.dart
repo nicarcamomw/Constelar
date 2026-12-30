@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -8,10 +9,13 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../../l10n/l10n.dart';
 import '../../screens/sunny/movies/movie_visuals.dart';
 import '../../state/boveda_providers.dart';
+import '../arrive.dart';
 import '../baked_backdrop.dart';
 import '../game/game_visuals.dart';
 import '../glass/glass.dart';
+import '../hero_flight.dart';
 import '../pressable.dart';
+import '../sliver_by_width.dart';
 
 /// The shape of what a Bóveda of [ambiente] keeps: a game's cover or a
 /// movie's poster (always 2:3).
@@ -34,24 +38,43 @@ class BovedaCover extends StatelessWidget {
     required this.item,
     required this.width,
     this.named = true,
+    this.heroTag,
   });
   final BovedaItem item;
   final double width;
+
+  /// Where it opens its ficha: what it flies there by.
+  final String? heroTag;
 
   /// Without a picture, a poster has its name written in it. Off where it's
   /// already right under.
   final bool named;
 
   @override
-  Widget build(BuildContext context) => switch (item.game) {
-    final game? => GameCover(game: game, width: width),
-    null => MoviePoster(
+  Widget build(BuildContext context) {
+    if (item.game case final game?) {
+      return GameCover(game: game, width: width, heroTag: heroTag);
+    }
+    final poster = MoviePoster(
       url: item.poster,
       title: item.title,
       width: width,
       named: named,
-    ),
-  };
+    );
+    return switch (heroTag) {
+      final tag? => LandingGlow(
+        tag: tag,
+        color: SunnyColors.sol,
+        round: 0.08,
+        child: Hero(
+          tag: tag,
+          flightShuttleBuilder: flyFromBelow,
+          child: poster,
+        ),
+      ),
+      null => poster,
+    };
+  }
 }
 
 /// The picture behind a Bóveda's name, from its face: a movie's own scene,
@@ -134,23 +157,120 @@ class BovedaHeader extends StatelessWidget {
   }
 }
 
-/// One of what a Bóveda keeps, in its grid: the cover and its name.
+/// The page of a Bóveda, scrolling: its covers fly to their fichas and back
+/// (never as the page itself comes or goes), and the ones below are made
+/// ahead, on the quiet frames after it's in.
+class BovedaScroll extends StatelessWidget {
+  const BovedaScroll({super.key, required this.slivers});
+  final List<Widget> slivers;
+
+  @override
+  Widget build(BuildContext context) => SettledFlights(
+    child: AheadOfScroll(
+      reach: 1400,
+      step: 280,
+      builder: (context, ahead) =>
+          CustomScrollView(scrollCacheExtent: ahead, slivers: slivers),
+    ),
+  );
+}
+
+/// What a Bóveda keeps, in a grid of covers, each with its name under it:
+/// a tap opens its ficha, the cover flying there and back. Goes in a
+/// [BovedaScroll].
+class BovedaGrid extends StatelessWidget {
+  const BovedaGrid({
+    super.key,
+    required this.ambiente,
+    required this.count,
+    required this.cell,
+  });
+
+  final Ambiente ambiente;
+  final int count;
+
+  /// The [i]th: what it is, where it leads (null: nowhere) and what its
+  /// cover flies by.
+  final ({BovedaItem item, String? route, String? heroTag}) Function(int i)
+  cell;
+
+  /// A cover isn't made wider than this.
+  static const _most = 130.0;
+
+  @override
+  Widget build(BuildContext context) => SliverPadding(
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      0,
+      AppSpacing.page,
+      MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
+    ),
+    sliver: SliverByWidth(
+      builder: (context, width) {
+        final cols = math.max(
+          1,
+          ((width + AppSpacing.md) / (_most + AppSpacing.md)).ceil(),
+        );
+        final tile = (width - (cols - 1) * AppSpacing.md) / cols;
+        // Room under it for two lines of its name at any text size.
+        final letters = MediaQuery.textScalerOf(context)
+            .scale(AppFontSize.caption);
+        return SliverGrid.builder(
+          itemCount: count,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: cols,
+            mainAxisSpacing: AppSpacing.lg,
+            crossAxisSpacing: AppSpacing.md,
+            mainAxisExtent:
+                tile / bovedaAspect(ambiente) +
+                AppSpacing.xs +
+                letters * 1.5 * 2,
+          ),
+          itemBuilder: (context, i) {
+            final (:item, :route, :heroTag) = cell(i);
+            return Settling(
+              index: i,
+              child: BovedaCell(
+                item: item,
+                width: tile,
+                heroTag: route == null ? null : heroTag,
+                onTap: route == null ? null : () => context.push(route),
+              ),
+            );
+          },
+        );
+      },
+    ),
+  );
+}
+
+/// One of them: the cover and its name.
 class BovedaCell extends StatelessWidget {
-  const BovedaCell({super.key, required this.item, required this.onTap});
+  const BovedaCell({
+    super.key,
+    required this.item,
+    required this.width,
+    required this.heroTag,
+    required this.onTap,
+  });
   final BovedaItem item;
+  final double width;
+  final String? heroTag;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Pressable(
     radius: AppRadius.chip,
-    onTap: onTap,
+    onTap: onTap == null
+        ? null
+        : () {
+            LandingGlow.takeOff(context);
+            onTap!();
+          },
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LayoutBuilder(
-          builder: (context, c) =>
-              BovedaCover(item: item, width: c.maxWidth, named: false),
-        ),
+        BovedaCover(item: item, width: width, named: false, heroTag: heroTag),
         const SizedBox(height: AppSpacing.xs),
         Text(
           item.title,
@@ -163,29 +283,6 @@ class BovedaCell extends StatelessWidget {
         ),
       ],
     ),
-  );
-}
-
-/// What a Bóveda keeps in a grid [width] wide: a cover of [aspect] each,
-/// and room under it for two lines of its name at any text size.
-SliverGridDelegate bovedaGrid(
-  BuildContext context,
-  double width, {
-  required double aspect,
-}) {
-  const most = 130.0;
-  final cols = math.max(
-    1,
-    ((width + AppSpacing.md) / (most + AppSpacing.md)).ceil(),
-  );
-  final tile = (width - (cols - 1) * AppSpacing.md) / cols;
-  final letters = MediaQuery.textScalerOf(context).scale(AppFontSize.caption);
-  return SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: cols,
-    mainAxisSpacing: AppSpacing.lg,
-    crossAxisSpacing: AppSpacing.md,
-    mainAxisExtent:
-        tile / aspect + AppSpacing.xs + math.max(56, letters * 1.5 * 2),
   );
 }
 

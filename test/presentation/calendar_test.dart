@@ -3,7 +3,9 @@ import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
+import 'package:constelar/presentation/screens/calendar/calendar_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
+import 'package:constelar/presentation/widgets/game/game_visuals.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,8 @@ Future<void> _settle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+final _hero = find.byWidgetPredicate((w) => w is Hero, skipOffstage: false);
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -92,6 +96,73 @@ void main() {
     expect(tester.takeException(), isNull);
     appRouter.go('/inicio');
     await _settle(tester);
+  });
+
+  testWidgets('a long month is made as it comes near, and the cover touched '
+      'flies to its ficha', (tester) async {
+    final store = MemoryStore();
+    for (var i = 0; i < 60; i++) {
+      await store.games.save(
+        Game(
+          id: 'g$i',
+          title: 'Mundo $i',
+          status: GameStatus.pendiente,
+          addedAt: at,
+          updatedAt: at,
+        ),
+      );
+    }
+    await store.prefs.set(
+      'estrenos',
+      ReleaseCache(
+        checkedAt: now,
+        items: {
+          for (var i = 0; i < 60; i++)
+            'g:g$i': ReleaseInfo(date: DateTime(2027, 1, 1 + i ~/ 2)),
+        },
+      ).encode(),
+    );
+    appRouter.go('/inicio');
+    await open(tester, store);
+    await _settle(tester);
+    appRouter.push('/calendario').ignore();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final here = find.byType(CalendarScreen, skipOffstage: false);
+    Finder covers() => find.descendant(
+      of: here,
+      matching: find.byType(GameCover, skipOffstage: false),
+      skipOffstage: false,
+    );
+    expect(covers().evaluate().length, lessThan(16));
+    // The rest, ahead: but never all of it.
+    await _settle(tester);
+    await _settle(tester);
+    expect(covers().evaluate().length, inInclusiveRange(16, 40));
+
+    bool flies(Finder cover) => tester
+        .widgetList<HeroMode>(
+          find.ancestor(
+            of: cover,
+            matching: find.byType(HeroMode, skipOffstage: false),
+          ),
+        )
+        .every((mode) => mode.enabled);
+    final first = find.descendant(of: covers().first, matching: _hero).first;
+    expect(flies(first), isTrue);
+    await tester.tap(find.text('Mundo 0'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(appRouter.state.uri.path, '/juego/g0');
+    await _settle(tester);
+    appRouter.pop();
+    await _settle(tester);
+    // It leaves with the page: no cover of it goes off on its own.
+    appRouter.pop();
+    await tester.pump();
+    expect(flies(first), isFalse);
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('with nothing dated it says what would be here', (tester) async {

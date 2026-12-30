@@ -20,7 +20,6 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/gone_page.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/sky/starfield.dart';
-import '../../widgets/sliver_by_width.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 import 'bovedas_screen.dart' show BovedasEmpty;
 
@@ -42,20 +41,33 @@ BovedaItem _asItem(PublicBoveda b, PublicWorld w, int i) =>
       Ambiente.sunny => BovedaItem.poster(w.title, w.coverUrl),
     };
 
-/// Where a public world's ficha is, kept here or not; null for one its
-/// owner added by hand. Sunny's have the same id either way.
-String? _ficha(WidgetRef ref, PublicBoveda b, PublicWorld w) {
+/// Where a public world's ficha is, kept here or not, and what its cover
+/// flies there by; null for one its owner added by hand. Sunny's have the
+/// same id either way.
+({String route, String heroTag})? _ficha(
+  PublicBoveda b,
+  PublicWorld w,
+  Map<int, Game> kept,
+) {
   switch (b.ambiente) {
     case Ambiente.sunny:
       final id = w.tmdbId;
       if (id == null) return null;
       final title = Movie.idFor(id, series: w.isSeries);
-      return '/pelicula/${Uri.encodeComponent(title)}';
+      return (
+        route: '/pelicula/${Uri.encodeComponent(title)}',
+        heroTag: 'poster:$title',
+      );
     case Ambiente.tsuki:
       final id = w.igdbId;
       if (id == null) return null;
-      final owned = ref.watch(libraryByIgdbProvider)[id];
-      return owned != null ? '/juego/${owned.id}' : '/juego/igdb/$id';
+      return switch (kept[id]) {
+        final owned? => (
+          route: '/juego/${owned.id}',
+          heroTag: 'cover-${owned.id}',
+        ),
+        null => (route: '/juego/igdb/$id', heroTag: 'cover-igdb:$id'),
+      };
   }
 }
 
@@ -75,6 +87,87 @@ class PublicBovedasScreen extends ConsumerWidget {
               if (b.ambiente == palette.ambiente) b,
           ],
         );
+    final slivers = [
+      SliverPadding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          MediaQuery.paddingOf(context).top + 76,
+          AppSpacing.page,
+          AppSpacing.xl,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: Text(
+            l.bovedasPublicIntro,
+            style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          0,
+          AppSpacing.page,
+          MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
+        ),
+        // Each made as it comes near: there may be a hundred, with
+        // four covers each.
+        sliver: list.when(
+          loading: () => SliverList.builder(
+            itemCount: 4,
+            itemBuilder: (_, _) => const Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.md),
+              child: RowSkeleton(),
+            ),
+          ),
+          error: (_, _) => SliverToBoxAdapter(
+            child: GlassCard(
+              onTap: () => ref.invalidate(publicBovedasProvider),
+              child: Text(
+                l.bovedasPublicError,
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ),
+          ),
+          data: (items) => items.isEmpty
+              ? SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xl,
+                    ),
+                    child: Column(
+                      children: [
+                        BovedasEmpty(
+                          icon: Icons.public_off_rounded,
+                          text: l.bovedasPublicEmpty,
+                          hint: l.bovedasPublicFirst,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        BovedaButton(
+                          ambiente: palette.ambiente,
+                          label: l.bovedasOpen,
+                          icon: Icons.inventory_2_outlined,
+                          onPressed: () => context.canPop()
+                              ? context.pop()
+                              : context.go('/bovedas'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : SliverList.builder(
+                  itemCount: items.length,
+                  itemBuilder: (_, i) => Padding(
+                    key: ValueKey(items[i].id),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: Settling(
+                      index: i,
+                      child: _PublicTile(boveda: items[i]),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    ];
     return _Page(
       seed: 71,
       title: l.bovedasPublicTitle,
@@ -89,89 +182,17 @@ class PublicBovedasScreen extends ConsumerWidget {
             // Said on the page itself.
           }
         },
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                MediaQuery.paddingOf(context).top + 76,
-                AppSpacing.page,
-                AppSpacing.xl,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: Text(
-                  l.bovedasPublicIntro,
-                  style: AppFonts.ui(color: AppColors.lunaDim, height: 1.5),
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                0,
-                AppSpacing.page,
-                MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
-              ),
-              // Each made as it comes near: there may be a hundred, with
-              // four covers each.
-              sliver: list.when(
-                loading: () => SliverList.builder(
-                  itemCount: 4,
-                  itemBuilder: (_, _) => const Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.md),
-                    child: RowSkeleton(),
-                  ),
-                ),
-                error: (_, _) => SliverToBoxAdapter(
-                  child: GlassCard(
-                    onTap: () => ref.invalidate(publicBovedasProvider),
-                    child: Text(
-                      l.bovedasPublicError,
-                      style: AppFonts.ui(color: AppColors.lunaDim),
-                    ),
-                  ),
-                ),
-                data: (items) => items.isEmpty
-                    ? SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.xl,
-                          ),
-                          child: Column(
-                            children: [
-                              BovedasEmpty(
-                                icon: Icons.public_off_rounded,
-                                text: l.bovedasPublicEmpty,
-                                hint: l.bovedasPublicFirst,
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              BovedaButton(
-                                ambiente: palette.ambiente,
-                                label: l.bovedasOpen,
-                                icon: Icons.inventory_2_outlined,
-                                onPressed: () => context.canPop()
-                                    ? context.pop()
-                                    : context.go('/bovedas'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : SliverList.builder(
-                        itemCount: items.length,
-                        itemBuilder: (_, i) => Padding(
-                          key: ValueKey(items[i].id),
-                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                          child: Settling(
-                            index: i,
-                            child: _PublicTile(boveda: items[i]),
-                          ),
-                        ),
-                      ),
-              ),
-            ),
-          ],
+        child: AheadOfScroll(
+          // Once they come, from the first again: not all of what's ahead
+          // on the frame they land.
+          key: ValueKey(list.hasValue),
+          reach: 1400,
+          step: 280,
+          builder: (context, ahead) => CustomScrollView(
+            scrollCacheExtent: ahead,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: slivers,
+          ),
         ),
       ),
     );
@@ -303,6 +324,7 @@ class PublicBovedaScreen extends ConsumerWidget {
     final l = context.l;
     final all = ref.watch(publicBovedasProvider);
     final b = all.value?.where((x) => x.id == id).firstOrNull;
+    final kept = ref.watch(libraryByIgdbProvider);
     return _Page(
       seed: 73,
       title: b?.name ?? '',
@@ -327,7 +349,7 @@ class PublicBovedaScreen extends ConsumerWidget {
                   )
                 // Closed, or let go by its owner, since the list was read.
                 : const GoneNote())
-          : CustomScrollView(
+          : BovedaScroll(
               slivers: [
                 SliverToBoxAdapter(
                   child: BovedaHeader(
@@ -354,38 +376,20 @@ class PublicBovedaScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    0,
-                    AppSpacing.page,
-                    MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
-                  ),
-                  sliver: SliverByWidth(
-                    builder: (context, width) => SliverGrid.builder(
-                      itemCount: b.worlds.length,
-                      gridDelegate: bovedaGrid(
-                        context,
-                        width,
-                        aspect: bovedaAspect(b.ambiente),
-                      ),
-                      itemBuilder: (context, i) {
-                        final w = b.worlds[i];
-                        final route = _ficha(ref, b, w);
-                        return Settling(
-                          index: i,
-                          child: BovedaCell(
-                            item: _asItem(b, w, i),
-                            onTap: route == null
-                                ? null
-                                // Its page at once, its ficha coming in:
-                                // without internet it says so there.
-                                : () => context.push(route),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                BovedaGrid(
+                  ambiente: b.ambiente,
+                  count: b.worlds.length,
+                  cell: (i) {
+                    final w = b.worlds[i];
+                    // Its page at once, its ficha coming in: without
+                    // internet it says so there.
+                    final ficha = _ficha(b, w, kept);
+                    return (
+                      item: _asItem(b, w, i),
+                      route: ficha?.route,
+                      heroTag: ficha?.heroTag,
+                    );
+                  },
                 ),
               ],
             ),

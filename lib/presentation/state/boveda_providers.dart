@@ -73,6 +73,14 @@ class BovedaItem {
 
   /// Its ficha.
   final String route;
+
+  /// What its cover flies to its ficha by: the ficha's own, and that of the
+  /// same title in Biblioteca. Null for one that isn't in the library.
+  String? get heroTag => switch (this) {
+    BovedaItem(game: _?) => 'cover-$id',
+    BovedaItem(movie: _?) => 'poster:$id',
+    _ => null,
+  };
 }
 
 /// [items] of [boveda], the one chosen for its face first.
