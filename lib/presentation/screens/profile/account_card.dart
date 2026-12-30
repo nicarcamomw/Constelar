@@ -31,7 +31,12 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
   @override
   void initState() {
     super.initState();
-    ref.read(syncControllerProvider.notifier).warmUp();
+    // Not when only built ahead, out of sight (WarmUnderCover).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && TickerMode.valuesOf(context).enabled) {
+        ref.read(syncControllerProvider.notifier).warmUp();
+      }
+    });
   }
 
   @override

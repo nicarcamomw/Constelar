@@ -79,6 +79,9 @@ class SettingsScreen extends ConsumerWidget {
       child: AheadOfScroll(
         reach: 3000,
         step: 300,
+        // Under the launch screen (WarmUnderCover) all of it, so what's
+        // below is quick to make later too. Asked without depending on it.
+        whole: !TickerMode.getValuesNotifier(context).value.enabled,
         builder: (context, ahead) => ListView(
           scrollCacheExtent: ahead,
           padding: EdgeInsets.fromLTRB(

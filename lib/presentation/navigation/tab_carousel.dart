@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 
 import 'hands_off.dart';
 import 'launch_cover.dart';
+import '../widgets/whole_pixels.dart';
 
 /// The tabs side by side, as a carousel over the sky: picking another one
 /// slides the strip there, through the ones between (Inicio to Buscar
@@ -234,8 +235,8 @@ class _Slot extends StatelessWidget {
       // A tab sliding out (or past) doesn't take touches.
       child: IgnorePointer(
         ignoring: !picked,
-        child: FractionalTranslation(
-          translation: Offset(dx, 0),
+        child: WholePixels(
+          fraction: Offset(dx, 0),
           child: RepaintBoundary(child: child),
         ),
       ),

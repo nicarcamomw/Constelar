@@ -38,6 +38,7 @@ import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
 import '../../navigation/warm_tab.dart' show WarmUnderCover;
 import '../profile/profile_screen.dart' show ProfileScreen;
+import '../profile/settings_screen.dart' show SettingsScreen;
 import '../../state/ambiente_providers.dart' show ambienteWave;
 import '../../state/greeting_providers.dart';
 import '../../state/library_providers.dart';
@@ -213,9 +214,11 @@ class HomeScreen extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         page,
-        // Perfil, opened from the avatar above: built once under the launch
-        // screen, so its first opening doesn't stumble.
+        // Perfil, opened from the avatar above, and Ajustes from its gear:
+        // built once under the launch screen, so their first opening
+        // doesn't stumble.
         const WarmUnderCover(order: 20, child: ProfileScreen()),
+        const WarmUnderCover(order: 21, child: SettingsScreen()),
       ],
     );
   }

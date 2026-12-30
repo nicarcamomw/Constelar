@@ -111,18 +111,24 @@ class AheadOfScroll extends StatefulWidget {
     required this.builder,
     this.reach = 6000,
     this.step = 500,
+    this.whole = false,
   });
 
   final Widget Function(BuildContext context, ScrollCacheExtent ahead) builder;
   final double reach;
   final double step;
 
+  /// All of it at once, from the start: a page built ahead, out of sight.
+  final bool whole;
+
   @override
   State<AheadOfScroll> createState() => _AheadOfScrollState();
 }
 
 class _AheadOfScrollState extends State<AheadOfScroll> {
-  var _extent = RenderAbstractViewport.defaultCacheExtent;
+  late var _extent = widget.whole
+      ? widget.reach
+      : RenderAbstractViewport.defaultCacheExtent;
   var _started = false;
   VoidCallback? _stopWaiting;
 
@@ -131,6 +137,7 @@ class _AheadOfScrollState extends State<AheadOfScroll> {
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
+    if (widget.whole) return;
     _stopWaiting = waitForArrival(ModalRoute.of(context), _queue);
     if (_stopWaiting == null) _queue();
   }

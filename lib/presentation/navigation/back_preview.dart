@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/theme/ambient_palette.dart';
 import '../../core/theme/tokens.dart';
+import '../widgets/whole_pixels.dart';
 
 /// Android's back gesture with a look at where it goes: while the finger
 /// drags in from the edge, the page follows it and what's under it shows,
@@ -176,7 +177,7 @@ class _BackPreviewState extends State<BackPreview> with WidgetsBindingObserver {
             ? _giving.animate(widget.animation)
             : kAlwaysCompleteAnimation,
         // Along with the finger, the way it would go by itself.
-        child: SlideTransition(
+        child: WholePixelSlide(
           position: held
               ? _following.animate(widget.animation)
               : const AlwaysStoppedAnimation(Offset.zero),

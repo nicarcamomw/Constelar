@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/theme/tokens.dart';
 import '../widgets/settled_fade.dart';
+import '../widgets/whole_pixels.dart';
 import 'surface_page.dart';
 
 /// How a page of a tab comes over another one (Perfil over Inicio, Ajustes
@@ -18,7 +19,8 @@ import 'surface_page.dart';
 /// gave way, stayed whole under the next one and vanished at once when that
 /// one had landed (Perfil under Ajustes).
 ///
-/// Only layers move: the pages are drawn once, no letter made again.
+/// Only layers move, and by whole pixels ([WholePixels]): the pages are
+/// drawn once, no letter made again.
 class TabPageMotion extends StatefulWidget {
   const TabPageMotion({
     super.key,
@@ -125,9 +127,9 @@ class _TabPageMotionState extends State<TabPageMotion> {
       opacity: _whole.animate(_covered),
       child: SettledFade(
         opacity: _shown,
-        child: SlideTransition(
+        child: WholePixelSlide(
           position: still ? rest : _leaving.animate(_aside),
-          child: SlideTransition(
+          child: WholePixelSlide(
             position: still ? rest : _coming.animate(_placed),
             child: widget.child,
           ),
