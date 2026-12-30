@@ -644,14 +644,22 @@ class _AmbientWaveState extends State<AmbientWave>
         if (!mounted || gen != _gen) return;
         final held = wave.from > 0;
         final time =
-            (held ? const Duration(milliseconds: 650) : AmbientWave.duration) *
+            (held
+                ? const Duration(milliseconds: 650)
+                : _liquid
+                ? LiquidWave.duration
+                : AmbientWave.duration) *
             (1 - wave.from);
         SkyParallax.busyFor(time);
         _open
             .animateTo(
               1,
               duration: time,
-              curve: held ? Curves.easeOutCubic : AmbientWave.curve,
+              curve: held
+                  ? Curves.easeOutCubic
+                  : _liquid
+                  ? LiquidWave.curve
+                  : AmbientWave.curve,
             )
             .whenCompleteOrCancel(() {
               if (mounted && gen == _gen) _done(wave);

@@ -31,6 +31,11 @@ abstract final class LiquidWave {
   /// How far the swell and what's ahead of it reach.
   static const _thick = 50.0, _ahead = 72.0;
 
+  /// How long it takes from a touch: a tenth more than the wave of meshes,
+  /// all of it at the start, for the drop to be seen.
+  static const duration = Duration(milliseconds: 900);
+  static const curve = Cubic(0.34, 0.22, 0.45, 1);
+
   /// How far the front has to go for the drop to be all wave.
   static const _whole = 440.0;
 

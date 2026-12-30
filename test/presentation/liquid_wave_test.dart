@@ -90,7 +90,7 @@ void main() {
         set(() => ambiente = from.other);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 16));
-        for (var step = 0; step < 7; step++) {
+        for (var step = 0; step < 8; step++) {
           await run(tester, 90);
           final pixels = await pixelsOf(tester);
           for (var y = 0; y < 600; y += 2) {
@@ -99,11 +99,11 @@ void main() {
             }
           }
           if (step != 1) continue;
-          final r = AmbientWave.curve.transform(0.225) * reach;
+          final r = LiquidWave.curve.transform(0.2) * reach;
           expect(r, lessThan(330), reason: 'still far from the bottom');
           // Toward Sunny the light of the day is within; toward Tsuki, night.
           if (from == Ambiente.sunny) {
-            expect(at(pixels, 150, 40, 2), lessThan(120));
+            expect(at(pixels, 150, 110, 2), lessThan(70));
           }
           final far = at(pixels, 150, 596, 2);
           expect(
@@ -158,7 +158,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
     var ms = 0;
-    while (AmbientWave.curve.transform(ms / 800) * reach < 135) {
+    while (LiquidWave.curve.transform(ms / 900) * reach < 135) {
       ms++;
     }
     await run(tester, ms);
