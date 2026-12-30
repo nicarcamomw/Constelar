@@ -30,7 +30,7 @@ class LaunchCover extends StatefulWidget {
   static const void_ = Color(0xFF04060D);
 
   /// The most it stays up, from the first frame.
-  static const longest = Duration(milliseconds: 3200);
+  static const longest = Duration(milliseconds: 4200);
 
   /// The most it waits for pictures once all else is done.
   static const _pictures = Duration(milliseconds: 900);
@@ -39,6 +39,9 @@ class LaunchCover extends StatefulWidget {
   /// cover: the first change to it finds its text, its pictures and its GPU
   /// programs there already. See [WorldSide].
   static final rehearsing = ValueNotifier(false);
+
+  /// Told as it starts to lift: what's still pretending under it stops.
+  static final lifting = Lifting();
 
   static const _fade = Duration(milliseconds: 420);
 
@@ -92,6 +95,11 @@ class WorldSide extends StatelessWidget {
         Offstage(offstage: other == shown, child: child),
     child: child,
   );
+}
+
+/// See [LaunchCover.lifting].
+class Lifting extends ChangeNotifier {
+  void tell() => notifyListeners();
 }
 
 class _LaunchCoverState extends State<LaunchCover>
@@ -188,6 +196,7 @@ class _LaunchCoverState extends State<LaunchCover>
     _longest?.cancel();
     LaunchCover._up = false;
     LaunchCover.rehearsing.value = false;
+    LaunchCover.lifting.tell();
     final left = [for (final jobs in LaunchCover._jobs.values) ...jobs];
     LaunchCover._jobs.clear();
     // One after another, apart, and not under a finger.

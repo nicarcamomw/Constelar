@@ -138,7 +138,10 @@ void main() {
     await tester.pump();
     expect(cut(), isNull, reason: 'made ready whole, under the picture');
     await tester.pump(const Duration(milliseconds: 16));
-    await tester.pump(const Duration(milliseconds: 200));
+    // In frames: one that came this late would be forgiven.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     final reach = (const Offset(300, 600) - origin).distance;
     final r = AmbientWave.curve.transform(0.25) * reach;
     expect((cut()!.center - origin).distance, lessThan(0.01));
@@ -184,7 +187,9 @@ void main() {
     while (AmbientWave.curve.transform(ms / 800) * reach < 150) {
       ms += 4;
     }
-    await tester.pump(Duration(milliseconds: ms));
+    for (var gone = 0; gone < ms; gone += 4) {
+      await tester.pump(const Duration(milliseconds: 4));
+    }
 
     final pixels = await pixelsOf(tester);
     int green(int x, int y) => pixels.getUint8((y * 300 + x) * 4 + 1);

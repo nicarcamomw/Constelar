@@ -375,7 +375,7 @@ class ConstelarApp extends ConsumerWidget {
       ],
       debugShowCheckedModeBanner: false,
       scrollBehavior: const SmoothScroll(),
-      theme: appThemeFor(ref.watch(ambienteProvider)),
+      theme: appThemeFor(ref.watch(shownAmbienteProvider)),
       // The new ambiente's theme at once, on the frame it changes. Eased in
       // over 200 ms it would rebuild everything that reads it (every tab,
       // those out of sight too) on each frame of the sky opening; the

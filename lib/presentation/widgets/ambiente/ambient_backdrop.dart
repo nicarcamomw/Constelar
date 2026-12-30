@@ -27,7 +27,9 @@ import '../sky/celestial.dart';
 import '../sky/sky_parallax.dart';
 import 'ambient_tide.dart';
 import 'ambiente_warmup.dart';
+import 'world_rehearsal.dart';
 import '../../navigation/launch_cover.dart';
+import '../../navigation/steady_controller.dart';
 
 /// The shell's sky. When the ambiente changes, the new sky opens as a circle
 /// from where the switch was touched, with a rim of its light, over the old
@@ -548,7 +550,7 @@ class AmbientWave extends StatefulWidget {
 
 class _AmbientWaveState extends State<AmbientWave>
     with SingleTickerProviderStateMixin {
-  late final _open = AnimationController(vsync: this);
+  late final _open = SteadyController.long(vsync: this);
 
   AmbienteWave? _wave;
   Paint? _paint;
@@ -559,8 +561,16 @@ class _AmbientWaveState extends State<AmbientWave>
   void initState() {
     super.initState();
     ambienteWave.addListener(_onWave);
+    WorldRehearsal.step.addListener(_rehearse);
     _open.addListener(_cut);
     _stopWarm = whenWarm(AmbientTide.warm);
+  }
+
+  /// In a rehearsal it goes where it's told, a frame at a time.
+  void _rehearse() {
+    final v = WorldRehearsal.step.value, wave = _wave;
+    if (v == null || wave == null) return;
+    v < 1 ? _open.value = v : _done(wave);
   }
 
   /// Tells the screen under it how much of it shows now.
@@ -601,6 +611,7 @@ class _AmbientWaveState extends State<AmbientWave>
       _open.value = wave.from;
     });
     ambienteOpening.value = true;
+    if (WorldRehearsal.on) return;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       SchedulerBinding.instance.scheduleFrameCallback((_) {
         if (!mounted || gen != _gen) return;
@@ -646,6 +657,7 @@ class _AmbientWaveState extends State<AmbientWave>
   @override
   void dispose() {
     ambienteWave.removeListener(_onWave);
+    WorldRehearsal.step.removeListener(_rehearse);
     final wave = _wave;
     if (wave != null) _end(wave);
     _drop(_paint);

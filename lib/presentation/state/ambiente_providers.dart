@@ -57,6 +57,24 @@ final ambienteProvider = Provider<Ambiente>(
       Ambiente.byName(ref.watch(storedAmbienteProvider).value),
 );
 
+/// The other world, while the change to it is rehearsed out of sight
+/// (WorldRehearsal); null the rest of the time.
+class RehearsedAmbiente extends Notifier<Ambiente?> {
+  @override
+  Ambiente? build() => null;
+
+  void show(Ambiente? a) => state = a;
+}
+
+final rehearsedAmbienteProvider =
+    NotifierProvider<RehearsedAmbiente, Ambiente?>(RehearsedAmbiente.new);
+
+/// The ambiente on screen: what the app's look follows. The one the app is
+/// in, but for a rehearsal.
+final shownAmbienteProvider = Provider<Ambiente>(
+  (ref) => ref.watch(rehearsedAmbienteProvider) ?? ref.watch(ambienteProvider),
+);
+
 /// Where the last switch was touched, in global coordinates: the new sky
 /// opens from there. Null means from the top of the screen.
 final ambienteRevealOrigin = ValueNotifier<Offset?>(null);

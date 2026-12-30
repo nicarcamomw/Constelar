@@ -501,7 +501,7 @@ class _ProgressHostState extends ConsumerState<ProgressHost> {
       if (t?.id != prev?.id) _notice(t);
     });
     return AmbientScope(
-      ambiente: ref.watch(ambienteProvider),
+      ambiente: ref.watch(shownAmbienteProvider),
       child: SkyThemeScope(
         theme: ref.watch(skyThemeProvider),
         // The notices drop in over everything; told from here, they look

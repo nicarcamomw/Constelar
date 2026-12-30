@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/frame_log.dart';
+import 'steady_controller.dart';
 
 /// A page over the whole screen (a ficha, someone's, a studio's): how it
 /// comes and goes is its [transitionsBuilder]'s, and here is what keeps it
@@ -104,73 +105,4 @@ class _SurfaceRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => _page.transitionsBuilder(context, animation, secondaryAnimation, child);
-}
-
-/// An animation whose first frames count as one each, however long they
-/// took: what it sets in motion is built on them.
-class SteadyController extends AnimationController {
-  SteadyController({
-    required super.vsync,
-    super.duration,
-    super.reverseDuration,
-  });
-
-  @override
-  TickerFuture forward({double? from}) {
-    final left = duration! * (upperBound - (from ?? value));
-    if (left <= Duration.zero || SemanticsBinding.instance.disableAnimations) {
-      return super.forward(from: from);
-    }
-    if (from != null) value = from;
-    return animateWith(_Steady(value, upperBound, left));
-  }
-
-  @override
-  TickerFuture reverse({double? from}) {
-    final left =
-        (reverseDuration ?? duration)! * ((from ?? value) - lowerBound);
-    if (left <= Duration.zero || SemanticsBinding.instance.disableAnimations) {
-      return super.reverse(from: from);
-    }
-    if (from != null) value = from;
-    return animateBackWith(_Steady(value, lowerBound, left));
-  }
-}
-
-class _Steady extends Simulation {
-  _Steady(this.from, this.to, Duration length)
-    : _length = length.inMicroseconds / Duration.microsecondsPerSecond;
-
-  final double from;
-  final double to;
-  final double _length;
-
-  /// How many frames are forgiven, what each counts for then, and past what
-  /// it's no late frame but a pause (the app was away).
-  static const _first = 2, _frame = 1 / 60, _pause = 0.25;
-
-  var _last = 0.0;
-  var _lost = 0.0;
-  var _frames = 0;
-
-  double _own(double time) {
-    if (time > _last) {
-      final took = time - _last;
-      _last = time;
-      if (_frames++ < _first && took > _frame && took < _pause) {
-        _lost += took - _frame;
-      }
-    }
-    return time - _lost;
-  }
-
-  @override
-  double x(double time) =>
-      from + (to - from) * (_own(time) / _length).clamp(0.0, 1.0);
-
-  @override
-  double dx(double time) => (to - from) / _length;
-
-  @override
-  bool isDone(double time) => _own(time) > _length;
 }

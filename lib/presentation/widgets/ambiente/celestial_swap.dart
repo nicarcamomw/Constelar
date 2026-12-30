@@ -7,10 +7,12 @@ import 'package:flutter/scheduler.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../navigation/launch_cover.dart';
+import '../../navigation/steady_controller.dart';
 import '../sky/body_fade.dart';
 import '../sky/home_body.dart';
 import '../sky/sky_parallax.dart';
 import 'ambiente_warmup.dart';
+import 'world_rehearsal.dart';
 import '../settled_fade.dart';
 
 /// The moon and the sun on one wheel, turning about a point far below
@@ -45,7 +47,7 @@ class CelestialSwap extends StatefulWidget {
 
 class _CelestialSwapState extends State<CelestialSwap>
     with SingleTickerProviderStateMixin {
-  late final _turn = AnimationController(
+  late final _turn = SteadyController.long(
     vsync: this,
     duration: CelestialSwap.duration,
     value: 1,
@@ -87,6 +89,7 @@ class _CelestialSwapState extends State<CelestialSwap>
   @override
   void initState() {
     super.initState();
+    WorldRehearsal.step.addListener(_rehearse);
     _stopWaiting = whenWarm(() {
       _stopWaiting = null;
       if (mounted) setState(() => _built.addAll(Ambiente.values));
@@ -108,6 +111,7 @@ class _CelestialSwapState extends State<CelestialSwap>
     }
     _leaving = old.ambiente;
     _turn.value = 0;
+    if (WorldRehearsal.on) return;
     // The frame the ambiente changes is the heavy one: the wheel waits it
     // out and starts on the next, smooth from its first step (as the sky).
     SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -123,6 +127,20 @@ class _CelestialSwapState extends State<CelestialSwap>
     });
   }
 
+  /// In a rehearsal the wheel goes where it's told, a frame at a time.
+  void _rehearse() {
+    final v = WorldRehearsal.step.value, leaving = _leaving;
+    if (v == null || v == 0 || leaving == null) return;
+    _generation++;
+    if (v < 1) {
+      _snaps[leaving]!.allowSnapshotting = true;
+      _turn.value = v;
+    } else {
+      _turn.value = 1;
+      setState(_rest);
+    }
+  }
+
   /// At rest: one body, drawn live.
   void _rest() {
     _leaving = null;
@@ -134,6 +152,7 @@ class _CelestialSwapState extends State<CelestialSwap>
   @override
   void dispose() {
     _stopWaiting?.call();
+    WorldRehearsal.step.removeListener(_rehearse);
     _turn.dispose();
     for (final c in _snaps.values) {
       c.dispose();

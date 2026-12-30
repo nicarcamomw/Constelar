@@ -55,6 +55,7 @@ import '../widgets/glass/glass.dart';
 import '../widgets/pressable.dart';
 import '../widgets/ambiente/ambient_crossfade.dart';
 import '../widgets/ambiente/ambient_backdrop.dart';
+import '../widgets/ambiente/world_rehearsal.dart';
 import '../widgets/season/season_sky.dart';
 import '../widgets/racha/racha_horizon.dart';
 import '../widgets/sky/sky_parallax.dart';
@@ -521,6 +522,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               // Over all of it, as the ambiente changes: the old screen,
               // wiped away by a circle from the switch.
               const AmbientWave(),
+              const WorldRehearser(),
             ],
           ),
         ),
