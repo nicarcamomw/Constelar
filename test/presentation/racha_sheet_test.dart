@@ -1,4 +1,5 @@
 import 'package:constelar/data/repositories/prefs_repositories.dart';
+import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/l10n/app_localizations.dart';
@@ -20,11 +21,12 @@ Widget _app(
   required int hour,
   List<RachaSpark> sparks = const [],
   MemoryPrefsRepository? prefs,
+  RachaKindling kindling = (world: null, series: null),
 }) => ProviderScope(
   overrides: [
     rachaProvider.overrideWithValue(racha),
     rachaSparksProvider.overrideWithValue(sparks),
-    rachaKindlingProvider.overrideWithValue((world: null, series: null)),
+    rachaKindlingProvider.overrideWithValue(kindling),
     // Seen catching fire today already, unless the test says otherwise.
     prefsRepositoryProvider.overrideWithValue(
       prefs ?? MemoryPrefsRepository({'racha_encendida_vista': '2026-12-10'}),
@@ -69,6 +71,36 @@ void main() {
     expect(find.text('Mejor racha: 9 días'), findsOneWidget);
     // Six lit days on the strip, plus the 3-day milestone, plus the big one.
     expect(find.byIcon(Icons.local_fire_department_rounded), findsNWidgets(8));
+  });
+
+  testWidgets('what could light today fits with the letters twice as big', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final at = DateTime(2026, 12, 9);
+    await tester.pumpWidget(
+      _app(
+        const SingleChildScrollView(child: RachaSheet()),
+        racha: const Racha(length: 5, best: 9, start: null, today: false),
+        hour: 15,
+        kindling: (
+          world: Game(
+            id: 'h',
+            title: 'Hades',
+            status: GameStatus.jugando,
+            addedAt: at,
+            updatedAt: at,
+          ),
+          series: null,
+        ),
+      ),
+    );
+    expect(find.text('Hades'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('late at night, a streak that waits for today wavers', (

@@ -46,7 +46,7 @@ class HeroSkyState extends ConsumerState<HeroSky>
   /// How long it takes to cover most of the way to another color.
   static const _ease = 160.0;
 
-  late final Ticker _ticker = createTicker(_tick);
+  late final Ticker _ticker;
   late final HeroLight _light;
   ValueNotifier<Color> get _shown => _light.color;
   ValueNotifier<double> get _scroll => _light.scroll;
@@ -58,6 +58,9 @@ class HeroSkyState extends ConsumerState<HeroSky>
   @override
   void initState() {
     super.initState();
+    // Now, not at its first color: that can come from cards let go as all of
+    // this goes, too late to ask for one.
+    _ticker = createTicker(_tick);
     _light = ref.read(heroLightProvider(widget.world));
   }
 

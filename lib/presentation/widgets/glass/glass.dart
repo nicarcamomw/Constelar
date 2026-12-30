@@ -474,3 +474,41 @@ class GlowProgress extends StatelessWidget {
     return Color.lerp(ramp[k], ramp[k + 1], x - k)!;
   }
 }
+
+/// A bar with what it says at its end: the words take up to [most] of the
+/// room, however big the letters are, and the bar the rest.
+class LabeledProgress extends StatelessWidget {
+  const LabeledProgress({
+    super.key,
+    required this.bar,
+    required this.label,
+    required this.style,
+    this.gap = AppSpacing.md,
+    this.most = 0.6,
+  });
+
+  final Widget bar;
+  final String label;
+  final TextStyle style;
+  final double gap;
+  final double most;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) => Row(
+      children: [
+        Expanded(child: bar),
+        SizedBox(width: gap),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: room.maxWidth * most),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    ),
+  );
+}

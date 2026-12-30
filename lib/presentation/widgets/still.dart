@@ -299,7 +299,9 @@ class RenderStill extends RenderProxyBox {
     );
     // Too large to be worth holding (a whole page), or a picture this big
     // would weigh more than it saves.
-    if (bounds.width * bounds.height * _dpr * _dpr > 5e6) {
+    // Nor taller than a phone's renderer can hold in one.
+    if (bounds.width * bounds.height * _dpr * _dpr > 5e6 ||
+        bounds.longestSide * _dpr > 4096) {
       _deep = true;
       return null;
     }

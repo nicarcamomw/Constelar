@@ -536,9 +536,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get librarySearchHint => 'Search your library';
 
   @override
-  String get libraryNoWorldsYet => 'No worlds yet';
-
-  @override
   String worldsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2612,10 +2609,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movieUndo => 'Undo';
-
-  @override
-  String get movieLibrarySubtitle =>
-      'Every movie and series watched lights Sunny a little.';
 
   @override
   String get movieLibraryEmpty => 'Your cinema is empty';

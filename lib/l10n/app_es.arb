@@ -361,7 +361,6 @@
   "statStars": "Estrellas",
   "statComplete": "100 %",
   "librarySearchHint": "Buscar en tu biblioteca",
-  "libraryNoWorldsYet": "Aún no hay mundos",
   "worldsCount": "{count, plural, =1{1 mundo} other{{count} mundos}}",
   "@worldsCount": {
     "placeholders": {
@@ -1829,7 +1828,6 @@
     }
   },
   "movieUndo": "Deshacer",
-  "movieLibrarySubtitle": "Cada película y cada serie vista enciende un poco a Sunny.",
   "movieLibraryEmpty": "Tu cine está vacío",
   "movieLibraryEmptyBody": "Busca una película o una serie y márcala como vista, viendo o por ver.",
   "movieGoSearch": "Buscar películas y series",

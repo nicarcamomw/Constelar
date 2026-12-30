@@ -238,34 +238,19 @@ class TravesiaLine extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GlowProgress(
-                        value: t.target == 0 ? 1 : shown / t.target,
-                        color: c,
-                        height: 4,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: MediaQuery.sizeOf(context).width * 0.45,
-                      ),
-                      child: Text(
-                        left == null ? where : '$where · $left',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(
-                          size: AppFontSize.caption,
-                          color: done
-                              ? AppColors.terminado
-                              : AppColors.lunaFaint,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+                LabeledProgress(
+                  gap: AppSpacing.sm,
+                  bar: GlowProgress(
+                    value: t.target == 0 ? 1 : shown / t.target,
+                    color: c,
+                    height: 4,
+                  ),
+                  label: left == null ? where : '$where · $left',
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: done ? AppColors.terminado : AppColors.lunaFaint,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),

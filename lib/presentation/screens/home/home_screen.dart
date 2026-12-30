@@ -1487,24 +1487,24 @@ class _LitNow extends StatelessWidget {
       weight: FontWeight.w600,
       color: AppColors.seron,
     );
-    return Row(
-      children: [
-        const Icon(
-          Icons.power_settings_new_rounded,
-          size: 14,
-          color: AppColors.seron,
-        ),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            '${context.l.sessionLit} · ',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
+    // A little smaller if the letters are too big for it: the time is
+    // never cut.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.power_settings_new_rounded,
+            size: 14,
+            color: AppColors.seron,
           ),
-        ),
-        SessionClock(since: since, style: style),
-      ],
+          const SizedBox(width: 4),
+          Text('${context.l.sessionLit} · ', maxLines: 1, style: style),
+          SessionClock(since: since, style: style),
+        ],
+      ),
     );
   }
 }
@@ -1545,6 +1545,9 @@ class NowCard extends StatelessWidget {
   /// How far along (0..1); none for what has no measure of it.
   final double? progress;
   final String? progressLabel;
+
+  Widget get _bar =>
+      GlowProgress(value: progress!.clamp(0.0, 1.0), height: 4, color: accent);
 
   @override
   Widget build(BuildContext context) {
@@ -1594,28 +1597,18 @@ class NowCard extends StatelessWidget {
                 ],
                 if (progress != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GlowProgress(
-                          value: progress!.clamp(0.0, 1.0),
-                          height: 4,
-                          color: accent,
-                        ),
+                  if (progressLabel case final said?)
+                    LabeledProgress(
+                      bar: _bar,
+                      label: said,
+                      style: AppFonts.ui(
+                        size: AppFontSize.caption,
+                        color: accent,
+                        weight: FontWeight.w600,
                       ),
-                      if (progressLabel != null) ...[
-                        const SizedBox(width: AppSpacing.md),
-                        Text(
-                          progressLabel!,
-                          style: AppFonts.ui(
-                            size: AppFontSize.caption,
-                            color: accent,
-                            weight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                    )
+                  else
+                    _bar,
                 ],
               ],
             ),

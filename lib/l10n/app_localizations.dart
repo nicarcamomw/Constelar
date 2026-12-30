@@ -964,12 +964,6 @@ abstract class AppLocalizations {
   /// **'Buscar en tu biblioteca'**
   String get librarySearchHint;
 
-  /// No description provided for @libraryNoWorldsYet.
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no hay mundos'**
-  String get libraryNoWorldsYet;
-
   /// No description provided for @worldsCount.
   ///
   /// In es, this message translates to:
@@ -4001,12 +3995,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Deshacer'**
   String get movieUndo;
-
-  /// No description provided for @movieLibrarySubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada película y cada serie vista enciende un poco a Sunny.'**
-  String get movieLibrarySubtitle;
 
   /// No description provided for @movieLibraryEmpty.
   ///

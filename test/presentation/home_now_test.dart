@@ -39,6 +39,46 @@ Future<ProviderContainer> _open(WidgetTester tester, MemoryStore store) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
+  testWidgets('a world lit and a series half seen fit on a small phone with '
+      'the letters twice as big', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = MemoryStore();
+    await store.games.save(
+      Game(
+        id: 'g0',
+        title: 'Hollow Knight',
+        status: GameStatus.jugando,
+        progress: 40,
+        addedAt: _day,
+        updatedAt: _day,
+      ),
+    );
+    await store.movies.save(
+      Movie(
+        id: 'tv:1',
+        title: 'Severance',
+        status: MovieStatus.viendo,
+        isSeries: true,
+        episodes: 120,
+        episodesSeen: 104,
+        addedAt: _day,
+        updatedAt: _day,
+      ),
+    );
+    final c = await _open(tester, store);
+    tester.view.physicalSize = const Size(320, 568);
+    await c.read(sessionActionsProvider).start('g0');
+    await _settle(tester);
+    expect(find.textContaining('Encendido'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await c.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
+    await _settle(tester, 30);
+    expect(find.text('Severance'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('what you play is on the first screen, and lit from there', (
     tester,
   ) async {

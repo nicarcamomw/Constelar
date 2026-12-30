@@ -503,9 +503,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get librarySearchHint => 'ライブラリを検索';
 
   @override
-  String get libraryNoWorldsYet => 'まだ世界がありません';
-
-  @override
   String worldsCount(int count) {
     return '$countの世界';
   }
@@ -2416,9 +2413,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieUndo => '元に戻す';
-
-  @override
-  String get movieLibrarySubtitle => '映画やシリーズを観るたびにSunnyが少し輝く。';
 
   @override
   String get movieLibraryEmpty => '映画館はまだ空っぽ';

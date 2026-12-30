@@ -40,8 +40,8 @@ const skyLivingReach = 60.0;
 
 /// A layer of the sky that slides up by [depth] of the scroll (at most
 /// [reach] pixels), easing after it. It only moves (a layer already painted
-/// is shifted, nothing is painted again), and it reaches [reach] past the
-/// bottom so no gap opens as it rises. A child of the sky's Stack.
+/// is shifted, nothing is built nor painted again), and it reaches [reach]
+/// past the bottom so no gap opens as it rises. A child of the sky's Stack.
 class ParallaxLayer extends StatelessWidget {
   const ParallaxLayer({
     super.key,
@@ -60,17 +60,81 @@ class ParallaxLayer extends StatelessWidget {
     top: 0,
     right: 0,
     bottom: -reach,
-    child: ValueListenableBuilder<double>(
-      valueListenable: SkyParallax.scroll,
-      child: child,
-      builder: (context, scroll, child) => TweenAnimationBuilder<double>(
-        tween: Tween(end: -(scroll * depth).clamp(0.0, reach)),
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        child: child,
-        builder: (context, dy, child) =>
-            Transform.translate(offset: Offset(0, dy), child: child),
-      ),
-    ),
+    child: _Drift(depth: depth, reach: reach, child: child),
   );
+}
+
+class _Drift extends StatefulWidget {
+  const _Drift({required this.depth, required this.reach, required this.child});
+  final double depth, reach;
+  final Widget child;
+
+  @override
+  State<_Drift> createState() => _DriftState();
+}
+
+class _DriftState extends State<_Drift> with SingleTickerProviderStateMixin {
+  late final _way = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
+  late double _from = _goal, _to = _goal;
+
+  double get _goal =>
+      -(SkyParallax.scroll.value * widget.depth).clamp(0.0, widget.reach);
+
+  /// Where it is now, on its way after the scroll.
+  double get _dy =>
+      _from + (_to - _from) * Curves.easeOut.transform(_way.value);
+
+  @override
+  void initState() {
+    super.initState();
+    // Now, not when first asked for: that can be as all of this goes.
+    _way;
+    SkyParallax.scroll.addListener(_follow);
+  }
+
+  void _follow() {
+    final goal = _goal;
+    // Risen all it can: the rest of the scroll is nothing to it.
+    if (goal == _to) return;
+    _from = _dy;
+    _to = goal;
+    _way.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    SkyParallax.scroll.removeListener(_follow);
+    _way.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Flow(
+    delegate: _DriftDelegate(this),
+    clipBehavior: Clip.none,
+    children: [widget.child],
+  );
+}
+
+class _DriftDelegate extends FlowDelegate {
+  _DriftDelegate(this.layer) : super(repaint: layer._way);
+  final _DriftState layer;
+
+  // As big as the layer, as if it weren't there.
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) =>
+      constraints;
+
+  @override
+  void paintChildren(FlowPaintingContext context) => context.paintChild(
+    0,
+    transform: Matrix4.translationValues(0, layer._dy, 0),
+  );
+
+  @override
+  bool shouldRepaint(_DriftDelegate old) => old.layer != layer;
 }

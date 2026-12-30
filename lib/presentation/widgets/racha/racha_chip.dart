@@ -866,8 +866,9 @@ class _KindleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final world = sunny ? AmbientPalette.sunny : AmbientPalette.tsuki;
     final ember = AmbientPalette.of(context).accent;
-    return SizedBox(
-      height: 56,
+    // Taller than that with big letters.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
       child: Row(
         children: [
           _WorldMark(sunny: sunny, color: world.accent),
