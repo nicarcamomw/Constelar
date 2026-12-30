@@ -27,6 +27,11 @@ abstract final class AmbientTide {
     _stamp;
   }
 
+  /// How much of the wave is left at [v]: whole across the screen, down
+  /// only as it goes through its far edge. Fading from halfway, it reached
+  /// the bottom as a bare cut between the two worlds.
+  static double held(double v) => 1 - math.pow(v, 11).toDouble();
+
   /// Painted under the rim: [r] is where it is now, out of [reach], at [v]
   /// (0..1) of the opening, which was let go of at [after] (0 if touched).
   static void paint(
@@ -39,15 +44,15 @@ abstract final class AmbientTide {
     double after = 0,
   }) {
     // Grown from where it sets off, never there at once.
-    final grown = ((v - after) * 6).clamp(0.0, 1.0);
+    final grown = ((v - after) * 14).clamp(0.0, 1.0);
     final fade = grown * math.pow(1 - v, 0.36).toDouble();
     if (fade <= 0) return;
     if (!Lab.unlit) {
       switch (to) {
         case Ambiente.sunny:
-          _dawn(canvas, origin, reach * v, v, fade);
+          _dawn(canvas, origin, reach * v, v, fade, grown * held(v));
         case Ambiente.tsuki:
-          _dusk(canvas, origin, reach * v, fade);
+          _dusk(canvas, origin, reach * v, grown * held(v));
       }
     }
     if (Lab.dustless) return;
@@ -142,13 +147,23 @@ abstract final class AmbientTide {
     mesh.dispose();
   }
 
-  static void _dawn(Canvas canvas, Offset o, double r, double v, double fade) {
+  static void _dawn(
+    Canvas canvas,
+    Offset o,
+    double r,
+    double v,
+    double fade,
+    double edge,
+  ) {
     for (final (ring, (off, color, strong, parted)) in _day.indexed) {
       // The rays turn a little as they reach out.
       _ring(ring, o, math.max(0, r + off), 0.22 * v);
       final rgb = rgbOf(color);
       for (var i = 0; i < _around; i++) {
-        final a = strong * fade * (1 - parted + parted * _rays[i] * 1.5);
+        final a =
+            strong *
+            (off >= -40 ? edge : fade) *
+            (1 - parted + parted * _rays[i] * 1.5);
         _tint[ring * _around + i] =
             ((a.clamp(0.0, 1.0) * 255).round() << 24) | rgb;
       }

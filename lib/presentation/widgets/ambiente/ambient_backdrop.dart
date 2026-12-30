@@ -748,9 +748,7 @@ class _ShotPainter extends CustomPainter {
     }
     final push = math.min(
       r * 0.4,
-      _push *
-          ((v - from) * 8).clamp(0.0, 1.0) *
-          math.pow(1 - v, 0.7).toDouble(),
+      _push * ((v - from) * 8).clamp(0.0, 1.0) * AmbientTide.held(v),
     );
     var k = 0;
     void ring(double out, double taken) {
@@ -902,13 +900,6 @@ class _RimPainter extends CustomPainter {
   /// How far round the crests slide while it opens, in radians.
   static const _slide = 0.7;
 
-  static final _glow = Paint()
-    ..style = PaintingStyle.stroke
-    ..blendMode = BlendMode.plus;
-  static final _line = Paint()
-    ..style = PaintingStyle.stroke
-    ..blendMode = BlendMode.plus;
-
   @override
   void paint(Canvas canvas, Size size) {
     final v = reveal.value;
@@ -927,37 +918,10 @@ class _RimPainter extends CustomPainter {
       v: v,
       after: after,
     );
-    // Full soon after it starts, gone by the corners.
-    final fade = math.min(1.0, v * 6) * math.pow(1 - v, 0.6).toDouble();
-    final outer = r + _ahead, inner = math.max(0.0, r - _behind);
-    // The day's own light already lies there, and covers it.
-    if (to == Ambiente.tsuki) {
-      // Only the ring is painted: the inside of the circle costs nothing.
-      canvas.drawCircle(
-        o,
-        (outer + inner) / 2,
-        _glow
-          ..strokeWidth = outer - inner
-          ..shader = ui.Gradient.radial(
-            o,
-            outer,
-            [
-              color.withValues(alpha: 0),
-              color.withValues(alpha: 0.05 * fade),
-              color.withValues(alpha: 0.26 * fade),
-              color.withValues(alpha: 0.07 * fade),
-              color.withValues(alpha: 0),
-            ],
-            [
-              inner / outer,
-              (inner + (r - inner) * 0.6) / outer,
-              r / outer,
-              (r + _ahead * 0.4) / outer,
-              1,
-            ],
-          ),
-      );
-    }
+    _spark(canvas, o, r, v);
+    // Lit from the touch, and to the very edge of the screen: gone only as
+    // it leaves it.
+    final fade = math.min(1.0, v * 20) * AmbientTide.held(v);
     final turned = _slide * v;
     final rgb = rgbOf(color);
     // The crests' own light, wider as the circle grows.
@@ -968,42 +932,143 @@ class _RimPainter extends CustomPainter {
       _crests.set(i, at.dx, at.dy, wide, rgb, 0.24 * _light[i * 2] * fade);
     }
     _crests.draw(canvas);
-    final bright = Color.lerp(color, Colors.white, 0.55)!;
-    final turn = _about(o, turned);
-    for (final (width, tint, alpha) in [
-      (3.0, color, 0.4),
-      (1.2, bright, 1.0),
-    ]) {
-      canvas.drawCircle(
-        o,
-        r,
-        _line
-          ..strokeWidth = width
-          ..shader = ui.Gradient.sweep(
-            o,
-            [for (final l in _light) tint.withValues(alpha: alpha * l * fade)],
-            _along,
-            TileMode.clamp,
-            0,
-            2 * math.pi,
-            turn,
-          ),
-      );
-    }
+    _edge(canvas, o, r, turned, fade);
   }
 
-  /// Turned by [angle] about [o].
-  static Float64List _about(Offset o, double angle) {
-    final c = math.cos(angle), s = math.sin(angle);
-    return Float64List(16)
-      ..[0] = c
-      ..[1] = s
-      ..[4] = -s
-      ..[5] = c
-      ..[10] = 1
-      ..[12] = o.dx - c * o.dx + s * o.dy
-      ..[13] = o.dy - s * o.dx - c * o.dy
-      ..[15] = 1;
+  static const _around = 160;
+  static final _ways = Float32List.fromList([
+    for (var i = 0; i < _around; i++) ...[
+      math.cos(i * 2 * math.pi / _around),
+      math.sin(i * 2 * math.pi / _around),
+    ],
+  ]);
+
+  /// The light along the line at each of [_ways], from its crests.
+  static final _lit = Float32List.fromList([
+    for (var i = 0, k = 0; i < _around; i++)
+      () {
+        final at = i / _around;
+        while (_along[k + 1] < at) {
+          k++;
+        }
+        final part = (at - _along[k]) / (_along[k + 1] - _along[k]);
+        return _light[k] + (_light[k + 1] - _light[k]) * part;
+      }(),
+  ]);
+
+  /// The edge across, by world: how far from the line, then the light there
+  /// as red, green and blue, first what's the same all along it (its glow),
+  /// then what gathers in the crests (the line, and its light parted as
+  /// thick glass parts it: one color just past it, another just within).
+  static final _across = [
+    for (final to in Ambiente.values)
+      () {
+        final own = AmbientPalette.forAmbiente(to).accent;
+        final bright = Color.lerp(own, Colors.white, 0.55)!;
+        final (past, within) = switch (to) {
+          Ambiente.tsuki => (const Color(0xFF8A5CFF), const Color(0xFF4CF0FF)),
+          Ambiente.sunny => (const Color(0xFFFF4F5E), const Color(0xFFFFE27A)),
+        };
+        // The day's own light already lies there, and covers the glow.
+        final glow = to == Ambiente.tsuki ? 1.0 : 0.0;
+        return [
+          for (final (off, even, tint, crest) in [
+            (_ahead, 0.0, own, 0.0),
+            (_ahead * 0.4, 0.07, own, 0.0),
+            (3.6, 0.18, past, 0.0),
+            (2.6, 0.2, past, 0.62),
+            (1.0, 0.24, past, 0.66),
+            (0.45, 0.26, bright, 1.0),
+            (-0.45, 0.26, bright, 1.0),
+            (-1.0, 0.25, within, 0.6),
+            (-2.8, 0.23, within, 0.55),
+            (-4.0, 0.21, within, 0.0),
+            (-_behind * 0.4, 0.05, own, 0.0),
+            (-_behind, 0.0, own, 0.0),
+          ])
+            [
+              off,
+              own.r * even * glow,
+              own.g * even * glow,
+              own.b * even * glow,
+              tint.r * crest,
+              tint.g * crest,
+              tint.b * crest,
+            ],
+        ];
+      }(),
+  ];
+  static final _rings = _across.first.length;
+  static final _at = Float32List(_rings * _around * 2);
+  static final _tint = Int32List(_rings * _around);
+  static final _order = () {
+    final order = Uint16List((_rings - 1) * _around * 6);
+    var k = 0;
+    for (var ring = 0; ring < _rings - 1; ring++) {
+      for (var i = 0; i < _around; i++) {
+        final a = ring * _around + i, b = ring * _around + (i + 1) % _around;
+        for (final p in [a, b, a + _around, b, b + _around, a + _around]) {
+          order[k++] = p;
+        }
+      }
+    }
+    return order;
+  }();
+  static final _add = Paint()..blendMode = BlendMode.plus;
+
+  /// The whole edge in one draw, a mesh from buffers made once: no gradient
+  /// and no stroke worked out again on each frame.
+  void _edge(Canvas canvas, Offset o, double r, double turned, double fade) {
+    // The crests slide round: read from further along.
+    final slid = turned / (2 * math.pi) * _around;
+    final step = slid.floor(), part = slid - step;
+    var k = 0, c = 0;
+    for (final ring in _across[to.index]) {
+      final out = math.max(0.0, r + ring[0]);
+      final er = ring[1] * fade, eg = ring[2] * fade, eb = ring[3] * fade;
+      final cr = ring[4] * fade, cg = ring[5] * fade, cb = ring[6] * fade;
+      for (var i = 0; i < _around; i++) {
+        _at[k++] = o.dx + _ways[i * 2] * out;
+        _at[k++] = o.dy + _ways[i * 2 + 1] * out;
+        final l =
+            _lit[(i - step) % _around] * (1 - part) +
+            _lit[(i - step - 1) % _around] * part;
+        final red = er + cr * l, green = eg + cg * l, blue = eb + cb * l;
+        final most = math.max(red, math.max(green, blue));
+        if (most < 0.002) {
+          _tint[c++] = 0;
+          continue;
+        }
+        final whole = 255 / most;
+        _tint[c++] =
+            ((math.min(1.0, most) * 255).round() << 24) |
+            ((red * whole).round() << 16) |
+            ((green * whole).round() << 8) |
+            (blue * whole).round();
+      }
+    }
+    final mesh = ui.Vertices.raw(
+      VertexMode.triangles,
+      _at,
+      colors: _tint,
+      indices: _order,
+    );
+    canvas.drawVertices(mesh, BlendMode.dst, _add);
+    mesh.dispose();
+  }
+
+  static final _born = GlowBatch(2);
+
+  /// The touch strikes a light, and the circle grows out of it: without it
+  /// the first frames were a flat coin of the other sky.
+  void _spark(Canvas canvas, Offset o, double r, double v) {
+    if (after > 0 || v >= 0.2) return;
+    final left = 1 - v / 0.2;
+    final lit = left * left;
+    _born
+      ..set(0, o.dx, o.dy, 46 + r * 1.5, rgbOf(color), 0.95 * lit)
+      ..set(1, o.dx, o.dy, 16 + r * 0.95, 0xFFFFFF, 0.9 * lit)
+      ..draw(canvas);
   }
 
   @override
