@@ -21,7 +21,7 @@ void main() {
     final l = HomeLayout.usual(sunny)
         .moved(5, 0)
         .withCard(HomeCard.year, on: false);
-    expect(l.encode(), 'travesias,glance,-year,week,memory,metas,now');
+    expect(l.encode(), 'travesias,glance,-year,metas,week,memory');
     final back = HomeLayout.parse(sunny, l.encode());
     expect(back.order, l.order);
     expect(back.off, {HomeCard.year});
@@ -39,15 +39,17 @@ void main() {
       HomeCard.liked,
       HomeCard.week,
       HomeCard.memory,
-      HomeCard.metas,
       HomeCard.year,
+      HomeCard.metas,
       HomeCard.glance,
       HomeCard.travesias,
-      HomeCard.now,
       HomeCard.sleeping,
     ]);
     expect(l.off, {HomeCard.year});
     // One of the other world's isn't this one's.
-    expect(HomeLayout.parse(sunny, 'liked,now').order.first, HomeCard.glance);
+    expect(
+      HomeLayout.parse(sunny, 'liked,travesias').order.first,
+      HomeCard.glance,
+    );
   });
 }

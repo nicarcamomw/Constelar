@@ -116,15 +116,12 @@
   "homeNowPlaying": "Now playing",
   "solenGathered": "SOLEN GATHERED",
   "homeNowWatching": "Watching now",
-  "homeAlsoPlaying": "Also playing",
-  "homeAlsoWatching": "Also watching",
   "homeLight": "Light",
   "homeEpisode": "episode",
   "homeSeeAll": "See all {count}",
   "statHours": "Hours",
   "homeUnharvested": "Seron yet to harvest",
   "streakActive": "{count}-day streak",
-  "homeWeekTravesias": "This week's journeys",
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingNight": "Good evening",
@@ -569,7 +566,7 @@
   "homeCardWorlds": "Your worlds at a glance",
   "homeCardCine": "Your cinema at a glance",
   "homeCardLiked": "Like your favorite",
-  "homeCardGlanceBody": "Numbers, the week and the latest",
+  "homeCardGlanceBody": "Numbers and the week",
   "homeCardYearBody": "Shows in December and January",
   "homeCardWeekBody": "Shows on Sundays",
   "homeCardMemoryBody": "Shows when this date has memories",
@@ -591,7 +588,6 @@
   "memorySeen": "You watched {title}",
   "homeCardMetasBody": "How this year's are going",
   "homeCardTravesiasBody": "They still count while hidden",
-  "homeCardNowBody": "The rest of what's under way",
   "homeCardSleepingBody": "The one that has waited longest",
   "homeCardLikedBody": "Worlds you don't have yet",
   "searchOutside": "Search the whole catalog",
@@ -698,6 +694,14 @@
   "movieWatchBuy": "Buy",
   "movieWatchCredit": "Where to watch: JustWatch.",
   "movieWatchOpen": "See options",
+  "homeTonightFrom": "{count, plural, =1{One is waiting for you} other{Sunny picks from the {count} waiting}}",
+  "@homeTonightFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "movieTonight": "What should I watch?",
   "movieTonightPick": "Sunny picked this one",
   "movieTonightGo": "Let's go",
@@ -1182,7 +1186,6 @@
   "respaldoBringFailed": "Couldn't restore the backup",
   "movieNameMovie": "Movie title",
   "movieNameSeries": "Series title",
-  "cineRecent": "Latest",
   "cineWeekSolen": "+{count} Solen",
   "cineWeekQuiet": "Watch something and the day lights up",
   "tsukiEpithet": "The moon of worlds",
@@ -1538,7 +1541,6 @@
   "travHalloweenTsuki": "Nights in the Void",
   "travHalloweenSunny": "Midnight show",
   "travDescSunnyGenreMany": "{genre}: watch or finish {count} movies or series {when}",
-  "homeSeasonTravesia": "{festivity} Journey",
   "wordsUnsaved": "What you wrote and didn’t save",
   "wordsDiscard": "Discard"
 }

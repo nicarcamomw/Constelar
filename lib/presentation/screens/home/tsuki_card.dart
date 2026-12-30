@@ -8,16 +8,12 @@ import '../../../domain/logic/seron.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../state/seron_providers.dart';
-import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
-import '../../widgets/pressable.dart';
 import '../../widgets/world_card.dart';
 import '../../state/live_watch.dart';
-import '../../widgets/glass/glass_controls.dart';
 
 /// Inicio's window onto Tsuki's worlds, as Sunny's cinema has its own: the
-/// stars and hours, the week's moons, the latest worlds, and a way in.
-/// What's under way has its own place below (Jugando ahora).
+/// stars and hours, and the week's moons.
 ///
 /// Shown once there's a world: before, "Tu primer mundo" invites one.
 class TsukiCard extends ConsumerWidget {
@@ -30,8 +26,6 @@ class TsukiCard extends ConsumerWidget {
     SeronSource.estrella,
     SeronSource.completo,
   };
-
-  static const _coverWidth = 80.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,18 +61,14 @@ class TsukiCard extends ConsumerWidget {
               .first
               .key;
 
-    final recent = [...games]
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-
     return GlassCard(
       tint: AppColors.seron,
       glow: 0.6,
-      // Its last line is a text button, which brings its own air below.
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.lg,
         AppSpacing.xl,
-        AppSpacing.sm,
+        AppSpacing.xl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,35 +128,6 @@ class TsukiCard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             WorldNote(l.tsukiWeekQuiet),
           ],
-          const SizedBox(height: AppSpacing.xl),
-          WorldHeading(l.cineRecent),
-          const SizedBox(height: AppSpacing.md),
-          WorldRecentRow(
-            height: _coverWidth / kCoverAspect,
-            count: recent.length.clamp(0, 10),
-            itemBuilder: (context, i) {
-              final g = recent[i];
-              return Semantics(
-                button: true,
-                label: g.title,
-                excludeSemantics: true,
-                child: Pressable(
-                  radius: AppRadius.chip,
-                  onTap: () => context.push('/juego/${g.id}'),
-                  child: GameCover(game: g, width: _coverWidth),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Center(
-            child: SeeAll(
-              label: l.navLibrary,
-              color: AppColors.seron,
-              onTap: () => context.go('/biblioteca'),
-              tall: true,
-            ),
-          ),
         ],
       ),
     );

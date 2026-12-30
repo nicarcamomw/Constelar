@@ -6,9 +6,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/logic/seron.dart';
 import '../../../domain/sunny/movie.dart';
-import '../../../domain/sunny/movie_result.dart';
 import '../../../l10n/l10n.dart';
-import '../../state/estrenos_providers.dart' show notOutYetProvider;
+import '../../state/estrenos_providers.dart' show tonightProvider;
 import '../../state/library_providers.dart' show todayProvider;
 import '../../state/movie_providers.dart';
 import '../../state/seron_providers.dart';
@@ -16,16 +15,12 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/metallic_text.dart';
 import '../../widgets/glow.dart';
 import '../../widgets/loading_block.dart';
-import '../../widgets/pressable.dart';
 import '../../widgets/world_card.dart';
 import 'movies/movie_visuals.dart';
 import 'movies/tonight_sheet.dart';
 import '../../state/live_watch.dart';
-import '../../widgets/glass/glass_controls.dart';
 
-/// Inicio's window onto Sunny's cinema: its numbers, the week's suns, the
-/// latest movies, and a way in. What's under way has its own place below
-/// (Viendo ahora).
+/// Inicio's window onto Sunny's cinema: its numbers and the week's suns.
 class CineCard extends ConsumerWidget {
   const CineCard({super.key});
 
@@ -59,26 +54,19 @@ class CineCard extends ConsumerWidget {
       }
     }
 
-    final recent = [...movies]
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    // For tonight: not one that isn't out yet.
-    final notYet = ref.watchLive(notOutYetProvider) ?? const {};
-    final toSee = [
-      for (final m in movies)
-        if (m.status == MovieStatus.porVer && !notYet.contains(m.id)) m,
-    ];
-    final full = loaded != null && movies.isNotEmpty;
+    // With nothing under way it's up under the sun instead.
+    final tonight = ref.watchLive(nowWatchingListProvider).isEmpty
+        ? const <Movie>[]
+        : ref.watchLive(tonightProvider);
 
     return GlassCard(
       tint: SunnyColors.sol,
       glow: 0.6,
-      // With movies its last line is a text button, which brings its own
-      // air below.
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.lg,
         AppSpacing.xl,
-        full ? AppSpacing.sm : AppSpacing.xl,
+        AppSpacing.xl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,51 +136,16 @@ class CineCard extends ConsumerWidget {
               const SizedBox(height: AppSpacing.sm),
               WorldNote(l.cineWeekQuiet),
             ],
-            const SizedBox(height: AppSpacing.xl),
-            WorldHeading(l.cineRecent),
-            const SizedBox(height: AppSpacing.md),
-            WorldRecentRow(
-              height: 120,
-              count: recent.length.clamp(0, 10),
-              itemBuilder: (context, i) {
-                final m = recent[i];
-                return Semantics(
-                  button: true,
-                  label: m.title,
-                  excludeSemantics: true,
-                  child: Pressable(
-                    radius: AppRadius.chip,
-                    onTap: () =>
-                        context.push('/pelicula/${Uri.encodeComponent(m.id)}'),
-                    child: MoviePoster(
-                      url: MovieResult.image(m.poster, 'w185'),
-                      title: m.title,
-                      width: 80,
-                      opacity: m.status == MovieStatus.abandonada ? 0.45 : 1,
-                    ),
-                  ),
-                );
-              },
-            ),
-            if (toSee.isNotEmpty) ...[
+            if (tonight.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               Center(
                 child: SunButton(
                   label: l.movieTonight,
                   icon: Icons.casino_rounded,
-                  onPressed: () => showTonightSheet(context, toSee),
+                  onPressed: () => showTonightSheet(context, tonight),
                 ),
               ),
             ],
-            const SizedBox(height: AppSpacing.sm),
-            Center(
-              child: SeeAll(
-                label: l.navLibrary,
-                color: SunnyColors.sol,
-                onTap: () => context.go('/biblioteca'),
-                tall: true,
-              ),
-            ),
           ],
         ],
       ),

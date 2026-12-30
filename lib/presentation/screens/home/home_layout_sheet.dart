@@ -28,7 +28,6 @@ extension on HomeCard {
     HomeCard.memory => Icons.history_rounded,
     HomeCard.metas => Icons.flag_rounded,
     HomeCard.travesias => Icons.explore_rounded,
-    HomeCard.now => Icons.play_circle_outline_rounded,
     HomeCard.sleeping => Icons.bedtime_rounded,
     HomeCard.liked => Icons.favorite_rounded,
   };
@@ -41,8 +40,7 @@ extension on HomeCard {
       HomeCard.week => l.weekTitle,
       HomeCard.memory => l.memoryTitle,
       HomeCard.metas => l.metasTitle,
-      HomeCard.travesias => l.homeWeekTravesias,
-      HomeCard.now => sunny ? l.homeAlsoWatching : l.homeAlsoPlaying,
+      HomeCard.travesias => l.travesiasTitle,
       HomeCard.sleeping => l.homeUnharvested,
       HomeCard.liked => l.homeCardLiked,
     };
@@ -55,7 +53,6 @@ extension on HomeCard {
     HomeCard.memory => l.homeCardMemoryBody,
     HomeCard.metas => l.homeCardMetasBody,
     HomeCard.travesias => l.homeCardTravesiasBody,
-    HomeCard.now => l.homeCardNowBody,
     HomeCard.sleeping => l.homeCardSleepingBody,
     HomeCard.liked => l.homeCardLikedBody,
   };

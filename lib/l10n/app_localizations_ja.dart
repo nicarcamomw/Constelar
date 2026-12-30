@@ -396,12 +396,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeNowWatching => '視聴中';
 
   @override
-  String get homeAlsoPlaying => 'ほかにプレイ中';
-
-  @override
-  String get homeAlsoWatching => 'ほかに視聴中';
-
-  @override
   String get homeLight => '灯す';
 
   @override
@@ -422,9 +416,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String streakActive(int count) {
     return '$count日連続';
   }
-
-  @override
-  String get homeWeekTravesias => '今週の旅路';
 
   @override
   String get greetingMorning => 'おはようございます';
@@ -2127,7 +2118,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeCardLiked => 'お気に入りに似た作品';
 
   @override
-  String get homeCardGlanceBody => '数字、今週、最近の記録';
+  String get homeCardGlanceBody => '数字と今週';
 
   @override
   String get homeCardYearBody => '12月と1月に表示';
@@ -2208,9 +2199,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeCardTravesiasBody => '非表示でも進みます';
-
-  @override
-  String get homeCardNowBody => 'ほかに進行中のもの';
 
   @override
   String get homeCardSleepingBody => 'いちばん長く待っている作品';
@@ -2566,6 +2554,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get movieWatchOpen => '選択肢を見る';
+
+  @override
+  String homeTonightFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'これから見る$count件からSunnyが選びます',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get movieTonight => '今日は何を見る？';
@@ -4399,9 +4397,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get movieNameSeries => 'シリーズのタイトル';
 
   @override
-  String get cineRecent => '最近';
-
-  @override
   String cineWeekSolen(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -5169,11 +5164,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String travDescSunnyGenreMany(String genre, int count, String when) {
     return '$when$genreの映画やシリーズを$count本見終える';
-  }
-
-  @override
-  String homeSeasonTravesia(String festivity) {
-    return '$festivityの旅路';
   }
 
   @override

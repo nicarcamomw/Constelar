@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../core/frame_log.dart';
+import '../widgets/drawn_in.dart';
 import '../widgets/glow.dart';
 import '../widgets/glow_decoration.dart';
 import '../screens/profile/login_screen.dart';
@@ -744,17 +745,11 @@ class _NavDockState extends State<_NavDock>
         child: AnimatedOpacity(
           opacity: typing ? 0 : 1,
           duration: AppMotion.fast,
-          child: AnimatedBuilder(
-            animation: _eased,
-            child: widget.child,
-            builder: (context, child) {
-              final t = _eased.value;
-              return Padding(
-                // Narrower too, toward the middle.
-                padding: EdgeInsets.symmetric(horizontal: width * 0.09 * t),
-                child: _NavShrink(t: t, child: child!),
-              );
-            },
+          // Narrower too, toward the middle.
+          child: DrawnIn.inset(
+            by: _eased,
+            inset: width * 0.09,
+            child: _NavShrink(t: _eased, child: widget.child),
           ),
         ),
       ),
@@ -762,13 +757,15 @@ class _NavDockState extends State<_NavDock>
   }
 }
 
-/// How far the bar is drawn in (0..1), for its items.
+/// How far the bar is drawn in (0..1), for its items: the motion itself, so
+/// what follows it is laid out again on each frame, not built.
 class _NavShrink extends InheritedWidget {
   const _NavShrink({required this.t, required super.child});
-  final double t;
+  final Animation<double> t;
 
-  static double of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_NavShrink>()?.t ?? 0;
+  static Animation<double> of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NavShrink>()?.t ??
+      kAlwaysDismissedAnimation;
 
   @override
   bool updateShouldNotify(_NavShrink old) => old.t != t;
@@ -893,6 +890,7 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     // Only what draws in follows the bar's frames (its height, the label's
     // fold and fade): the icon, the press and the dot are made once.
+    final shrink = _NavShrink.of(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -907,10 +905,11 @@ class _NavItem extends StatelessWidget {
         color: accent,
         onTap: onTap,
         onLongPressAt: onLongPress,
-        child: _Shrinking(
-          // Drawn in while the page scrolls on: the icons alone.
-          builder: (shrink, child) =>
-              SizedBox(height: 52 - 14 * shrink, child: child),
+        // Drawn in while the page scrolls on: the icons alone.
+        child: DrawnIn.height(
+          by: shrink,
+          from: 52,
+          to: 38,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -971,12 +970,8 @@ class _NavItem extends StatelessWidget {
               ),
               // The label folds away as the bar draws in, fading first.
               ClipRect(
-                child: _Shrinking(
-                  builder: (shrink, child) => Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: 1 - shrink,
-                    child: child,
-                  ),
+                child: DrawnIn.fold(
+                  by: shrink,
                   // Faded in its own colour, not through a layer: no
                   // offscreen pass each frame the bar draws in.
                   child: Padding(
@@ -986,26 +981,11 @@ class _NavItem extends StatelessWidget {
                         end: selected ? AppColors.luna : AppColors.lunaFaint,
                       ),
                       duration: AppMotion.fast,
-                      builder: (context, color, _) {
-                        final shrink = _NavShrink.of(context);
-                        final fade = (1 - shrink * 1.8).clamp(0.0, 1.0);
-                        final c = color ?? AppColors.lunaFaint;
-                        return Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppFonts.ui(
-                            size: AppFontSize.micro,
-                            weight: FontWeight.w600,
-                            color: c.withValues(alpha: c.a * fade),
-                          ),
-                          // The bar has a fixed height: its labels grow a
-                          // little with the phone's text size, not without
-                          // limit.
-                          textScaler: MediaQuery.textScalerOf(context)
-                              .clamp(maxScaleFactor: 1.15),
-                        );
-                      },
+                      builder: (context, color, _) => _FadingLabel(
+                        label,
+                        color: color ?? AppColors.lunaFaint,
+                        away: shrink,
+                      ),
                     ),
                   ),
                 ),
@@ -1018,15 +998,75 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// Made again on each frame the bar draws in, around a [child] that isn't.
-class _Shrinking extends StatelessWidget {
-  const _Shrinking({required this.builder, required this.child});
+/// A tab's name, gone by the time the bar is halfway in ([away]). Faded in
+/// its own colour, in a few steps the eye takes for one: its letters are
+/// made again only on those, and never in the world out of sight.
+class _FadingLabel extends StatefulWidget {
+  const _FadingLabel(this.label, {required this.color, required this.away});
 
-  final Widget Function(double shrink, Widget child) builder;
-  final Widget child;
+  final String label;
+  final Color color;
+  final Animation<double> away;
 
   @override
-  Widget build(BuildContext context) => builder(_NavShrink.of(context), child);
+  State<_FadingLabel> createState() => _FadingLabelState();
+}
+
+class _FadingLabelState extends State<_FadingLabel> {
+  static const _steps = 6;
+
+  late int _shown = _step;
+  var _seen = true;
+
+  int get _step =>
+      ((1 - widget.away.value * 1.8).clamp(0.0, 1.0) * _steps).ceil();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.away.addListener(_follow);
+  }
+
+  @override
+  void didUpdateWidget(_FadingLabel old) {
+    super.didUpdateWidget(old);
+    if (old.away == widget.away) return;
+    old.away.removeListener(_follow);
+    widget.away.addListener(_follow);
+    _shown = _step;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _seen = TickerMode.valuesOf(context).enabled;
+    _shown = _step;
+  }
+
+  @override
+  void dispose() {
+    widget.away.removeListener(_follow);
+    super.dispose();
+  }
+
+  void _follow() {
+    if (_seen && _step != _shown) setState(() => _shown = _step);
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(
+    widget.label,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: AppFonts.ui(
+      size: AppFontSize.micro,
+      weight: FontWeight.w600,
+      color: widget.color.withValues(alpha: widget.color.a * _shown / _steps),
+    ),
+    // The bar has a fixed height: its labels grow a little with the phone's
+    // text size, not without limit.
+    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
+  );
 }
 
 /// Wide enough (a tablet, or a phone on its side) for the tabs to stand in

@@ -60,15 +60,16 @@ void main() {
     // In sight as Inicio opens, above the tabs' bar.
     expect(find.text('RECORRIENDO AHORA').hitTestable(), findsOneWidget);
     expect(light.hitTestable(), findsOneWidget);
-    expect(tester.getBottomLeft(light).dy, lessThan(720));
-    // The other one, further down, under its own name.
-    expect(find.text('TAMBIÉN RECORRIENDO'), findsOneWidget);
+    expect(tester.getBottomLeft(light.first).dy, lessThan(720));
+    // The other one peeks in beside it, a swipe away.
+    final celeste = find.text('Celeste');
+    expect(tester.getTopLeft(celeste).dx, greaterThan(400));
     expect(
-      tester.getTopLeft(find.text('Celeste')).dy,
-      greaterThan(tester.getTopLeft(find.text('TAMBIÉN RECORRIENDO')).dy),
+      tester.getTopLeft(celeste).dy,
+      closeTo(tester.getTopLeft(find.text('Hollow Knight')).dy, 30),
     );
 
-    await tester.tap(light);
+    await tester.tap(light.first);
     await _settle(tester, 4);
     expect(c.read(worldSessionProvider)?.gameId, 'g0');
     final off = find.bySemanticsLabel('Apagar');
@@ -76,6 +77,87 @@ void main() {
     await tester.tap(off);
     await _settle(tester, 4);
     expect(c.read(worldSessionProvider), isNull);
+    expect(tester.takeException(), isNull);
+    await _settle(tester, 60);
+  });
+
+  testWidgets('swiped card by card; the one lit stays in sight as it goes '
+      'first', (tester) async {
+    final store = MemoryStore();
+    for (final (i, title) in ['Hades', 'Celeste', 'Gris'].indexed) {
+      await store.games.save(
+        Game(
+          id: 'g$i',
+          title: title,
+          status: GameStatus.jugando,
+          addedAt: _day,
+          updatedAt: _day.subtract(Duration(days: i)),
+        ),
+      );
+    }
+    final c = await _open(tester, store);
+    double left(String title) => tester.getTopLeft(find.text(title)).dx;
+    final first = left('Hades');
+
+    // A swipe, however quick, is one card.
+    await tester.fling(find.text('Hades'), const Offset(-120, 0), 1800);
+    await _settle(tester, 12);
+    expect(left('Celeste'), closeTo(first, 1));
+    await tester.fling(find.text('Celeste'), const Offset(-120, 0), 600);
+    await _settle(tester, 12);
+    // The last one, at the page's edge.
+    expect(left('Gris'), closeTo(first + 24, 1));
+    expect(find.text('Gris').hitTestable(), findsOneWidget);
+
+    await tester.tap(
+      find.bySemanticsLabel('Encender este mundo').hitTestable().last,
+    );
+    await _settle(tester, 6);
+    expect(c.read(worldSessionProvider)?.gameId, 'g2');
+    // First now, and still the one in sight.
+    expect(left('Gris'), closeTo(first, 1));
+    expect(left('Hades'), greaterThan(300));
+
+    // Another lit from its own page: that one is in sight here.
+    await c.read(sessionActionsProvider).start('g1');
+    await _settle(tester, 6);
+    expect(left('Celeste'), closeTo(first, 1));
+    expect(tester.takeException(), isNull);
+    await _settle(tester, 60);
+  });
+
+  testWidgets('with nothing under way, the world to wake and what to watch '
+      'come first', (tester) async {
+    final store = MemoryStore();
+    await meetTheFirstOfSunny(store);
+    await store.games.save(
+      Game(
+        id: 'g',
+        title: 'Hades',
+        status: GameStatus.pendiente,
+        addedAt: _day,
+        updatedAt: _day,
+      ),
+    );
+    await store.movies.save(
+      Movie(
+        id: 'm1',
+        title: 'Arrival',
+        status: MovieStatus.porVer,
+        addedAt: _day,
+        updatedAt: _day,
+      ),
+    );
+    final c = await _open(tester, store);
+    expect(find.text('Despierta Hades').hitTestable(), findsOneWidget);
+    expect(find.text('SERON SIN COSECHAR'), findsNothing);
+
+    await c.read(ambienteActionsProvider).switchTo(Ambiente.sunny);
+    await _settle(tester, 20);
+    expect(find.text('Te espera una por ver'), findsOneWidget);
+    await tester.tap(find.text('¿Qué veo hoy?'));
+    await _settle(tester, 8);
+    expect(find.text('Arrival'), findsWidgets);
     expect(tester.takeException(), isNull);
     await _settle(tester, 60);
   });

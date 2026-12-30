@@ -86,14 +86,14 @@ void main() {
   double y(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dy;
 
-  const travesias = 'TRAVESÍAS DE LA SEMANA';
-  const latest = 'LO ÚLTIMO';
+  const travesias = 'TRAVESÍAS';
+  const glance = 'ESTA SEMANA';
   const sleeping = 'SERON SIN COSECHAR';
 
   testWidgets('from the foot of Inicio: a card off, another up, and back as '
       'it came', (tester) async {
     final store = await open(tester);
-    expect(y(tester, latest), lessThan(y(tester, travesias)));
+    expect(y(tester, glance), lessThan(y(tester, travesias)));
     expect(y(tester, travesias), lessThan(y(tester, sleeping)));
 
     await tester.tap(find.text('Inicio a tu gusto'));
@@ -104,7 +104,7 @@ void main() {
 
     // The Travesías, by their handle, over the worlds at a glance.
     final handles = find.byIcon(Icons.drag_handle_rounded);
-    expect(handles, findsNWidgets(9));
+    expect(handles, findsNWidgets(8));
     final drag = await tester.startGesture(tester.getCenter(handles.at(5)));
     await tester.pump(const Duration(milliseconds: 200));
     final up =
@@ -119,16 +119,16 @@ void main() {
     await frames(tester);
     expect(
       await kept(store, Ambiente.tsuki),
-      'travesias,glance,year,week,memory,metas,now,-sleeping,liked',
+      'travesias,glance,year,metas,week,memory,-sleeping,liked',
     );
-    expect(y(tester, travesias), lessThan(y(tester, latest)));
+    expect(y(tester, travesias), lessThan(y(tester, glance)));
     expect(await kept(store, Ambiente.sunny), isNull, reason: 'its own');
 
     await tester.tap(find.text('Restablecer'));
     await frames(tester);
     expect(await kept(store, Ambiente.tsuki), '');
     expect(find.text(sleeping), findsOneWidget);
-    expect(y(tester, latest), lessThan(y(tester, travesias)));
+    expect(y(tester, glance), lessThan(y(tester, travesias)));
     await close(tester);
   });
 
@@ -137,7 +137,7 @@ void main() {
   ) async {
     await open(tester, tsuki: '-travesias,sleeping,glance');
     expect(find.text(travesias), findsNothing);
-    expect(y(tester, sleeping), lessThan(y(tester, latest)));
+    expect(y(tester, sleeping), lessThan(y(tester, glance)));
     appRouter.go('/inicio/perfil/ajustes');
     await frames(tester, 20);
     await tester.tap(find.text('Qué tarjetas aparecen y en qué orden'));

@@ -1,13 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
-import 'edge_fade.dart';
 import 'pressable.dart';
 import 'settled_fade.dart';
 
@@ -459,41 +457,4 @@ class _Day extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The latest, to the card's own edges and fading there: the row reads as
-/// one that goes on, not as a cover cut short.
-class WorldRecentRow extends StatelessWidget {
-  const WorldRecentRow({
-    super.key,
-    required this.height,
-    required this.count,
-    required this.itemBuilder,
-  });
-
-  final double height;
-  final int count;
-  final IndexedWidgetBuilder itemBuilder;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: height,
-    child: LayoutBuilder(
-      builder: (context, c) => OverflowBox(
-        maxWidth: c.maxWidth + AppSpacing.xl * 2,
-        minWidth: c.maxWidth + AppSpacing.xl * 2,
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          scrollDirection: Axis.horizontal,
-          // The next screenful built ahead: its covers are on their way before
-          // the row is swiped to them, sharp as they come into sight.
-          scrollCacheExtent: const ScrollCacheExtent.viewport(1),
-          itemCount: count,
-          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-          itemBuilder: (context, i) =>
-              EdgeFade(start: 0.07, end: 0.9, child: itemBuilder(context, i)),
-        ),
-      ),
-    ),
-  );
 }

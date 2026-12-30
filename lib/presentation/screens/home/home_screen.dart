@@ -19,8 +19,10 @@ import '../week/week_card.dart';
 import 'home_layout_sheet.dart';
 import 'memory_card.dart';
 import 'tsuki_card.dart';
+import 'year_and_metas.dart';
 import '../../../domain/ambiente/home_layout.dart';
-import '../../state/estrenos_providers.dart' show notOutYetProvider;
+import '../../state/estrenos_providers.dart'
+    show notOutYetProvider, tonightProvider;
 import '../../state/home_layout_providers.dart';
 import '../../../domain/logic/body_tone.dart';
 import '../../widgets/sky/hour_tone.dart';
@@ -65,14 +67,15 @@ import '../../widgets/travesia/travesia_card.dart';
 import '../sunny/movies/movie_library_screen.dart' show movieFacts;
 import '../sunny/movies/movie_visuals.dart' show MoviePoster;
 import '../sunny/cine_card.dart';
+import '../sunny/movies/tonight_sheet.dart' show showTonightSheet;
 import '../sunny/sunny_views.dart';
-import '../../../domain/travesias/travesia.dart';
 import '../../../domain/sunny/movie.dart';
 import '../../../domain/sunny/movie_result.dart';
 import '../../state/movie_providers.dart'
     show movieActionsProvider, moviesProvider, nowWatchingListProvider;
 import '../../../l10n/l10n.dart';
 import '../../widgets/usurpador/framed_avatar.dart';
+import '../../widgets/home/under_way.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/still_raster.dart';
 import '../../state/session_providers.dart' show worldSessionProvider;
@@ -253,6 +256,7 @@ class _SunnyWorld extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Kept up to date while it waits out of sight: the switch only shows it.
     final watching = ref.watchLive(nowWatchingListProvider);
+    final tonight = ref.watchLive(tonightProvider);
     final first = HomeScreen._entering;
     var i = _worldsAt;
     Widget enter(Widget w) => _enter(w, play: first, i: i++);
@@ -270,24 +274,7 @@ class _SunnyWorld extends ConsumerWidget {
       HomeCard.memory => const [MemoryCard(ambiente: Ambiente.sunny)],
       HomeCard.metas => const [MetasCard(ambiente: Ambiente.sunny)],
       HomeCard.travesias => const [_WeekTravesias(Ambiente.sunny)],
-      HomeCard.now when watching.length > 1 => [
-        SectionLabel(
-          context.l.homeAlsoWatching,
-          trailing: watching.length > _nowShown
-              ? SeeAllLink(
-                  count: watching.length,
-                  color: SunnyColors.sol,
-                  route: '/biblioteca/estado/${MovieStatus.viendo.name}',
-                )
-              : null,
-        ),
-        for (final (k, m) in watching.take(_nowShown).skip(1).indexed) ...[
-          if (k > 0) const SizedBox(height: AppSpacing.sm),
-          _NowWatching(movie: m, compact: true),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-      ],
-      HomeCard.now || HomeCard.sleeping || HomeCard.liked => null,
+      HomeCard.sleeping || HomeCard.liked => null,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -301,9 +288,29 @@ class _SunnyWorld extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _NowFirst(
-                    child: watching.isEmpty
-                        ? null
-                        : _NowWatching(movie: watching.first),
+                    child: watching.isNotEmpty
+                        ? UnderWay(
+                            ids: [
+                              for (final m in watching.take(_nowShown)) m.id,
+                            ],
+                            cards: [
+                              for (final m in watching.take(_nowShown))
+                                _NowWatching(movie: m),
+                            ],
+                            accent: SunnyColors.sol,
+                            all: watching.length > _nowShown
+                                ? SeeAllLink(
+                                    count: watching.length,
+                                    color: SunnyColors.sol,
+                                    route:
+                                        '/biblioteca/estado/${MovieStatus.viendo.name}',
+                                  )
+                                : null,
+                          )
+                        // Nothing under way: what to watch, then.
+                        : tonight.isNotEmpty
+                        ? _Tonight(toSee: tonight)
+                        : null,
                   ),
                   const SunnyHero(),
                 ],
@@ -311,13 +318,43 @@ class _SunnyWorld extends ConsumerWidget {
             ),
           ),
         if (part != _Part.first) ...[
-          for (final c in layout.shown)
-            if (card(c) case final pieces?) _piece(c, pieces, enter),
+          ..._arranged(layout, card, enter),
           if (kept) enter(const HomeLayoutButton(ambiente: Ambiente.sunny)),
         ],
       ],
     );
   }
+}
+
+/// Inicio's pieces as [layout] has them. The year and its goals, one next to
+/// the other there, share a line.
+List<Widget> _arranged(
+  HomeLayout layout,
+  List<Widget>? Function(HomeCard) card,
+  Widget Function(Widget) enter,
+) {
+  const pair = {HomeCard.year, HomeCard.metas};
+  final shown = layout.shown.toList();
+  final out = <Widget>[];
+  for (var i = 0; i < shown.length; i++) {
+    final c = shown[i];
+    if (pair.contains(c) &&
+        i + 1 < shown.length &&
+        pair.contains(shown[i + 1])) {
+      out.add(
+        _piece(HomeCard.year, [
+          YearAndMetas(
+            ambiente: layout.ambiente,
+            yearFirst: c == HomeCard.year,
+          ),
+        ], enter),
+      );
+      i++;
+    } else if (card(c) case final pieces?) {
+      out.add(_piece(c, pieces, enter));
+    }
+  }
+  return out;
 }
 
 /// One of Inicio's pieces, known by its card: moved to another place, it's
@@ -336,9 +373,8 @@ Widget _piece(
 /// A movie or series being watched, as Inicio shows it: a series with its
 /// episodes, a movie with what it is.
 class _NowWatching extends ConsumerWidget {
-  const _NowWatching({required this.movie, this.compact = false});
+  const _NowWatching({required this.movie});
   final Movie movie;
-  final bool compact;
 
   /// One more episode, with the way back: here it's a touch away from
   /// everything, a slip included.
@@ -407,11 +443,8 @@ class _NowWatching extends ConsumerWidget {
           ? null
           : formatPercent((progress * 100).round()),
       accent: SunnyColors.sol,
-      compact: compact,
       label: l.homeNowWatching,
-      action: compact
-          ? null
-          : !m.isSeries
+      action: !m.isSeries
           ? NowAction(
               color: SunnyColors.sol,
               caption: l.movieMarkSeen,
@@ -480,25 +513,8 @@ class _TsukiWorld extends ConsumerWidget {
       HomeCard.memory => const [MemoryCard(ambiente: Ambiente.tsuki)],
       HomeCard.metas => const [MetasCard(ambiente: Ambiente.tsuki)],
       HomeCard.travesias when kept => const [_WeekTravesias(Ambiente.tsuki)],
-      HomeCard.now when playing.length > 1 => [
-        SectionLabel(
-          context.l.homeAlsoPlaying,
-          trailing: playing.length > _nowShown
-              ? SeeAllLink(
-                  count: playing.length,
-                  color: AppColors.seron,
-                  route: '/biblioteca/mundos/${GameStatus.jugando.name}',
-                )
-              : null,
-        ),
-        // The first is up under the moon; the next two, smaller.
-        for (final (k, g) in playing.take(_nowShown).skip(1).indexed) ...[
-          if (k > 0) const SizedBox(height: AppSpacing.sm),
-          _NowPlaying(game: g, compact: true),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-      ],
-      HomeCard.sleeping when sleeping != null => [
+      // With nothing under way it's up under the moon instead.
+      HomeCard.sleeping when sleeping != null && playing.isNotEmpty => [
         SectionLabel(context.l.homeUnharvested),
         _SleepingWorld(
           game: sleeping,
@@ -512,7 +528,6 @@ class _TsukiWorld extends ConsumerWidget {
       ],
       HomeCard.glance ||
       HomeCard.travesias ||
-      HomeCard.now ||
       HomeCard.sleeping ||
       HomeCard.liked => null,
     };
@@ -527,9 +542,35 @@ class _TsukiWorld extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _NowFirst(
-                    child: playing.isEmpty
-                        ? null
-                        : _NowPlaying(game: playing.first),
+                    child: playing.isNotEmpty
+                        ? UnderWay(
+                            ids: [
+                              for (final g in playing.take(_nowShown)) g.id,
+                            ],
+                            cards: [
+                              for (final g in playing.take(_nowShown))
+                                _NowPlaying(game: g),
+                            ],
+                            accent: AppColors.seron,
+                            front: lit,
+                            all: playing.length > _nowShown
+                                ? SeeAllLink(
+                                    count: playing.length,
+                                    color: AppColors.seron,
+                                    route:
+                                        '/biblioteca/mundos/${GameStatus.jugando.name}',
+                                  )
+                                : null,
+                          )
+                        // Nothing under way: the one to wake, if it's wanted
+                        // on Inicio.
+                        : sleeping != null &&
+                              !layout.off.contains(HomeCard.sleeping)
+                        ? _SleepingWorld(
+                            game: sleeping,
+                            pending: stats.count(GameStatus.pendiente),
+                          )
+                        : null,
                   ),
                   const _SeronHero(),
                 ],
@@ -550,8 +591,7 @@ class _TsukiWorld extends ConsumerWidget {
                 child: _FirstWorld(),
               ),
             ),
-          for (final c in layout.shown)
-            if (card(c) case final pieces?) _piece(c, pieces, enter),
+          ..._arranged(layout, card, enter),
           if (kept) enter(const HomeLayoutButton(ambiente: Ambiente.tsuki)),
         ],
       ],
@@ -709,54 +749,54 @@ class _WeekTravesias extends ConsumerWidget {
     if (week.isEmpty) return const SizedBox.shrink();
     final done = week.where((t) => t.isDone).length;
     final now = ref.watch(clockProvider)();
-    Widget card(Travesia t) => Pressable(
-      radius: AppRadius.card,
-      onTap: () => context.push('/travesias'),
-      child: TravesiaCard(
-        travesia: t,
-        progress: ref.watch(travesiaProgressProvider(t.id)),
-        compact: true,
-      ),
-    );
+    // The festivity's first, until it's crossed.
+    final all = [
+      for (final t in season)
+        if (!t.isDone) t,
+      ...week,
+    ];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The festivity's, until it's crossed.
-          for (final t in season)
-            if (!t.isDone) ...[
-              SectionLabel(
-                context.l.homeSeasonTravesia(
-                  festivityName(context.l, t.festivity!),
-                ),
-                trailing: Text(
-                  context.l.timeLeft(t.end, now),
-                  style: AppFonts.label(
-                    color: AmbientPalette.of(context).secondary,
-                  ),
-                ),
-              ),
-              card(t),
-              const SizedBox(height: AppSpacing.lg),
-            ],
           SectionLabel(
-            context.l.homeWeekTravesias,
-            trailing: Pressable(
-              radius: 8,
-              onTap: () => context.push('/travesias'),
-              child: Text(
-                '$done / ${week.length} · ${context.l.timeLeft(week.first.end, now)}',
-                style: AppFonts.label(
-                  color: AmbientPalette.of(context).secondary,
-                ),
+            context.l.travesiasTitle,
+            trailing: Text(
+              '$done / ${week.length} · ${context.l.timeLeft(week.first.end, now)}',
+              style: AppFonts.label(
+                color: AmbientPalette.of(context).secondary,
               ),
             ),
           ),
-          for (final t in week) ...[
-            card(t),
-            const SizedBox(height: AppSpacing.sm),
-          ],
+          GlassCard(
+            onTap: () => context.push('/travesias'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xs,
+            ),
+            child: Column(
+              children: [
+                for (final (i, t) in all.indexed) ...[
+                  if (i > 0)
+                    Container(
+                      height: 1,
+                      margin: const EdgeInsets.only(left: 32 + AppSpacing.md),
+                      color: AppColors.luna.withValues(alpha: 0.07),
+                    ),
+                  Consumer(
+                    builder: (context, ref, _) => TravesiaLine(
+                      travesia: t,
+                      progress: ref.watch(travesiaProgressProvider(t.id)),
+                      left: t.festivity == null
+                          ? null
+                          : context.l.timeLeft(t.end, now),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -1370,15 +1410,15 @@ class _FirstWorld extends StatelessWidget {
   }
 }
 
-/// How many of what's under way Inicio shows: the rest, a tap away.
-const _nowShown = 3;
+/// How many of what's under way are a swipe away on Inicio: past those, the
+/// shelf has them all.
+const _nowShown = 6;
 
 /// A world being played, as Inicio shows it under the moon, or under
 /// "También jugando".
 class _NowPlaying extends ConsumerWidget {
-  const _NowPlaying({required this.game, this.compact = false});
+  const _NowPlaying({required this.game});
   final Game game;
-  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1414,25 +1454,22 @@ class _NowPlaying extends ConsumerWidget {
           ? formatPercent(0)
           : '~${formatPercent((about * 100).round())}',
       accent: AppColors.seron,
-      compact: compact,
       label: l.homeNowPlaying,
       live: lit == null ? null : _LitNow(since: lit.since),
-      action: compact
-          ? null
-          : NowAction(
-              color: AppColors.seron,
-              filled: lit != null,
-              caption: lit == null ? l.homeLight : l.sessionEnd,
-              semantics: lit == null ? l.sessionStart : l.sessionEnd,
-              onTap: () => lit == null
-                  ? lightWorld(context, ref, game)
-                  : putOutWorld(context, ref, game, lit),
-              child: Icon(
-                Icons.power_settings_new_rounded,
-                size: 22,
-                color: lit == null ? AppColors.seron : AppColors.vacio,
-              ),
-            ),
+      action: NowAction(
+        color: AppColors.seron,
+        filled: lit != null,
+        caption: lit == null ? l.homeLight : l.sessionEnd,
+        semantics: lit == null ? l.sessionStart : l.sessionEnd,
+        onTap: () => lit == null
+            ? lightWorld(context, ref, game)
+            : putOutWorld(context, ref, game, lit),
+        child: Icon(
+          Icons.power_settings_new_rounded,
+          size: 22,
+          color: lit == null ? AppColors.seron : AppColors.vacio,
+        ),
+      ),
       onTap: () => context.push('/juego/${game.id}'),
     );
   }
@@ -1473,7 +1510,7 @@ class _LitNow extends StatelessWidget {
 }
 
 /// What's under way, on Inicio: a world being played, or a movie or series
-/// being watched. The first one whole; [compact], the ones under it.
+/// being watched.
 class NowCard extends StatelessWidget {
   const NowCard({
     super.key,
@@ -1484,14 +1521,12 @@ class NowCard extends StatelessWidget {
     required this.onTap,
     this.progress,
     this.progressLabel,
-    this.compact = false,
     this.live,
     this.label,
     this.action,
   });
 
-  /// What it is ("Jugando ahora"), over its title, where no heading of a
-  /// section says so: not on a [compact] one.
+  /// What it is ("Jugando ahora"), over its title.
   final String? label;
 
   /// What it can do at once, at its end: light it, one more episode.
@@ -1510,27 +1545,20 @@ class NowCard extends StatelessWidget {
   /// How far along (0..1); none for what has no measure of it.
   final double? progress;
   final String? progressLabel;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return GlassCard(
       onTap: onTap,
-      padding: compact
-          ? const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            )
-          : const EdgeInsets.all(AppSpacing.lg),
       child: Row(
         children: [
-          picture(compact ? 40 : 64),
-          SizedBox(width: compact ? AppSpacing.md : AppSpacing.lg),
+          picture(64),
+          const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (label != null && !compact) ...[
+                if (label != null) ...[
                   Text(
                     label!.toUpperCase(),
                     maxLines: 1,
@@ -1541,10 +1569,10 @@ class NowCard extends StatelessWidget {
                 ],
                 Text(
                   title,
-                  maxLines: compact ? 1 : 2,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(
-                    size: compact ? AppFontSize.bodyLg : AppFontSize.titleLg,
+                    size: AppFontSize.titleLg,
                     weight: FontWeight.w600,
                   ),
                 ),
@@ -1555,7 +1583,7 @@ class NowCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.ui(
-                      size: compact ? AppFontSize.caption : AppFontSize.body,
+                      size: AppFontSize.body,
                       color: AppColors.lunaDim,
                     ),
                   ),
@@ -1565,13 +1593,13 @@ class NowCard extends StatelessWidget {
                   live!,
                 ],
                 if (progress != null) ...[
-                  SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
+                  const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
                       Expanded(
                         child: GlowProgress(
                           value: progress!.clamp(0.0, 1.0),
-                          height: compact ? 3 : 4,
+                          height: 4,
                           color: accent,
                         ),
                       ),
@@ -1595,14 +1623,6 @@ class NowCard extends StatelessWidget {
           if (action != null) ...[
             const SizedBox(width: AppSpacing.md),
             action!,
-          ],
-          if (compact) ...[
-            const SizedBox(width: AppSpacing.sm),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.lunaFaint,
-            ),
           ],
         ],
       ),
@@ -1712,6 +1732,60 @@ class SeeAllLink extends StatelessWidget {
     label: context.l.homeSeeAll(count),
     color: color,
     onTap: () => context.push(route),
+  );
+}
+
+/// Nothing under way in Sunny: its pick for today, right under the sun.
+class _Tonight extends StatelessWidget {
+  const _Tonight({required this.toSee});
+  final List<Movie> toSee;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    tint: SunnyColors.sol,
+    glow: 0.5,
+    onTap: () => showTonightSheet(context, toSee),
+    child: Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: SunnyColors.sol.withValues(alpha: 0.12),
+            border: Border.all(color: SunnyColors.sol.withValues(alpha: 0.5)),
+          ),
+          child: const Icon(
+            Icons.casino_rounded,
+            size: 24,
+            color: SunnyColors.sol,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l.movieTonight,
+                style: AppFonts.ui(
+                  size: AppFontSize.titleLg,
+                  weight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                context.l.homeTonightFrom(toSee.length),
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        const Icon(Icons.chevron_right_rounded, color: AppColors.lunaDim),
+      ],
+    ),
   );
 }
 

@@ -428,12 +428,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeNowWatching => 'Viendo ahora';
 
   @override
-  String get homeAlsoPlaying => 'También recorriendo';
-
-  @override
-  String get homeAlsoWatching => 'También viendo';
-
-  @override
   String get homeLight => 'Encender';
 
   @override
@@ -460,9 +454,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return 'Racha de $_temp0';
   }
-
-  @override
-  String get homeWeekTravesias => 'Travesías de la semana';
 
   @override
   String get greetingMorning => 'Buenos días';
@@ -2352,7 +2343,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeCardLiked => 'Parecidos a tu favorito';
 
   @override
-  String get homeCardGlanceBody => 'Números, la semana y lo último';
+  String get homeCardGlanceBody => 'Números y la semana';
 
   @override
   String get homeCardYearBody => 'Aparece en diciembre y enero';
@@ -2435,9 +2426,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeCardTravesiasBody => 'Cuentan aunque no se vean';
-
-  @override
-  String get homeCardNowBody => 'El resto de lo que tienes en curso';
 
   @override
   String get homeCardSleepingBody => 'El pendiente que más ha esperado';
@@ -2805,6 +2793,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get movieWatchOpen => 'Ver opciones';
+
+  @override
+  String homeTonightFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sunny elige entre tus $count por ver',
+      one: 'Te espera una por ver',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get movieTonight => '¿Qué veo hoy?';
@@ -4815,9 +4814,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get movieNameSeries => 'Nombre de la serie';
 
   @override
-  String get cineRecent => 'Lo último';
-
-  @override
   String cineWeekSolen(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -5612,11 +5608,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String travDescSunnyGenreMany(String genre, int count, String when) {
     return '$genre: ve $count películas (o series completas) $when';
-  }
-
-  @override
-  String homeSeasonTravesia(String festivity) {
-    return 'Travesía de $festivity';
   }
 
   @override

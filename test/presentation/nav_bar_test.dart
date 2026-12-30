@@ -8,6 +8,8 @@ import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/screens/home/home_screen.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
 import 'package:constelar/presentation/screens/search/search_screen.dart';
+import 'package:constelar/presentation/widgets/drawn_in.dart';
+import 'package:constelar/presentation/widgets/glass/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,25 +63,31 @@ void main() {
 
     // Scrolling down draws the bar in (its labels fold away, its tabs stay
     // in reach); scrolling up opens it again.
-    double labelFold() => tester
-        .widget<Align>(
+    double labelHeight() => tester
+        .getSize(
           find
               .ancestor(
                 of: find.text('Biblioteca'),
-                matching: find.byType(Align),
+                matching: find.byType(DrawnIn),
               )
               .first,
         )
-        .heightFactor!;
-    expect(labelFold(), 1);
+        .height;
+    final open = labelHeight();
+    expect(open, greaterThan(8));
+    final wide = tester.getSize(find.byType(GlassPanel).first).width;
     await tester.drag(list.first, const Offset(0, -500));
     await _settle(tester, 6);
     expect(scrollable.position.extentAfter, greaterThan(0));
-    expect(labelFold(), 0);
+    expect(labelHeight(), 0);
+    expect(
+      tester.getSize(find.byType(GlassPanel).first).width,
+      lessThan(wide - 40),
+    );
     expect(find.text('Biblioteca').hitTestable(), findsNothing);
     await tester.drag(list.first, const Offset(0, 200));
     await _settle(tester, 6);
-    expect(labelFold(), 1);
+    expect(labelHeight(), open);
 
     // Inicio tapped again over Perfil: back to Inicio itself.
     await tester.tap(find.text('Inicio'));

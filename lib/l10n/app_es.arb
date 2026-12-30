@@ -267,8 +267,6 @@
   "homeNowPlaying": "Recorriendo ahora",
   "solenGathered": "SOLEN ACUMULADO",
   "homeNowWatching": "Viendo ahora",
-  "homeAlsoPlaying": "También recorriendo",
-  "homeAlsoWatching": "También viendo",
   "homeLight": "Encender",
   "homeEpisode": "episodio",
   "homeSeeAll": "Ver los {count}",
@@ -289,7 +287,6 @@
       }
     }
   },
-  "homeWeekTravesias": "Travesías de la semana",
   "greetingMorning": "Buenos días",
   "greetingAfternoon": "Buenas tardes",
   "greetingNight": "Buenas noches",
@@ -1606,7 +1603,7 @@
   "homeCardWorlds": "Tus mundos de un vistazo",
   "homeCardCine": "Tu cine de un vistazo",
   "homeCardLiked": "Parecidos a tu favorito",
-  "homeCardGlanceBody": "Números, la semana y lo último",
+  "homeCardGlanceBody": "Números y la semana",
   "homeCardYearBody": "Aparece en diciembre y enero",
   "homeCardWeekBody": "Aparece los domingos",
   "homeCardMemoryBody": "Aparece si esta fecha tiene recuerdos",
@@ -1634,7 +1631,6 @@
   "@memorySeen": {"placeholders": {"title": {"type": "String"}}},
   "homeCardMetasBody": "Cómo van las de este año",
   "homeCardTravesiasBody": "Cuentan aunque no se vean",
-  "homeCardNowBody": "El resto de lo que tienes en curso",
   "homeCardSleepingBody": "El pendiente que más ha esperado",
   "homeCardLikedBody": "Mundos que aún no tienes",
   "searchOutside": "Buscar en todo el catálogo",
@@ -1885,6 +1881,14 @@
   "movieWatchBuy": "Compra",
   "movieWatchCredit": "Dónde verla: JustWatch.",
   "movieWatchOpen": "Ver opciones",
+  "homeTonightFrom": "{count, plural, =1{Te espera una por ver} other{Sunny elige entre tus {count} por ver}}",
+  "@homeTonightFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "movieTonight": "¿Qué veo hoy?",
   "movieTonightPick": "Sunny eligió esta",
   "movieTonightGo": "Vamos",
@@ -3222,7 +3226,6 @@
   "respaldoBringFailed": "No se pudo recuperar el respaldo",
   "movieNameMovie": "Nombre de la película",
   "movieNameSeries": "Nombre de la serie",
-  "cineRecent": "Lo último",
   "cineWeekSolen": "+{count} Solen",
   "@cineWeekSolen": {
     "placeholders": {
@@ -3728,14 +3731,6 @@
         "type": "int"
       },
       "when": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSeasonTravesia": "Travesía de {festivity}",
-  "@homeSeasonTravesia": {
-    "placeholders": {
-      "festivity": {
         "type": "String"
       }
     }

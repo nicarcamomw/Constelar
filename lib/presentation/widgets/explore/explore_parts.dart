@@ -24,6 +24,7 @@ import '../arrive.dart' show ArrivalLine, Arrive;
 import '../library/status_arc.dart' show ArcFinger, ArcHold;
 import '../loading_block.dart';
 import '../net_image.dart';
+import '../page_dots.dart';
 import '../pressable.dart';
 import 'hero_sky.dart';
 import '../unfold.dart';
@@ -104,20 +105,11 @@ class _ExploreHeroState extends State<ExploreHero> {
               height: 6,
               child: count == null || count < 2
                   ? null
-                  : RepaintBoundary(
-                      child: ValueListenableBuilder(
-                        valueListenable: _at,
-                        builder: (context, at, _) => Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 0; i < count; i++)
-                              _Dot(
-                                // 1 on its own card, 0 a card away.
-                                on: (1 - (at - i).abs()).clamp(0.0, 1.0),
-                                accent: widget.accent,
-                              ),
-                          ],
-                        ),
+                  : Center(
+                      child: PageDots(
+                        count: count,
+                        at: _at,
+                        accent: widget.accent,
                       ),
                     ),
             ),
@@ -279,23 +271,6 @@ class _RenewedState extends State<Renewed> with SingleTickerProviderStateMixin {
       if (_before case final before?) _side(before, leaving: true),
       _side(widget, leaving: false),
     ],
-  );
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.on, required this.accent});
-  final double on;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 6 + 12 * on,
-    height: 6,
-    margin: const EdgeInsets.symmetric(horizontal: 3),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(3),
-      color: Color.lerp(AppColors.lunaFaint, accent, on),
-    ),
   );
 }
 

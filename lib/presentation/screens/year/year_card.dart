@@ -12,6 +12,14 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/still_raster.dart';
 import 'year_paint.dart';
 
+/// The year's glance on Inicio; null out of its season, or with nothing yet
+/// to look back on.
+final yearOnHomeProvider = Provider<YearGlance?>((ref) {
+  if (!ref.watch(yearSeasonProvider).season) return null;
+  final glance = ref.watch(yearGlanceProvider);
+  return glance == null || glance.empty ? null : glance;
+});
+
 /// The way into Tu año en Constelar: the year's days as a ring of light,
 /// still. On Inicio only in its season (December, and the first half of
 /// January for the year that ended); in the profile always, once there's
@@ -35,22 +43,32 @@ class YearCard extends ConsumerWidget {
         top: onlyInSeason ? 0 : AppSpacing.md,
         bottom: onlyInSeason ? AppSpacing.lg : 0,
       ),
-      child: _Card(
-        year: glance.year,
-        active: glance.active,
-        ended: glance.year < DateTime.now().year,
-      ),
+      child: _Card(glance),
     );
   }
 }
 
+/// The same way in, in half a line: beside the year's goals.
+class YearTile extends StatelessWidget {
+  const YearTile(this.glance, {super.key});
+  final YearGlance glance;
+
+  @override
+  Widget build(BuildContext context) => _Card(glance, tile: true);
+}
+
 class _Card extends StatefulWidget {
-  const _Card({required this.year, required this.active, required this.ended});
+  _Card(YearGlance glance, {this.tile = false})
+    : year = glance.year,
+      active = glance.active;
+
   final int year;
 
   /// Its days with light (0 = January 1st).
   final Set<int> active;
-  final bool ended;
+
+  /// In half a line.
+  final bool tile;
 
   @override
   State<_Card> createState() => _CardState();
@@ -79,7 +97,8 @@ class _CardState extends State<_Card> {
   Widget build(BuildContext context) {
     final l = context.l;
     final year = widget.year;
-    final december = DateTime.now().month == 12 && year == DateTime.now().year;
+    final today = DateTime.now();
+    final open = year < today.year || today.month == 12;
     // Its violet leans toward the world shown: it sits among Tsuki's blues
     // or Sunny's golds without looking borrowed from elsewhere.
     final tint = Color.lerp(
@@ -95,7 +114,7 @@ class _CardState extends State<_Card> {
       child: Row(
         children: [
           SizedBox.square(
-            dimension: 64,
+            dimension: widget.tile ? 48 : 64,
             child: RepaintBoundary(
               child: CustomPaint(
                 painter: _ring,
@@ -110,7 +129,7 @@ class _CardState extends State<_Card> {
                       child: Text(
                         '${year % 100}'.padLeft(2, '0'),
                         style: AppFonts.display(
-                          size: 18,
+                          size: widget.tile ? 14 : 18,
                           weight: FontWeight.w700,
                           color: Colors.white,
                         ),
@@ -128,13 +147,13 @@ class _CardState extends State<_Card> {
               children: [
                 Text(
                   l.yearTitle,
-                  style: AppFonts.display(size: AppFontSize.title),
+                  style: AppFonts.display(
+                    size: widget.tile ? AppFontSize.bodyLg : AppFontSize.title,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  widget.ended || december
-                      ? l.yearCardOpen(year)
-                      : l.yearSoFar(year),
+                  open ? l.yearCardOpen(year) : l.yearSoFar(year),
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     color: AppColors.lunaDim,
@@ -143,7 +162,8 @@ class _CardState extends State<_Card> {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaDim),
+          if (!widget.tile)
+            const Icon(Icons.chevron_right_rounded, color: AppColors.lunaDim),
         ],
       ),
     );

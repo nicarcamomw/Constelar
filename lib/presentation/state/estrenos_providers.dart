@@ -6,6 +6,7 @@ import '../../data/remote/game_search_service.dart' show GameNow;
 import '../../data/remote/movie_search_service.dart' show MovieNow;
 import '../../domain/ambiente/ambiente.dart';
 import '../../domain/logic/estrenos.dart';
+import '../../domain/sunny/movie.dart';
 import '../../domain/sunny/movie_result.dart';
 import 'ambiente_providers.dart';
 import 'library_providers.dart';
@@ -36,6 +37,15 @@ final notOutYetProvider = Provider<Set<String>?>((ref) {
   // At midnight, what comes out today is out.
   final today = ref.watch(todayProvider);
   return ref.watch(releaseCacheProvider).comingAfter(today);
+});
+
+/// What could be watched tonight: kept to see, and already out.
+final tonightProvider = Provider<List<Movie>>((ref) {
+  final notYet = ref.watch(notOutYetProvider) ?? const {};
+  return [
+    for (final m in ref.watch(moviesProvider).value ?? const <Movie>[])
+      if (m.status == MovieStatus.porVer && !notYet.contains(m.id)) m,
+  ];
 });
 
 /// What the Controller was waiting for and just came out, newest first.

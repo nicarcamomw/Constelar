@@ -17,6 +17,44 @@ import '../../state/movie_providers.dart' show moviesProvider;
 import '../../widgets/glass/glass.dart';
 import 'meta_line.dart';
 
+/// What Inicio has of a world's goals: the year's own, and the year it asks
+/// for at its turn (null: it doesn't, or it was swiped away).
+final metasOnHomeProvider =
+    Provider.family<({int year, List<Meta> goals, int? asks}), Ambiente>((
+      ref,
+      ambiente,
+    ) {
+      final today = ref.watch(todayProvider);
+      final metas = ref.watch(metasProvider);
+      final year = metas.yearAt(today, ambiente);
+      final asked = Metas.askedAt(today);
+      final answered = ref.watch(metasAskedProvider);
+      // Before anything is kept, there are first steps to take.
+      final kept = ambiente == Ambiente.sunny
+          ? ref.watch(
+              moviesProvider.select(
+                (m) => (m.value ?? const <Movie>[]).isNotEmpty,
+              ),
+            )
+          : ref.watch(
+              gamesProvider.select(
+                (g) => (g.value ?? const <Game>[]).isNotEmpty,
+              ),
+            );
+      return (
+        year: year,
+        goals: metas.of(year, ambiente),
+        asks:
+            kept &&
+                asked != null &&
+                metas.of(asked, ambiente).isEmpty &&
+                answered != asked &&
+                answered != -1
+            ? asked
+            : null,
+      );
+    });
+
 /// A world's goals for the year at a glance; opens them. On Inicio, nothing
 /// without goals, but for the turn of the year: then it asks for them, until
 /// it's swiped away. In the profile it's always there ([always]).
@@ -30,17 +68,7 @@ class MetasCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     final today = ref.watch(todayProvider);
-    final metas = ref.watch(metasProvider);
-    final year = metas.yearAt(today, ambiente);
-    final goals = metas.of(year, ambiente);
-    final asked = Metas.askedAt(today);
-    final asks =
-        !always &&
-        asked != null &&
-        metas.of(asked, ambiente).isEmpty &&
-        ref.watch(metasAskedProvider) != asked &&
-        ref.watch(metasAskedProvider) != -1 &&
-        _kept(ref);
+    final (:year, :goals, :asks) = ref.watch(metasOnHomeProvider(ambiente));
     void open(int year) => context.push('/metas', extra: year);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,23 +112,10 @@ class MetasCard extends ConsumerWidget {
               onTap: () => open(year),
             ),
           ),
-        if (asks)
+        if (asks != null && !always)
           Padding(
             padding: _around,
-            child: Dismissible(
-              key: ValueKey('metas-$asked-${ambiente.name}'),
-              onDismissed: (_) {
-                HapticFeedback.lightImpact();
-                dismissMetasAsk(ref, asked);
-              },
-              child: _Ask(
-                title: l.metasAsk('$asked'),
-                body: ambiente == Ambiente.sunny
-                    ? l.metasAskBodySunny
-                    : l.metasAskBody,
-                onTap: () => open(asked),
-              ),
-            ),
+            child: MetasAsk(ambiente: ambiente, year: asks),
           ),
       ],
     );
@@ -111,16 +126,76 @@ class MetasCard extends ConsumerWidget {
     top: always ? AppSpacing.md : 0,
     bottom: always ? 0 : AppSpacing.lg,
   );
+}
 
-  /// Whether this world keeps anything yet: before that, there are first
-  /// steps to take.
-  bool _kept(WidgetRef ref) => ambiente == Ambiente.sunny
-      ? ref.watch(
-          moviesProvider.select((m) => (m.value ?? const <Movie>[]).isNotEmpty),
-        )
-      : ref.watch(
-          gamesProvider.select((g) => (g.value ?? const <Game>[]).isNotEmpty),
-        );
+/// The invitation to set [year]'s goals, until it's swiped away.
+class MetasAsk extends ConsumerWidget {
+  const MetasAsk({
+    super.key,
+    required this.ambiente,
+    required this.year,
+    this.tile = false,
+  });
+
+  final Ambiente ambiente;
+  final int year;
+
+  /// In half a line: the question alone.
+  final bool tile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Dismissible(
+    key: ValueKey('metas-$year-${ambiente.name}'),
+    onDismissed: (_) {
+      HapticFeedback.lightImpact();
+      dismissMetasAsk(ref, year);
+    },
+    child: _Ask(
+      title: context.l.metasAsk('$year'),
+      body: tile
+          ? null
+          : ambiente == Ambiente.sunny
+          ? context.l.metasAskBodySunny
+          : context.l.metasAskBody,
+      onTap: () => context.push('/metas', extra: year),
+    ),
+  );
+}
+
+/// The year's goals in half a line: each with its number and its bar.
+class MetasTile extends ConsumerWidget {
+  const MetasTile({super.key, required this.year, required this.goals});
+
+  final int year;
+  final List<Meta> goals;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => GlassCard(
+    onTap: () => context.push('/metas', extra: year),
+    padding: const EdgeInsets.all(AppSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          context.l.metasOf('$year').toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppFonts.label(),
+        ),
+        for (final m in goals) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Consumer(
+            builder: (context, ref, _) => MetaShort(
+              meta: m,
+              value:
+                  ref.watch(metaValueProvider((year: m.year, kind: m.kind))) ??
+                  0,
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 /// One goal, drawn again only when its own number moves.
@@ -140,12 +215,16 @@ class _Goal extends ConsumerWidget {
 
 class _Ask extends StatelessWidget {
   const _Ask({required this.title, required this.body, required this.onTap});
-  final String title, body;
+  final String title;
+
+  /// Null: the title alone, in half a line.
+  final String? body;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => GlassCard(
     onTap: onTap,
+    padding: EdgeInsets.all(body == null ? AppSpacing.md : AppSpacing.lg),
     child: Row(
       children: [
         Icon(Icons.flag_rounded, color: AmbientPalette.of(context).accent),
@@ -154,20 +233,28 @@ class _Ask extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppFonts.display(size: AppFontSize.title)),
-              const SizedBox(height: 2),
               Text(
-                body,
-                style: AppFonts.ui(
-                  size: AppFontSize.caption,
-                  color: AppColors.lunaDim,
-                  height: 1.35,
+                title,
+                style: AppFonts.display(
+                  size: body == null ? AppFontSize.bodyLg : AppFontSize.title,
                 ),
               ),
+              if (body case final body?) ...[
+                const SizedBox(height: 2),
+                Text(
+                  body,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                    height: 1.35,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.lunaDim),
+        if (body != null)
+          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaDim),
       ],
     ),
   );

@@ -7,19 +7,16 @@ enum HomeCard {
   /// The world at a glance: numbers, the week and the latest.
   glance,
 
-  /// Tu año, in its season.
+  /// Tu año, in its season. Beside its neighbour, the goals, when both show.
   year,
+  metas,
 
   /// Tu semana, on Sundays.
   week,
 
   /// Un día como hoy: what this date brought in earlier years.
   memory,
-  metas,
   travesias,
-
-  /// The rest of what's under way.
-  now,
 
   /// Tsuki: the world that has waited longest.
   sleeping(only: Ambiente.tsuki),

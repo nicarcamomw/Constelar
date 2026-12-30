@@ -116,15 +116,12 @@
   "homeNowPlaying": "プレイ中",
   "solenGathered": "集めたソレン",
   "homeNowWatching": "視聴中",
-  "homeAlsoPlaying": "ほかにプレイ中",
-  "homeAlsoWatching": "ほかに視聴中",
   "homeLight": "灯す",
   "homeEpisode": "話",
   "homeSeeAll": "{count}件すべて",
   "statHours": "時間",
   "homeUnharvested": "未収穫のセロン",
   "streakActive": "{count}日連続",
-  "homeWeekTravesias": "今週の旅路",
   "greetingMorning": "おはようございます",
   "greetingAfternoon": "こんにちは",
   "greetingNight": "こんばんは",
@@ -569,7 +566,7 @@
   "homeCardWorlds": "ワールドの概要",
   "homeCardCine": "シネマの概要",
   "homeCardLiked": "お気に入りに似た作品",
-  "homeCardGlanceBody": "数字、今週、最近の記録",
+  "homeCardGlanceBody": "数字と今週",
   "homeCardYearBody": "12月と1月に表示",
   "homeCardWeekBody": "日曜日に表示",
   "homeCardMemoryBody": "この日の思い出があるときに表示",
@@ -591,7 +588,6 @@
   "memorySeen": "{title}を観ました",
   "homeCardMetasBody": "今年の目標の進み具合",
   "homeCardTravesiasBody": "非表示でも進みます",
-  "homeCardNowBody": "ほかに進行中のもの",
   "homeCardSleepingBody": "いちばん長く待っている作品",
   "homeCardLikedBody": "まだ持っていないワールド",
   "searchOutside": "カタログ全体から探す",
@@ -698,6 +694,14 @@
   "movieWatchBuy": "購入",
   "movieWatchCredit": "配信情報：JustWatch",
   "movieWatchOpen": "選択肢を見る",
+  "homeTonightFrom": "{count, plural, other{これから見る{count}件からSunnyが選びます}}",
+  "@homeTonightFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "movieTonight": "今日は何を見る？",
   "movieTonightPick": "Sunnyのおすすめ",
   "movieTonightGo": "これにする",
@@ -1182,7 +1186,6 @@
   "respaldoBringFailed": "バックアップを復元できませんでした",
   "movieNameMovie": "映画のタイトル",
   "movieNameSeries": "シリーズのタイトル",
-  "cineRecent": "最近",
   "cineWeekSolen": "+{count} Solen",
   "cineWeekQuiet": "何か観るとその日が灯ります",
   "tsukiEpithet": "世界の月",
@@ -1538,7 +1541,6 @@
   "travHalloweenTsuki": "虚無の夜",
   "travHalloweenSunny": "真夜中の上映会",
   "travDescSunnyGenreMany": "{when}{genre}の映画やシリーズを{count}本見終える",
-  "homeSeasonTravesia": "{festivity}の旅路",
   "wordsUnsaved": "保存していない文章",
   "wordsDiscard": "破棄"
 }

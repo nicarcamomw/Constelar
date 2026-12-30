@@ -796,18 +796,6 @@ abstract class AppLocalizations {
   /// **'Viendo ahora'**
   String get homeNowWatching;
 
-  /// No description provided for @homeAlsoPlaying.
-  ///
-  /// In es, this message translates to:
-  /// **'También recorriendo'**
-  String get homeAlsoPlaying;
-
-  /// No description provided for @homeAlsoWatching.
-  ///
-  /// In es, this message translates to:
-  /// **'También viendo'**
-  String get homeAlsoWatching;
-
   /// No description provided for @homeLight.
   ///
   /// In es, this message translates to:
@@ -843,12 +831,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Racha de {count, plural, =1{1 día} other{{count} días}}'**
   String streakActive(int count);
-
-  /// No description provided for @homeWeekTravesias.
-  ///
-  /// In es, this message translates to:
-  /// **'Travesías de la semana'**
-  String get homeWeekTravesias;
 
   /// No description provided for @greetingMorning.
   ///
@@ -3525,7 +3507,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeCardGlanceBody.
   ///
   /// In es, this message translates to:
-  /// **'Números, la semana y lo último'**
+  /// **'Números y la semana'**
   String get homeCardGlanceBody;
 
   /// No description provided for @homeCardYearBody.
@@ -3653,12 +3635,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuentan aunque no se vean'**
   String get homeCardTravesiasBody;
-
-  /// No description provided for @homeCardNowBody.
-  ///
-  /// In es, this message translates to:
-  /// **'El resto de lo que tienes en curso'**
-  String get homeCardNowBody;
 
   /// No description provided for @homeCardSleepingBody.
   ///
@@ -4295,6 +4271,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver opciones'**
   String get movieWatchOpen;
+
+  /// No description provided for @homeTonightFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Te espera una por ver} other{Sunny elige entre tus {count} por ver}}'**
+  String homeTonightFrom(int count);
 
   /// No description provided for @movieTonight.
   ///
@@ -7158,12 +7140,6 @@ abstract class AppLocalizations {
   /// **'Nombre de la serie'**
   String get movieNameSeries;
 
-  /// No description provided for @cineRecent.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo último'**
-  String get cineRecent;
-
   /// No description provided for @cineWeekSolen.
   ///
   /// In es, this message translates to:
@@ -8429,12 +8405,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{genre}: ve {count} películas (o series completas) {when}'**
   String travDescSunnyGenreMany(String genre, int count, String when);
-
-  /// No description provided for @homeSeasonTravesia.
-  ///
-  /// In es, this message translates to:
-  /// **'Travesía de {festivity}'**
-  String homeSeasonTravesia(String festivity);
 
   /// No description provided for @wordsUnsaved.
   ///

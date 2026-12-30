@@ -42,12 +42,12 @@ void main() {
     );
     await settle();
     expect(left('RECORRIENDO AHORA'), lessThan(590));
-    expect(left('LO ÚLTIMO'), greaterThan(590));
+    expect(left('ESTA SEMANA'), greaterThan(590));
 
     // Turned with the app open: the same pieces, one under the other.
     tester.view.physicalSize = const Size(820, 1180);
     await settle();
-    expect(left('LO ÚLTIMO'), lessThan(410));
+    expect(left('ESTA SEMANA'), lessThan(410));
 
     tester.view.physicalSize = const Size(1180, 820);
     appRouter.go('/inicio/perfil');

@@ -63,6 +63,60 @@ String metaRateText(AppLocalizations l, MetaKind kind, MetaPace pace) {
   };
 }
 
+/// A goal in half a line: its icon says what it counts.
+class MetaShort extends StatelessWidget {
+  const MetaShort({super.key, required this.meta, required this.value});
+
+  final Meta meta;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final kind = meta.kind;
+    final done = value >= meta.target;
+    final color = done ? AppColors.terminado : kind.color;
+    final progress = l.metaProgress('$value', kind.amount(meta.target));
+    return Semantics(
+      label: '${kind.name(l)}: $progress',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Icon(
+            done ? Icons.check_circle_rounded : kind.icon,
+            size: 18,
+            color: color,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  progress,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    weight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                GlowProgress(
+                  value: value / meta.target,
+                  color: color,
+                  height: 4,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// A goal: what it counts, how far along, and where an even year would be
 /// by today (the mark on its bar).
 class MetaLine extends StatelessWidget {

@@ -25,7 +25,10 @@ actualizado: 2026-12-07
   - Con 1000 px o más de ancho (tablet de lado), Inicio y Perfil van en dos columnas.
   - El gesto de volver de Android muestra la página a la que vuelve mientras lo haces (gesto predictivo).
   - Mantener presionado el ícono de la app ofrece "Seguir jugando" (el mundo encendido, o el primero de los que juegas), "¿Qué veo hoy?" (abre el sorteo en Sunny) y "Buscar".
-- **Inicio** abre con lo que estás jugando o viendo bajo la luna o el sol, con "Encender" o "+1 episodio" ahí mismo. El resto va más abajo, en "También jugando" o "También viendo".
+- **Inicio** abre con lo que estás jugando o viendo bajo la luna o el sol, con "Encender" o "+1 episodio" ahí mismo. Si hay más de uno, se pasan de lado (`widgets/home/under_way.dart`): hasta seis, y con más aparece "Ver los N". La tarjeta que miras sigue a la vista aunque cambie el orden; el mundo recién encendido pasa a la vista.
+  - Sin nada en curso, ese lugar es de "¿Qué veo hoy?" en Sunny y del mundo por despertar en Tsuki (si esa tarjeta no está apagada en Inicio a tu gusto).
+  - Debajo: los números y la semana, "Tu año" junto a "Metas" (si están seguidas y la letra no es muy grande), y las Travesías en una sola tarjeta, la de la festividad primero.
+  - La barra de abajo se achica al deslizar sin reconstruir nada: solo se acomoda (`widgets/drawn_in.dart`).
 - **Fichas con el color de su portada:** botones, brillos y barras toman el tono de la portada, aclarado hasta que se lea bien sobre el fondo. Notas y estados conservan sus colores.
 - **Tarjeta para compartir:** desde cada ficha guardada, una imagen vertical para historias con la portada, el estado, la nota en lunas o soles y la reseña (se puede quitar).
   - Perfil muestra tu avatar con su marco, y un puntito cuando hay algo nuevo (Usurpador, capítulo de la Crónica, Trascendencia). Se apaga al abrir Perfil.
