@@ -15,6 +15,7 @@ import '../../../domain/entities/game_result.dart';
 import '../../state/spoiler_providers.dart';
 import '../../state/library_providers.dart';
 import '../../state/search_providers.dart';
+import '../../widgets/sky/asobi_sky.dart' show constellationHue;
 import '../../widgets/boveda/keep_row.dart';
 import '../../widgets/baked_backdrop.dart';
 import '../../widgets/capsule_card.dart';
@@ -592,7 +593,9 @@ class _BodyState extends ConsumerState<_Body> {
           onPlatform: widget.onPlatform,
         ),
       ),
-      const SizedBox(height: AppSpacing.xl),
+      // What it is, all together under its name, as a film's.
+      _keep(#genres, [game.genres], () => _GenresRow(game: game)),
+      const SizedBox(height: AppSpacing.lg),
       _keep(#status, [game, kept], () => _StatusRow(game: game, kept: kept)),
       // The hours and how far along, in sight, with one more hour a tap
       // away. A world still waiting has none to show.
@@ -681,8 +684,6 @@ class _BodyState extends ConsumerState<_Body> {
         open: game.status.isStar,
         child: AdaptationsCard(game: game),
       ),
-      _keep(#genres, [game.genres], () => _GenresRow(game: game)),
-      const SizedBox(height: AppSpacing.md),
       if (game.igdbId case final igdbId?)
         _keep(
           #igdb,
@@ -1486,7 +1487,8 @@ class _CompanyRow extends StatelessWidget {
   }
 }
 
-/// The world's genres, right under its status: each with its icon. As
+/// The world's genres, right under its name: each with its icon, in the
+/// color of its constellation. As
 /// IGDB has them: they're not the Controller's to change.
 class _GenresRow extends StatelessWidget {
   const _GenresRow({required this.game});
@@ -1500,14 +1502,18 @@ class _GenresRow extends StatelessWidget {
       label: '${l.fieldGenres}: ${game.genres.map(l.genre).join(', ')}',
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          padding: const EdgeInsets.only(top: AppSpacing.md),
           child: Wrap(
             alignment: WrapAlignment.center,
             spacing: AppSpacing.xs + 2,
             runSpacing: AppSpacing.xs + 2,
             children: [
               for (final g in game.genres)
-                GenreChip(genre: g, label: l.genre(g)),
+                GenreChip(
+                  genre: g,
+                  label: l.genre(g),
+                  color: constellationHue(g),
+                ),
             ],
           ),
         ),

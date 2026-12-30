@@ -241,7 +241,7 @@ class _TitlesRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionLabel(label, trailing: trailing),
+        SectionLabel(label, trailing: trailing, flush: true),
         const SizedBox(height: AppSpacing.sm),
         Bleed(
           // The poster, two lines of its name and one more, at any text size.

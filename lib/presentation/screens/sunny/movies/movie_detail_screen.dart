@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import '../../../navigation/pop_if_shown.dart';
 import '../../../../domain/logic/spoilers.dart';
 import '../../../state/spoiler_providers.dart';
+import '../../../widgets/game/genre_icons.dart' show GenreChip;
+import '../../../widgets/sky/sun_orbits.dart' show orbitHue;
 import '../../../widgets/boveda/keep_row.dart';
 import '../../../widgets/sliver_fade.dart';
 import '../../../widgets/unfold.dart';
@@ -513,6 +515,11 @@ class _BodyState extends ConsumerState<_Body> {
       ? FadeInOnMount(key: ValueKey(part), child: child)
       : KeyedSubtree(key: ValueKey(part), child: child);
 
+  /// Not seen yet as the page opened: where to watch it is what matters,
+  /// right under what it's about. Seen, further down. Settled then: seeing
+  /// it here moves nothing from under the finger.
+  late final _watchFirst = widget.movie?.status != MovieStatus.vista;
+
   /// How far apart the Controller's cards come in, kept.
   static const _cascade = Duration(milliseconds: 70);
 
@@ -570,6 +577,25 @@ class _BodyState extends ConsumerState<_Body> {
             Spoilers.summaryTells(d?.summary)
         ? l.spoilerEnding
         : null;
+    final whereToWatch = <Widget>[
+      if (d?.watch case final watch? when !watch.isEmpty) ...[
+        const SizedBox(height: AppSpacing.xl),
+        SectionLabel(
+          l.movieWhereToWatch,
+          key: const ValueKey(#watchLabel),
+          flush: true,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        _keep(
+          #watch,
+          [watch],
+          () => AfterArrival(
+            placeholder: const LoadingBlock(height: 72, radius: 16),
+            child: WatchSection(watch: watch),
+          ),
+        ),
+      ],
+    ];
     final children = <Widget>[
       // The poster whole and large, at its own shape; the title under it.
       // Two taps turn it into the title's still, and back.
@@ -697,13 +723,28 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       if (genres.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.lg),
-        Toned(
-          SunnyColors.sol,
-          key: const ValueKey(#genres),
-          builder: (context, tone) => Text(
-            genres.map((g) => movieGenreName(l, g)).join(' · '),
-            textAlign: TextAlign.center,
-            style: AppFonts.label(color: tone),
+        _keep(
+          #genres,
+          [genres.join('|')],
+          () => Semantics(
+            label:
+                '${l.fieldGenres}: '
+                '${genres.map((g) => movieGenreName(l, g)).join(', ')}',
+            excludeSemantics: true,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.xs + 2,
+              runSpacing: AppSpacing.xs + 2,
+              children: [
+                for (final g in genres)
+                  GenreChip(
+                    genre: g,
+                    label: movieGenreName(l, g),
+                    icon: movieGenreIcon(g),
+                    color: orbitHue(g),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
@@ -797,7 +838,7 @@ class _BodyState extends ConsumerState<_Body> {
       ],
       if (d?.tagline != null || d?.summary != null) ...[
         const SizedBox(height: AppSpacing.xl),
-        _late(#summaryLabel, SectionLabel(l.summaryTitle)),
+        _late(#summaryLabel, SectionLabel(l.summaryTitle, flush: true)),
         if (d?.tagline != null)
           _late(
             #tagline,
@@ -827,6 +868,7 @@ class _BodyState extends ConsumerState<_Body> {
             ),
           ),
       ],
+      if (_watchFirst) ...whereToWatch,
       // The Controller's own part: unfolding when the title is kept (one
       // card after another), folding away when it's retired. Seen, the
       // note goes up under the status: this one folds as that one opens,
@@ -965,22 +1007,10 @@ class _BodyState extends ConsumerState<_Body> {
                 ),
         ),
       ),
-      if (d?.watch case final watch? when !watch.isEmpty) ...[
-        const SizedBox(height: AppSpacing.xl),
-        SectionLabel(l.movieWhereToWatch, key: const ValueKey(#watchLabel)),
-        const SizedBox(height: AppSpacing.xs),
-        _keep(
-          #watch,
-          [watch],
-          () => AfterArrival(
-            placeholder: const LoadingBlock(height: 72, radius: 16),
-            child: WatchSection(watch: watch),
-          ),
-        ),
-      ],
+      if (!_watchFirst) ...whereToWatch,
       if (d != null && d.cast.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
-        SectionLabel(l.movieCast, key: const ValueKey(#castLabel)),
+        SectionLabel(l.movieCast, key: const ValueKey(#castLabel), flush: true),
         const SizedBox(height: AppSpacing.sm),
         _keep(
           #cast,
@@ -1619,7 +1649,7 @@ class _SeasonsState extends ConsumerState<_Seasons> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel(l.seasonsTitle),
+        SectionLabel(l.seasonsTitle, flush: true),
         const SizedBox(height: AppSpacing.xs),
         // All of them in a row (a series has tens at most), the one in
         // sight brought to the middle.

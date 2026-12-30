@@ -309,13 +309,20 @@ class GlassTextField extends StatelessWidget {
 
 /// A section title inside a sheet or card.
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key, this.trailing});
+  const SectionLabel(this.text, {super.key, this.trailing, this.flush = false});
   final String text;
   final Widget? trailing;
 
+  /// Over what starts at the page's own edge (words, a row of covers), on
+  /// one line with it; over a card, a little in, clear of its corner.
+  final bool flush;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.sm),
+    padding: EdgeInsets.only(
+      left: flush ? 0 : AppSpacing.xs,
+      bottom: AppSpacing.sm,
+    ),
     child: Row(
       children: [
         Expanded(child: Text(text.toUpperCase(), style: AppFonts.label())),

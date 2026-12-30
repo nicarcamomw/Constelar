@@ -40,15 +40,21 @@ class GenreChip extends StatelessWidget {
     required this.genre,
     required this.label,
     this.color = AppColors.astral,
+    this.icon,
   });
 
   final String genre;
   final String label;
+
+  /// Its light: the one it has in its world's sky.
   final Color color;
+
+  /// None: the one a game's genre has.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final icon = genreIcon(genre);
+    final icon = this.icon ?? genreIcon(genre);
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
       decoration: BoxDecoration(

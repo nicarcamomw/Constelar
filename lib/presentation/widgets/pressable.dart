@@ -20,7 +20,9 @@ import '../../core/theme/ambient_palette.dart';
 ///
 /// A finger that moves on (a scroll starting) lets go at once, without the
 /// tap. All of it is two small animations and one painter, repainted only
-/// while they run. With reduced motion only the tap and the click remain.
+/// while they run, and apart from what's around: a scroll starts with a
+/// finger on some row, and answering it redraws that row, not the card it's
+/// in. With reduced motion only the tap and the click remain.
 class Pressable extends StatefulWidget {
   const Pressable({
     super.key,
@@ -138,6 +140,7 @@ class PressableState extends State<Pressable> with TickerProviderStateMixin {
             : (d) => widget.onLongPressAt!(d.globalPosition),
         child: _Sink(
           press: _press,
+          bloom: _bloom,
           child: CustomPaint(
             foregroundPainter: _Bloom(
               _bloom,
@@ -158,49 +161,70 @@ class PressableState extends State<Pressable> with TickerProviderStateMixin {
 /// from each side, never more than a tenth. Only repaints; nothing is
 /// rebuilt or laid out again while it moves.
 class _Sink extends SingleChildRenderObjectWidget {
-  const _Sink({required this.press, super.child});
+  const _Sink({required this.press, required this.bloom, super.child});
 
-  final Animation<double> press;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) => _RenderSink(press);
+  final AnimationController press, bloom;
 
   @override
-  void updateRenderObject(BuildContext context, _RenderSink renderObject) {
-    renderObject.press = press;
-  }
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSink(press, bloom);
 }
 
 class _RenderSink extends RenderProxyBox {
-  _RenderSink(this._press);
+  /// Both are its Pressable's for as long as it lives.
+  _RenderSink(this._press, this._bloom);
 
-  Animation<double> _press;
-  set press(Animation<double> value) {
-    if (value == _press) return;
-    if (attached) {
-      _press.removeListener(markNeedsPaint);
-      value.addListener(markNeedsPaint);
-    }
-    _press = value;
+  final AnimationController _press, _bloom;
+
+  /// Answering the finger: on a layer of its own until it's at rest again.
+  /// Only then: one for each thing that can be pressed, always, would
+  /// weigh on every frame.
+  var _apart = false;
+
+  @override
+  bool get isRepaintBoundary => _apart;
+
+  /// Too little to be seen: the spring stops a hair from its rest.
+  static const _rest = 0.004;
+
+  void _moved() {
+    markNeedsPaint();
+    _sync();
+  }
+
+  void _status(AnimationStatus _) => _sync();
+
+  void _sync() {
+    final apart =
+        _press.isAnimating || _bloom.isAnimating || _press.value.abs() > _rest;
+    if (apart == _apart) return;
+    _apart = apart;
+    markNeedsCompositingBitsUpdate();
     markNeedsPaint();
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _press.addListener(markNeedsPaint);
+    _press
+      ..addListener(_moved)
+      ..addStatusListener(_status);
+    _bloom.addStatusListener(_status);
   }
 
   @override
   void detach() {
-    _press.removeListener(markNeedsPaint);
+    _press
+      ..removeListener(_moved)
+      ..removeStatusListener(_status);
+    _bloom.removeStatusListener(_status);
     super.detach();
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
     final v = _press.value;
-    if (v == 0 || child == null) return super.paint(context, offset);
+    if (v.abs() <= _rest || child == null) return super.paint(context, offset);
     final depth = (10 / math.max(size.shortestSide, 1)).clamp(0.025, 0.1);
     final s = 1 - depth * v;
     final c = size.center(Offset.zero);
