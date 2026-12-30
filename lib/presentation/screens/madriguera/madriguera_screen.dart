@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:math';
+import 'dart:typed_data' show Float64List;
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -26,6 +28,7 @@ import '../../widgets/game/game_visuals.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/boveda/boveda_pieces.dart' show BovedaButton;
 import '../../widgets/glass/glass_controls.dart';
+import '../../widgets/glow_decoration.dart';
 import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
 import 'burrow.dart';
@@ -87,6 +90,14 @@ class _GraphNode {
     final base = 20 + acclaim * 10;
     return max(16.0, base - (depth - 1) * 2);
   }
+}
+
+/// A title about to come out of [parent], [from] it.
+class _Sprout {
+  _Sprout(this.title, this.parent, this.from);
+  final BurrowTitle title;
+  final _GraphNode parent;
+  final Offset from;
 }
 
 class _GraphEdge {
@@ -163,6 +174,19 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
   final Random _rng = Random();
   final Map<String, _GraphNode> _nodes = {};
   final List<_GraphEdge> _edges = [];
+
+  /// Found, and not in the web yet: they come out a couple per frame. All
+  /// at once, a dozen and a half covers were made on the very same one.
+  final Queue<_Sprout> _coming = Queue();
+  static const _perFrame = 2;
+
+  /// The web's nodes as they were last drawn: only what changed of one
+  /// (its state, being looked at) makes it be made again.
+  final Map<String, (Object, Widget)> _views = {};
+
+  /// The panel under it, kept the same way: titles coming out don't touch it.
+  (Object, Widget)? _panel;
+  late final Widget _bar = _TopBar(onFitAll: _fitAll, onRecenter: _recenter);
   final TransformationController _transform = TransformationController();
 
   late final Ticker _physics;
@@ -323,6 +347,8 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
   void _seed(BurrowTitle title) {
     _nodes.clear();
     _edges.clear();
+    _coming.clear();
+    _views.clear();
     _maxNotified = false;
     _seedProblem = _SeedProblem.none;
     final node = _GraphNode(title: title, position: Offset.zero)..appear = 1;
@@ -377,7 +403,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final covers = [
       for (final g in fresh.take(_kMaxNodes - _nodes.length))
-        if (!_nodes.containsKey(g.id) && g.cover != null)
+        if (!_has(g.id) && g.cover != null)
           precacheImage(
             _NodeView.imageProvider(
               g,
@@ -396,8 +422,11 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
       ).timeout(const Duration(milliseconds: 450), onTimeout: () => const []),
     ]);
     if (!mounted || !identical(_nodes[id], node)) return;
-    final newcomers = fresh.where((t) => !_nodes.containsKey(t.id)).length;
-    final slots = min(newcomers, _kMaxNodes - _nodes.length);
+    final newcomers = fresh.where((t) => !_has(t.id)).length;
+    final slots = max(
+      0,
+      min(newcomers, _kMaxNodes - _nodes.length - _coming.length),
+    );
 
     // Fan children away from where we came from so the web grows outward.
     final parent = node.parentId == null ? null : _nodes[node.parentId!];
@@ -410,7 +439,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final grown = <BurrowTitle>[];
     for (final title in fresh) {
       final gid = title.id;
-      if (_nodes.containsKey(gid)) {
+      if (_has(gid)) {
         if (!_edges.any((e) => e.connects(id, gid))) {
           _edges.add(_GraphEdge(id, gid, isTree: false));
         }
@@ -424,13 +453,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                 spread / 2 +
                 spread * (slots <= 1 ? 0.5 : added / (slots - 1));
       final dist = 110 + _rng.nextDouble() * 30;
-      _nodes[gid] = _GraphNode(
-        title: title,
-        parentId: id,
-        depth: node.depth + 1,
-        position: node.position + Offset.fromDirection(angle, dist),
-      );
-      _edges.add(_GraphEdge(id, gid, isTree: true));
+      _coming.add(_Sprout(title, node, Offset.fromDirection(angle, dist)));
       grown.add(title);
       added++;
     }
@@ -449,6 +472,26 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     _prefetchTimer = Timer(const Duration(milliseconds: 900), () {
       unawaited(_api.prefetch(grown.take(_kPrefetchChildren)));
     });
+  }
+
+  /// In the web, or on its way there.
+  bool _has(String id) =>
+      _nodes.containsKey(id) || _coming.any((c) => c.title.id == id);
+
+  /// The next of those on their way, out.
+  void _sprout() {
+    for (var k = 0; k < _perFrame && _coming.isNotEmpty; k++) {
+      final c = _coming.removeFirst();
+      final node = _GraphNode(
+        title: c.title,
+        parentId: c.parent.id,
+        depth: c.parent.depth + 1,
+        position: c.parent.position + c.from,
+      );
+      _nodes[node.id] = node;
+      _edges.add(_GraphEdge(c.parent.id, node.id, isTree: true));
+    }
+    setState(() {});
   }
 
   void _retrySeed() {
@@ -511,33 +554,52 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final f = last == null
         ? 1.0
         : ((elapsed - last).inMicroseconds / 16667).clamp(0.25, 2.0);
-    final settled = _step(f);
+    if (_coming.isNotEmpty) _sprout();
+    final settled = _step(f) && _coming.isEmpty;
     _frame.value++;
     if (settled) _physics.stop();
   }
 
   bool _step(double f) {
     final nodes = _nodes.values.toList(growable: false);
+    final n = nodes.length;
 
-    for (var i = 0; i < nodes.length; i++) {
+    // Every pair, every frame (some seven thousand in a full web): in plain
+    // numbers, with nothing made along the way.
+    final x = Float64List(n), y = Float64List(n), r = Float64List(n);
+    final vx = Float64List(n), vy = Float64List(n);
+    for (var i = 0; i < n; i++) {
       final a = nodes[i];
-      for (var j = i + 1; j < nodes.length; j++) {
-        final b = nodes[j];
-        var delta = a.position - b.position;
-        var dist = delta.distance;
-        if (dist < 0.5) {
-          delta = Offset(_rng.nextDouble() - 0.5, _rng.nextDouble() - 0.5);
-          dist = max(delta.distance, 0.01);
+      x[i] = a.position.dx;
+      y[i] = a.position.dy;
+      vx[i] = a.velocity.dx;
+      vy[i] = a.velocity.dy;
+      r[i] = a.radius;
+    }
+    for (var i = 0; i < n; i++) {
+      for (var j = i + 1; j < n; j++) {
+        var dx = x[i] - x[j], dy = y[i] - y[j];
+        var square = dx * dx + dy * dy;
+        if (square > 1200 * 1200) continue;
+        if (square < 0.25) {
+          dx = _rng.nextDouble() - 0.5;
+          dy = _rng.nextDouble() - 0.5;
+          square = max(dx * dx + dy * dy, 0.0001);
         }
-        if (dist > 1200) continue;
-        var force = _kRepulsion / (dist * dist);
+        final dist = sqrt(square);
+        var force = _kRepulsion / square;
         // Hard-ish collision so circles and labels never overlap.
-        final gap = a.radius + b.radius + 34;
+        final gap = r[i] + r[j] + 34;
         if (dist < gap) force += (gap - dist) * 0.2;
-        final push = delta * (force * f / dist);
-        a.velocity += push;
-        b.velocity -= push;
+        final push = force * f / dist;
+        vx[i] += dx * push;
+        vy[i] += dy * push;
+        vx[j] -= dx * push;
+        vy[j] -= dy * push;
       }
+    }
+    for (var i = 0; i < n; i++) {
+      nodes[i].velocity = Offset(vx[i], vy[i]);
     }
 
     var animating = false;
@@ -808,6 +870,65 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final ordered = _nodes.values.toList()
       ..sort((a, b) => z(a).compareTo(z(b)));
 
+    Widget viewOf(_GraphNode node, bool onTrail) {
+      final focused = node.id == _focusedId;
+      final owned = ownedOf(node.title);
+      final look = (
+        node,
+        node.state,
+        focused,
+        onTrail,
+        owned?.route,
+        owned?.icon,
+      );
+      final made = _views[node.id];
+      if (made != null && made.$1 == look) return made.$2;
+      final view = RepaintBoundary(
+        key: ValueKey(node.id),
+        child: _NodeView(
+          node: node,
+          state: node.state,
+          focused: focused,
+          onTrail: onTrail,
+          owned: owned,
+          onActivate: () => _activate(node),
+        ),
+      );
+      _views[node.id] = (look, view);
+      return view;
+    }
+
+    // The ones on their way are counted already.
+    final count = _nodes.length + _coming.length;
+    final owned = focused == null ? null : ownedOf(focused.title);
+    final panelLook = (
+      focused,
+      focused?.state,
+      focused?.connections,
+      owned?.route,
+      owned?.icon,
+      trail.map((n) => n.id).join('>'),
+      count,
+    );
+    if (_panel?.$1 != panelLook) {
+      _panel = (
+        panelLook,
+        _BottomPanel(
+          focused: focused,
+          owned: owned,
+          trail: trail,
+          nodeCount: count,
+          onOpen: focused == null ? null : () => _open(focused, owned),
+          onDetails: focused == null
+              ? null
+              : () => focused.title.showSheet(context),
+          onRestart: _restartFromFocused,
+          onTrailTap: _focusOnly,
+        ),
+      );
+    }
+    final panel = _panel!.$2;
+
     final screen = Scaffold(
       backgroundColor: ink.background,
       body: LayoutBuilder(
@@ -852,36 +973,49 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                       child: SizedBox(
                         width: _kCanvas,
                         height: _kCanvas,
-                        child: CustomPaint(
-                          painter: _WebPainter(
-                            nodes: _nodes,
-                            edges: _edges,
-                            focusedId: _focusedId,
-                            trailIds: trailIds,
-                            pulse: _pulse,
-                            frame: _frame,
-                            animate: !_reduceMotion,
-                            ink: ink,
-                          ),
-                          child: Flow(
-                            delegate: _NodeFlowDelegate(
-                              nodes: ordered,
-                              frame: _frame,
-                            ),
-                            children: [
-                              for (final node in ordered)
-                                RepaintBoundary(
-                                  key: ValueKey(node.id),
-                                  child: _NodeView(
-                                    node: node,
-                                    focused: node.id == _focusedId,
-                                    onTrail: trailIds.contains(node.id),
-                                    owned: ownedOf(node.title),
-                                    onActivate: () => _activate(node),
-                                  ),
+                        // Each on its own: at rest, only the beads move.
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            RepaintBoundary(
+                              child: CustomPaint(
+                                painter: _ThreadsPainter(
+                                  nodes: _nodes,
+                                  edges: _edges,
+                                  focusedId: _focusedId,
+                                  trailIds: trailIds,
+                                  frame: _frame,
+                                  ink: ink,
                                 ),
-                            ],
-                          ),
+                              ),
+                            ),
+                            RepaintBoundary(
+                              child: CustomPaint(
+                                painter: _BeadsPainter(
+                                  nodes: _nodes,
+                                  edges: _edges,
+                                  focusedId: _focusedId,
+                                  trailIds: trailIds,
+                                  pulse: _pulse,
+                                  frame: _frame,
+                                  animate: !_reduceMotion,
+                                  ink: ink,
+                                ),
+                              ),
+                            ),
+                            RepaintBoundary(
+                              child: Flow.unwrapped(
+                                delegate: _NodeFlowDelegate(
+                                  nodes: ordered,
+                                  frame: _frame,
+                                ),
+                                children: [
+                                  for (final node in ordered)
+                                    viewOf(node, trailIds.contains(node.id)),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -892,7 +1026,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                 top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
                 left: AppSpacing.page,
                 right: AppSpacing.page,
-                child: _TopBar(onFitAll: _fitAll, onRecenter: _recenter),
+                child: _bar,
               ),
               if (_showHint)
                 Positioned(
@@ -931,25 +1065,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                     onRetry: _retrySeed,
                   ),
                 ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _BottomPanel(
-                  focused: focused,
-                  owned: focused == null ? null : ownedOf(focused.title),
-                  trail: trail,
-                  nodeCount: _nodes.length,
-                  onOpen: focused == null
-                      ? null
-                      : () => _open(focused, ownedOf(focused.title)),
-                  onDetails: focused == null
-                      ? null
-                      : () => focused.title.showSheet(context),
-                  onRestart: _restartFromFocused,
-                  onTrailTap: _focusOnly,
-                ),
-              ),
+              Positioned(left: 0, right: 0, bottom: 0, child: panel),
             ],
           );
         },

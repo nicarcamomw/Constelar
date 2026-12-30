@@ -118,6 +118,37 @@ void main() {
     },
   );
 
+  testWidgets('a big family comes out a couple per frame, all counted at '
+      'once, and one still coming is not brought twice', (tester) async {
+    await pump(
+      tester,
+      MadrigueraScreen.fromResult(FakeSimilar.r(1)),
+      FakeSimilar({
+        1: [2],
+        2: [for (var i = 10; i < 28; i++) i],
+      }),
+    );
+    await tester.tapAt(
+      tester.getCenter(find.text('Juego 2').first) - const Offset(0, 30),
+    );
+    // Until the first ones show.
+    var shown = 0;
+    int out() => [
+      for (var i = 10; i < 28; i++)
+        if (find.text('Juego $i').evaluate().isNotEmpty) i,
+    ].length;
+    for (var i = 0; i < 80 && shown == 0; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      shown = out();
+    }
+    expect(shown, inInclusiveRange(1, 4), reason: 'not all on one frame');
+    expect(find.text('20 MUNDOS'), findsOneWidget);
+    await frames(tester);
+    expect(out(), 18);
+    expect(find.text('20 MUNDOS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a world held as the phone takes the finger away is let go', (
     tester,
   ) async {

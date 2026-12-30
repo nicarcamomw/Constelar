@@ -49,6 +49,9 @@ class _NodeFlowDelegate extends FlowDelegate {
 
 class _NodeView extends StatelessWidget {
   final _GraphNode node;
+
+  /// [node]'s, as it was when this was made.
+  final _NodeState state;
   final bool focused;
   final bool onTrail;
 
@@ -58,6 +61,7 @@ class _NodeView extends StatelessWidget {
 
   const _NodeView({
     required this.node,
+    required this.state,
     required this.focused,
     required this.onTrail,
     required this.owned,
@@ -107,7 +111,7 @@ class _NodeView extends StatelessWidget {
         ? ink.focus
         : onTrail
         ? BurrowInk.trail
-        : switch (node.state) {
+        : switch (state) {
             _NodeState.expanded => ink.expanded,
             _NodeState.deadEnd => BurrowInk.dead,
             _NodeState.error => BurrowInk.warning,
@@ -123,7 +127,7 @@ class _NodeView extends StatelessWidget {
             placeholder: _placeholder(ink, r),
             error: _placeholder(ink, r),
           );
-    if (node.state == _NodeState.deadEnd) {
+    if (state == _NodeState.deadEnd) {
       image = ColorFiltered(colorFilter: _greyscale, child: image);
     }
 
@@ -149,7 +153,7 @@ class _NodeView extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   DecoratedBox(
-                    decoration: BoxDecoration(
+                    decoration: GlowDecoration(
                       shape: BoxShape.circle,
                       color: ink.deep,
                       border: Border.all(
@@ -170,15 +174,15 @@ class _NodeView extends StatelessWidget {
                       child: ClipOval(child: image),
                     ),
                   ),
-                  if (node.state == _NodeState.loading)
+                  if (state == _NodeState.loading)
                     CircularProgressIndicator(strokeWidth: 2, color: ink.focus),
-                  if (node.state == _NodeState.idle)
+                  if (state == _NodeState.idle)
                     Positioned(
                       right: -2,
                       bottom: -2,
                       child: _Badge(icon: Icons.add_rounded, color: ring),
                     ),
-                  if (node.state == _NodeState.error)
+                  if (state == _NodeState.error)
                     const Positioned(
                       right: -2,
                       bottom: -2,
@@ -265,33 +269,33 @@ class _Badge extends StatelessWidget {
 // Painters
 // ---------------------------------------------------------------------------
 
-class _WebPainter extends CustomPainter {
+/// Whether a thread is part of the way from the seed to where one is.
+bool _isTrail(_GraphEdge e, Set<String> trail) =>
+    e.isTree && trail.contains(e.a) && trail.contains(e.b);
+
+/// The threads. Drawn again only while the web moves or changes.
+class _ThreadsPainter extends CustomPainter {
   final Map<String, _GraphNode> nodes;
   final List<_GraphEdge> edges;
   final String? focusedId;
   final Set<String> trailIds;
-  final Animation<double> pulse;
-  final bool animate;
   final BurrowInk ink;
 
-  _WebPainter({
+  _ThreadsPainter({
     required this.nodes,
     required this.edges,
     required this.focusedId,
     required this.trailIds,
-    required this.pulse,
     required Listenable frame,
-    required this.animate,
     required this.ink,
-  }) : super(repaint: Listenable.merge([pulse, frame]));
+  }) : super(repaint: frame);
 
-  bool _onTrail(_GraphEdge e) =>
-      e.isTree && trailIds.contains(e.a) && trailIds.contains(e.b);
+  /// The trail's light: a few wider, fainter strokes. A blur would be
+  /// worked out again on every frame, along the whole way.
+  static const _halo = [(10.0, 0.07), (7.0, 0.1), (4.5, 0.16)];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = pulse.value;
-
     for (final e in edges) {
       final a = nodes[e.a];
       final b = nodes[e.b];
@@ -307,24 +311,17 @@ class _WebPainter extends CustomPainter {
         Curves.easeOut.transform(e.appear),
       )!;
 
-      if (_onTrail(e)) {
-        canvas.drawLine(
-          p1,
-          p2,
-          Paint()
-            ..color = BurrowInk.trail.withValues(alpha: 0.35 * vis)
-            ..strokeWidth = 6
-            ..strokeCap = StrokeCap.round
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-        );
-        canvas.drawLine(
-          p1,
-          p2,
-          Paint()
-            ..color = BurrowInk.trail.withValues(alpha: 0.9 * vis)
-            ..strokeWidth = 2
-            ..strokeCap = StrokeCap.round,
-        );
+      if (_isTrail(e, trailIds)) {
+        final line = Paint()..strokeCap = StrokeCap.round;
+        for (final (width, alpha) in [..._halo, (2.0, 0.9)]) {
+          canvas.drawLine(
+            p1,
+            p2,
+            line
+              ..color = BurrowInk.trail.withValues(alpha: alpha * vis)
+              ..strokeWidth = width,
+          );
+        }
       } else if (focusedId != null && e.touches(focusedId!)) {
         canvas.drawLine(
           p1,
@@ -348,7 +345,37 @@ class _WebPainter extends CustomPainter {
         );
       }
     }
+  }
 
+  @override
+  bool shouldRepaint(covariant _ThreadsPainter old) => true;
+}
+
+/// What never rests: the beads of Seron running along the threads, and the
+/// ring that goes out from the one looked at.
+class _BeadsPainter extends CustomPainter {
+  final Map<String, _GraphNode> nodes;
+  final List<_GraphEdge> edges;
+  final String? focusedId;
+  final Set<String> trailIds;
+  final Animation<double> pulse;
+  final bool animate;
+  final BurrowInk ink;
+
+  _BeadsPainter({
+    required this.nodes,
+    required this.edges,
+    required this.focusedId,
+    required this.trailIds,
+    required this.pulse,
+    required Listenable frame,
+    required this.animate,
+    required this.ink,
+  }) : super(repaint: Listenable.merge([pulse, frame]));
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = pulse.value;
     if (animate) _paintFlow(canvas, t);
 
     final focus = focusedId == null ? null : nodes[focusedId!];
@@ -376,7 +403,7 @@ class _WebPainter extends CustomPainter {
       final a = nodes[e.a];
       final b = nodes[e.b];
       if (a == null || b == null) continue;
-      final trail = _onTrail(e);
+      final trail = _isTrail(e, trailIds);
       final touchesFocus = focusedId != null && e.touches(focusedId!);
       if (!trail && !touchesFocus) continue;
 
@@ -397,7 +424,7 @@ class _WebPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WebPainter old) => true;
+  bool shouldRepaint(covariant _BeadsPainter old) => true;
 }
 
 /// Screen-space grid that follows the camera, so it stays crisp at any zoom.

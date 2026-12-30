@@ -17,6 +17,7 @@ import '../../state/search_providers.dart'
     show searchConsolesProvider, setSearchConsoles;
 import '../../state/spoiler_providers.dart';
 import '../../state/week_providers.dart';
+import '../../widgets/arrive.dart' show AheadOfScroll;
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/import/import_card.dart';
@@ -41,58 +42,66 @@ class SettingsScreen extends ConsumerWidget {
     final cloud = ref.watch(
       syncControllerProvider.select((s) => s.phase != SyncPhase.unavailable),
     );
+    final parts = [
+      if (cloud) ...[const AccountSection(), gap],
+      SectionLabel(l.language),
+      const _LanguagePicker(),
+      gap,
+      SectionLabel(l.navHome),
+      const HomeLayoutTile(),
+      gap,
+      SectionLabel(l.avisosSection),
+      const _AvisosCard(),
+      const SizedBox(height: AppSpacing.sm),
+      const _WeekNoticeCard(),
+      gap,
+      SectionLabel(l.spoilersSection),
+      const _SpoilersCard(),
+      gap,
+      SectionLabel(l.motionSection),
+      const _MotionCard(),
+      gap,
+      SectionLabel(l.searchSettingsTitle),
+      const _SearchSettingsCard(),
+      gap,
+      SectionLabel(l.myStreamersTitle),
+      const _MyStreamersCard(),
+      gap,
+      SectionLabel(l.importSection),
+      const SteamCard(gap: AppSpacing.sm),
+      const ImportCard(),
+      gap,
+      SectionLabel(l.respaldoSection),
+      const RespaldoCard(),
+      gap,
+      const _AboutCard(),
+      gap,
+      // Tsuki and Sunny wear real NASA pictures: their credit goes with
+      // them.
+      Text(
+        l.celestialCredits,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: AppColors.lunaFaint),
+      ),
+    ];
     return TabTopPage(
       title: l.settingsTitle,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.page,
-          TabTopPage.topOf(context),
-          AppSpacing.page,
-          navBarClearance(context),
-        ),
-        children: [
-          if (cloud) ...[const AccountSection(), gap],
-          SectionLabel(l.language),
-          const _LanguagePicker(),
-          gap,
-          SectionLabel(l.navHome),
-          const HomeLayoutTile(),
-          gap,
-          SectionLabel(l.avisosSection),
-          const _AvisosCard(),
-          const SizedBox(height: AppSpacing.sm),
-          const _WeekNoticeCard(),
-          gap,
-          SectionLabel(l.spoilersSection),
-          const _SpoilersCard(),
-          gap,
-          SectionLabel(l.motionSection),
-          const _MotionCard(),
-          gap,
-          SectionLabel(l.searchSettingsTitle),
-          const _SearchSettingsCard(),
-          gap,
-          SectionLabel(l.myStreamersTitle),
-          const _MyStreamersCard(),
-          gap,
-          SectionLabel(l.importSection),
-          const SteamCard(gap: AppSpacing.sm),
-          const ImportCard(),
-          gap,
-          SectionLabel(l.respaldoSection),
-          const RespaldoCard(),
-          gap,
-          const _AboutCard(),
-          gap,
-          // Tsuki and Sunny wear real NASA pictures: their credit goes with
-          // them.
-          Text(
-            l.celestialCredits,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppColors.lunaFaint),
+      // What's below is made ahead, a stretch per quiet frame once the page
+      // is in, not on the frames of the scroll.
+      child: AheadOfScroll(
+        reach: 3000,
+        step: 300,
+        builder: (context, ahead) => ListView(
+          scrollCacheExtent: ahead,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            TabTopPage.topOf(context),
+            AppSpacing.page,
+            navBarClearance(context),
           ),
-        ],
+          children: parts,
+        ),
       ),
     );
   }
