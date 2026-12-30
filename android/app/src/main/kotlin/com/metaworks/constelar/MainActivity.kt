@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import com.metaworks.constelar.widget.ConstelarWidget
@@ -12,6 +13,8 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
+import java.time.Duration
+import java.time.Instant
 
 class MainActivity : FlutterActivity() {
     // What another app shared (a link, a title), until Flutter asks for it.
@@ -41,6 +44,29 @@ class MainActivity : FlutterActivity() {
             route = routeIn(intent)
         }
         super.onCreate(savedInstanceState)
+        letTheEclipseArrive()
+    }
+
+    // The launch screen's eclipse arrives in just under a second, and the app
+    // can draw sooner than that: the launch screen stays until it's in its
+    // place, where the app's own cover holds it too, so nothing leaps. The app
+    // is getting ready under it all the while.
+    private fun letTheEclipseArrive() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        splashScreen.setOnExitAnimationListener { splash ->
+            val start = splash.iconAnimationStart
+            val length = splash.iconAnimationDuration
+            val left = if (start == null || length == null) {
+                0L
+            } else {
+                Duration.between(Instant.now(), start.plus(length)).toMillis()
+            }
+            if (left <= 0L) {
+                splash.remove()
+            } else {
+                splash.postDelayed({ splash.remove() }, left.coerceAtMost(1000L))
+            }
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

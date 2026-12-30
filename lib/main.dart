@@ -92,7 +92,6 @@ Future<void> main() async {
   await Future.wait([
     initializeDateFormatting(),
     CelestialShaders.load(),
-    LaunchCover.prepare(),
     _loadInter(),
     _startCloud().then((_) => _readLogin(container)),
     _readFirstScreen(container),

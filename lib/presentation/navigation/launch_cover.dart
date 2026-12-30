@@ -1,17 +1,18 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:ui' as ui;
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/frame_log.dart';
+import 'eclipse_mark.dart';
 import 'hands_off.dart';
 
 /// The phone's launch screen, carried on by the app while it gets ready:
-/// the void and the eclipse, the same picture at the same size, so the
-/// handover can't be seen. Under it Inicio is built and drawn, and what the
+/// the void and the eclipse, drawn the same and at the same size
+/// ([EclipseMark]), so the handover can't be seen. Under it Inicio is built and drawn, and what the
 /// first seconds used to do while the Controller was already scrolling is
 /// done now, each on a frame of its own: both skies painted ahead, the GPU
 /// programs of Tsuki and Sunny drawn once, the other tabs built and drawn.
@@ -28,10 +29,6 @@ class LaunchCover extends StatefulWidget {
   /// The same as the phone's launch screen (`@color/vacio`).
   static const void_ = Color(0xFF04060D);
 
-  /// The eclipse's box on the phone's launch screen, in logical pixels:
-  /// 288 dp, the picture's own size there.
-  static const markSize = 288.0;
-
   /// The most it stays up, from the first frame.
   static const longest = Duration(milliseconds: 3200);
 
@@ -45,33 +42,14 @@ class LaunchCover extends StatefulWidget {
 
   static const _fade = Duration(milliseconds: 420);
 
-  static ui.Image? _mark;
   static bool _up = false;
   static final _jobs = SplayTreeMap<int, List<VoidCallback>>();
 
   /// Whether it's covering the app now (Inicio skips its entrance).
   static bool get up => _up;
 
-  /// Decodes the eclipse at the screen's size, before the first frame.
-  static Future<void> prepare() async {
-    try {
-      final view = ui.PlatformDispatcher.instance.implicitView;
-      final dpr = view?.devicePixelRatio ?? 3;
-      final data = await rootBundle.load('assets/brand/splash_mark.webp');
-      final codec = await ui.instantiateImageCodec(
-        data.buffer.asUint8List(),
-        targetWidth: (markSize * dpr).round(),
-      );
-      _mark = (await codec.getNextFrame()).image;
-      codec.dispose();
-    } on Object {
-      _mark = null;
-    }
-  }
-
-  /// Puts it up for this launch, if the eclipse is ready ([prepare]); not
-  /// when the login opens first.
-  static void raise() => _up = _mark != null;
+  /// Puts it up for this launch; not when the login opens first.
+  static void raise() => _up = true;
 
   /// Runs [job] under the cover, [order]th in line, each on a frame of its
   /// own; with no cover, after [otherwise] as before.
@@ -93,9 +71,6 @@ class LaunchCover extends StatefulWidget {
     rehearsing.value = false;
     _jobs.clear();
   }
-
-  @visibleForTesting
-  static set markForTest(ui.Image? image) => _mark = image;
 
   @override
   State<LaunchCover> createState() => _LaunchCoverState();
@@ -126,12 +101,23 @@ class _LaunchCoverState extends State<LaunchCover>
   Timer? _longest;
   var _waited = Duration.zero;
 
-  /// A slow breath while it waits: it never looks frozen, and a frame late
-  /// under the work doesn't show in so slow a move.
-  late final _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
+  /// Seconds the eclipse has been at rest: its lights breathe and its stars
+  /// twinkle while it waits, so it never looks frozen. Counted from when the
+  /// phone's launch screen, still over it, has let go of it ([_handover]),
+  /// and never by more than a frame's worth: a frame late under the work
+  /// doesn't show in so slow a move.
+  final _rest = ValueNotifier(0.0);
+  late final _ticker = createTicker(_tick);
+  var _last = Duration.zero;
+  static const _handover = Duration(milliseconds: 700);
+
+  void _tick(Duration elapsed) {
+    final step = elapsed - _last;
+    _last = elapsed;
+    if (elapsed < _handover) return;
+    _rest.value += math.min(0.034, step.inMicroseconds / 1e6);
+  }
+
   late final _out = AnimationController(
     vsync: this,
     duration: LaunchCover._fade,
@@ -152,10 +138,8 @@ class _LaunchCoverState extends State<LaunchCover>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_shown && !_breath.isAnimating && !_gone) {
-      if (!MediaQuery.disableAnimationsOf(context)) {
-        _breath.repeat(reverse: true);
-      }
+    if (_shown && !_ticker.isActive && !_gone) {
+      if (!MediaQuery.disableAnimationsOf(context)) _ticker.start();
     }
   }
 
@@ -221,7 +205,7 @@ class _LaunchCoverState extends State<LaunchCover>
     setState(() {});
     _out.forward().whenComplete(() {
       if (!mounted) return;
-      _breath.stop();
+      _ticker.stop();
       setState(() => _gone = true);
       FrameLog.mark('cubierta fuera');
     });
@@ -230,7 +214,8 @@ class _LaunchCoverState extends State<LaunchCover>
   @override
   void dispose() {
     _longest?.cancel();
-    _breath.dispose();
+    _ticker.dispose();
+    _rest.dispose();
     _out.dispose();
     super.dispose();
   }
@@ -250,11 +235,7 @@ class _LaunchCoverState extends State<LaunchCover>
             ignoring: _out.isAnimating,
             child: AbsorbPointer(
               child: CustomPaint(
-                painter: _CoverPainter(
-                  LaunchCover._mark!,
-                  breath: _breath,
-                  out: _out,
-                ),
+                painter: _CoverPainter(rest: _rest, out: _out),
               ),
             ),
           ),
@@ -264,45 +245,33 @@ class _LaunchCoverState extends State<LaunchCover>
 }
 
 /// The void and the eclipse in its middle, drawn straight (no layer to fade
-/// through): breathing a little, and on the way out lighter and a touch
-/// larger, as if the app came up through it.
+/// through), and on the way out lighter and a touch larger, its light
+/// spreading, as if the app came up through it.
 class _CoverPainter extends CustomPainter {
-  _CoverPainter(this.mark, {required this.breath, required this.out})
-    : super(repaint: Listenable.merge([breath, out]));
+  _CoverPainter({required this.rest, required this.out})
+    : super(repaint: Listenable.merge([rest, out]));
 
-  final ui.Image mark;
-  final Animation<double> breath;
+  final ValueListenable<double> rest;
   final Animation<double> out;
-
-  static final _paint = Paint()..filterQuality = FilterQuality.medium;
 
   @override
   void paint(Canvas canvas, Size size) {
     final o = Curves.easeOutCubic.transform(out.value);
-    final b = Curves.easeInOut.transform(breath.value);
-    final left = 1 - o;
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = LaunchCover.void_.withValues(alpha: left),
+      Paint()..color = LaunchCover.void_.withValues(alpha: 1 - o),
     );
-    // The mark goes a little sooner than the void: Inicio shows round it.
-    final markLeft = (1 - o * 1.25).clamp(0.0, 1.0);
-    if (markLeft == 0) return;
-    final side = LaunchCover.markSize * (1 + 0.025 * b + 0.08 * o);
-    final box = Rect.fromCenter(
-      center: size.center(Offset.zero),
-      width: side,
-      height: side,
-    );
-    _paint.color = Color.fromRGBO(0, 0, 0, markLeft);
-    canvas.drawImageRect(
-      mark,
-      Rect.fromLTWH(0, 0, mark.width.toDouble(), mark.height.toDouble()),
-      box,
-      _paint,
-    );
+    // The eclipse goes a little sooner than the void: Inicio shows round it.
+    final left = (1 - o * 1.25).clamp(0.0, 1.0);
+    if (left == 0) return;
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(1 + 0.08 * o);
+    EclipseMark.draw(canvas, seconds: rest.value, left: left, spread: 0.5 * o);
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_CoverPainter old) => old.mark != mark;
+  bool shouldRepaint(_CoverPainter old) => old.rest != rest || old.out != out;
 }

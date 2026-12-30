@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:constelar/presentation/navigation/launch_cover.dart';
 import 'package:constelar/presentation/navigation/warm_tab.dart';
 import 'package:constelar/presentation/screens/explore/sunny_explore_screen.dart';
@@ -16,12 +14,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/memory_store.dart';
-
-Future<ui.Image> _mark() async {
-  final recorder = ui.PictureRecorder();
-  Canvas(recorder).drawCircle(const Offset(4, 4), 4, Paint());
-  return recorder.endRecording().toImage(8, 8);
-}
 
 bool _covered(WidgetTester tester) =>
     find
@@ -43,7 +35,6 @@ void main() {
       'of its own and in order; then it fades and Inicio is there', (
     tester,
   ) async {
-    LaunchCover.markForTest = await tester.runAsync(_mark);
     LaunchCover.raise();
     expect(LaunchCover.up, isTrue);
     final done = <String>[];
@@ -82,7 +73,6 @@ void main() {
 
   testWidgets('a step too long: it goes anyway, and what\'s left is done '
       'later, apart', (tester) async {
-    LaunchCover.markForTest = await tester.runAsync(_mark);
     LaunchCover.raise();
     final done = <String>[];
     // A picture that never arrives keeps it waiting.
@@ -105,7 +95,6 @@ void main() {
 
   testWidgets('a page built ahead under it (Perfil) is built and drawn '
       'once, still, and let go before it lifts', (tester) async {
-    LaunchCover.markForTest = await tester.runAsync(_mark);
     LaunchCover.raise();
     final seen = <bool>[];
     var drawn = 0;
@@ -149,7 +138,6 @@ void main() {
   testWidgets('it leaves both worlds of every tab built, and Explorar with '
       'its rows', (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
-    LaunchCover.markForTest = await tester.runAsync(_mark);
     LaunchCover.raise();
     final store = MemoryStore();
     await store.prefs.set('language', 'es');
