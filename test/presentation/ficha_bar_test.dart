@@ -4,6 +4,7 @@ import 'package:constelar/l10n/l10n.dart';
 import 'package:constelar/presentation/screens/game/game_detail_screen.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/widgets/ficha_header.dart';
+import 'package:constelar/presentation/widgets/peek_art.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,22 +57,48 @@ void main() {
       of: find.byType(FichaBar),
       matching: find.text('Hades'),
     );
-    Transform? shrink() => tester
+    // How big the cover is drawn, 1 whole; the way down to it is the same
+    // at rest, so nothing of it is built again as the page begins to move.
+    double shrink() => tester
         .widgetList<Transform>(
           find.descendant(
             of: find.byType(ShrinkAway),
             matching: find.byType(Transform),
           ),
         )
-        .firstOrNull;
+        .first
+        .transform
+        .entry(0, 0);
+    double fade() => tester
+        .widgetList<Opacity>(
+          find.descendant(
+            of: find.byType(ShrinkAway),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .first
+        .opacity;
+    final cover = find.descendant(
+      of: find.byType(ShrinkAway),
+      matching: find.byType(PeekArt),
+    );
+    final made = tester.element(cover);
+    var remade = 0;
+    debugOnRebuildDirtyWidget = (e, _) {
+      if (identical(e, made)) remade++;
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
     // At the top: the cover whole, the bar just its buttons.
     expect(inBar, findsNothing);
-    expect(shrink(), isNull, reason: 'nothing over the cover at rest');
+    expect(shrink(), 1);
+    expect(fade(), 1);
 
     // Halfway: the cover smaller, the title not in yet.
     await tester.drag(find.byType(ListView), const Offset(0, -120));
     await settle();
-    expect(shrink(), isNotNull);
+    expect(shrink(), lessThan(1));
+    expect(tester.element(cover), same(made));
+    expect(remade, 0, reason: 'the cover follows the finger as it is');
     expect(inBar, findsNothing);
 
     // Past it: the title in the bar.
@@ -90,7 +117,9 @@ void main() {
       0,
     );
     expect(inBar, findsNothing);
-    expect(shrink(), isNull);
+    expect(shrink(), 1);
+    expect(fade(), 1);
+    debugOnRebuildDirtyWidget = null;
   });
 
   testWidgets('a page too short to pass its title keeps the one, never a '
