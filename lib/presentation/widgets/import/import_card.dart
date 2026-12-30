@@ -15,10 +15,13 @@ import 'import_missing.dart';
 /// from the phone, looked up film by film while the bar fills. Its result
 /// stays (how many came, which weren't found) until another file.
 class ImportCard extends ConsumerWidget {
-  const ImportCard({super.key, this.pick = pickImportFile});
+  const ImportCard({super.key, this.pick = pickImportFile, this.bare = false});
 
   /// Asks for the file (tests give the files themselves).
   final Future<Map<String, String>?> Function() pick;
+
+  /// What's in it alone, its name already said by what it opens from.
+  final bool bare;
 
   Future<void> _choose(WidgetRef ref) async {
     // Taken now: the card may be gone once a file is chosen.
@@ -41,7 +44,7 @@ class ImportCard extends ConsumerWidget {
     final p = ref.watch(titlesImportProvider);
     final import = ref.read(titlesImportProvider.notifier);
     final Widget body = switch (p.phase) {
-      ImportPhase.idle => _Idle(onChoose: () => _choose(ref)),
+      ImportPhase.idle => _Idle(bare: bare, onChoose: () => _choose(ref)),
       ImportPhase.matching => _Running(progress: p, onStop: import.cancel),
       ImportPhase.done => _Done(
         progress: p,
@@ -61,20 +64,23 @@ class ImportCard extends ConsumerWidget {
         onAction: () => _choose(ref),
       ),
     };
-    return GlassCard(
-      tint: SunnyColors.sol,
-      glow: p.running ? 0.6 : 0.3,
-      child: AnimatedSize(
+    final inside = AnimatedSize(
+      duration: AppMotion.normal,
+      curve: AppMotion.enter,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        transitionBuilder: SettledFade.switching,
         duration: AppMotion.normal,
-        curve: AppMotion.enter,
-        alignment: Alignment.topCenter,
-        child: AnimatedSwitcher(
-          transitionBuilder: SettledFade.switching,
-          duration: AppMotion.normal,
-          child: KeyedSubtree(key: ValueKey(p.phase), child: body),
-        ),
+        child: KeyedSubtree(key: ValueKey(p.phase), child: body),
       ),
     );
+    return bare
+        ? inside
+        : GlassCard(
+            tint: SunnyColors.sol,
+            glow: p.running ? 0.6 : 0.3,
+            child: inside,
+          );
   }
 }
 
@@ -102,7 +108,8 @@ class _Mark extends StatelessWidget {
 }
 
 class _Idle extends StatelessWidget {
-  const _Idle({required this.onChoose});
+  const _Idle({required this.bare, required this.onChoose});
+  final bool bare;
   final VoidCallback onChoose;
 
   @override
@@ -111,24 +118,26 @@ class _Idle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const _Mark(),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                l.importTitle,
-                style: AppFonts.ui(
-                  size: AppFontSize.titleLg,
-                  weight: FontWeight.w600,
+        if (!bare) ...[
+          Row(
+            children: [
+              const _Mark(),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  l.importTitle,
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(l.importBody, style: AppFonts.ui(color: AppColors.lunaDim)),
-        const SizedBox(height: AppSpacing.md),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l.importBody, style: AppFonts.ui(color: AppColors.lunaDim)),
+          const SizedBox(height: AppSpacing.md),
+        ],
         _How('Letterboxd', l.importHowLetterboxd),
         const SizedBox(height: AppSpacing.sm),
         _How('IMDb', l.importHowImdb),

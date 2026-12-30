@@ -49,10 +49,13 @@ const double _kMaxScale = 2.5;
 const int _kMaxNodes = 120;
 // Children whose own similar games are fetched ahead, so the next tap is instant.
 const int _kPrefetchChildren = 4;
-const double _kPanelHeight = 190;
+const double _kPanelHeight = 176;
 
 const double _kRepulsion = 9000;
-const double _kGravity = 0.0009;
+// Pulled in more from the sides than from above and below: the web takes a
+// phone's shape.
+const double _kGravityX = 0.005;
+const double _kGravityY = 0.0009;
 const double _kDamping = 0.82;
 const double _kMaxSpeed = 14;
 
@@ -81,16 +84,24 @@ class _GraphNode {
 
   String get id => title.id;
 
+  /// The cover it's drawn as: a poster's shape, [radius] each side of its
+  /// middle, more or less.
+  Size get cover => Size(radius * 1.56, radius * 2.34);
+
   /// The seed is the biggest; the rest grow with how well rated they are
   /// and shrink a little with each step away.
   static double radiusFor(BurrowTitle title, int depth) {
-    if (depth == 0) return 40;
+    if (depth == 0) return 42;
     // rating 60 -> 0, rating 95 -> 1
     final acclaim = (((title.rating ?? 70) - 60) / 35).clamp(0.0, 1.0);
-    final base = 20 + acclaim * 10;
-    return max(16.0, base - (depth - 1) * 2);
+    final base = 25 + acclaim * 8;
+    return max(21.0, base - (depth - 1) * 2);
   }
 }
+
+/// The first family coming out, all of it; the one touched, which its own
+/// family pushes away as it comes out; or nothing.
+enum _Follow { family, focused, nothing }
 
 /// A title about to come out of [parent], [from] it.
 class _Sprout {
@@ -186,7 +197,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
 
   /// The panel under it, kept the same way: titles coming out don't touch it.
   (Object, Widget)? _panel;
-  late final Widget _bar = _TopBar(onFitAll: _fitAll, onRecenter: _recenter);
+  ((int, int), Widget)? _bar;
   final TransformationController _transform = TransformationController();
 
   late final Ticker _physics;
@@ -207,6 +218,11 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
   double _topInset = 0;
   double _bottomInset = 0;
   bool _cameraReady = false;
+
+  /// What the camera keeps in sight while the web moves, until a finger
+  /// says otherwise.
+  _Follow _follow = _Follow.nothing;
+  static const _kFramedScale = 0.72, _kFocusScale = 0.9;
   bool _resolving = false;
   _SeedProblem _seedProblem = _SeedProblem.none;
   bool _showHint = false;
@@ -354,6 +370,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     final node = _GraphNode(title: title, position: Offset.zero)..appear = 1;
     _nodes[node.id] = node;
     _seedId = node.id;
+    _follow = _Follow.family;
     _focusedId = node.id;
     if (mounted) setState(() {});
     _expand(node.id);
@@ -517,6 +534,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     hideTopNotice();
     _seed(node.title);
     _flyToPoint(_kOrigin, 1.0);
+    _follow = _Follow.family;
   }
 
   void _notifyMaxReached() {
@@ -557,6 +575,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     if (_coming.isNotEmpty) _sprout();
     final settled = _step(f) && _coming.isEmpty;
     _frame.value++;
+    _track(f);
     if (settled) _physics.stop();
   }
 
@@ -588,9 +607,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
         }
         final dist = sqrt(square);
         var force = _kRepulsion / square;
-        // Hard-ish collision so circles and labels never overlap.
-        final gap = r[i] + r[j] + 34;
-        if (dist < gap) force += (gap - dist) * 0.2;
+        // Hard-ish collision so covers and names never overlap.
+        final gap = r[i] + r[j] + 46;
+        if (dist < gap) force += (gap - dist) * 0.28;
         final push = force * f / dist;
         vx[i] += dx * push;
         vy[i] += dy * push;
@@ -632,7 +651,9 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
         n.velocity = Offset.zero;
         continue;
       }
-      n.velocity = (n.velocity - n.position * (_kGravity * f)) * damping;
+      n.velocity =
+          (n.velocity - n.position.scale(_kGravityX * f, _kGravityY * f)) *
+          damping;
       final speed = n.velocity.distance;
       if (speed > _kMaxSpeed) n.velocity = n.velocity * (_kMaxSpeed / speed);
       final next = n.position + n.velocity * f;
@@ -699,6 +720,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     if (node == null) return;
     HapticFeedback.heavyImpact();
     _camera.stop();
+    _follow = _Follow.nothing;
     _dismissHint();
     setState(() {
       _draggingId = node.id;
@@ -749,18 +771,21 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
       center.dx - canvasPoint.dx * scale,
       center.dy - canvasPoint.dy * scale,
       0,
-    )..multiply(Matrix4.diagonal3Values(scale, scale, 1));
+    )..multiply(Matrix4.diagonal3Values(scale, scale, scale));
   }
 
   void _flyTo(_GraphNode node, {double? scale}) {
     _flyToPoint(
       _kOrigin + node.position,
-      scale ?? _transform.value.getMaxScaleOnAxis(),
+      // Never so far that its name can't be read.
+      scale ?? max(_transform.value.getMaxScaleOnAxis(), _kFocusScale),
     );
+    _follow = _Follow.focused;
   }
 
   void _flyToPoint(Offset canvasPoint, double scale) {
     if (_viewport == Size.zero) return;
+    _follow = _Follow.nothing;
     final target = _matrixFor(canvasPoint, scale.clamp(_kMinScale, _kMaxScale));
     if (_reduceMotion) {
       _transform.value = target;
@@ -779,23 +804,49 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
     if (node != null) _flyTo(node, scale: 1.0);
   }
 
-  void _fitAll() {
-    if (_nodes.isEmpty || _viewport == Size.zero) return;
+  /// Where the whole web is seen, no smaller than [least].
+  (Offset, double) _framed(double least, double most) {
     var minX = double.infinity, minY = double.infinity;
     var maxX = -double.infinity, maxY = -double.infinity;
     for (final n in _nodes.values) {
-      minX = min(minX, n.position.dx - max(n.radius, 52));
-      maxX = max(maxX, n.position.dx + max(n.radius, 52));
-      minY = min(minY, n.position.dy - n.radius);
-      maxY = max(maxY, n.position.dy + n.radius + 24);
+      final half = n.cover.height / 2;
+      minX = min(minX, n.position.dx - _NodeView._labelWidth / 2);
+      maxX = max(maxX, n.position.dx + _NodeView._labelWidth / 2);
+      minY = min(minY, n.position.dy - half);
+      maxY = max(maxY, n.position.dy + half + 24);
     }
-    final bounds = Rect.fromLTRB(minX, minY, maxX, maxY).inflate(24);
+    final bounds = Rect.fromLTRB(minX, minY, maxX, maxY).inflate(12);
     final availH = _viewport.height - _topInset - _bottomInset;
-    final scale = min(
-      _viewport.width / bounds.width,
-      availH / bounds.height,
-    ).clamp(_kMinScale, 1.2);
-    _flyToPoint(_kOrigin + bounds.center, scale);
+    final scale = min(_viewport.width / bounds.width, availH / bounds.height);
+    return (_kOrigin + bounds.center, scale.clamp(least, most));
+  }
+
+  void _fitAll() {
+    if (_nodes.isEmpty || _viewport == Size.zero) return;
+    final (at, scale) = _framed(_kMinScale, 1.2);
+    _flyToPoint(at, scale);
+  }
+
+  /// A step of the camera after what it follows, in the time of the physics
+  /// ([f] frames of 60 a second).
+  void _track(double f) {
+    if (_viewport == Size.zero || _camera.isAnimating) return;
+    final focused = _nodes[_focusedId];
+    final (at, scale) = switch (_follow) {
+      _Follow.family => _framed(_kFramedScale, 1),
+      _Follow.focused when focused != null => (
+        _kOrigin + focused.position,
+        _transform.value.getMaxScaleOnAxis(),
+      ),
+      _ => (Offset.zero, 0.0),
+    };
+    if (scale == 0) return;
+    final from = _transform.value, to = _matrixFor(at, scale);
+    final k = 1 - pow(0.9, f).toDouble();
+    _transform.value = Matrix4.fromList([
+      for (var i = 0; i < 16; i++)
+        from.storage[i] + (to.storage[i] - from.storage[i]) * k,
+    ]);
   }
 
   // ---------------------------------------------------------------------------
@@ -908,7 +959,6 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
       owned?.route,
       owned?.icon,
       trail.map((n) => n.id).join('>'),
-      count,
     );
     if (_panel?.$1 != panelLook) {
       _panel = (
@@ -917,17 +967,25 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
           focused: focused,
           owned: owned,
           trail: trail,
-          nodeCount: count,
           onOpen: focused == null ? null : () => _open(focused, owned),
-          onDetails: focused == null
-              ? null
-              : () => focused.title.showSheet(context),
           onRestart: _restartFromFocused,
           onTrailTap: _focusOnly,
         ),
       );
     }
     final panel = _panel!.$2;
+    final barLook = (count, focused?.depth ?? 0);
+    if (_bar?.$1 != barLook) {
+      _bar = (
+        barLook,
+        _TopBar(
+          count: count,
+          depth: barLook.$2,
+          onFitAll: _fitAll,
+          onRecenter: _recenter,
+        ),
+      );
+    }
 
     final screen = Scaffold(
       backgroundColor: ink.background,
@@ -961,6 +1019,7 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                     maxScale: _kMaxScale,
                     onInteractionStart: (_) {
                       _camera.stop();
+                      _follow = _Follow.nothing;
                       _dismissHint();
                     },
                     child: GestureDetector(
@@ -1022,11 +1081,13 @@ class _MadrigueraScreenState extends ConsumerState<MadrigueraScreen>
                   ),
                 ),
               ),
+              // Covers going by don't cross its name.
+              TopScrim(color: ink.background, firm: true),
               Positioned(
                 top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
                 left: AppSpacing.page,
                 right: AppSpacing.page,
-                child: _bar,
+                child: _bar!.$2,
               ),
               if (_showHint)
                 Positioned(

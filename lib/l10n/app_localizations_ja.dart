@@ -25,6 +25,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTitle => '設定';
 
   @override
+  String get settingsGeneral => '一般';
+
+  @override
+  String get settingsBrowse => 'さがす・観る';
+
+  @override
+  String get settingsData => '取り込みとバックアップ';
+
+  @override
   String get back => '戻る';
 
   @override
@@ -705,6 +714,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get travesiasAllDone => 'すべて達成';
 
   @override
+  String get travesiasToWin => 'これから得られる光';
+
+  @override
+  String travesiasDoneOf(int done, int total) {
+    return '$total件中$done件達成';
+  }
+
+  @override
   String get thisWeek => '今週';
 
   @override
@@ -795,10 +812,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get madIdleSunny => 'タップで似ている作品を表示';
 
   @override
-  String get yourTitle => 'あなたの作品';
+  String get yourTitle => '自分の作品へ';
 
   @override
-  String get seeTitle => '作品を見る';
+  String get seeTitle => '見る・追加';
 
   @override
   String get madSeeAll => '全体を見る';
@@ -855,10 +872,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get madIdle => 'タップで似ている世界を表示';
 
   @override
-  String get yourWorld => 'あなたの世界';
+  String get yourWorld => '自分の世界へ';
 
   @override
-  String get seeGame => '世界を見る';
+  String get seeGame => '見る・追加';
 
   @override
   String get statsTitle => '統計';
@@ -2958,8 +2975,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get avisosTitle => 'スマホへの通知';
 
   @override
-  String get avisosBody =>
-      '待っているゲームの発売日、追っているシリーズの新エピソード、連続記録が途切れそうなとき、そしてあと少しで達成できる旅路の最終日にお知らせします。';
+  String get avisosBody => '発売、新エピソード、途切れそうな連続記録、まもなく終わる旅路をお知らせします。';
 
   @override
   String get avisosDenied => 'スマホの設定でConstelarの通知をオンにしてください。';
@@ -4275,8 +4291,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get spoilersTitle => 'ネタバレを防ぐ';
 
   @override
-  String get spoilersBody =>
-      'まだ観ていないエピソードのあらすじと画像、結末に触れていそうな文章を隠します。タップで表示できます。';
+  String get spoilersBody => 'まだ観ていない内容を隠します。タップで表示できます。';
 
   @override
   String get myStreamersTitle => 'マイ配信サービス';

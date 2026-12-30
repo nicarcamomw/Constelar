@@ -25,6 +25,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsTitle => 'Ajustes';
 
   @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsBrowse => 'Buscar y ver';
+
+  @override
+  String get settingsData => 'Traer y respaldar';
+
+  @override
   String get back => 'Volver';
 
   @override
@@ -775,6 +784,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get travesiasAllDone => 'Todas cumplidas';
 
   @override
+  String get travesiasToWin => 'Por ganar';
+
+  @override
+  String travesiasDoneOf(int done, int total) {
+    return '$done de $total cumplidas';
+  }
+
+  @override
   String get thisWeek => 'Esta semana';
 
   @override
@@ -803,7 +820,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get madTitle => 'MADRIGUERA';
+  String get madTitle => 'Madriguera';
 
   @override
   String get madFull =>
@@ -861,26 +878,26 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count TÍTULOS',
-      one: '1 TÍTULO',
+      other: '$count títulos',
+      one: '1 título',
     );
     return '$_temp0';
   }
 
   @override
-  String get madLoadingSunny => 'BUSCANDO SIMILARES…';
+  String get madLoadingSunny => 'Buscando similares…';
 
   @override
-  String get madDeadEndSunny => 'SIN SIMILARES';
+  String get madDeadEndSunny => 'Sin similares';
 
   @override
-  String get madIdleSunny => 'TOCA PARA VER SIMILARES';
+  String get madIdleSunny => 'Toca para ver similares';
 
   @override
-  String get yourTitle => 'TU TÍTULO';
+  String get yourTitle => 'Ir a tu título';
 
   @override
-  String get seeTitle => 'VER TÍTULO';
+  String get seeTitle => 'Ver y añadir';
 
   @override
   String get madSeeAll => 'Ver toda la madriguera';
@@ -917,45 +934,45 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count MUNDOS',
-      one: '1 MUNDO',
+      other: '$count mundos',
+      one: '1 mundo',
     );
     return '$_temp0';
   }
 
   @override
   String depthLabel(int count) {
-    return 'PROFUNDIDAD $count';
+    return 'Profundidad $count';
   }
 
   @override
-  String get madLoading => 'BUSCANDO SIMILARES…';
+  String get madLoading => 'Buscando similares…';
 
   @override
   String madSimilarCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count SIMILARES',
-      one: '1 SIMILAR',
+      other: '$count similares',
+      one: '1 similar',
     );
     return '$_temp0';
   }
 
   @override
-  String get madDeadEnd => 'SIN SIMILARES';
+  String get madDeadEnd => 'Sin similares';
 
   @override
-  String get madError => 'NO CARGÓ · TOCA PARA REINTENTAR';
+  String get madError => 'No cargó · Toca para reintentar';
 
   @override
-  String get madIdle => 'TOCA PARA VER SIMILARES';
+  String get madIdle => 'Toca para ver similares';
 
   @override
-  String get yourWorld => 'TU MUNDO';
+  String get yourWorld => 'Ir a tu mundo';
 
   @override
-  String get seeGame => 'VER MUNDO';
+  String get seeGame => 'Ver y añadir';
 
   @override
   String get statsTitle => 'Estadísticas';
@@ -3242,7 +3259,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues, si tu racha está por apagarse y, en su último día, si te falta poco para cumplir una Travesía.';
+      'Estrenos, episodios nuevos, tu racha por apagarse y Travesías por cerrar.';
 
   @override
   String get avisosDenied =>
@@ -4687,7 +4704,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get spoilersBody =>
-      'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.';
+      'Tapa lo que aún no ves de tus series. Un toque lo muestra.';
 
   @override
   String get myStreamersTitle => 'Mis plataformas';

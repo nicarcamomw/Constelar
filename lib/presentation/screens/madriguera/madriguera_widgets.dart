@@ -26,7 +26,7 @@ class _NodeFlowDelegate extends FlowDelegate {
       if (appear < 0.01) continue;
       final width = context.getChildSize(i)!.width;
       final pop = Curves.easeOutBack.transform(appear);
-      // Scale around the circle's centre, which sits one radius below the top.
+      // Scale around the cover's centre, which sits half of it below the top.
       final transform =
           Matrix4.translationValues(
               _kOrigin.dx + node.position.dx,
@@ -34,7 +34,9 @@ class _NodeFlowDelegate extends FlowDelegate {
               0,
             )
             ..multiply(Matrix4.diagonal3Values(pop, pop, 1))
-            ..multiply(Matrix4.translationValues(-width / 2, -node.radius, 0));
+            ..multiply(
+              Matrix4.translationValues(-width / 2, -node.cover.height / 2, 0),
+            );
       // Scale only: an opacity here would push every appearing node through
       // its own offscreen layer each frame, the costliest part of a burst of
       // a dozen pop-ins.
@@ -68,7 +70,7 @@ class _NodeView extends StatelessWidget {
     required this.onActivate,
   });
 
-  static const double _labelWidth = 104;
+  static const double _labelWidth = 92;
   static const ColorFilter _greyscale = ColorFilter.matrix(<double>[
     0.2126, 0.7152, 0.0722, 0, 0, //
     0.2126, 0.7152, 0.0722, 0, 0, //
@@ -76,7 +78,7 @@ class _NodeView extends StatelessWidget {
     0, 0, 0, 0.7, 0,
   ]);
 
-  static int _coverWidth(double r, double dpr) => (r * 2 * dpr).round();
+  static int _coverWidth(double r, double dpr) => (r * 1.56 * dpr).round();
 
   /// The provider [build]'s image resolves to (same URL and decode size), so
   /// precaching it means the cover is ready the moment the node shows.
@@ -106,7 +108,7 @@ class _NodeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = BurrowInk.of(context);
     final r = node.radius;
-    final width = max(r * 2, _labelWidth);
+    final width = max(node.cover.width, _labelWidth);
     final ring = focused
         ? ink.focus
         : onTrail
@@ -146,19 +148,21 @@ class _NodeView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(
-              dimension: r * 2,
+            SizedBox.fromSize(
+              size: node.cover,
               child: Stack(
                 clipBehavior: Clip.none,
                 fit: StackFit.expand,
                 children: [
                   DecoratedBox(
                     decoration: GlowDecoration(
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(r * 0.26),
                       color: ink.deep,
                       border: Border.all(
-                        color: ring.withValues(alpha: focused ? 1 : 0.75),
-                        width: focused ? 2.5 : 1.5,
+                        color: ring.withValues(
+                          alpha: focused || onTrail ? 1 : 0.5,
+                        ),
+                        width: focused ? 2 : 1,
                       ),
                       boxShadow: [
                         if (focused || onTrail)
@@ -170,17 +174,27 @@ class _NodeView extends StatelessWidget {
                       ],
                     ),
                     child: Padding(
-                      padding: EdgeInsets.all(focused ? 3 : 2.5),
-                      child: ClipOval(child: image),
+                      padding: EdgeInsets.all(focused ? 2 : 1),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          r * 0.26 - (focused ? 2 : 1),
+                        ),
+                        child: image,
+                      ),
                     ),
                   ),
                   if (state == _NodeState.loading)
-                    CircularProgressIndicator(strokeWidth: 2, color: ink.focus),
-                  if (state == _NodeState.idle)
-                    Positioned(
-                      right: -2,
-                      bottom: -2,
-                      child: _Badge(icon: Icons.add_rounded, color: ring),
+                    ColoredBox(
+                      color: const Color(0x66000000),
+                      child: Center(
+                        child: SizedBox.square(
+                          dimension: r * 0.8,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: ink.focus,
+                          ),
+                        ),
+                      ),
                     ),
                   if (state == _NodeState.error)
                     const Positioned(
@@ -214,14 +228,13 @@ class _NodeView extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: AppFonts.ui(
-                  size: (focused || node.depth == 0) ? 11 : 9.5,
+                  size: 11,
                   weight: focused ? FontWeight.w700 : FontWeight.w600,
                   color:
                       (focused
                               ? AppColors.luna
                               : AppColors.luna.withValues(alpha: 0.85))
                           .withValues(alpha: labelAlpha),
-                  letterSpacing: 0.4,
                 ),
               ),
             ),
@@ -381,9 +394,16 @@ class _BeadsPainter extends CustomPainter {
     final focus = focusedId == null ? null : nodes[focusedId!];
     if (focus != null && focus.appear >= 1) {
       final ringT = animate ? t : 0.0;
-      canvas.drawCircle(
-        _kOrigin + focus.position,
-        focus.radius + 6 + 14 * ringT,
+      final out = 5 + 12 * ringT;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: _kOrigin + focus.position,
+            width: focus.cover.width,
+            height: focus.cover.height,
+          ).inflate(out),
+          Radius.circular(focus.radius * 0.26 + out),
+        ),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
@@ -483,34 +503,63 @@ class _GridPainter extends CustomPainter {
 // Overlays
 // ---------------------------------------------------------------------------
 
+/// The way back, its name with how much web there is, and the two ways to
+/// look at it.
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onFitAll, required this.onRecenter});
+  const _TopBar({
+    required this.count,
+    required this.depth,
+    required this.onFitAll,
+    required this.onRecenter,
+  });
+  final int count, depth;
   final VoidCallback onFitAll;
   final VoidCallback onRecenter;
 
   @override
   Widget build(BuildContext context) {
     final ink = BurrowInk.of(context);
+    final l = context.l;
     return Row(
       children: [
         GlassIconButton(
           icon: Icons.arrow_back_rounded,
-          tooltip: context.l.back,
+          tooltip: l.back,
           onTap: () => Navigator.maybePop(context),
         ),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
-          child: Text(
-            context.l.madTitle,
-            textAlign: TextAlign.center,
-            style: AppFonts.display(
-              size: AppFontSize.titleLg,
-              letterSpacing: 4,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.madTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.display(size: AppFontSize.headline),
+              ),
+              if (count > 0)
+                Text(
+                  [
+                    AmbientScope.of(context) == Ambiente.sunny
+                        ? l.titlesCount(count)
+                        : l.gamesCount(count),
+                    if (depth > 0) l.depthLabel(depth),
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
+            ],
           ),
         ),
+        const SizedBox(width: AppSpacing.sm),
         GlassIconButton(
           icon: Icons.zoom_out_map_rounded,
-          tooltip: context.l.madSeeAll,
+          tooltip: l.madSeeAll,
           color: ink.expanded,
           onTap: () {
             HapticFeedback.lightImpact();
@@ -520,7 +569,7 @@ class _TopBar extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         GlassIconButton(
           icon: Icons.center_focus_strong_rounded,
-          tooltip: context.l.madCenter,
+          tooltip: l.madCenter,
           color: ink.focus,
           onTap: () {
             HapticFeedback.lightImpact();
@@ -662,9 +711,7 @@ class _BottomPanel extends StatelessWidget {
   final _GraphNode? focused;
   final BurrowOwned? owned;
   final List<_GraphNode> trail;
-  final int nodeCount;
   final VoidCallback? onOpen;
-  final VoidCallback? onDetails;
   final VoidCallback onRestart;
   final ValueChanged<_GraphNode> onTrailTap;
 
@@ -672,9 +719,7 @@ class _BottomPanel extends StatelessWidget {
     required this.focused,
     required this.owned,
     required this.trail,
-    required this.nodeCount,
     required this.onOpen,
-    required this.onDetails,
     required this.onRestart,
     required this.onTrailTap,
   });
@@ -721,29 +766,9 @@ class _BottomPanel extends StatelessWidget {
                 node: node,
                 owned: owned,
                 onOpen: onOpen,
-                onDetails: onDetails,
                 onRestart: onRestart,
               ),
             ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _Stat(
-                icon: Icons.hub_rounded,
-                label: AmbientScope.of(context) == Ambiente.sunny
-                    ? context.l.titlesCount(nodeCount)
-                    : context.l.gamesCount(nodeCount),
-                color: ink.expanded,
-              ),
-              const SizedBox(width: 18),
-              _Stat(
-                icon: Icons.south_rounded,
-                label: context.l.depthLabel(node?.depth ?? 0),
-                color: BurrowInk.trail,
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -822,7 +847,6 @@ class _FocusCard extends StatelessWidget {
   final _GraphNode node;
   final BurrowOwned? owned;
   final VoidCallback? onOpen;
-  final VoidCallback? onDetails;
   final VoidCallback onRestart;
 
   const _FocusCard({
@@ -830,7 +854,6 @@ class _FocusCard extends StatelessWidget {
     required this.node,
     required this.owned,
     required this.onOpen,
-    required this.onDetails,
     required this.onRestart,
   });
 
@@ -856,16 +879,13 @@ class _FocusCard extends StatelessWidget {
       _NodeState.idle => (sunny ? l.madIdleSunny : l.madIdle, ink.focus),
     };
     final mine = owned;
-    final status = mine != null
-        ? '$state · ${mine.status(context.l).toUpperCase()}'
-        : state;
+    final status = mine != null ? '$state · ${mine.status(context.l)}' : state;
     final g = node.title;
     final facts = [
       if (g.year != null) '${g.year}',
       ...g.genres(context.l).take(2),
     ].join(' · ');
 
-    // Two tiers: what it is (full name, up to two lines), then what to do.
     return GlassPanel(
       // Frosted: it sits over what keeps moving, and a live blur would be
       // worked out again on every frame.
@@ -873,109 +893,92 @@ class _FocusCard extends StatelessWidget {
       radius: AppRadius.card,
       tint: ink.focus,
       glow: 0.25,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
         children: [
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 40,
-                  height: 57,
-                  child: CoverImage(
-                    url: g.cover,
-                    icon: sunny
-                        ? Icons.movie_rounded
-                        : Icons.sports_esports_rounded,
-                    width: 40,
-                    height: 57,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 76,
+              height: 114,
+              child: CoverImage(
+                url: g.cover,
+                icon: sunny
+                    ? Icons.movie_rounded
+                    : Icons.sports_esports_rounded,
+                width: 76,
+                height: 114,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  g.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w700,
+                    height: 1.15,
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                const SizedBox(height: 3),
+                if (facts.isNotEmpty)
+                  Text(
+                    facts,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppFonts.ui(
+                      size: AppFontSize.caption,
+                      color: AppColors.lunaDim,
+                    ),
+                  ),
+                const SizedBox(height: 2),
+                Text(
+                  status,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    weight: FontWeight.w600,
+                    color: statusColor,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
                   children: [
-                    Text(
-                      g.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(
-                        size: AppFontSize.titleLg,
-                        weight: FontWeight.w700,
-                        height: 1.15,
+                    // Its page if it's kept; if not, all there is to know
+                    // of it, and from there kept.
+                    Expanded(
+                      child: _FocusAction(
+                        icon: mine != null
+                            ? Icons.arrow_forward_rounded
+                            : Icons.add_rounded,
+                        label: mine != null
+                            ? (sunny ? l.yourTitle : l.yourWorld)
+                            : (sunny ? l.seeTitle : l.seeGame),
+                        color: ink.focus,
+                        onTap: onOpen,
                       ),
                     ),
-                    if (facts.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        facts,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(
-                          size: AppFontSize.caption,
-                          color: AppColors.lunaDim,
-                        ),
+                    if (node.depth > 0) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      GlassIconButton(
+                        icon: Icons.hub_rounded,
+                        tooltip: l.startHere,
+                        color: ink.expanded,
+                        onTap: onRestart,
                       ),
                     ],
-                    const SizedBox(height: 4),
-                    Text(
-                      status,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.ui(
-                        size: AppFontSize.micro,
-                        weight: FontWeight.w700,
-                        color: statusColor,
-                        letterSpacing: 1,
-                      ),
-                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _FocusAction(
-                  icon: mine != null
-                      ? Icons.travel_explore_rounded
-                      : Icons.add_circle_outline_rounded,
-                  label: mine != null
-                      ? (sunny ? l.yourTitle : l.yourWorld)
-                      : context.l.add.toUpperCase(),
-                  color: AppColors.terminado,
-                  onTap: onOpen,
-                ),
-              ),
-              if (node.depth > 0) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _FocusAction(
-                    icon: Icons.filter_center_focus_rounded,
-                    label: context.l.startHere.toUpperCase(),
-                    color: ink.expanded,
-                    onTap: onRestart,
-                  ),
-                ),
               ],
-              const SizedBox(width: 8),
-              Expanded(
-                child: _FocusAction(
-                  icon: Icons.arrow_forward_rounded,
-                  label: sunny ? l.seeTitle : l.seeGame,
-                  color: ink.focus,
-                  onTap: onDetails,
-                  filled: true,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -989,14 +992,12 @@ class _FocusAction extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback? onTap;
-  final bool filled;
 
   const _FocusAction({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
-    this.filled = false,
   });
 
   @override
@@ -1004,32 +1005,31 @@ class _FocusAction extends StatelessWidget {
     final enabled = onTap != null;
     final tint = enabled ? color : AppColors.lunaFaint;
     return Material(
-      color: filled ? tint.withValues(alpha: 0.18) : Colors.transparent,
+      color: tint.withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.chip),
-        side: BorderSide(color: tint.withValues(alpha: filled ? 0 : 0.4)),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        side: BorderSide(color: tint.withValues(alpha: 0.45)),
       ),
       child: Pressable(
-        radius: AppRadius.chip,
+        radius: AppRadius.pill,
         onTap: onTap,
         child: SizedBox(
-          height: 38,
+          height: 44,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 16, color: tint),
+                  Icon(icon, size: 18, color: tint),
                   const SizedBox(width: 6),
                   Text(
                     label,
                     style: AppFonts.ui(
-                      size: AppFontSize.micro,
+                      size: AppFontSize.body,
                       weight: FontWeight.w700,
                       color: enabled ? AppColors.luna : AppColors.lunaFaint,
-                      letterSpacing: 1,
                     ),
                   ),
                 ],
@@ -1038,34 +1038,6 @@ class _FocusAction extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  const _Stat({required this.icon, required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 12, color: color.withValues(alpha: 0.75)),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppFonts.ui(
-            size: AppFontSize.micro,
-            weight: FontWeight.w700,
-            color: AppColors.lunaFaint,
-            letterSpacing: 1.5,
-          ),
-        ),
-      ],
     );
   }
 }

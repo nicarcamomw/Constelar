@@ -6,7 +6,7 @@ import '../../../domain/logic/festivity.dart';
 import '../../../domain/travesias/travesia.dart';
 import '../../../l10n/l10n.dart';
 import '../glass/glass.dart';
-import '../glow_decoration.dart';
+import '../progress_ring.dart';
 import '../season/festivity_glyph.dart';
 
 extension TravesiaLook on Travesia {
@@ -50,13 +50,84 @@ extension TravesiaLook on Travesia {
   Color get pays => isSunny ? SunnyColors.sol : AppColors.seron;
 }
 
-/// One Travesía: what it asks, how far along, what it pays.
-class TravesiaCard extends StatelessWidget {
-  const TravesiaCard({
-    super.key,
-    required this.travesia,
-    required this.progress,
-  });
+/// A stretch of road: the Travesías of a week, a month or a festivity, one
+/// after another on a thread that lights up beside those crossed.
+class TravesiaPath extends StatelessWidget {
+  const TravesiaPath({super.key, required this.travesias, required this.steps});
+
+  final List<Travesia> travesias;
+
+  /// How far along each is.
+  final List<int> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = travesias.every((t) => t.isDone);
+    final season = travesias.any((t) => t.festivity != null);
+    return GlassCard(
+      tint: done
+          ? AppColors.terminado
+          : season
+          ? travesias.first.color
+          : null,
+      glow: done
+          ? 0.35
+          : season
+          ? 0.25
+          : 0,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        children: [
+          for (final (i, t) in travesias.indexed)
+            CustomPaint(
+              painter: _Thread(
+                before: i > 0,
+                after: i < travesias.length - 1,
+                lit: t.isDone,
+              ),
+              child: _Step(travesia: t, progress: steps[i]),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The thread beside a step, above and below its ring.
+class _Thread extends CustomPainter {
+  const _Thread({required this.before, required this.after, required this.lit});
+  final bool before, after, lit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const x = _Step.ring / 2, gap = _Step.ring / 2 + 4;
+    final mid = size.height / 2;
+    final line = Paint()
+      ..strokeWidth = 2
+      ..color = lit
+          ? AppColors.terminado.withValues(alpha: 0.7)
+          : const Color(0x24BFD6FF);
+    if (before) {
+      canvas.drawLine(Offset.zero.translate(x, 0), Offset(x, mid - gap), line);
+    }
+    if (after) {
+      canvas.drawLine(Offset(x, mid + gap), Offset(x, size.height), line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Thread old) =>
+      old.before != before || old.after != after || old.lit != lit;
+}
+
+/// One Travesía: what it asks, how far along (the ring), what it pays.
+class _Step extends StatelessWidget {
+  const _Step({required this.travesia, required this.progress});
+
+  static const double ring = 48;
 
   final Travesia travesia;
   final int progress;
@@ -68,64 +139,48 @@ class TravesiaCard extends StatelessWidget {
     final c = done ? AppColors.terminado : t.color;
     final shown = progress > t.target ? t.target : progress;
     final festivity = t.festivity;
-    return GlassCard(
-      tint: done || festivity != null ? c : null,
-      glow: done
-          ? 0.35
-          : festivity != null
-          ? 0.25
-          : 0,
-      padding: EdgeInsets.all(AppSpacing.lg),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: GlowDecoration(
+          DecoratedBox(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: c.withValues(alpha: 0.14),
-              border: Border.all(color: c.withValues(alpha: 0.5)),
-              boxShadow: [
-                BoxShadow(
-                  color: c.withValues(alpha: done ? 0.4 : 0.15),
-                  blurRadius: 14,
-                ),
-              ],
+              color: c.withValues(alpha: 0.12),
             ),
-            child: festivity != null && !done
-                ? Center(child: FestivityGlyph(festivity, color: c, size: 24))
-                : Icon(done ? Icons.check_rounded : t.icon, size: 22, color: c),
+            child: ProgressRing(
+              size: ring,
+              stroke: 3,
+              color: c,
+              value: done
+                  ? 1
+                  : t.target == 0
+                  ? 1
+                  : shown / t.target,
+              child: festivity != null && !done
+                  ? FestivityGlyph(festivity, color: c, size: 24)
+                  : Icon(
+                      done ? Icons.check_rounded : t.icon,
+                      size: 21,
+                      color: c,
+                    ),
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.l.travesiaTitle(t),
-                        // A long goal reads whole, not cut (three lines
-                        // with the biggest text).
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.ui(
-                          size: AppFontSize.title,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      '+${formatSeron(t.reward)}',
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        weight: FontWeight.w700,
-                        color: done ? AppColors.terminado : t.pays,
-                      ),
-                    ),
-                  ],
+                Text(
+                  context.l.travesiaTitle(t),
+                  // A long goal reads whole, not cut (three lines with the
+                  // biggest text).
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.ui(
+                    size: AppFontSize.title,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -133,31 +188,34 @@ class TravesiaCard extends StatelessWidget {
                   style: AppFonts.ui(
                     size: AppFontSize.caption,
                     color: AppColors.lunaDim,
+                    height: 1.35,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GlowProgress(
-                        value: t.target == 0 ? 1 : shown / t.target,
-                        color: c,
-                        height: 6,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      done ? context.l.completedLabel : '$shown / ${t.target}',
-                      style: AppFonts.ui(
-                        size: AppFontSize.caption,
-                        color: done ? AppColors.terminado : AppColors.lunaFaint,
-                        weight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '+${formatSeron(t.reward)}',
+                style: AppFonts.ui(
+                  size: AppFontSize.bodyLg,
+                  weight: FontWeight.w700,
+                  color: done ? AppColors.terminado : t.pays,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                done ? context.l.completedLabel : '$shown / ${t.target}',
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: done ? AppColors.terminado : AppColors.lunaDim,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ],
       ),

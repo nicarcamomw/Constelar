@@ -5,6 +5,9 @@
   "navSearch": "Buscar",
   "navProfile": "Perfil",
   "settingsTitle": "Ajustes",
+  "settingsGeneral": "General",
+  "settingsBrowse": "Buscar y ver",
+  "settingsData": "Traer y respaldar",
   "back": "Volver",
   "save": "Guardar",
   "done": "Listo",
@@ -521,6 +524,9 @@
   "travesiasTitle": "Travesías",
   "travesiasIntro": "Cada semana y cada mes, Tsuki abre un camino. Quien lo recorre entero se lleva su Seron.",
   "travesiasAllDone": "Todas cumplidas",
+  "travesiasToWin": "Por ganar",
+  "travesiasDoneOf": "{done} de {total} cumplidas",
+  "@travesiasDoneOf": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "thisWeek": "Esta semana",
   "thisMonth": "Este mes",
   "pastTravesias": "Travesías pasadas",
@@ -546,7 +552,7 @@
       }
     }
   },
-  "madTitle": "MADRIGUERA",
+  "madTitle": "Madriguera",
   "madFull": "La madriguera está llena. Empieza de nuevo desde un mundo para seguir.",
   "startHere": "Empezar aquí",
   "madHint": "Toca un mundo para abrir sus similares. Mantén presionado para moverlo.",
@@ -574,7 +580,7 @@
   "madNotFoundBodySunny": "Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.",
   "madEmptyTitleSunny": "Sin títulos similares",
   "madEmptyBodySunny": "TMDB no conoce películas o series parecidas todavía.",
-  "titlesCount": "{count, plural, =1{1 TÍTULO} other{{count} TÍTULOS}}",
+  "titlesCount": "{count, plural, =1{1 título} other{{count} títulos}}",
   "@titlesCount": {
     "placeholders": {
       "count": {
@@ -582,11 +588,11 @@
       }
     }
   },
-  "madLoadingSunny": "BUSCANDO SIMILARES…",
-  "madDeadEndSunny": "SIN SIMILARES",
-  "madIdleSunny": "TOCA PARA VER SIMILARES",
-  "yourTitle": "TU TÍTULO",
-  "seeTitle": "VER TÍTULO",
+  "madLoadingSunny": "Buscando similares…",
+  "madDeadEndSunny": "Sin similares",
+  "madIdleSunny": "Toca para ver similares",
+  "yourTitle": "Ir a tu título",
+  "seeTitle": "Ver y añadir",
   "madSeeAll": "Ver toda la madriguera",
   "madCenter": "Centrar en el elegido",
   "madOfflineTitle": "Sin conexión",
@@ -596,7 +602,7 @@
   "madNotFoundBody": "Prueba con su nombre exacto, o búscalo desde la pestaña Buscar.",
   "madEmptyTitle": "Sin mundos similares",
   "madEmptyBody": "IGDB no conoce mundos parecidos a este todavía.",
-  "gamesCount": "{count, plural, =1{1 MUNDO} other{{count} MUNDOS}}",
+  "gamesCount": "{count, plural, =1{1 mundo} other{{count} mundos}}",
   "@gamesCount": {
     "placeholders": {
       "count": {
@@ -604,7 +610,7 @@
       }
     }
   },
-  "depthLabel": "PROFUNDIDAD {count}",
+  "depthLabel": "Profundidad {count}",
   "@depthLabel": {
     "placeholders": {
       "count": {
@@ -612,8 +618,8 @@
       }
     }
   },
-  "madLoading": "BUSCANDO SIMILARES…",
-  "madSimilarCount": "{count, plural, =1{1 SIMILAR} other{{count} SIMILARES}}",
+  "madLoading": "Buscando similares…",
+  "madSimilarCount": "{count, plural, =1{1 similar} other{{count} similares}}",
   "@madSimilarCount": {
     "placeholders": {
       "count": {
@@ -621,11 +627,11 @@
       }
     }
   },
-  "madDeadEnd": "SIN SIMILARES",
-  "madError": "NO CARGÓ · TOCA PARA REINTENTAR",
-  "madIdle": "TOCA PARA VER SIMILARES",
-  "yourWorld": "TU MUNDO",
-  "seeGame": "VER MUNDO",
+  "madDeadEnd": "Sin similares",
+  "madError": "No cargó · Toca para reintentar",
+  "madIdle": "Toca para ver similares",
+  "yourWorld": "Ir a tu mundo",
+  "seeGame": "Ver y añadir",
   "statsTitle": "Estadísticas",
   "statsSubtitle": "Tus mundos, en números",
   "statsStarsByMonth": "Estrellas por mes",
@@ -2218,7 +2224,7 @@
     }
   },
   "avisosTitle": "Avisos en el teléfono",
-  "avisosBody": "Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues, si tu racha está por apagarse y, en su último día, si te falta poco para cumplir una Travesía.",
+  "avisosBody": "Estrenos, episodios nuevos, tu racha por apagarse y Travesías por cerrar.",
   "avisosDenied": "Activa las notificaciones de Constelar en los ajustes del teléfono",
   "avisosSection": "Avisos",
   "avisoRachaChannel": "Racha",
@@ -3136,7 +3142,7 @@
   "spoilerEnding": "Puede contar el final",
   "spoilersSection": "Spoilers",
   "spoilersTitle": "Proteger de spoilers",
-  "spoilersBody": "Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.",
+  "spoilersBody": "Tapa lo que aún no ves de tus series. Un toque lo muestra.",
   "myStreamersTitle": "Mis plataformas",
   "myStreamersPick": "Elige tus plataformas",
   "myStreamersBody": "Marca las que tienes: cada título te dirá si lo puedes ver en ellas, y Buscar puede mirar solo ahí.",

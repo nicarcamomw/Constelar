@@ -18,8 +18,11 @@ import 'import_missing.dart';
 /// numbers, and which of it to bring. Not there at all while Steam can't be
 /// asked; [gap] is the room under it when it is.
 class SteamCard extends ConsumerStatefulWidget {
-  const SteamCard({super.key, this.gap = 0});
+  const SteamCard({super.key, this.gap = 0, this.bare = false});
   final double gap;
+
+  /// What's in it alone, its name already said by what it opens from.
+  final bool bare;
 
   @override
   ConsumerState<SteamCard> createState() => _SteamCardState();
@@ -71,22 +74,25 @@ class _SteamCardState extends ConsumerState<SteamCard> {
     };
     // Asking again after a failure is the same card, its field with it.
     final face = s.phase == SteamPhase.failed ? SteamPhase.idle : s.phase;
+    final inside = AnimatedSize(
+      duration: AppMotion.normal,
+      curve: AppMotion.enter,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        transitionBuilder: SettledFade.switching,
+        duration: AppMotion.normal,
+        child: KeyedSubtree(key: ValueKey(face), child: body),
+      ),
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: widget.gap),
-      child: GlassCard(
-        tint: AppColors.seron,
-        glow: s.phase == SteamPhase.reading ? 0.6 : 0.3,
-        child: AnimatedSize(
-          duration: AppMotion.normal,
-          curve: AppMotion.enter,
-          alignment: Alignment.topCenter,
-          child: AnimatedSwitcher(
-            transitionBuilder: SettledFade.switching,
-            duration: AppMotion.normal,
-            child: KeyedSubtree(key: ValueKey(face), child: body),
-          ),
-        ),
-      ),
+      child: widget.bare
+          ? inside
+          : GlassCard(
+              tint: AppColors.seron,
+              glow: s.phase == SteamPhase.reading ? 0.6 : 0.3,
+              child: inside,
+            ),
     );
   }
 
@@ -95,10 +101,12 @@ class _SteamCardState extends ConsumerState<SteamCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Head(title: l.steamTitle),
-        const SizedBox(height: AppSpacing.sm),
-        Text(l.steamBody, style: AppFonts.ui(color: AppColors.lunaDim)),
-        const SizedBox(height: AppSpacing.md),
+        if (!widget.bare) ...[
+          _Head(title: l.steamTitle),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l.steamBody, style: AppFonts.ui(color: AppColors.lunaDim)),
+          const SizedBox(height: AppSpacing.md),
+        ],
         GlassTextField(
           controller: _user,
           hint: l.steamHint,

@@ -130,6 +130,24 @@ abstract class AppLocalizations {
   /// **'Ajustes'**
   String get settingsTitle;
 
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
+  /// No description provided for @settingsBrowse.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar y ver'**
+  String get settingsBrowse;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer y respaldar'**
+  String get settingsData;
+
   /// No description provided for @back.
   ///
   /// In es, this message translates to:
@@ -1312,6 +1330,18 @@ abstract class AppLocalizations {
   /// **'Todas cumplidas'**
   String get travesiasAllDone;
 
+  /// No description provided for @travesiasToWin.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ganar'**
+  String get travesiasToWin;
+
+  /// No description provided for @travesiasDoneOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} cumplidas'**
+  String travesiasDoneOf(int done, int total);
+
   /// No description provided for @thisWeek.
   ///
   /// In es, this message translates to:
@@ -1363,7 +1393,7 @@ abstract class AppLocalizations {
   /// No description provided for @madTitle.
   ///
   /// In es, this message translates to:
-  /// **'MADRIGUERA'**
+  /// **'Madriguera'**
   String get madTitle;
 
   /// No description provided for @madFull.
@@ -1447,37 +1477,37 @@ abstract class AppLocalizations {
   /// No description provided for @titlesCount.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 TÍTULO} other{{count} TÍTULOS}}'**
+  /// **'{count, plural, =1{1 título} other{{count} títulos}}'**
   String titlesCount(int count);
 
   /// No description provided for @madLoadingSunny.
   ///
   /// In es, this message translates to:
-  /// **'BUSCANDO SIMILARES…'**
+  /// **'Buscando similares…'**
   String get madLoadingSunny;
 
   /// No description provided for @madDeadEndSunny.
   ///
   /// In es, this message translates to:
-  /// **'SIN SIMILARES'**
+  /// **'Sin similares'**
   String get madDeadEndSunny;
 
   /// No description provided for @madIdleSunny.
   ///
   /// In es, this message translates to:
-  /// **'TOCA PARA VER SIMILARES'**
+  /// **'Toca para ver similares'**
   String get madIdleSunny;
 
   /// No description provided for @yourTitle.
   ///
   /// In es, this message translates to:
-  /// **'TU TÍTULO'**
+  /// **'Ir a tu título'**
   String get yourTitle;
 
   /// No description provided for @seeTitle.
   ///
   /// In es, this message translates to:
-  /// **'VER TÍTULO'**
+  /// **'Ver y añadir'**
   String get seeTitle;
 
   /// No description provided for @madSeeAll.
@@ -1537,55 +1567,55 @@ abstract class AppLocalizations {
   /// No description provided for @gamesCount.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 MUNDO} other{{count} MUNDOS}}'**
+  /// **'{count, plural, =1{1 mundo} other{{count} mundos}}'**
   String gamesCount(int count);
 
   /// No description provided for @depthLabel.
   ///
   /// In es, this message translates to:
-  /// **'PROFUNDIDAD {count}'**
+  /// **'Profundidad {count}'**
   String depthLabel(int count);
 
   /// No description provided for @madLoading.
   ///
   /// In es, this message translates to:
-  /// **'BUSCANDO SIMILARES…'**
+  /// **'Buscando similares…'**
   String get madLoading;
 
   /// No description provided for @madSimilarCount.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 SIMILAR} other{{count} SIMILARES}}'**
+  /// **'{count, plural, =1{1 similar} other{{count} similares}}'**
   String madSimilarCount(int count);
 
   /// No description provided for @madDeadEnd.
   ///
   /// In es, this message translates to:
-  /// **'SIN SIMILARES'**
+  /// **'Sin similares'**
   String get madDeadEnd;
 
   /// No description provided for @madError.
   ///
   /// In es, this message translates to:
-  /// **'NO CARGÓ · TOCA PARA REINTENTAR'**
+  /// **'No cargó · Toca para reintentar'**
   String get madError;
 
   /// No description provided for @madIdle.
   ///
   /// In es, this message translates to:
-  /// **'TOCA PARA VER SIMILARES'**
+  /// **'Toca para ver similares'**
   String get madIdle;
 
   /// No description provided for @yourWorld.
   ///
   /// In es, this message translates to:
-  /// **'TU MUNDO'**
+  /// **'Ir a tu mundo'**
   String get yourWorld;
 
   /// No description provided for @seeGame.
   ///
   /// In es, this message translates to:
-  /// **'VER MUNDO'**
+  /// **'Ver y añadir'**
   String get seeGame;
 
   /// No description provided for @statsTitle.
@@ -4887,7 +4917,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosBody.
   ///
   /// In es, this message translates to:
-  /// **'Te avisa el día que sale un mundo que esperas, cuando hay episodio nuevo de una serie que sigues, si tu racha está por apagarse y, en su último día, si te falta poco para cumplir una Travesía.'**
+  /// **'Estrenos, episodios nuevos, tu racha por apagarse y Travesías por cerrar.'**
   String get avisosBody;
 
   /// No description provided for @avisosDenied.
@@ -6933,7 +6963,7 @@ abstract class AppLocalizations {
   /// No description provided for @spoilersBody.
   ///
   /// In es, this message translates to:
-  /// **'Tapa el resumen y la imagen de los capítulos que aún no ves, y los textos que parecen contar el final. Un toque los muestra.'**
+  /// **'Tapa lo que aún no ves de tus series. Un toque lo muestra.'**
   String get spoilersBody;
 
   /// No description provided for @myStreamersTitle.

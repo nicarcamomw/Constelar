@@ -35,11 +35,11 @@ void main() {
     await wait();
     appRouter.go('/inicio/perfil');
     await wait();
-    expect(find.text('IDIOMA', skipOffstage: false), findsNothing);
+    expect(find.text('Idioma', skipOffstage: false), findsNothing);
     await tester.tap(find.byTooltip('Ajustes'));
     await wait();
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.text('IDIOMA'), findsOneWidget);
+    expect(find.text('Idioma'), findsOneWidget);
 
     // Privacy, credits and version, at the end of it.
     await tester.scrollUntilVisible(
@@ -70,6 +70,44 @@ void main() {
     await wait();
     expect(find.byType(SettingsScreen), findsNothing);
     expect(find.byType(ProfileScreen), findsOneWidget);
+
+    appRouter.go('/inicio');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('in Ajustes, bringing things in and backing up stay folded '
+      'until touched', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 2600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    Future<void> wait() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await wait();
+    appRouter.go('/inicio/perfil/ajustes');
+    await wait();
+    expect(find.text('Elegir archivo'), findsNothing);
+    expect(find.text('Guardar respaldo'), findsNothing);
+    await tester.tap(find.text('Desde Letterboxd o IMDb'));
+    await wait();
+    expect(find.text('Elegir archivo'), findsOneWidget);
+    // Its name said once, by the row it opened from.
+    expect(find.text('Desde Letterboxd o IMDb'), findsOneWidget);
+    expect(find.text('Guardar respaldo'), findsNothing);
+    await tester.tap(find.text('Respaldo'));
+    await wait();
+    expect(find.text('Guardar respaldo'), findsOneWidget);
+    await tester.tap(find.text('Desde Letterboxd o IMDb'));
+    await wait();
+    expect(find.text('Elegir archivo'), findsNothing);
 
     appRouter.go('/inicio');
     await tester.pumpWidget(const SizedBox());

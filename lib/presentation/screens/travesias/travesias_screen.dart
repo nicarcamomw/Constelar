@@ -46,19 +46,23 @@ class TravesiasScreen extends ConsumerWidget {
     final earned = all
         .where((t) => t.isDone)
         .fold(0, (sum, t) => sum + t.reward);
+    // What closes first, first: on the 30th, the month before the week.
+    final roads = [
+      for (final list in [live.season, live.week, live.month])
+        if (list.isNotEmpty) list,
+    ]..sort((a, b) => a.first.end.compareTo(b.first.end));
+    final here = [for (final list in roads) ...list];
     var i = 0;
     Widget enter(Widget w) => Settling(index: i++, child: w);
 
-    Widget section(String label, List<Travesia> list, DateTime? end) => Column(
+    Widget section(String label, List<Travesia> list) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         enter(
           SectionLabel(
             label,
             // All of them crossed: said so, with when the next ones open.
-            trailing: end == null
-                ? null
-                : list.every((t) => t.isDone)
+            trailing: list.every((t) => t.isDone)
                 // With big letters, on two lines: never past the edge.
                 ? ConstrainedBox(
                     constraints: BoxConstraints(
@@ -76,7 +80,7 @@ class TravesiasScreen extends ConsumerWidget {
                         Flexible(
                           child: Text(
                             '${context.l.travesiasAllDone} · '
-                            '${context.l.timeLeft(end, now)}',
+                            '${context.l.timeLeft(list.first.end, now)}',
                             style: AppFonts.label(color: AppColors.terminado),
                           ),
                         ),
@@ -84,20 +88,20 @@ class TravesiasScreen extends ConsumerWidget {
                     ),
                   )
                 : Text(
-                    context.l.timeLeft(end, now),
+                    context.l.timeLeft(list.first.end, now),
                     style: AppFonts.label(color: palette.secondary),
                   ),
           ),
         ),
-        for (final t in list) ...[
-          enter(
-            TravesiaCard(
-              travesia: t,
-              progress: ref.watch(travesiaProgressProvider(t.id)),
-            ),
+        enter(
+          TravesiaPath(
+            travesias: list,
+            steps: [
+              for (final t in list) ref.watch(travesiaProgressProvider(t.id)),
+            ],
           ),
-          const SizedBox(height: AppSpacing.md),
-        ],
+        ),
+        const SizedBox(height: AppSpacing.xl),
       ],
     );
 
@@ -115,14 +119,17 @@ class TravesiasScreen extends ConsumerWidget {
               MediaQuery.paddingOf(context).bottom + AppSpacing.xxl,
             ),
             children: [
-              enter(
-                Text(
-                  sunny
-                      ? context.l.travesiasIntroSunny
-                      : context.l.travesiasIntro,
-                  style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
-                ),
-              ),
+              if (nothing || here.isEmpty)
+                enter(
+                  Text(
+                    sunny
+                        ? context.l.travesiasIntroSunny
+                        : context.l.travesiasIntro,
+                    style: AppFonts.ui(color: AppColors.lunaDim, height: 1.45),
+                  ),
+                )
+              else
+                enter(_ToWin(here, sunny: sunny)),
               const SizedBox(height: AppSpacing.xl),
               if (nothing)
                 enter(
@@ -154,21 +161,16 @@ class TravesiasScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-              if (live.season.firstOrNull case final t?) ...[
-                section(
-                  festivityName(context.l, t.festivity!),
-                  live.season,
-                  t.end,
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              if (live.week.isNotEmpty)
-                section(context.l.thisWeek, live.week, live.week.first.end),
-              const SizedBox(height: AppSpacing.md),
-              if (live.month.isNotEmpty)
-                section(context.l.thisMonth, live.month, live.month.first.end),
+              for (final list in roads)
+                section(switch (list.first.span) {
+                  TravesiaSpan.semana => context.l.thisWeek,
+                  TravesiaSpan.mes => context.l.thisMonth,
+                  TravesiaSpan.temporada => festivityName(
+                    context.l,
+                    list.first.festivity!,
+                  ),
+                }, list),
               if (past.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
                 enter(
                   SectionLabel(
                     context.l.pastTravesias,
@@ -243,6 +245,91 @@ class TravesiasScreen extends ConsumerWidget {
           ),
           TopScrim(color: palette.background, firm: true),
           ScreenTopBar(title: context.l.travesiasTitle),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the roads open now still hold, and how many are crossed; with all
+/// of them crossed, what they gave.
+class _ToWin extends StatelessWidget {
+  const _ToWin(this.travesias, {required this.sunny});
+  final List<Travesia> travesias;
+  final bool sunny;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final accent = AmbientPalette.of(context).accent;
+    final done = travesias.where((t) => t.isDone).length;
+    final all = done == travesias.length;
+    final amount = travesias
+        .where((t) => all || !t.isDone)
+        .fold(0, (sum, t) => sum + t.reward);
+    final c = all ? AppColors.terminado : accent;
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            (all ? l.travesiasAllDone : l.travesiasToWin).toUpperCase(),
+            style: AppFonts.label(),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '+${formatSeron(amount)}',
+                  style: AppFonts.display(size: AppFontSize.hero, color: c),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  sunny ? 'Solen' : 'Seron',
+                  style: AppFonts.ui(
+                    size: AppFontSize.titleLg,
+                    weight: FontWeight.w600,
+                    color: c,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              // One mark for each, lit once crossed.
+              for (final t in [
+                ...travesias.where((t) => t.isDone),
+                ...travesias.where((t) => !t.isDone),
+              ])
+                Container(
+                  width: 14,
+                  height: 4,
+                  margin: const EdgeInsets.only(right: 4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(2),
+                    color: t.isDone
+                        ? AppColors.terminado
+                        : const Color(0x2EBFD6FF),
+                  ),
+                ),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  l.travesiasDoneOf(done, travesias.length),
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

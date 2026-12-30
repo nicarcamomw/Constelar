@@ -111,8 +111,8 @@ void main() {
       );
       expect(find.text('Juego 2'), findsWidgets);
       expect(find.text('Juego 4'), findsWidgets);
-      expect(find.text('4 MUNDOS'), findsOneWidget);
-      expect(find.text('3 SIMILARES'), findsOneWidget);
+      expect(find.text('4 mundos'), findsOneWidget);
+      expect(find.text('3 similares'), findsOneWidget);
       await frames(tester, 30); // the prefetch waits for the pop-in
       expect(api.prefetched, [2, 3, 4]);
     },
@@ -142,11 +142,43 @@ void main() {
       shown = out();
     }
     expect(shown, inInclusiveRange(1, 4), reason: 'not all on one frame');
-    expect(find.text('20 MUNDOS'), findsOneWidget);
+    expect(find.textContaining('20 mundos'), findsOneWidget);
     await frames(tester);
     expect(out(), 18);
-    expect(find.text('20 MUNDOS'), findsOneWidget);
+    expect(find.textContaining('20 mundos'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a whole family fits the screen as it comes out; the one '
+      'touched is brought to the middle, its name large enough', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      MadrigueraScreen.fromResult(FakeSimilar.r(1)),
+      FakeSimilar({
+        1: [for (var i = 10; i < 26; i++) i],
+        10: [for (var i = 30; i < 36; i++) i],
+      }),
+    );
+    await frames(tester, 60);
+    for (var i = 10; i < 26; i++) {
+      final at = tester.getRect(find.text('Juego $i').first);
+      expect(at.left, greaterThan(-20), reason: 'Juego $i');
+      expect(at.right, lessThan(432), reason: 'Juego $i');
+      expect(at.top, greaterThan(60), reason: 'Juego $i');
+      expect(at.bottom, lessThan(760), reason: 'Juego $i');
+    }
+    final small = tester.getRect(find.text('Juego 10').first).height;
+
+    await tapNode(tester, 'Juego 10');
+    await frames(tester, 80);
+    final name = tester.getRect(find.text('Juego 10').first);
+    expect(name.height, greaterThanOrEqualTo(small));
+    expect(name.center.dx, closeTo(206, 30));
+    expect(name.center.dy, inInclusiveRange(330, 560));
+    // As close to it as before: touching didn't zoom past it.
+    expect(name.height, lessThan(24));
   });
 
   testWidgets('a world held as the phone takes the finger away is let go', (
@@ -187,18 +219,16 @@ void main() {
       );
       await tapNode(tester, 'Juego 2');
       expect(api.asked, [1, 2]);
-      expect(find.text('PROFUNDIDAD 1'), findsOneWidget);
       expect(
-        find.text('5 MUNDOS'),
+        find.text('5 mundos · Profundidad 1'),
         findsOneWidget,
         reason: 'Juego 5 is new; Juego 1 was already there',
       );
 
-      await tester.tap(find.text('EMPEZAR AQUÍ'));
+      await tester.tap(find.byTooltip('Empezar aquí'));
       await frames(tester);
-      expect(find.text('PROFUNDIDAD 0'), findsOneWidget);
       expect(
-        find.text('3 MUNDOS'),
+        find.text('3 mundos'),
         findsOneWidget,
         reason: 'Juego 2, with Juego 5 and Juego 1 around it',
       );
@@ -213,7 +243,7 @@ void main() {
     );
     await tapNode(tester, 'Juego 2');
     await tapNode(tester, 'Juego 5');
-    expect(find.text('SIN SIMILARES'), findsOneWidget);
+    expect(find.text('Sin similares'), findsOneWidget);
   });
 
   testWidgets(
@@ -234,8 +264,8 @@ void main() {
         games: [hk],
       );
       expect(api.asked.first, 1);
-      expect(find.text('TU MUNDO'), findsOneWidget);
-      expect(find.textContaining('EN CURSO'), findsOneWidget);
+      expect(find.text('Ir a tu mundo'), findsOneWidget);
+      expect(find.textContaining('En curso'), findsOneWidget);
     },
   );
 

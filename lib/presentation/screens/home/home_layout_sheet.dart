@@ -11,7 +11,6 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/ambiente/home_layout.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/home_layout_providers.dart';
-import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
 
@@ -304,44 +303,4 @@ class HomeLayoutButton extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The same from Ajustes, for the world around.
-class HomeLayoutTile extends StatelessWidget {
-  const HomeLayoutTile({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l;
-    final palette = AmbientPalette.of(context);
-    return GlassCard(
-      onTap: () => showHomeLayoutSheet(context, palette.ambiente),
-      child: Row(
-        children: [
-          Icon(Icons.tune_rounded, color: palette.accent),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.homeLayoutTitle,
-                  style: AppFonts.ui(weight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l.homeLayoutBody,
-                  style: AppFonts.ui(
-                    size: AppFontSize.caption,
-                    color: AppColors.lunaDim,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.lunaDim),
-        ],
-      ),
-    );
-  }
 }

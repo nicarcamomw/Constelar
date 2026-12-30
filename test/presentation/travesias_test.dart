@@ -187,6 +187,30 @@ void main() {
     expect(find.text('Cartelera de la semana'), findsNothing);
   });
 
+  testWidgets('what is still to win on top, less as they are crossed', (
+    tester,
+  ) async {
+    final store = await pump(tester);
+    int toWin(List<Travesia> all) =>
+        all.where((t) => !t.isDone).fold(0, (sum, t) => sum + t.reward);
+    final before = toWin(await store.travesias.watchAll().first);
+    expect(find.text('POR GANAR'), findsOneWidget);
+    expect(find.text('+${formatSeron(before)}'), findsOneWidget);
+    expect(find.text('0 de 6 cumplidas'), findsOneWidget);
+
+    await store.games.save(hades.copyWith(hours: 6, updatedAt: now));
+    await frames(tester);
+    expect(find.text('1 de 6 cumplidas'), findsOneWidget);
+    expect(find.text('+${formatSeron(before - 175)}'), findsOneWidget);
+  });
+
+  testWidgets('what closes first goes first', (tester) async {
+    await pump(tester, at: DateTime(2026, 12, 30, 12));
+    double y(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(y('ESTE MES'), lessThan(y('AÑO NUEVO')));
+    expect(y('AÑO NUEVO'), lessThan(y('ESTA SEMANA')));
+  });
+
   testWidgets('at Christmas each world opens one more, paid once', (
     tester,
   ) async {

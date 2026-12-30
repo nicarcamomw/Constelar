@@ -19,11 +19,15 @@ class RespaldoCard extends ConsumerStatefulWidget {
     super.key,
     this.share = shareRespaldo,
     this.pick = pickRespaldo,
+    this.bare = false,
   });
 
   /// Hands the file over, and asks for one (tests give their own).
   final Future<void> Function(String text, DateTime at) share;
   final Future<String?> Function() pick;
+
+  /// What's in it alone, its name already said by what it opens from.
+  final bool bare;
 
   @override
   ConsumerState<RespaldoCard> createState() => _RespaldoCardState();
@@ -117,12 +121,10 @@ class _RespaldoCardState extends ConsumerState<RespaldoCard> {
     final l = context.l;
     final accent = AmbientPalette.of(context).accent;
     final busy = _saving != null;
-    return GlassCard(
-      tint: accent,
-      glow: busy ? 0.5 : 0.25,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    final inside = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!widget.bare) ...[
           Row(
             children: [
               Container(
@@ -157,32 +159,35 @@ class _RespaldoCardState extends ConsumerState<RespaldoCard> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(l.respaldoBody, style: AppFonts.ui(color: AppColors.lunaDim)),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _Pill(
-                label: l.respaldoSave,
-                icon: Icons.save_alt_rounded,
-                accent: accent,
-                busy: _saving == true,
-                onTap: busy ? null : _save,
-              ),
-              _Pill(
-                label: l.respaldoBring,
-                icon: Icons.settings_backup_restore_rounded,
-                accent: accent,
-                quiet: true,
-                busy: _saving == false,
-                onTap: busy ? null : _bring,
-              ),
-            ],
-          ),
         ],
-      ),
+        Text(l.respaldoBody, style: AppFonts.ui(color: AppColors.lunaDim)),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            _Pill(
+              label: l.respaldoSave,
+              icon: Icons.save_alt_rounded,
+              accent: accent,
+              busy: _saving == true,
+              onTap: busy ? null : _save,
+            ),
+            _Pill(
+              label: l.respaldoBring,
+              icon: Icons.settings_backup_restore_rounded,
+              accent: accent,
+              quiet: true,
+              busy: _saving == false,
+              onTap: busy ? null : _bring,
+            ),
+          ],
+        ),
+      ],
     );
+    return widget.bare
+        ? inside
+        : GlassCard(tint: accent, glow: busy ? 0.5 : 0.25, child: inside);
   }
 }
 

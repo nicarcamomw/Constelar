@@ -84,7 +84,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('Library'), findsOneWidget);
-    expect(find.text('LANGUAGE'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
     // Even in Perfil's list of frames, which used to keep the old names.
     appRouter.pop();
     for (var i = 0; i < 10; i++) {

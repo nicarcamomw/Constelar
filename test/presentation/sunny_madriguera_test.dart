@@ -117,8 +117,8 @@ void main() {
     final api = await pump(tester, at: '/madriguera');
     expect(find.text('Serie 1'), findsWidgets);
     expect(find.text('Peli 2'), findsWidgets);
-    expect(find.text('3 TÍTULOS'), findsOneWidget);
-    expect(find.text('AÑADIR'), findsOneWidget);
+    expect(find.text('3 títulos'), findsOneWidget);
+    expect(find.text('Ver y añadir'), findsOneWidget);
 
     await tester.tapAt(
       tester.getCenter(find.text('Serie 1').first) - const Offset(0, 30),
@@ -126,19 +126,18 @@ void main() {
     await frames(tester);
     expect(api.asked, contains((id: 1, series: true)));
     expect(
-      find.text('4 TÍTULOS'),
+      find.text('4 títulos · Profundidad 1'),
       findsOneWidget,
       reason: 'Serie 3 is new; Peli 1 was already there',
     );
-    expect(find.text('PROFUNDIDAD 1'), findsOneWidget);
   });
 
   testWidgets('one of the library wears its status and opens its ficha', (
     tester,
   ) async {
     await pump(tester, at: '/madriguera', movie: kept(1));
-    expect(find.textContaining('VISTA'), findsOneWidget);
-    await tester.tap(find.text('TU TÍTULO'));
+    expect(find.textContaining('Vista'), findsOneWidget);
+    await tester.tap(find.text('Ir a tu título'));
     await frames(tester);
     expect(find.byType(MovieDetailScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -165,7 +164,7 @@ void main() {
     await tester.tap(explore);
     await frames(tester);
     expect(find.byType(MadrigueraScreen), findsOneWidget);
-    expect(find.text('3 TÍTULOS'), findsOneWidget);
+    expect(find.text('3 títulos'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

@@ -25,6 +25,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsBrowse => 'Search and watch';
+
+  @override
+  String get settingsData => 'Import and back up';
+
+  @override
   String get back => 'Back';
 
   @override
@@ -762,6 +771,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get travesiasAllDone => 'All done';
 
   @override
+  String get travesiasToWin => 'Still to win';
+
+  @override
+  String travesiasDoneOf(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get thisWeek => 'This week';
 
   @override
@@ -790,7 +807,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get madTitle => 'RABBIT HOLE';
+  String get madTitle => 'Rabbit hole';
 
   @override
   String get madFull =>
@@ -848,26 +865,26 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count TITLES',
-      one: '1 TITLE',
+      other: '$count titles',
+      one: '1 title',
     );
     return '$_temp0';
   }
 
   @override
-  String get madLoadingSunny => 'FINDING SIMILAR TITLES…';
+  String get madLoadingSunny => 'Finding similar titles…';
 
   @override
-  String get madDeadEndSunny => 'NO SIMILAR TITLES';
+  String get madDeadEndSunny => 'No similar titles';
 
   @override
-  String get madIdleSunny => 'TAP TO SEE SIMILAR TITLES';
+  String get madIdleSunny => 'Tap to see similar titles';
 
   @override
-  String get yourTitle => 'YOUR TITLE';
+  String get yourTitle => 'Go to your title';
 
   @override
-  String get seeTitle => 'SEE TITLE';
+  String get seeTitle => 'See and add';
 
   @override
   String get madSeeAll => 'See the whole rabbit hole';
@@ -904,39 +921,39 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count GAMES',
-      one: '1 GAME',
+      other: '$count games',
+      one: '1 game',
     );
     return '$_temp0';
   }
 
   @override
   String depthLabel(int count) {
-    return 'DEPTH $count';
+    return 'Depth $count';
   }
 
   @override
-  String get madLoading => 'FINDING SIMILAR WORLDS…';
+  String get madLoading => 'Finding similar worlds…';
 
   @override
   String madSimilarCount(int count) {
-    return '$count SIMILAR';
+    return '$count similar';
   }
 
   @override
-  String get madDeadEnd => 'NO SIMILAR WORLDS';
+  String get madDeadEnd => 'No similar worlds';
 
   @override
-  String get madError => 'DIDN\'T LOAD · TAP TO RETRY';
+  String get madError => 'Didn\'t load · Tap to retry';
 
   @override
-  String get madIdle => 'TAP TO SEE SIMILAR WORLDS';
+  String get madIdle => 'Tap to see similar worlds';
 
   @override
-  String get yourWorld => 'YOUR WORLD';
+  String get yourWorld => 'Go to your world';
 
   @override
-  String get seeGame => 'SEE WORLD';
+  String get seeGame => 'See and add';
 
   @override
   String get statsTitle => 'Stats';
@@ -3200,7 +3217,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avisosBody =>
-      'Tells you the day a game you\'re waiting for comes out, when a series you follow has a new episode, if your streak is about to go out and, on its last day, if you\'re close to completing a Journey.';
+      'New releases, new episodes, a streak about to go out and Journeys about to close.';
 
   @override
   String get avisosDenied =>
@@ -4630,7 +4647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spoilersBody =>
-      'Covers the summary and picture of episodes you haven\'t seen yet, and texts that seem to tell the ending. A tap shows them.';
+      'Covers what you haven\'t seen yet of your series. A tap shows it.';
 
   @override
   String get myStreamersTitle => 'My services';
