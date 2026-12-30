@@ -739,6 +739,7 @@ class _FramePicker extends ConsumerWidget {
     // Read here, not in each item: the items alone don't learn of a new
     // language, and kept the names of the old one.
     final l = context.l;
+    final world = AmbientScope.of(context);
     return Bleed(
       height: 112,
       child: ListView.separated(
@@ -752,6 +753,8 @@ class _FramePicker extends ConsumerWidget {
         itemBuilder: (context, i) {
           final f = AvatarFrame.values[i];
           final open = f.unlockedBy(rank);
+          // Gold in Sunny, as it's drawn there.
+          final color = f.colorIn(world);
           return Semantics(
             button: open,
             selected: f == worn,
@@ -766,11 +769,11 @@ class _FramePicker extends ConsumerWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.card - 6),
                   color: f == worn
-                      ? f.color.withValues(alpha: 0.12)
+                      ? color.withValues(alpha: 0.12)
                       : const Color(0x0DBFD6FF),
                   border: Border.all(
                     color: f == worn
-                        ? f.color.withValues(alpha: 0.6)
+                        ? color.withValues(alpha: 0.6)
                         : const Color(0x1FBFD6FF),
                   ),
                 ),

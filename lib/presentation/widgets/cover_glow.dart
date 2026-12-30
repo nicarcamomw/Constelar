@@ -113,3 +113,32 @@ class GlowPainter extends CustomPainter {
       old.spread != spread ||
       old.style != style;
 }
+
+/// Lays a box's soft light on [canvas] under [box], from its picture. For
+/// one on its way to [full], its size: the picture is that one's all along.
+void layGlow(
+  Canvas canvas,
+  Rect box, {
+  required double radius,
+  required double blur,
+  required Color color,
+  required Size full,
+}) => layBaked(
+  canvas,
+  box,
+  cacheKey: (
+    'glow',
+    radius.round(),
+    blur,
+    0.0,
+    BlurStyle.normal,
+    1.0,
+    glowStep(full.width),
+    glowStep(full.height),
+  ),
+  painter: GlowPainter(radius, blur, 0),
+  scale: 1,
+  bleed: blur * 1.5,
+  tint: color,
+  full: full,
+);
