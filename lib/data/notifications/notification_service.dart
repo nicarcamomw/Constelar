@@ -26,6 +26,25 @@ class NoticeAction {
   final String title;
 }
 
+/// Whose a notice is: its small icon, and its color in the shade. In the
+/// status bar Android keeps only the icon's shape, so each world has its own
+/// (drawn by tool/notice_icons.py).
+enum NoticeMark {
+  /// The moon and a star.
+  tsuki('ic_stat_tsuki', Color(0xFF5BC2FF)),
+
+  /// The sun and its rays, golden.
+  sunny('ic_stat_sunny', Color(0xFFFFC454)),
+
+  /// The two together: the whole app's.
+  both('ic_stat_constelar', Color(0xFF5BC2FF));
+
+  const NoticeMark(this.icon, this.color);
+
+  final String icon;
+  final Color color;
+}
+
 /// One notice, with its words, to show at [at] (local time).
 class PhoneNotice {
   const PhoneNotice({
@@ -38,6 +57,7 @@ class PhoneNotice {
     this.lasts,
     this.expanded = false,
     this.picture,
+    this.mark = NoticeMark.both,
     this.color,
     this.actions = const [],
   });
@@ -60,7 +80,10 @@ class PhoneNotice {
   /// A picture beside its words (PNG); none, the app's.
   final Uint8List? picture;
 
-  /// Its accent; none, Tsuki's blue.
+  /// The world it comes from.
+  final NoticeMark mark;
+
+  /// Its accent; none, its [mark]'s.
   final Color? color;
 
   /// Its buttons, at most three.
@@ -230,10 +253,10 @@ class LocalNotifications implements NotificationService {
       n.channel.id,
       n.channel.name,
       channelDescription: n.channel.description,
-      icon: 'ic_stat_constelar',
+      icon: n.mark.icon,
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
-      color: n.color ?? const Color(0xFF7FB8FF),
+      color: n.color ?? n.mark.color,
       timeoutAfter: n.lasts?.inMilliseconds,
       largeIcon: switch (n.picture) {
         final png? => ByteArrayAndroidBitmap(png),
@@ -280,11 +303,11 @@ class LocalNotifications implements NotificationService {
             n.channel.id,
             n.channel.name,
             channelDescription: n.channel.description,
-            icon: 'ic_stat_constelar',
+            icon: n.mark.icon,
             // Quiet: it's there to be glanced at, never to call.
             importance: Importance.low,
             priority: Priority.low,
-            color: n.color ?? const Color(0xFF7FB8FF),
+            color: n.color ?? n.mark.color,
             ongoing: true,
             // Android 16 keeps it in sight as a Live Update: a chip in the
             // status bar and a place of its own on the lock screen. With no

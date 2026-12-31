@@ -1,4 +1,3 @@
-import 'package:constelar/core/theme/tokens.dart';
 import 'package:constelar/data/notifications/notification_service.dart';
 import 'package:constelar/data/repositories/memory_seron_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
@@ -115,7 +114,7 @@ void main() {
     expect(notice.title, 'Estrella Lejana ya salió');
     expect(notice.at, DateTime(2026, 12, 20, 10));
     expect(notice.route, '/juego/g1');
-    expect(notice.color, AppColors.seron, reason: "a world's, in Tsuki's blue");
+    expect(notice.mark, NoticeMark.tsuki);
 
     // Turned off in Ajustes: nothing waits.
     appRouter.go('/inicio/perfil/ajustes');
@@ -295,7 +294,7 @@ void main() {
     expect(notice.title, 'A un día de llegar a 7 días de racha');
     expect(notice.body, 'Una hora en Hades la mantiene viva hasta medianoche.');
     expect(notice.actions.single.title, 'Sumar una hora');
-    expect(notice.color, AppColors.seron, reason: 'only a world keeps it lit');
+    expect(notice.mark, NoticeMark.tsuki, reason: 'only a world keeps it lit');
     // Six days, short of the last call.
     expect(phone.waiting, hasLength(1));
 
@@ -381,7 +380,7 @@ void main() {
     expect(notice.body, 'Vas 3 de 5: Suma 5 horas esta semana');
     expect(notice.at, DateTime(2026, 12, 13, 11));
     expect(notice.lasts, const Duration(hours: 13));
-    expect(notice.color, AppColors.seron);
+    expect(notice.mark, NoticeMark.tsuki);
 
     // Tapped: that world's, and nothing breaks.
     appRouter.push('/travesias?mundo=sunny');

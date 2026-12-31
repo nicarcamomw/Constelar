@@ -4,7 +4,6 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
-import '../../core/theme/tokens.dart';
 import '../../data/notifications/notification_service.dart';
 import '../../domain/logic/avisos.dart';
 import '../../domain/logic/llegadas.dart';
@@ -205,7 +204,7 @@ class LlegadasWatcher {
     title: title,
     body: body,
     route: route,
-    color: SunnyColors.solDeep,
+    mark: NoticeMark.sunny,
   );
 
   AppLocalizations _strings() => lookupAppLocalizations(

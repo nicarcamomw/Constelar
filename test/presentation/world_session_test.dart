@@ -213,6 +213,7 @@ void main() {
       await container.read(sessionActionsProvider).start('h');
       await settle();
       expect(phone.shown?.title, 'Hollow Knight');
+      expect(phone.shown?.mark, NoticeMark.tsuki);
       expect(phone.since!.isAtSameMomentAs(now), isTrue);
       expect(phone.shown?.actions.single.id, sessionEndAction);
 

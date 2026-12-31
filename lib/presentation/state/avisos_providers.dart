@@ -207,11 +207,6 @@ class AvisosScheduler {
       AvisoKind.game => (l.avisoGameTitle(a.title), l.avisoGameBody),
       _ => (l.avisoEpisodeTitle(a.title), l.avisoEpisodeBody),
     };
-    // Each notice in the color of the ambiente it comes from: a world's
-    // launch in Tsuki's blue, an episode in Sunny's orange.
-    final color = a.kind == AvisoKind.game
-        ? AppColors.seron
-        : SunnyColors.solDeep;
     return PhoneNotice(
       id: a.id,
       channel: NoticeChannel(
@@ -223,11 +218,13 @@ class AvisosScheduler {
       title: title,
       body: body,
       route: a.route,
-      color: color,
+      // Each notice with the mark of the ambiente it comes from: a world's
+      // launch with Tsuki's moon, an episode with Sunny's sun.
+      mark: a.kind == AvisoKind.game ? NoticeMark.tsuki : NoticeMark.sunny,
     );
   }
 
-  /// A Travesía's last day, in its world's color: what it asks and how far
+  /// A Travesía's last day, with its world's mark: what it asks and how far
   /// it has come. Gone by midnight, with it.
   PhoneNotice _travesiaNotice(Aviso a, Travesia t, AppLocalizations l) =>
       PhoneNotice(
@@ -247,7 +244,7 @@ class AvisosScheduler {
         route: a.route,
         lasts: t.end.difference(a.at),
         expanded: true,
-        color: t.isSunny ? SunnyColors.solDeep : AppColors.seron,
+        mark: t.isSunny ? NoticeMark.sunny : NoticeMark.tsuki,
       );
 
   /// The streak's call: what it's worth (the best there's been, a
@@ -300,14 +297,14 @@ class AvisosScheduler {
           : left - const Duration(minutes: 10),
       expanded: true,
       picture: picture,
-      // Kept alight by one ambiente only, in its color; by both, the
-      // ember's own. The last call of the night, its warning pink.
-      color: call.last
-          ? SunnyColors.alba
-          : switch ((call.worldId, call.seriesId)) {
-              (_?, null) => AppColors.seron,
-              _ => SunnyColors.solDeep,
-            },
+      // Kept alight by one ambiente only, with its mark; else, both. The
+      // last call of the night, in its warning pink.
+      mark: switch ((call.worldId, call.seriesId)) {
+        (_?, null) => NoticeMark.tsuki,
+        (null, _?) => NoticeMark.sunny,
+        _ => NoticeMark.both,
+      },
+      color: call.last ? SunnyColors.alba : null,
       actions: [
         if (call.worldId case final id?)
           NoticeAction('$kindleHourAction$id', l.avisoRachaActionHour),

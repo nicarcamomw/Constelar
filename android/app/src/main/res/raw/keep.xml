@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Named only from Dart (the notices' icon): resource shrinking must keep it. -->
+<!-- Named only from Dart (the notices' icons): resource shrinking must keep it. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_constelar" />
+    tools:keep="@drawable/ic_stat_constelar,@drawable/ic_stat_tsuki,@drawable/ic_stat_sunny" />

@@ -141,6 +141,7 @@ void main() {
     expect(n.body, contains('Duna'));
     expect(n.route, '/pelicula/tmdb%3A1');
     expect(n.channel.id, 'llegadas');
+    expect(n.mark, NoticeMark.sunny);
 
     now = now.add(const Duration(hours: 13));
     await watcher.check();

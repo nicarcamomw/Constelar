@@ -2,7 +2,6 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/tokens.dart';
 import '../../data/notifications/notification_service.dart';
 import '../../domain/logic/world_session.dart';
 import '../../domain/repositories/prefs_repository.dart';
@@ -120,7 +119,7 @@ class SessionNotice {
         title: title,
         body: l.sessionNoticeBody,
         route: '/juego/${session.gameId}',
-        color: AppColors.seron,
+        mark: NoticeMark.tsuki,
         actions: [NoticeAction(sessionEndAction, l.sessionEnd)],
       ),
       since: session.since,
