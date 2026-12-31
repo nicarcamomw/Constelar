@@ -433,7 +433,8 @@ afuera hacia adentro de lo que el ojo no ve:
     eclipse de la luna) y Afelio es 日蝕 (el del sol). Hilo: el día en que
     Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.
   - Pista: "Vive dentro del sol, lo más lejos de su luz que se puede estar."
-  - Es el Usurpador más difícil: pide 80.000 Solen, 300 vistas y 25 series
+  - Es de los más difíciles, solo detrás de Thanatos: pide 55.000 Solen, 240
+    vistas y 14 series
     terminadas (`UsurpadorCatalog.afelio`). Hasta ganarlo, en la Mancha solo se ve
     su brasa.
   - **En la app:** el shader del sol la dibuja en los tres looks y gira con

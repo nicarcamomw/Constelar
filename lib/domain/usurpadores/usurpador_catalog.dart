@@ -56,8 +56,8 @@ abstract final class UsurpadorCatalog {
     astraeus,
     valthor,
     nekros,
-    thanatos,
     afelio,
+    thanatos,
   ];
 
   static Usurpador? byId(String id) {
@@ -587,9 +587,9 @@ abstract final class UsurpadorCatalog {
     epithet: 'el Eclipse que no termina',
     rarity: Rarity.ul,
     requirements: [
-      Requirement.solen(80000),
-      Requirement.vistas(300),
-      Requirement.series(25),
+      Requirement.solen(55000),
+      Requirement.vistas(240),
+      Requirement.series(14),
     ],
     hasPortrait: true,
     hint: 'Vive dentro del sol, lo más lejos de su luz que se puede estar.',
