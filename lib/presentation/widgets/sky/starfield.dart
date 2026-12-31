@@ -17,6 +17,7 @@ import 'sky_mood.dart';
 import 'sky_parallax.dart';
 import 'sky_palette.dart';
 import 'sky_turns.dart';
+import 'sky_wheel.dart';
 import 'sunny_sky.dart';
 
 /// The sky behind every screen, in the ambiente around it: Tsuki's night
@@ -55,9 +56,9 @@ class Starfield extends StatelessWidget {
 /// - a living one (twinkling stars, a shooting star now and then), driven
 ///   by a single [SkyClock] that pauses in the background.
 ///
-/// It follows the real sky ([TsukiTonight]): the hour's light, a full Moon
-/// washing out the faint stars, and the year's meteor showers on their
-/// nights.
+/// It follows the real sky ([TsukiTonight]): it goes round with the hours
+/// ([SkyWheel]), in the hour's light, with a full Moon washing out the faint
+/// stars and the year's meteor showers on their nights.
 class TsukiStarfield extends StatefulWidget {
   const TsukiStarfield({super.key, this.seed = 7, this.parallax = false});
 
@@ -75,14 +76,16 @@ class _StarfieldState extends State<TsukiStarfield>
   late final _ShootingClock _shooting = _ShootingClock(this, _clock);
 
   /// The real sky now ([TsukiTonight.turns]). The still sky is painted
-  /// again only when its hour or Moon change (a quarter hour, a day or
-  /// two); a shower only changes how often meteors fall.
+  /// again only when its hour, its turn or its Moon change (a quarter hour,
+  /// a day or two); a shower only changes how often meteors fall.
   late TsukiTonight _tonight;
 
   void _turned() {
     final next = TsukiTonight.turns.value;
     _Meteors.shower = next.shower;
-    if (next.hour != _tonight.hour || next.moon != _tonight.moon) {
+    if (next.hour != _tonight.hour ||
+        next.turn != _tonight.turn ||
+        next.moon != _tonight.moon) {
       setState(() => _tonight = next);
     } else {
       _tonight = next;
@@ -117,6 +120,7 @@ class _StarfieldState extends State<TsukiStarfield>
           palette,
           _tonight.hour,
           _tonight.moon,
+          _tonight.turn,
         ),
         cacheKey: ('tsuki-still', widget.seed),
         screen: true,
@@ -125,7 +129,13 @@ class _StarfieldState extends State<TsukiStarfield>
     );
     final living = RepaintBoundary(
       child: CustomPaint(
-        painter: _LivingSkyPainter(_stars, _clock, palette, _tonight.moon),
+        painter: _LivingSkyPainter(
+          _stars,
+          _clock,
+          palette,
+          _tonight.moon,
+          south: phoneInTheSouth(),
+        ),
       ),
     );
     return Stack(
@@ -164,7 +174,10 @@ class _Star {
     this.flicker = 0,
     this.rgb = 0xFFFFFF,
   });
-  final double x, y, r, phase, speed;
+
+  /// Where it is on [SkyWheel]'s disc, from its middle.
+  final double x, y;
+  final double r, phase, speed;
 
   /// 0 = a real star's own color ([rgb]), 1 = the sky's accent.
   final int hue;
@@ -217,6 +230,7 @@ void prewarmTsukiSky(
       SkyPalette.of(theme),
       tonight.hour,
       tonight.moon,
+      tonight.turn,
     );
   }(),
   // Taller by the parallax's reach, as drawn behind the tabs.
@@ -224,18 +238,21 @@ void prewarmTsukiSky(
   devicePixelRatio: devicePixelRatio,
 );
 
-/// What of the real sky Tsuki's night shows at a time: the hour's light,
-/// the Moon's, and the meteor shower on, if any. Each in steps (a quarter
+/// What of the real sky Tsuki's night shows at a time: how far round it is,
+/// the hour's light, the Moon's, and the meteor shower on, if any. Each in steps (a quarter
 /// hour, a tenth of the Moon's face, a twentieth of a shower), so the sky
 /// is painted again only when one of them visibly changes.
 class TsukiTonight {
-  const TsukiTonight(this.hour, this.moon, this.shower);
+  const TsukiTonight(this.hour, this.moon, this.shower, [this.turn = 0]);
 
   final SkyHour hour;
 
   /// How much of the Moon's face is lit, 0..1 in tenths: a full Moon
   /// lights the sky and the faint stars fade into it.
   final double moon;
+
+  /// How far round the sky is ([SkyWheel.at]), at its quarter hour.
+  final double turn;
 
   /// The shower on: how strong, and where its radiant is on the screen.
   final MeteorShowerTonight? shower;
@@ -258,6 +275,7 @@ class TsukiTonight {
               strength: s.strength,
               radiant: Offset(s.shower.radiantX, s.shower.radiantY),
             ),
+      SkyWheel.at(SkyWheel.quarter(now), south: south),
     );
   }
 
@@ -266,10 +284,11 @@ class TsukiTonight {
       other is TsukiTonight &&
       other.hour == hour &&
       other.moon == moon &&
+      other.turn == turn &&
       other.shower == shower;
 
   @override
-  int get hashCode => Object.hash(hour, moon, shower);
+  int get hashCode => Object.hash(hour, moon, turn, shower);
 }
 
 /// A shower in Tsuki's sky: how strong (0..1) and where its radiant is, as
@@ -285,12 +304,7 @@ class _Stars {
   _Stars(this.faint, this.bright)
     : glows = GlowBatch(bright.length),
       cores = GlowBatch(bright.length, sprite: () => CoreSprite.image),
-      heroes = [
-        for (var i = 0; i < bright.length; i++)
-          if (bright[i].r > 1.55) i,
-      ] {
-    spikes = GlowBatch(heroes.length, sprite: () => StarSprite.image);
-  }
+      spikes = GlowBatch(bright.length, sprite: () => StarSprite.image);
   final List<_Star> faint;
 
   /// The stars that twinkle, all drawn by [glows] in one call: each a hot
@@ -301,10 +315,10 @@ class _Stars {
   /// Their sharp cores, in one more call over the halos.
   final GlowBatch cores;
 
-  /// The few brightest ([heroes], by index into [bright]) also wear four
-  /// spikes of light, in one more call.
-  final List<int> heroes;
-  late final GlowBatch spikes;
+  /// The few brightest ([isHero]) also wear four spikes of light, in one more
+  /// call.
+  final GlowBatch spikes;
+  static bool isHero(_Star s) => s.r > 1.55;
 
   factory _Stars.generate(int seed) {
     final rnd = math.Random(seed);
@@ -318,9 +332,12 @@ class _Stars {
           : (3.5 + rnd.nextDouble() * 3.0, 0.45 + rnd.nextDouble() * 0.45);
       // Small stars far more common than big ones, as in the sky.
       final size = math.pow(rnd.nextDouble(), 2.2).toDouble();
+      // Anywhere on the disc, as many in each bit of it.
+      final far = math.sqrt(rnd.nextDouble());
+      final round = rnd.nextDouble() * math.pi * 2;
       return _Star(
-        rnd.nextDouble(),
-        rnd.nextDouble(),
+        far * math.cos(round),
+        far * math.sin(round),
         rMin + size * (rMax - rMin),
         rnd.nextDouble() * math.pi * 2,
         speed,
@@ -332,15 +349,32 @@ class _Stars {
     }
 
     return _Stars(
-      [for (var i = 0; i < 260; i++) star(0.3, 0.9)],
+      [for (var i = 0; i < _faint * _most; i++) star(0.3, 0.9)],
       [
-        for (var i = 0; i < 46; i++) star(0.8, 1.8),
-        // Smaller ones in between, so the whole sky breathes, not a few
-        // points of it.
-        for (var i = 0; i < 64; i++) star(0.45, 0.85),
+        // In turns: however many of them a screen takes, the same mix.
+        for (var n = 0; n < _most; n++) ...[
+          for (var i = 0; i < _large; i++) star(0.8, 1.8),
+          // Smaller ones in between, so the whole sky breathes, not a few
+          // points of it.
+          for (var i = 0; i < _bright - _large; i++) star(0.45, 0.85),
+        ],
       ],
     );
   }
+
+  /// How many a screen shows, about.
+  static const _faint = 260, _bright = 110, _large = 46;
+
+  /// Made for a disc this many screens large ([SkyWheel.share]): the
+  /// longest phones'.
+  static const _most = 4;
+
+  /// How many of [all], [shown] at a time, go on [wheel].
+  static int _on(SkyWheel wheel, int shown, List<_Star> all) =>
+      math.min(all.length, (shown * wheel.share).round());
+
+  int faintOn(SkyWheel wheel) => _on(wheel, _faint, faint);
+  int brightOn(SkyWheel wheel) => _on(wheel, _bright, bright);
 }
 
 /// A star's color: its own, or (a few) the sky's accent.
@@ -485,6 +519,7 @@ class _StillSkyPainter extends CustomPainter {
     this.palette, [
     this.hour = SkyHour.night,
     this.moon = 0,
+    this.turn = 0,
   ]);
   final _Stars stars;
   final SkyPalette palette;
@@ -492,6 +527,9 @@ class _StillSkyPainter extends CustomPainter {
 
   /// How much of the Moon's face is lit ([TsukiTonight.moon]).
   final double moon;
+
+  /// How far round the stars and the Milky Way are ([TsukiTonight.turn]).
+  final double turn;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -531,8 +569,16 @@ class _StillSkyPainter extends CustomPainter {
       rect,
       Paint()..color = Color.fromRGBO(0, 0, 0, 1 - 0.55 * moon),
     );
-    _milkyWay(canvas, size);
-    canvas.restore();
+    final wheel = SkyWheel(size);
+    canvas
+      ..save()
+      ..translate(wheel.hub.dx, wheel.hub.dy)
+      ..rotate(turn)
+      ..translate(-wheel.hub.dx, -wheel.hub.dy);
+    _milkyWay(canvas, size, wheel);
+    canvas
+      ..restore()
+      ..restore();
     if (palette.aurora) _aurora(canvas, size);
     _hourLight(canvas, size);
     _moonLight(canvas, size);
@@ -540,13 +586,19 @@ class _StillSkyPainter extends CustomPainter {
     // Faint stars, still. Under a bright Moon the faintest fade most, a
     // few go out; the bigger ones hold.
     final paint = Paint();
-    for (final s in stars.faint) {
+    final sin = math.sin(turn) * wheel.reach,
+        cos = math.cos(turn) * wheel.reach;
+    final seen = rect.inflate(1);
+    for (final s in stars.faint.take(stars.faintOn(wheel))) {
+      final at =
+          wheel.hub + Offset(s.x * cos - s.y * sin, s.x * sin + s.y * cos);
+      if (!seen.contains(at)) continue;
       final big = s.r / 0.9;
       final alpha = (0.18 + 0.42 * big) * (1 - moon * (0.7 - 0.45 * big));
       if (alpha < 0.06) continue;
       // Points, each its own color and brightness: the faint ones far off.
       paint.color = _hue(s, palette).withValues(alpha: alpha);
-      canvas.drawCircle(Offset(s.x * w, s.y * h), s.r, paint);
+      canvas.drawCircle(at, s.r, paint);
     }
   }
 
@@ -623,7 +675,7 @@ class _StillSkyPainter extends CustomPainter {
   /// one looks. Uneven glowing clouds along a diagonal, thousands of faint
   /// stars packed toward its middle, and dark lanes of dust breaking it up.
   /// Painted once with the still sky: it costs nothing per frame.
-  void _milkyWay(Canvas canvas, Size size) {
+  void _milkyWay(Canvas canvas, Size size, SkyWheel wheel) {
     final rnd = math.Random(91);
     double gauss() {
       // Box-Muller: most near 0, a few far out.
@@ -662,7 +714,7 @@ class _StillSkyPainter extends CustomPainter {
     // by one, each was rounded to whole steps of color on its way in, and
     // their edges showed as rings.
     canvas.saveLayer(
-      Offset.zero & size,
+      Rect.fromCircle(center: wheel.hub, radius: wheel.reach),
       Paint()..color = const Color.fromRGBO(0, 0, 0, 1 / _firm),
     );
     for (var i = 0; i < 130; i++) {
@@ -708,7 +760,7 @@ class _StillSkyPainter extends CustomPainter {
       final u = rnd.nextDouble();
       if (rnd.nextDouble() > fade(u) * (0.45 + 0.55 * heart(u))) continue;
       final p = along(u, gauss() * band * 0.34);
-      if (p.dx < 0 || p.dy < 0 || p.dx > w || p.dy > h) continue;
+      if ((p - wheel.hub).distanceSquared > wheel.reach * wheel.reach) continue;
       final b = math.pow(rnd.nextDouble(), 3) * buckets.length;
       points[b.floor().clamp(0, buckets.length - 1)].addAll([p.dx, p.dy]);
     }
@@ -786,12 +838,18 @@ class _StillSkyPainter extends CustomPainter {
       old.stars != stars ||
       old.palette != palette ||
       old.hour != hour ||
+      old.turn != turn ||
       old.moon != moon;
 }
 
 class _LivingSkyPainter extends CustomPainter {
-  _LivingSkyPainter(this.stars, this.clock, this.palette, [this.moon = 0])
-    : super(repaint: clock);
+  _LivingSkyPainter(
+    this.stars,
+    this.clock,
+    this.palette,
+    this.moon, {
+    required this.south,
+  }) : super(repaint: clock);
 
   final _Stars stars;
   final SkyClock clock;
@@ -799,6 +857,9 @@ class _LivingSkyPainter extends CustomPainter {
 
   /// The Moon's light ([TsukiTonight.moon]): the smaller stars dim in it.
   final double moon;
+
+  /// Round which pole they turn ([SkyWheel.at]).
+  final bool south;
 
   /// How bright a star is now, 0..1: its slow breathing, plus (for the
   /// shimmering ones) fast, uneven flicker on top. No two alike.
@@ -819,44 +880,68 @@ class _LivingSkyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock.t;
-    final w = size.width, h = size.height;
+    final wheel = SkyWheel(size);
+    // Each goes on round by itself, on every frame: some hundredths of a
+    // pixel, never a step.
+    final turn = SkyWheel.at(SkyHour.clock(), south: south);
+    final sin = math.sin(turn) * wheel.reach,
+        cos = math.cos(turn) * wheel.reach;
+    final count = stars.brightOn(wheel);
     final bright = stars.bright;
-    for (var i = 0; i < bright.length; i++) {
+    var shown = 0, spiked = 0;
+    for (var i = 0; i < count; i++) {
       final s = bright[i];
-      final tw = _twinkle(s, t) * (1 - moon * (s.r < 0.9 ? 0.32 : 0.1));
+      final x = wheel.hub.dx + s.x * cos - s.y * sin;
+      final y = wheel.hub.dy + s.x * sin + s.y * cos;
+      // Round the corner, for now.
+      if (x < -_edge ||
+          y < -_edge ||
+          x > size.width + _edge ||
+          y > size.height + _edge) {
+        continue;
+      }
+      final own = _twinkle(s, t);
+      final tw = own * (1 - moon * (s.r < 0.9 ? 0.32 : 0.1));
       final rgb = _rgbOf(s, palette);
-      final x = s.x * w, y = s.y * h;
       // The halo: faint, in the star's color, widening as it brightens.
-      stars.glows.set(i, x, y, s.r * (3.4 + 1.6 * tw), rgb, 0.10 + 0.32 * tw);
+      stars.glows.set(
+        shown,
+        x,
+        y,
+        s.r * (3.4 + 1.6 * tw),
+        rgb,
+        0.10 + 0.32 * tw,
+      );
       // The core: a sharp point, near white with a touch of its color,
       // that grows and shrinks a little as it twinkles.
       stars.cores.set(
-        i,
+        shown,
         x,
         y,
         s.r * (1.05 + 0.55 * tw),
         _towardWhite(rgb, 0.55),
         0.35 + 0.65 * tw,
       );
-    }
-    stars.glows.draw(canvas);
-    stars.cores.draw(canvas);
-    // The brightest flare into faint spikes as they peak: one more call.
-    for (var j = 0; j < stars.heroes.length; j++) {
-      final s = bright[stars.heroes[j]];
-      final tw = _twinkle(s, t);
-      final peak = math.max(0.0, tw - 0.45) / 0.55;
+      shown++;
+      if (!_Stars.isHero(s)) continue;
+      // The brightest flare into faint spikes as they peak.
+      final peak = math.max(0.0, own - 0.45) / 0.55;
       stars.spikes.set(
-        j,
-        s.x * w,
-        s.y * h,
+        spiked++,
+        x,
+        y,
         s.r * (6 + 3.5 * peak),
-        _rgbOf(s, palette),
+        rgb,
         0.12 + 0.45 * peak,
       );
     }
-    stars.spikes.draw(canvas);
+    stars.glows.draw(canvas, shown);
+    stars.cores.draw(canvas, shown);
+    stars.spikes.draw(canvas, spiked);
   }
+
+  /// As far as the largest one's light reaches.
+  static const _edge = 18.0;
 
   /// [rgb] mixed toward white by [k]: a hot core keeps a hint of its color.
   static int _towardWhite(int rgb, double k) {
@@ -873,7 +958,8 @@ class _LivingSkyPainter extends CustomPainter {
       old.stars != stars ||
       old.clock != clock ||
       old.palette != palette ||
-      old.moon != moon;
+      old.moon != moon ||
+      old.south != south;
 }
 
 /// The shooting star's own clock: asleep between stars; while one flies

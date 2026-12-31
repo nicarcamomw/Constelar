@@ -151,7 +151,7 @@ class GlowBatch {
     }
   }
 
-  /// How many particles the batch holds; all of them are drawn.
+  /// How many particles the batch holds.
   final int length;
 
   /// The picture stamped for each ([GlowSprite]'s if not given). It must be
@@ -182,13 +182,16 @@ class GlowBatch {
     _colors[i] = (a << 24) | (rgb & 0xFFFFFF);
   }
 
-  void draw(Canvas canvas) {
-    if (length == 0) return;
+  /// Draws them all, or only the first [count].
+  void draw(Canvas canvas, [int? count]) {
+    final n = count ?? length;
+    if (n == 0) return;
+    final all = n == length;
     canvas.drawRawAtlas(
       sprite?.call() ?? GlowSprite.image,
-      _transforms,
-      _rects,
-      _colors,
+      all ? _transforms : Float32List.sublistView(_transforms, 0, n * 4),
+      all ? _rects : Float32List.sublistView(_rects, 0, n * 4),
+      all ? _colors : Int32List.sublistView(_colors, 0, n),
       BlendMode.modulate,
       null,
       _paint,
