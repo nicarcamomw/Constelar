@@ -474,10 +474,11 @@ actualizado: 2026-12-07
 - [x] Política de privacidad (URL pública: `docs/FIREBASE.md`, sección 9). Falta pegarla en Play Console.
 - [ ] Formulario de Seguridad de datos.
 - [ ] Clasificación de contenido (cuestionario IARC).
-- [ ] Ficha
+- [ ] **Bóvedas públicas:** poder reportar y bloquear, y aceptar unas reglas antes de publicar (Google lo pide para lo que escriben los usuarios); o esconderlas en la primera versión.
+- [ ] **Juegos para adultos:** dejarlos fuera de lo que se pide a IGDB.
+- [ ] Ficha: los textos en español, inglés y japonés y las respuestas de los formularios están en `docs/FICHA_PLAY.md`.
   - Ícono 512 px e imagen destacada de 1024×500.
   - Capturas de teléfono (Tsuki y Sunny).
-  - Descripción en español e inglés.
 - [ ] Prueba cerrada: 12 testers por 14 días. Lo exige Play a las cuentas personales nuevas.
 - [ ] Crashlytics activado (en el código ya está; falta habilitarlo en la consola: `docs/FIREBASE.md`, sección 13).
 - [ ] Firebase App Check activado (falta la consola y `APP_CHECK=enforce`: sección 14).
