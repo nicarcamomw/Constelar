@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
 import 'baked_paint.dart';
@@ -245,6 +246,14 @@ class NamesPainter extends CustomPainter {
   /// Painters have no context: the words come in ready.
   final AppLocalizations l;
 
+  // The app's own letters, asked for once.
+  static final _genre = AppFonts.ui(
+    size: 11,
+    weight: FontWeight.w700,
+    letterSpacing: 2.5,
+  );
+  static final _word = AppFonts.ui(size: 11.5);
+
   @override
   void paint(Canvas canvas, Size size) {
     final px = 1 / scale; // one screen pixel, in sky units
@@ -256,16 +265,11 @@ class NamesPainter extends CustomPainter {
           children: [
             TextSpan(
               text: l.genre(c.genre).toUpperCase(),
-              style: TextStyle(
-                fontSize: 11,
-                letterSpacing: 2.5,
-                fontWeight: FontWeight.w700,
-                color: hue.withValues(alpha: 0.9 * light),
-              ),
+              style: _genre.copyWith(color: hue.withValues(alpha: 0.9 * light)),
             ),
             TextSpan(
               text: '\n${_count(c)}',
-              style: TextStyle(
+              style: _word.copyWith(
                 fontSize: 9.5,
                 color: AppColors.lunaFaint.withValues(
                   alpha: AppColors.lunaFaint.a * light,
@@ -302,7 +306,7 @@ class NamesPainter extends CustomPainter {
       final tp = SkyLabels.of(
         TextSpan(
           text: s.game.title,
-          style: TextStyle(
+          style: _word.copyWith(
             fontSize: 11.5,
             color: (s.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(
               alpha: opacity * _light(s.constellation) * (s.isLit ? 0.75 : 0.5),

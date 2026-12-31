@@ -273,24 +273,25 @@ Constelarの最初のバージョンです。ゲーム、映画、ドラマを�
 
 | Qué | Tamaño | Estado |
 |---|---|---|
-| Ícono | 512 × 512, PNG | Falta sacarlo del ícono de la app |
-| Imagen destacada | 1024 × 500, PNG o JPG sin transparencia | Falta |
-| Capturas de teléfono | de 2 a 8, vertical, 1080 × 1920 o más | Faltan |
+| Ícono | 512 × 512, PNG | Listo: `play/icono-512.png` |
+| Imagen destacada | 1024 × 500, PNG o JPG sin transparencia | Lista en los tres idiomas: `play/es`, `play/en` y `play/ja`, `destacada.png` |
+| Capturas de teléfono | de 2 a 8, vertical, 1080 × 1920 o más | Listas, 8 por idioma, numeradas en el orden de abajo |
 
-Orden propuesto para las capturas, con su frase arriba:
+Orden de las capturas, con su frase arriba:
 
 1. Inicio en Tsuki: «Tus juegos encienden el cielo»
 2. Inicio en Sunny: «Tus películas y series, bajo el sol»
 3. La onda entre los dos: «Dos mundos, un toque»
-4. Explorar: «Encuentra qué jugar y qué ver»
+4. Explorar: «Encuentra qué ver y qué jugar»
 5. Ficha de un título: «Todo sobre cada uno, y dónde verlo»
 6. El Cielo de Asobi: «Cada juego terminado, una estrella»
 7. Usurpadores: «40 personajes que se ganan jugando y viendo»
 8. Calendario: «Que no se te pase ningún estreno»
 
-Las portadas y los pósters son de sus dueños. En las capturas y en la imagen
-destacada conviene mostrar lo propio (la luna, el sol, el cielo, los personajes)
-y pocas portadas.
+Son pantallas de la app de verdad. Las portadas y los pósters reales son de sus
+dueños, así que los títulos, las portadas, las personas y las plataformas que
+salen son inventados y dibujados para esto. Si el diseño cambia mucho antes de
+publicar, hay que volver a hacerlas.
 
 ---
 
