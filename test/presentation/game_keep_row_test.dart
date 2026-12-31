@@ -64,7 +64,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       // In the sheet, and on the ficha's hours behind it.
-      expect(find.text('2 h'), findsNWidgets(2));
+      expect(find.text('2\u00a0h'), findsNWidgets(2));
       await tester.tap(find.text('Listo'));
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -72,7 +72,7 @@ void main() {
       // Closed; the ficha says it all: Pendiente lit, Comprado, 2 h.
       expect(find.text('Ya es tuyo, en físico o digital'), findsNothing);
       expect(find.text('Comprado'), findsOneWidget);
-      expect(find.text('2 h'), findsOneWidget);
+      expect(find.text('2\u00a0h'), findsOneWidget);
       expect((await games.watch('h').first)!.hours, 2);
       expect((await games.watch('h').first)!.owned, isTrue);
 

@@ -79,26 +79,27 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the ficha shows the hours and progress, and +1 h adds one', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(412, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final games = MemoryGameRepository([_game()]);
-    final store = MemoryStore(games: games);
-    await tester.pumpWidget(_app(store, const GameDetailScreen(id: 'h')));
-    await _wait(tester);
-    expect(find.text('3 h'), findsOneWidget);
-    expect(find.text('40 %'), findsOneWidget);
+  testWidgets(
+    'the ficha shows the hours and progress, and +1\u00a0h adds one',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(412, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final games = MemoryGameRepository([_game()]);
+      final store = MemoryStore(games: games);
+      await tester.pumpWidget(_app(store, const GameDetailScreen(id: 'h')));
+      await _wait(tester);
+      expect(find.text('3\u00a0h'), findsOneWidget);
+      expect(find.text('40\u00a0%'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Sumar 1 hora'));
-    await tester.tap(find.byTooltip('Sumar 1 hora'));
-    await _wait(tester);
-    expect((await games.watch('h').first)!.hours, 5);
-    expect(find.text('5 h'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 1));
-  });
+      await tester.tap(find.byTooltip('Sumar 1 hora'));
+      await tester.tap(find.byTooltip('Sumar 1 hora'));
+      await _wait(tester);
+      expect((await games.watch('h').first)!.hours, 5);
+      expect(find.text('5\u00a0h'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
 
   testWidgets('notes save on the world as it is, and when the app is left', (
     tester,

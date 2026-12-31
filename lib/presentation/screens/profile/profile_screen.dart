@@ -740,7 +740,7 @@ class _CronicaLine extends ConsumerWidget {
         const SizedBox(height: 2),
         Text(
           '${context.l.tomoLabel(latest.tomo.numeral)} · ${loreOf(context, ref).chapter(latest).title}',
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: AppFonts.ui(size: AppFontSize.bodyLg, weight: FontWeight.w600),
         ),
@@ -1014,7 +1014,7 @@ class _LedgerState extends ConsumerState<_Ledger> {
                   Expanded(
                     child: Text(
                       context.l.ledgerLine(e, travesias: travesiaById),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.ui(color: AppColors.lunaDim),
                     ),

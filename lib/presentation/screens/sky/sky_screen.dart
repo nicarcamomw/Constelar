@@ -74,6 +74,9 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     );
   }
 
+  /// How small all of it is once framed.
+  double _whole(SkyMap map) => _framing(map).getMaxScaleOnAxis();
+
   /// Looks at one constellation, or at the whole sky with null.
   void _look(SkyMap map, String? genre) {
     final c = map.constellations.where((c) => c.genre == genre).firstOrNull;
@@ -88,7 +91,15 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
     if (star == null) {
       // Among its stars, or on its name: that constellation. Nothing there:
       // back to all of it.
-      final c = map.constellationAt(d.localPosition, above: 50 / scale);
+      final c =
+          NamesPainter.namedAt(
+            map,
+            context.l,
+            d.localPosition,
+            scale: scale,
+            whole: _whole(map),
+          ) ??
+          map.constellationAt(d.localPosition);
       if (c?.genre != _focus.genre) _look(map, c?.genre);
       return;
     }
@@ -169,6 +180,8 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                 boundaryMargin: EdgeInsets.all(viewport.longestSide),
                 onInteractionStart: (_) => _camera.stop(),
                 child: GestureDetector(
+                  // Without the sky in sight, its genres are the way in.
+                  excludeFromSemantics: true,
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) => _onTap(d, map),
                   child: SizedBox.square(
@@ -221,6 +234,7 @@ class _SkyScreenState extends ConsumerState<SkyScreen>
                                   map,
                                   sight,
                                   context.l,
+                                  whole: _whole(map),
                                   chosen: chosen?.genre,
                                 ),
                               ),

@@ -112,14 +112,14 @@ void main() {
         hours: 12,
       );
       expect(find.text('DURACIÓN ESTIMADA'), findsOneWidget);
-      expect(find.text('~27 h'), findsOneWidget);
-      expect(find.text('~40 h'), findsOneWidget);
-      expect(find.text('~63 h'), findsOneWidget);
+      expect(find.text('~27\u00a0h'), findsOneWidget);
+      expect(find.text('~40\u00a0h'), findsOneWidget);
+      expect(find.text('~63\u00a0h'), findsOneWidget);
       expect(find.text('Historia principal'), findsOneWidget);
       expect(find.text('Principal y secundarias'), findsOneWidget);
-      expect(find.text('100 % completado'), findsOneWidget);
+      expect(find.text('100\u00a0% completado'), findsOneWidget);
       expect(
-        find.text('Llevas 12 h de unas 27 h de historia principal'),
+        find.text('Llevas 12\u00a0h de unas 27\u00a0h de historia principal'),
         findsOneWidget,
       );
       expect(find.text('En solitario'), findsOneWidget);
@@ -144,7 +144,7 @@ void main() {
     );
     expect(find.text('Solo en línea'), findsOneWidget);
     expect(find.text('En compañía · Battle royale'), findsOneWidget);
-    expect(find.text('~10 h'), findsNothing);
+    expect(find.text('~10\u00a0h'), findsNothing);
     expect(find.textContaining('Llevas'), findsNothing);
   });
 

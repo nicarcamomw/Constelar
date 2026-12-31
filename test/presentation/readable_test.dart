@@ -69,7 +69,13 @@ void main() {
 
   testWidgets('the five states of a world keep their names at 10 or more on a '
       'narrow phone, whole and side by side', (tester) async {
-    const names = ['Pendiente', 'En curso', 'Terminado', '100 %', 'Abandonado'];
+    const names = [
+      'Pendiente',
+      'En curso',
+      'Terminado',
+      '100\u00a0%',
+      'Abandonado',
+    ];
     Widget bar(int on) => MaterialApp(
       home: Scaffold(
         body: Center(

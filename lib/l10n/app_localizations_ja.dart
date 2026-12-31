@@ -509,6 +509,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statComplete => '100%';
 
   @override
+  String get searchHere => 'ここで検索';
+
+  @override
   String get librarySearchHint => 'ライブラリを検索';
 
   @override

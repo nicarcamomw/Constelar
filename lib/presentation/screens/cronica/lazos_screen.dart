@@ -308,23 +308,26 @@ class _Star extends StatelessWidget {
             ),
             // Fixed to the map, as the faces are: it's read with them, and
             // the sheet says it again at the reader's own size.
-            Text(
-              name ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              textScaler: TextScaler.noScaling,
-              style:
-                  AppFonts.ui(
-                    size: math.max(8, size * 0.2),
-                    color: AppColors.lunaDim,
-                    // A line may leave from right under it.
-                  ).copyWith(
-                    shadows: const [
-                      Shadow(color: AppColors.vacio, blurRadius: 3),
-                      Shadow(color: AppColors.vacio, blurRadius: 3),
-                    ],
-                  ),
+            // Two names in one ("Ignis & Umbra") a little smaller, whole.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name ?? '',
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                textScaler: TextScaler.noScaling,
+                style:
+                    AppFonts.ui(
+                      size: math.max(8, size * 0.2),
+                      color: AppColors.lunaDim,
+                      // A line may leave from right under it.
+                    ).copyWith(
+                      shadows: const [
+                        Shadow(color: AppColors.vacio, blurRadius: 3),
+                        Shadow(color: AppColors.vacio, blurRadius: 3),
+                      ],
+                    ),
+              ),
             ),
           ],
         ),

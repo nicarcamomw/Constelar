@@ -431,7 +431,7 @@ class _Line extends StatelessWidget {
                             u.precision.vague || u.daysFrom(now) > 31
                                 ? kind
                                 : '$kind · ${upcomingWhen(l, u, now)}',
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppFonts.ui(
                               size: AppFontSize.caption,

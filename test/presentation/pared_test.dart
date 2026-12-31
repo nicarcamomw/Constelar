@@ -136,7 +136,7 @@ void main() {
       prefs: {'pared_vistos': '1'},
     );
     await tester.scrollUntilVisible(
-      find.text('Capítulo anterior'),
+      find.text('Anterior'),
       400,
       scrollable: scrollable(),
     );

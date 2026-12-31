@@ -56,7 +56,7 @@ void main() {
     expect(d['lastLit'], '2026-12-15');
     final t = d['t']! as Map;
     expect(t['epOf'], '{s} de {t} episodios');
-    expect(t['hours'], '{h} h');
+    expect(t['hours'], '{h}\u00a0h');
     expect(t['day1'], 'día de racha');
     expect((t['phases']! as List).length, 8);
     expect(d['row'], {

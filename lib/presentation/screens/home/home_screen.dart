@@ -139,6 +139,7 @@ class HomeScreen extends ConsumerWidget {
     // Holding the sky (anywhere a card doesn't take the touch) draws a
     // real constellation there.
     final page = GestureDetector(
+      excludeFromSemantics: true,
       behavior: HitTestBehavior.translucent,
       onLongPressStart: (d) {
         HapticFeedback.lightImpact();
@@ -1565,11 +1566,14 @@ class NowCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (label != null) ...[
-                  Text(
-                    label!.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.label(color: accent),
+                  // A little smaller if big letters don't fit: never cut.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label!.toUpperCase(),
+                      maxLines: 1,
+                      style: AppFonts.label(color: accent),
+                    ),
                   ),
                   const SizedBox(height: 2),
                 ],
@@ -1584,9 +1588,11 @@ class NowCard extends StatelessWidget {
                 ),
                 if (sub.isNotEmpty) ...[
                   const SizedBox(height: 2),
+                  // Beside a cover and a button there's little room: what
+                  // doesn't fit goes on below, not away.
                   Text(
                     sub,
-                    maxLines: 1,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.ui(
                       size: AppFontSize.body,

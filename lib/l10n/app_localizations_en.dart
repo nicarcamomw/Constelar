@@ -542,6 +542,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statComplete => '100%';
 
   @override
+  String get searchHere => 'Search here';
+
+  @override
   String get librarySearchHint => 'Search your library';
 
   @override
@@ -1219,7 +1222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rachaKindleTitle => 'To light it today';
 
   @override
-  String get rachaKindleHour => '+1 h';
+  String get rachaKindleHour => '+1 h';
 
   @override
   String toNextLevel(String amount, int count) {
@@ -1504,7 +1507,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextChapter => 'Next chapter';
 
   @override
-  String get previousChapter => 'Previous chapter';
+  String get previousChapter => 'Previous';
 
   @override
   String get levelGiftStar => 'Your ring gained a star';
@@ -2263,12 +2266,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String movieHoursMinutes(int hours, int minutes) {
-    return '$hours h $minutes min';
+    return '$hours h $minutes min';
   }
 
   @override
   String movieMinutes(int minutes) {
-    return '$minutes min';
+    return '$minutes min';
   }
 
   @override
@@ -3086,7 +3089,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String movieEpisodeRuntime(int minutes) {
-    return '$minutes min per episode';
+    return '$minutes min per episode';
   }
 
   @override

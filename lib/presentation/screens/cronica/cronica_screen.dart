@@ -23,6 +23,7 @@ import 'lazo_screen.dart';
 import 'goes_on_with.dart';
 import 'tomo_card.dart';
 import '../../widgets/gone_page.dart';
+import '../../widgets/lore/chapter_steps.dart';
 import '../../widgets/lore/lore_text.dart';
 import '../../widgets/lore/read_to_the_end.dart';
 import '../../widgets/lore/seron_script.dart';
@@ -332,30 +333,18 @@ class CronicaChapterScreen extends ConsumerWidget {
                     style: AppFonts.ui(color: AppColors.lunaFaint),
                   ),
                 const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    if (hasPrev)
-                      TextButton.icon(
-                        onPressed: () =>
-                            context.pushReplacement('/cronica/${index - 1}'),
-                        icon: const Icon(
-                          Icons.chevron_left_rounded,
-                          color: AppColors.lunaDim,
-                        ),
-                        label: Text(
-                          context.l.previousChapter,
-                          style: AppFonts.ui(color: AppColors.lunaDim),
-                        ),
-                      ),
-                    const Spacer(),
-                    if (hasNext)
-                      SeronButton(
-                        label: context.l.nextChapter,
-                        icon: Icons.chevron_right_rounded,
-                        onPressed: () =>
-                            context.pushReplacement('/cronica/${index + 1}'),
-                      ),
-                  ],
+                ChapterSteps(
+                  onBack: hasPrev
+                      ? () => context.pushReplacement('/cronica/${index - 1}')
+                      : null,
+                  next: hasNext
+                      ? SeronButton(
+                          label: context.l.nextChapter,
+                          icon: Icons.chevron_right_rounded,
+                          onPressed: () =>
+                              context.pushReplacement('/cronica/${index + 1}'),
+                        )
+                      : null,
                 ),
               ],
             ),

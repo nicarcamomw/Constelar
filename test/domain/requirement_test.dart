@@ -71,7 +71,7 @@ void main() {
     final es = lookupAppLocalizations(const Locale('es'));
     expect(
       es.requirement(const Requirement.completos(1)),
-      'Saca el 100 % de un mundo',
+      'Saca el 100\u00a0% de un mundo',
     );
     expect(
       es.requirement(const Requirement.genero('Terror', 3)),

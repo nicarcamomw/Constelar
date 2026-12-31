@@ -221,6 +221,8 @@ class _AmbienteSwitchState extends ConsumerState<AmbienteSwitch> {
                   // Fills the pill: the words sit in its middle, not its top.
                   Positioned.fill(
                     child: Row(
+                      // All of its height is theirs to touch.
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [half(Ambiente.tsuki), half(Ambiente.sunny)],
                     ),
                   ),

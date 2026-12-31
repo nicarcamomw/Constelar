@@ -14,6 +14,7 @@ import '../../state/worlds_providers.dart' show gameSagaProvider;
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/loading_block.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/glass/glass_controls.dart';
 import '../search/result_sheet.dart';
 import '../search/search_screen.dart' show ResultCover;
 import '../../../l10n/l10n.dart';
@@ -90,12 +91,6 @@ class SimilarCard extends ConsumerWidget {
       return const _RowSkeleton();
     }
     void explore() => context.push('/madriguera', extra: game);
-    final explorer = TextButton.icon(
-      onPressed: explore,
-      icon: const Icon(Icons.hub_rounded, size: 18),
-      label: Text(l.similarExplore),
-      style: TextButton.styleFrom(foregroundColor: AppColors.astral),
-    );
     // Without IGDB (added by hand) or no similar games: just the way in.
     if (similar == null || similar.isEmpty) {
       return GlassCard(
@@ -126,7 +121,12 @@ class SimilarCard extends ConsumerWidget {
         icon: Icons.hub_rounded,
         color: AppColors.astral,
         title: l.similarGames,
-        trailing: explorer,
+        trailing: SeeAll(
+          label: l.similarExplore,
+          color: AppColors.astral,
+          onTap: explore,
+          tall: true,
+        ),
         tiles: [
           for (final r in similar)
             _CoverTile(
@@ -298,14 +298,15 @@ class _CoverRowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      // Its name's line is a finger tall, for what can be touched on it.
+      padding: const EdgeInsets.only(top: 10, bottom: AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: SizedBox(
-              height: 32,
+              height: 44,
               child: Row(
                 children: [
                   Icon(icon, size: 18, color: color),
@@ -331,18 +332,14 @@ class _CoverRowCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: 6),
           SizedBox(
             // Two lines of its name and one of what it is, at any text size.
             height:
                 _kTileWidth / kCoverAspect +
-                math.max(
-                  62,
-                  AppSpacing.xs +
-                      MediaQuery.textScalerOf(context)
-                              .scale(AppFontSize.caption) *
-                          (1.25 * 2 + 1.5),
-                ),
+                AppSpacing.xs +
+                MediaQuery.textScalerOf(context).scale(AppFontSize.caption) *
+                    (1.25 * 2 + 1.5),
             child: startAt == 0
                 ? _row(null)
                 : OpensAt(

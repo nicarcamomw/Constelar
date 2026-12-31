@@ -156,11 +156,11 @@ class RecommendedRow extends ConsumerWidget {
       label: context.l.movieRecommended,
       trailing: Toned(
         SunnyColors.sol,
-        builder: (context, tone) => TextButton.icon(
-          onPressed: onExplore,
-          icon: const Icon(Icons.hub_rounded, size: 18),
-          label: Text(context.l.similarExplore),
-          style: TextButton.styleFrom(foregroundColor: tone),
+        builder: (context, tone) => SeeAll(
+          label: context.l.similarExplore,
+          color: tone,
+          onTap: onExplore,
+          tall: true,
         ),
       ),
       titles: list,

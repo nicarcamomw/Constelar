@@ -560,6 +560,8 @@ class _CelestialGesturesState extends State<CelestialGestures> {
       label: widget.label,
       onTap: () => _tap(Offset.zero),
       child: GestureDetector(
+        // Said once, by the one over it.
+        excludeFromSemantics: true,
         behavior: HitTestBehavior.translucent,
         onTapUp: (d) {
           if (widget.onTapAt?.call(d.localPosition) ?? false) return;

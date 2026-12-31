@@ -18,7 +18,7 @@ import '../helpers/memory_store.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('every main screen fits a 360×640 phone at 130 % text', (
+  testWidgets('every main screen fits a 360×640 phone at 130\u00a0% text', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360 * 3, 640 * 3);

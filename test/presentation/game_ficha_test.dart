@@ -71,7 +71,7 @@ void main() {
     final games = await open(tester, GameStatus.terminado);
     final ring = tester.widget<ProgressRing>(find.byType(ProgressRing));
     expect(ring.value, 1);
-    expect(find.text('7 %'), findsNothing);
+    expect(find.text('7\u00a0%'), findsNothing);
     expect((await games.watch('h').first)!.progress, 7);
     // The day it became a star is in its history, once.
     await tester.scrollUntilVisible(

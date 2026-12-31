@@ -444,6 +444,9 @@ class ScreenTopBar extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          // Large already: it grows only as far as it fits.
+                          textScaler: MediaQuery.textScalerOf(context)
+                              .clamp(maxScaleFactor: 1.15),
                           style: AppFonts.display(size: AppFontSize.headline),
                         ),
                       ),

@@ -213,14 +213,12 @@ class SkyMap {
     return lines;
   }
 
-  /// The constellation [point] falls in, its name over it included: that one
-  /// reaches [above] its stars.
-  Constellation? constellationAt(Offset point, {double above = 0}) {
+  /// The constellation [point] falls in.
+  Constellation? constellationAt(Offset point) {
     Constellation? best;
     var bestD = double.infinity;
     for (final c in constellations) {
-      final b = c.bounds;
-      final whole = Rect.fromLTRB(b.left, b.top - above, b.right, b.bottom);
+      final whole = c.bounds;
       if (!whole.contains(point)) continue;
       final d = (whole.center - point).distanceSquared;
       if (d < bestD) {

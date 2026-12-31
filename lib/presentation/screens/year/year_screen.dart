@@ -121,6 +121,8 @@ class _YearScreenState extends ConsumerState<YearScreen> {
             // A tap on the right goes on, on the left back; what a page
             // holds that answers a tap (sharing) takes it first.
             GestureDetector(
+              // A screen reader turns the pages themselves.
+              excludeFromSemantics: true,
               behavior: HitTestBehavior.translucent,
               onTapUp: (d) {
                 final w = MediaQuery.sizeOf(context).width;

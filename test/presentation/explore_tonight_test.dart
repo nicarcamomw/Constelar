@@ -55,7 +55,9 @@ void main() {
       expect(
         inRow(
           'tonight',
-          find.text('Películas de hasta 1 h 40 min · en tus plataformas'),
+          find.text(
+            'Películas de hasta 1\u00a0h 40\u00a0min · en tus plataformas',
+          ),
         ),
         findsOneWidget,
       );
@@ -77,7 +79,10 @@ void main() {
     testWidgets('sunny: with no services of theirs, anywhere; of series, '
         'their short episodes', (tester) async {
       final c = await openExplore(tester, 'sunny', size: _tall);
-      expect(find.text('Películas de hasta 1 h 40 min'), findsOneWidget);
+      expect(
+        find.text('Películas de hasta 1\u00a0h 40\u00a0min'),
+        findsOneWidget,
+      );
       c.read(sunnyLensProvider.notifier).set(SunnyLens.series);
       await settle(tester, 25);
       expect(find.text('Con capítulos de 30 minutos o menos'), findsOneWidget);
@@ -96,8 +101,8 @@ void main() {
         inRow('tonight', find.byType(ResultTile)),
         findsAtLeastNWidgets(3),
       );
-      expect(inRow('tonight', find.text('2,5 h')), findsWidgets);
-      expect(inRow('decade', find.text('2,5 h')), findsNothing);
+      expect(inRow('tonight', find.text('2,5\u00a0h')), findsWidgets);
+      expect(inRow('decade', find.text('2,5\u00a0h')), findsNothing);
       await tester.tap(inRow('tonight', find.textContaining('Ver todo')).first);
       await settle(tester);
       expect(

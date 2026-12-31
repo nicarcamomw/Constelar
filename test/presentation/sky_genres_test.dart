@@ -108,7 +108,7 @@ void main() {
     await frames(tester);
     expect(find.byType(SkyGenreCard), findsOneWidget);
     expect(find.text('3 brasas'), findsOneWidget);
-    expect(find.text('6 h'), findsOneWidget);
+    expect(find.text('6\u00a0h'), findsOneWidget);
     expect(find.text('4,5'), findsOneWidget);
     expect(viewOf(tester), isNot(whole), reason: 'it flies closer');
 
@@ -149,12 +149,50 @@ void main() {
     await tester.tap(find.widgetWithText(GlassChip, 'Metroidvania'));
     await frames(tester);
     expect(find.text('2 estrellas'), findsOneWidget);
-    expect(find.text('20 h'), findsOneWidget);
+    expect(find.text('20\u00a0h'), findsOneWidget);
     // Far from any constellation: the whole sky again.
     expect(SkyMap.of(games).constellationAt(const Offset(20, 20)), isNull);
     await tester.tap(find.text('Ver en Biblioteca'));
     await frames(tester);
     expect(c.read(libraryQueryProvider).search, 'Metroidvania');
+  });
+
+  test("a constellation's name is not written over another's stars", () {
+    final l = lookupAppLocalizations(const Locale('es'));
+    var k = 0;
+    final map = SkyMap.of([
+      for (final (genre, count) in [
+        ('Terror', 14),
+        ('Acción', 13),
+        ('Aventura', 13),
+        ('RPG', 13),
+        ('Indie', 10),
+        ('Estrategia', 9),
+        ('Plataformas', 8),
+      ])
+        for (var i = 0; i < count; i++) game('g${k++}', genre),
+    ]);
+    // As small as a phone shows all of it, and nearer.
+    const whole = 0.27;
+    for (final scale in [whole, 0.5, 1.0]) {
+      for (final c in map.constellations) {
+        for (final s in c.stars) {
+          final named = NamesPainter.namedAt(
+            map,
+            l,
+            s.position,
+            scale: scale,
+            whole: whole,
+            slop: 0,
+          );
+          expect(
+            named == null || named == c,
+            isTrue,
+            reason: '${named?.genre} over a star of ${c.genre} at $scale',
+          );
+        }
+      }
+    }
   });
 
   testWidgets('the skies on Perfil take the whole of their card', (

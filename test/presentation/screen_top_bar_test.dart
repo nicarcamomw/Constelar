@@ -89,12 +89,12 @@ void main() {
     final before = Intl.defaultLocale;
     addTearDown(() => Intl.defaultLocale = before);
     Intl.defaultLocale = 'es';
-    expect(formatHours(2730), '2.730 h');
-    expect(formatHours(12.5), '12,5 h');
-    expect(formatHours(31), '31 h');
-    expect(formatPercent(35), '35 %');
+    expect(formatHours(2730), '2.730\u00a0h');
+    expect(formatHours(12.5), '12,5\u00a0h');
+    expect(formatHours(31), '31\u00a0h');
+    expect(formatPercent(35), '35\u00a0%');
     Intl.defaultLocale = 'en';
-    expect(formatHours(2730), '2,730 h');
+    expect(formatHours(2730), '2,730\u00a0h');
     expect(formatPercent(35), '35%');
   });
 }

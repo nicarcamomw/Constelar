@@ -85,7 +85,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statusFinished => 'Terminado';
 
   @override
-  String get statusComplete => '100 %';
+  String get statusComplete => '100 %';
 
   @override
   String get statusPending => 'Pendiente';
@@ -100,7 +100,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pluralFinished => 'Terminados';
 
   @override
-  String get pluralComplete => '100 %';
+  String get pluralComplete => '100 %';
 
   @override
   String get pluralPending => 'Pendientes';
@@ -296,8 +296,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Saca el 100 % de $count mundos',
-      one: 'Saca el 100 % de un mundo',
+      other: 'Saca el 100 % de $count mundos',
+      one: 'Saca el 100 % de un mundo',
     );
     return '$_temp0';
   }
@@ -378,8 +378,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Saca el 100 % de $count mundos $when',
-      one: 'Saca el 100 % de un mundo $when',
+      other: 'Saca el 100 % de $count mundos $when',
+      one: 'Saca el 100 % de un mundo $when',
     );
     return '$_temp0';
   }
@@ -428,7 +428,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeNowPlaying => 'Recorriendo ahora';
+  String get homeNowPlaying => 'Recorriendo';
 
   @override
   String get solenGathered => 'SOLEN ACUMULADO';
@@ -546,7 +546,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statStars => 'Estrellas';
 
   @override
-  String get statComplete => '100 %';
+  String get statComplete => '100 %';
+
+  @override
+  String get searchHere => 'Buscar aquí';
 
   @override
   String get librarySearchHint => 'Buscar en tu biblioteca';
@@ -686,7 +689,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String revealedPct(int count) {
-    return 'Revelado al $count %';
+    return 'Revelado al $count %';
   }
 
   @override
@@ -1071,7 +1074,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seronSourceEstrella => 'Estrellas';
 
   @override
-  String get seronSourceCompleto => '100 %';
+  String get seronSourceCompleto => '100 %';
 
   @override
   String get seronSourceTravesia => 'Travesías';
@@ -1089,7 +1092,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String statsCardGlimpse(String hours, int count) {
-    return '$hours · terminas el $count % de lo que empiezas';
+    return '$hours · terminas el $count % de lo que empiezas';
   }
 
   @override
@@ -1214,7 +1217,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rachaSparkStar => 'Estrella';
 
   @override
-  String get rachaSparkFull => '100 %';
+  String get rachaSparkFull => '100 %';
 
   @override
   String get rachaSparkSeen => 'Vista';
@@ -1250,7 +1253,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rachaKindleTitle => 'Para encenderla hoy';
 
   @override
-  String get rachaKindleHour => '+1 h';
+  String get rachaKindleHour => '+1 h';
 
   @override
   String toNextLevel(String amount, int count) {
@@ -1535,7 +1538,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nextChapter => 'Siguiente capítulo';
 
   @override
-  String get previousChapter => 'Capítulo anterior';
+  String get previousChapter => 'Anterior';
 
   @override
   String get levelGiftStar => 'Tu anillo ganó una estrella';
@@ -2297,12 +2300,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String movieHoursMinutes(int hours, int minutes) {
-    return '$hours h $minutes min';
+    return '$hours h $minutes min';
   }
 
   @override
   String movieMinutes(int minutes) {
-    return '$minutes min';
+    return '$minutes min';
   }
 
   @override
@@ -3127,7 +3130,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String movieEpisodeRuntime(int minutes) {
-    return '$minutes min por episodio';
+    return '$minutes min por episodio';
   }
 
   @override
@@ -3620,7 +3623,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get durationExtras => 'Principal y secundarias';
 
   @override
-  String get durationComplete => '100 % completado';
+  String get durationComplete => '100 % completado';
 
   @override
   String durationYours(String yours, String main) {
@@ -4032,7 +4035,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String tonightProgress(int percent) {
-    return 'Vas en $percent %';
+    return 'Vas en $percent %';
   }
 
   @override

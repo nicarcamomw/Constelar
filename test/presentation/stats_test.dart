@@ -64,7 +64,7 @@ void main() {
         finishedAt: at,
       ),
     ]);
-    expect(find.text('10 h'), findsOneWidget);
+    expect(find.text('10\u00a0h'), findsOneWidget);
     expect(find.text('ESTRELLAS POR MES'), findsOneWidget);
     expect(find.text('Se abren con 2.000 Seron'), findsOneWidget);
     expect(find.text('Horas por constelación'), findsOneWidget);
@@ -75,7 +75,10 @@ void main() {
   testWidgets('with nothing kept: no zeros, but how to begin', (tester) async {
     await pump(tester, const []);
     expect(find.byType(StatTile), findsNothing);
-    expect(find.text('Te faltan 2.000 Seron: unas 200 h de juego'), findsOne);
+    expect(
+      find.text('Te faltan 2.000 Seron: unas 200\u00a0h de juego'),
+      findsOne,
+    );
     expect(find.text('Añadir mi primer mundo'), findsOneWidget);
   });
 
@@ -117,7 +120,7 @@ void main() {
       ),
     ]);
     expect(find.text('Estadísticas'), findsOneWidget);
-    expect(find.text('250 h'), findsWidgets);
+    expect(find.text('250\u00a0h'), findsWidgets);
     expect(find.text('ESTRELLAS POR MES'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Roguelike'),
