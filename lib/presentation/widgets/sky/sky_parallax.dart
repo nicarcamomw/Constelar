@@ -2,10 +2,23 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// How far Inicio has scrolled over the shell's sky: its layers follow at
-/// their own depth, the far ones slower, so the sky has room in it.
+/// How far the page has scrolled over the shell's sky: its layers go with it
+/// at their own depth, the far ones less, so the sky has room in it.
 abstract final class SkyParallax {
   static final scroll = ValueNotifier<double>(0);
+
+  /// Another page, scrolled to [pixels], took the place of the last: the
+  /// layers ease to where that leaves them. A finger's scroll sets [scroll]
+  /// itself, and they go with it: easing after it too, the sky went on
+  /// moving by itself once the page had stopped.
+  static void goTo(double pixels) {
+    if (scroll.value == pixels) return;
+    _easing = true;
+    scroll.value = pixels;
+    _easing = false;
+  }
+
+  static var _easing = false;
 
   static final _time = Stopwatch()..start();
   static var _until = -1, _scrollUntil = -1;
@@ -34,14 +47,15 @@ abstract final class SkyParallax {
 
 /// How far the sky's layers reach past the bottom with parallax: their
 /// pictures are that much taller than the screen, and are painted ahead of
-/// time at that size.
-const skyStillReach = 28.0;
-const skyLivingReach = 60.0;
+/// time at that size. Few: the sky is felt to be far, not seen to move.
+const skyStillReach = 5.0;
+const skyLivingReach = 10.0;
 
-/// A layer of the sky that slides up by [depth] of the scroll (at most
-/// [reach] pixels), easing after it. It only moves (a layer already painted
-/// is shifted, nothing is built nor painted again), and it reaches [reach]
-/// past the bottom so no gap opens as it rises. A child of the sky's Stack.
+/// A layer of the sky that slides up with the scroll, in the same frame: by
+/// [depth] of it at first and less and less, never past [reach] pixels nor
+/// stopping short there. It only moves (a layer already painted is shifted,
+/// nothing is built nor painted again), and it reaches [reach] past the
+/// bottom so no gap opens as it rises. A child of the sky's Stack.
 class ParallaxLayer extends StatelessWidget {
   const ParallaxLayer({
     super.key,
@@ -79,36 +93,50 @@ class _DriftState extends State<_Drift> with SingleTickerProviderStateMixin {
     duration: const Duration(milliseconds: 180),
     value: 1,
   );
-  late double _from = _goal, _to = _goal;
 
-  double get _goal =>
-      -(SkyParallax.scroll.value * widget.depth).clamp(0.0, widget.reach);
+  /// Where the scroll puts it.
+  late final _goal = ValueNotifier(_goalNow);
 
-  /// Where it is now, on its way after the scroll.
+  /// What's left of the way from another page's, as [_way] starts.
+  var _left = 0.0;
+
+  double get _goalNow =>
+      -widget.reach *
+      (1 -
+          math.exp(
+            -math.max(0.0, SkyParallax.scroll.value) *
+                widget.depth /
+                widget.reach,
+          ));
+
   double get _dy =>
-      _from + (_to - _from) * Curves.easeOut.transform(_way.value);
+      _goal.value + _left * (1 - Curves.easeOut.transform(_way.value));
 
   @override
   void initState() {
     super.initState();
     // Now, not when first asked for: that can be as all of this goes.
     _way;
+    _goal;
     SkyParallax.scroll.addListener(_follow);
   }
 
   void _follow() {
-    final goal = _goal;
-    // Risen all it can: the rest of the scroll is nothing to it.
-    if (goal == _to) return;
-    _from = _dy;
-    _to = goal;
-    _way.forward(from: 0);
+    if (SkyParallax._easing) {
+      final from = _dy;
+      _goal.value = _goalNow;
+      _left = from - _goal.value;
+      _way.forward(from: 0);
+    } else {
+      _goal.value = _goalNow;
+    }
   }
 
   @override
   void dispose() {
     SkyParallax.scroll.removeListener(_follow);
     _way.dispose();
+    _goal.dispose();
     super.dispose();
   }
 
@@ -121,7 +149,8 @@ class _DriftState extends State<_Drift> with SingleTickerProviderStateMixin {
 }
 
 class _DriftDelegate extends FlowDelegate {
-  _DriftDelegate(this.layer) : super(repaint: layer._way);
+  _DriftDelegate(this.layer)
+    : super(repaint: Listenable.merge([layer._goal, layer._way]));
   final _DriftState layer;
 
   // As big as the layer, as if it weren't there.

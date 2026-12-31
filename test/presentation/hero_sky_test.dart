@@ -1,4 +1,5 @@
 import 'package:constelar/domain/ambiente/ambiente.dart';
+import 'package:constelar/presentation/state/ambiente_providers.dart';
 import 'package:constelar/presentation/widgets/explore/hero_sky.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,5 +49,38 @@ void main() {
     );
     await tester.pumpWidget(app(const SizedBox()));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('its light holds still as the page goes up, and goes out with '
+      'its cards', (tester) async {
+    final container = ProviderContainer(
+      overrides: [ambienteProvider.overrideWithValue(Ambiente.tsuki)],
+    );
+    addTearDown(container.dispose);
+    final light = container.read(heroLightProvider(Ambiente.tsuki));
+    light.color.value = Colors.indigo;
+    final at = ValueNotifier(2.0);
+    addTearDown(at.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(home: HeroLightLayer(at: at, tab: 2)),
+      ),
+    );
+    final layer = find.descendant(
+      of: find.byType(HeroLightLayer),
+      matching: find.byType(CustomPaint),
+    );
+    const lit = Rect.fromLTWH(0, 0, 800, 600);
+    expect(layer, paints..rect(rect: lit));
+    light.scroll.value = 300;
+    await tester.pump();
+    expect(layer, paints..rect(rect: lit));
+    light.scroll.value = 900;
+    await tester.pump();
+    expect(layer, paintsNothing);
+    light.scroll.value = 0;
+    await tester.pump();
+    expect(layer, paints..rect(rect: lit));
   });
 }

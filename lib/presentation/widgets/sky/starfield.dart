@@ -134,8 +134,8 @@ class _StarfieldState extends State<TsukiStarfield>
         // With depth, the far sky (the Milky Way, the faint stars) drifts
         // up slower than the bright stars as Inicio scrolls.
         if (widget.parallax) ...[
-          ParallaxLayer(depth: 0.04, reach: skyStillReach, child: still),
-          ParallaxLayer(depth: 0.09, reach: skyLivingReach, child: living),
+          ParallaxLayer(depth: 0.01, reach: skyStillReach, child: still),
+          ParallaxLayer(depth: 0.02, reach: skyLivingReach, child: living),
         ] else ...[
           still,
           living,

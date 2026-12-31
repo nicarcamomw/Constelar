@@ -374,7 +374,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     final again = i == _shell.currentIndex;
     if (!again) HapticFeedback.selectionClick();
     // Another tab: the sky's layers ease to where that one is scrolled.
-    if (!again) SkyParallax.scroll.value = _depths[i] ?? 0;
+    if (!again) SkyParallax.goTo(_depths[i] ?? 0);
     _away.value = false;
     if (again && i == searchTab && !_deeper(i)) {
       // Buscar, tapped again on its own page: up to the field, keyboard open.

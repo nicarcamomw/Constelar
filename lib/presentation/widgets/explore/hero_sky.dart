@@ -21,8 +21,8 @@ final heroLightProvider = Provider.family<HeroLight, Ambiente>(
 );
 
 /// Explorar's page with the sky behind it taking the color of the large
-/// card in front ([HeroTones]): it turns with them as they slide, and stays
-/// behind as the page goes up.
+/// card in front ([HeroTones]): it turns with them as they slide, and goes
+/// out as they leave by the top.
 ///
 /// The light isn't the page's: drawn in it, it slid away with it to another
 /// tab, and its edge was seen crossing the screen.
@@ -180,20 +180,24 @@ class _LightPainter extends CustomPainter {
   final ValueNotifier<double> at;
   final int tab;
 
+  /// How far up the page is with its large cards gone.
+  static const _cards = 700.0;
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = light.color.value;
     // How much of Explorar is in sight.
     final near = (1 - (at.value - tab).abs()).clamp(0.0, 1.0);
-    if (c.a == 0 || near == 0) return;
+    // It goes out as its cards leave, and holds still meanwhile: going up at
+    // a pace of its own, it slid behind the page.
+    final cards = 1 - (light.scroll.value / _cards).clamp(0.0, 1.0);
+    if (c.a == 0 || near == 0 || cards == 0) return;
     final seen = Curves.easeInOut.transform(near);
-    Color lit(double strength) => c.withValues(alpha: c.a * strength * seen);
+    final strong = c.a * seen * Curves.easeInOut.transform(cards);
+    Color lit(double strength) => c.withValues(alpha: strong * strength);
     // Not as tall as the screen on a tall one: it's the cards' own.
     final height = math.min(size.height, 900.0) * (0.7 + 0.3 * seen);
-    // Farther than the page: it goes up slower.
-    final top = -math.max(0.0, light.scroll.value) * 0.7;
-    if (top + height <= 0) return;
-    final area = Rect.fromLTWH(0, top, size.width, height);
+    final area = Rect.fromLTWH(0, 0, size.width, height);
     canvas.drawRect(
       area,
       Paint()
