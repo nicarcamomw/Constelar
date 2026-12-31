@@ -90,18 +90,16 @@ abstract final class AmbientTide {
     (-560.0, SunnyColors.solDeep, 0.0, 1.0),
   ];
 
-  /// The same with a liquid, which has a light of its own ahead of it: half
-  /// as wide, for all of it is added over the whole screen on every frame,
+  /// The same with a liquid, which has a light of its own ahead of it: a
+  /// third as wide, for all of it is added over the screen on every frame,
   /// and its far ends were too faint to be seen.
   static const _liquidDay = [
-    (44.0, SunnyColors.alba, 0.0, 0.0),
-    (14.0, SunnyColors.solDeep, 0.22, 0.25),
+    (18.0, SunnyColors.solDeep, 0.0, 0.25),
     (0.0, SunnyColors.corazon, 0.46, 0.3),
     (-40.0, SunnyColors.sol, 0.38, 0.55),
-    (-90.0, SunnyColors.sol, 0.325, 0.7),
-    (-150.0, SunnyColors.sol, 0.26, 0.85),
-    (-230.0, SunnyColors.sol, 0.16, 0.92),
-    (-340.0, SunnyColors.solDeep, 0.0, 1.0),
+    (-90.0, SunnyColors.sol, 0.31, 0.7),
+    (-150.0, SunnyColors.sol, 0.18, 0.85),
+    (-215.0, SunnyColors.solDeep, 0.0, 1.0),
   ];
 
   /// The night's shade, only ahead of the rim: behind it, the night itself.

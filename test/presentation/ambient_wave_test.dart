@@ -4,6 +4,7 @@ import 'package:constelar/core/theme/ambient_palette.dart';
 import 'package:constelar/domain/ambiente/ambiente.dart';
 import 'package:constelar/presentation/state/ambiente_providers.dart';
 import 'package:constelar/presentation/widgets/ambiente/ambient_backdrop.dart';
+import 'package:constelar/presentation/widgets/sky/sunny_sky.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -171,6 +172,27 @@ void main() {
     await tester.pump();
     expect(ambienteWave.value, isNull);
     expect(cut(), isNull);
+  });
+
+  testWidgets("Sunny's rays wait for the wave's own light, and are all out "
+      'once it is over', (tester) async {
+    await open(tester);
+    expect(SunnySky.raysOut, 1);
+    ambienteWave.value = (
+      shot: ambienteSnapshot!()!,
+      origin: const Offset(150, 20),
+      from: 0,
+    );
+    set(() => ambiente = Ambiente.sunny);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(SunnySky.raysOut, 0);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(SunnySky.raysOut, 1);
   });
 
   testWidgets('the wave pushes the old screen ahead of it, and leaves what is '

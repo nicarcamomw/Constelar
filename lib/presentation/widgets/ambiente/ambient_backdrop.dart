@@ -615,6 +615,9 @@ class _AmbientWaveState extends State<AmbientWave>
   void _cut() {
     final wave = _wave;
     final size = context.size;
+    SunnySky.raysOut = wave == null
+        ? 1
+        : ((_open.value - 0.7) / 0.3).clamp(0.0, 1.0);
     if (wave == null ||
         size == null ||
         _open.value <= wave.from ||
@@ -713,6 +716,7 @@ class _AmbientWaveState extends State<AmbientWave>
   /// The wave over: what it held let go of.
   void _end(AmbienteWave wave) {
     ambienteOpening.value = false;
+    SunnySky.raysOut = 1;
     _hole.value = null;
     waveFront.value = null;
     // A drag let go into it is over with it.

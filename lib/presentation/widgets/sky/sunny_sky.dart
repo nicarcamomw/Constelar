@@ -33,6 +33,11 @@ class SunnySky extends StatefulWidget {
   /// Its layers follow Inicio's scroll at their own depth (the shell's sky).
   final bool parallax;
 
+  /// How much of its rays is drawn, 0..1: none while it opens over the other
+  /// sky, whose wave brings a stronger light over them; they come out as it
+  /// ends. They're a whole screen of light, and the wave already has one.
+  static double raysOut = 1;
+
   @override
   State<SunnySky> createState() => _SunnySkyState();
 }
@@ -932,7 +937,9 @@ class _LivingSunnyPainter extends CustomPainter {
     final w = size.width, h = size.height;
 
     // Rays: two fans swaying against each other, so the light shimmers.
-    rays.lay(canvas, size, t, hour.sun);
+    if (SunnySky.raysOut > 0) {
+      rays.lay(canvas, size, t, hour.sun * SunnySky.raysOut);
+    }
 
     // A few warm stars still out, low in the dusk.
     motes.stars.paint(canvas, w, h, t, hour.stars);
