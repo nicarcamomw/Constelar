@@ -17,9 +17,14 @@ El más urgente: es el centro de los Tomos IV y V de la Crónica de Sunny, y es
 el único del lore que tiene su lugar guardado sin tener cara.
 
 - **Casa:** Sunny. **Clase:** ninguna; aprendió a pelear mirando (propuesta:
-  «El que mira»). **Poder:** eclipse, lo que mira deseando que no termine se
-  queda a la mitad (propuesta). **Linaje:** ninguno: no nació ni trascendió, es
-  una chispa que aprendió a ser alguien.
+  «El que mira»). **Linaje:** ninguno: no nació ni trascendió, es una chispa que
+  aprendió a ser alguien.
+- **Poder: la calcinación.** No usa el fuego como los demás. El suyo no quema ni
+  ilumina: **deshace la materia**. Es negro en el centro, como un eclipse, con el
+  borde dorado y violeta. Lo que toca se seca, se agrieta y se va en escamas de
+  ceniza encendida, sin llama y sin ruido.
+  - Con los ojos detiene lo que no quiere que termine. Con las manos deshace
+    todo lo demás. Por eso camina con las palmas abiertas y no toca a nadie.
 - **Quién es:** la chispa de fuego que saltó del pecho del rey en la Caída.
   Celes se quedó con el rostro y él con el fuego. Creció en el fondo de la
   Mancha, entre historias que alguien dejó a la mitad. Es joven, enorme,
@@ -55,13 +60,14 @@ el único del lore que tiene su lugar guardado sin tener cara.
 - **Ningún arma.** Tiene las manos grandes y vacías, y eso es lo que da miedo.
 
 ### Qué hace en el dibujo
-- **Pose:** de frente, dando un paso. Una mano abierta hacia adelante, con mucho
-  cuidado, y sobre la palma **una hoja detenida en el aire**. La otra mano, atrás,
-  cerrada a medias, como si fuera a tomar la de alguien.
-- **Alrededor, todo detenido:** gotas de lluvia que no caen, brasas quietas, una
-  taza que se está rompiendo y no termina de romperse, media carta abierta. En
-  los demás dibujos el humo se mueve; en el suyo nada se mueve.
-- **A sus pies:** ceniza en círculos, como las gradas del pozo.
+- **Pose:** de frente y plantado, enorme, con las dos palmas abiertas a los lados.
+  No ataca: apenas abre las manos y el mundo se deshace a su alrededor.
+- **En las manos:** su fuego, negro en el centro y dorado y violeta en el borde.
+- **Alrededor, la materia calcinándose:** una espada, una cadena, un trozo de
+  columna y unas rocas que flotan, enteras de un lado y del otro ya deshechas en
+  escamas de ceniza encendida que suben.
+- **A sus pies:** el suelo se vuelve ceniza en círculos y se levanta en pedazos.
+- **La cara, tranquila.** El poder está en lo que pasa alrededor, no en el gesto.
 
 ### Paleta
 | Dónde | Color |
@@ -70,7 +76,7 @@ el único del lore que tiene su lugar guardado sin tener cara.
 | Borde de luz y aro de los ojos | dorado `#F2B544` |
 | Grietas y brasas | naranja `#FF6A1F` |
 | Manto | crema viejo `#C9B48F`, vino `#6B2430`, gris ceniza `#6E6761` |
-| Hoja detenida | verde `#7FA650` (el único verde: es lo que se quiere mirar) |
+| Su fuego | centro negro `#0B0708`, borde dorado `#F2B544` y violeta `#7B3FBF` |
 
 ### Lo que no debe pasar
 - **Que se parezca a Nekros.** Nekros ya tiene un aro grande de fuego detrás,
@@ -84,33 +90,15 @@ el único del lore que tiene su lugar guardado sin tener cara.
   por fuera. Lo mismo con el velo: crema, no blanco.
 
 ### Texto para pedir el dibujo a una herramienta de imágenes
-> Full body character illustration, front view, vertical 3:4, the whole figure
-> inside the frame with margin, plain pure white background. Detailed dark
-> fantasy ink illustration with bold black outlines, fine cross-hatching and
-> rich saturated color, trading card character style. A very tall, broad young
-> man about twenty years old, gentle and curious, slightly hunched as if afraid
-> of breaking things, barefoot. Skin like cooled black charcoal with thin
-> glowing orange cracks, embers glowing softly in his cheeks. Uncovered kind
-> youthful face, no mask, no horns, no fangs, lips slightly parted as if about
-> to ask a question. Large wide open eyes, each iris a solar eclipse: black
-> center with a thin golden ring. Short messy black hair with glowing ember
-> tips. In the center of his chest, a small sun covered by a black disc. A thin
-> saturated golden rim of light traces his whole body, with one brighter golden
-> point on one shoulder like the diamond ring of an eclipse, black outline
-> outside the rim. He wears a long patchwork cloak, clumsily sewn with golden
-> thread from mismatched halves of garments: a cream bridal veil, a mail
-> carrier's jacket, old sailcloth, the wine-colored lining of a suit, desert
-> cloth. An old rope tied around his waist. No weapons. He takes one step
-> forward, one large open hand held out with great care, a single green leaf
-> frozen in the air above his palm, the other hand half closed behind him.
-> Around him everything is frozen in time: motionless raindrops, still embers, a
-> teacup caught in the middle of breaking, half a letter. Rings of ash under
-> his feet. Palette: charcoal black, saturated gold, ember orange, old cream,
-> dark wine, ash grey.
+Se adjunta el primer dibujo, para que siga siendo el mismo personaje.
+
+> Redraw the attached character keeping the same person: same face, messy black hair, eclipse eyes, charcoal skin with glowing cracks, patchwork cloak, rope belt, bare feet, same ink and watercolor trading card style with bold black outlines. Make him look far more powerful and magical. Full body, front view, vertical 3:4, the whole figure and all effects inside the frame with margin, plain pure white background.
 >
-> Avoid: halo or ring of fire behind him, floating lava spheres, armor, mask,
-> horns, crown, wings, angry expression, plain black silhouette, white rim
-> light, text, watermark, cropped feet or hands.
+> His power is not ordinary fire: he disintegrates matter by calcining it. In both open palms burns a special eclipse fire: pitch black core, edges of saturated gold and deep violet, dense and heavy, no orange flames. Around him floating objects are being unmade by it: a steel sword, an iron chain, a broken stone column and large rocks, each one intact on one side and, on the other, cracking and crumbling into glowing ember flakes and dark ash that drift upward. The ground under his feet turns to ash in concentric rings and breaks into pieces that rise into the air. In the center of his chest, a small blazing sun covered by a black disc, a total eclipse with a golden corona, its power running through every crack of his body. The cloak and hair lift in the surge. His face stays calm and gentle, almost sad, not angry.
+>
+> Strong contrast, saturated gold, violet and black, every effect with dark outlines.
+>
+> Avoid: ordinary campfire flames, pale or white effects, faded watercolor smoke, big halo or ring behind him, lava spheres, armor, weapons in his hands, mask, horns, wings, crown, angry expression, text, watermark, cropped hands or feet.
 
 ### Cuando esté listo
 Se guarda en `Usurpadores/UL/` como `Afelio, el Eclipse que no termina.jpg`.
