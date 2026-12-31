@@ -18,9 +18,18 @@ const skyTurning = Duration(milliseconds: 1800);
 /// has just turned doesn't paint it anew, nor the one under it on the way
 /// back.
 class SkyTurns<T> extends ChangeNotifier {
-  SkyTurns(this._read);
+  SkyTurns(this._read, {this.onBack, this.long = const Duration(minutes: 10)});
 
   final T Function() _read;
+
+  /// The app is back after [long] out of sight: called before the sky is
+  /// read, at once, for what may only change unseen.
+  final VoidCallback? onBack;
+  final Duration long;
+
+  /// Since when it's out of sight, by the wall clock: a stopwatch stands
+  /// still while the phone sleeps.
+  DateTime? _hidden;
   T? _value;
   Timer? _every, _soon;
   AppLifecycleListener? _life;
@@ -39,6 +48,10 @@ class SkyTurns<T> extends ChangeNotifier {
       _soon = Timer(_wait, _look);
       return;
     }
+    _take();
+  }
+
+  void _take() {
     final next = _read();
     if (next == _value) return;
     _value = next;
@@ -52,6 +65,15 @@ class SkyTurns<T> extends ChangeNotifier {
       _every = Timer.periodic(_apart, (_) => _look());
       // Hours may have gone by out there.
       _life = AppLifecycleListener(
+        onHide: () => _hidden = DateTime.now(),
+        onShow: () {
+          final since = _hidden;
+          _hidden = null;
+          if (since == null || onBack == null) return;
+          if (DateTime.now().difference(since).abs() < long) return;
+          onBack!();
+          _take();
+        },
         onResume: () {
           _soon?.cancel();
           _soon = Timer(_wait, _look);

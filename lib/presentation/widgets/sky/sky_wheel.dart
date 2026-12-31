@@ -2,8 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 /// The turning of the night: as the Earth spins, the whole sky goes round
-/// its pole once a day, a quarter of a degree a minute, too slowly to see
-/// it move and never where it was an hour ago.
+/// its pole once a day. Never seen to move: it stays put while it's looked
+/// at ([held]), and is a little further round when the app is opened again.
 ///
 /// On the screen the pole stands behind the moon on Inicio, so the stars go
 /// round her. Stars are kept on a disc of radius 1 around it, wide enough
@@ -61,7 +61,14 @@ class SkyWheel {
     return south ? turn : -turn;
   }
 
-  /// [now]'s quarter hour: what's painted once turns in these steps.
-  static DateTime quarter(DateTime now) =>
-      DateTime(now.year, now.month, now.day, now.hour, now.minute ~/ 15 * 15);
+  /// How far round the sky on the screen is: where it was as the app opened
+  /// or came back ([letGo]). It never moves while it's looked at; it's only
+  /// further round the next time.
+  static double held(DateTime Function() now, {bool south = false}) =>
+      _held ??= at(now(), south: south);
+
+  static double? _held;
+
+  /// Nobody was looking for a while: on to where the sky is by now.
+  static void letGo() => _held = null;
 }

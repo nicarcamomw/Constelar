@@ -19,6 +19,7 @@ import '../../../domain/ambiente/ambiente.dart';
 import '../../perf/lab.dart';
 import '../../state/ambiente_providers.dart';
 import '../sky/glow_batch.dart';
+import '../sky/sky_clock.dart';
 import '../sky/sky_constellations.dart';
 import '../sky/sky_palette.dart';
 import '../sky/starfield.dart';
@@ -113,8 +114,37 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
     ambienteWave.addListener(_onWave);
     _stopWaiting = whenWarm(() {
       _stopWaiting = null;
-      if (mounted) setState(() => _built.addAll(Ambiente.values));
+      if (!mounted) return;
+      setState(() => _built.addAll(Ambiente.values));
+      TsukiTonight.turns.addListener(_relight);
+      SunnyHour.turns.addListener(_relight);
     }, delay: const Duration(milliseconds: 400));
+  }
+
+  Timer? _light;
+
+  /// The real sky has moved on: the one waiting out of sight is painted
+  /// again now, while nothing moves, not on the switch's first frame.
+  void _relight() {
+    _light?.cancel();
+    _light = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      final box = context.findRenderObject();
+      if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return;
+      if (!SkyClock.quiet || SkyParallax.moving || _leaving != null) {
+        _relight();
+        return;
+      }
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      switch (_current) {
+        case Ambiente.sunny:
+          prewarmTsukiSky(box.size, dpr, SkyThemeScope.of(context));
+        case Ambiente.tsuki:
+          prewarmSunnySky(box.size, dpr);
+        case null:
+          break;
+      }
+    });
   }
 
   /// The wave done: a drag let go under it is over too.
@@ -288,6 +318,9 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   void dispose() {
     _stopWaiting?.call();
     _warm?.cancel();
+    _light?.cancel();
+    TsukiTonight.turns.removeListener(_relight);
+    SunnyHour.turns.removeListener(_relight);
     ambientePeek.removeListener(_onPeek);
     ambienteWave.removeListener(_onWave);
     _opening(false);

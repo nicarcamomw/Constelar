@@ -46,6 +46,32 @@ void main() {
     expect(turns.value, 3);
   });
 
+  testWidgets('what changes unseen does so as the app comes back, and only '
+      'after long enough away', (tester) async {
+    for (final (long, moved) in [
+      (Duration.zero, true),
+      (const Duration(minutes: 10), false),
+    ]) {
+      var turn = 1, back = 0;
+      final turns = SkyTurns<int>(() => turn, long: long, onBack: () => back++);
+      void listen() {}
+      turns.addListener(listen);
+      turn = 2;
+      for (final s in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      expect((turns.value, back), moved ? (2, 1) : (1, 0));
+      turns.removeListener(listen);
+    }
+  });
+
   testWidgets('both skies follow the hour', (tester) async {
     addTearDown(() => SkyHour.clock = DateTime.now);
     SkyHour.clock = () => DateTime(2026, 12, 27, 12);

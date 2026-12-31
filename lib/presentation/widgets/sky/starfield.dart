@@ -76,12 +76,18 @@ class _StarfieldState extends State<TsukiStarfield>
   late final _ShootingClock _shooting = _ShootingClock(this, _clock);
 
   /// The real sky now ([TsukiTonight.turns]). The still sky is painted
-  /// again only when its hour, its turn or its Moon change (a quarter hour,
-  /// a day or two); a shower only changes how often meteors fall.
+  /// again only when its hour or its Moon change (a quarter hour, a day or
+  /// two) or it's further round (back in the app); a shower only changes how
+  /// often meteors fall.
   late TsukiTonight _tonight;
+
+  /// It has just gone round, unseen: painted there at once, not fading from
+  /// where it was.
+  var _moved = false;
 
   void _turned() {
     final next = TsukiTonight.turns.value;
+    _moved = next.turn != _tonight.turn;
     _Meteors.shower = next.shower;
     if (next.hour != _tonight.hour ||
         next.turn != _tonight.turn ||
@@ -124,7 +130,7 @@ class _StarfieldState extends State<TsukiStarfield>
         ),
         cacheKey: ('tsuki-still', widget.seed),
         screen: true,
-        turning: skyTurning,
+        turning: _moved ? null : skyTurning,
       ),
     );
     final living = RepaintBoundary(
@@ -134,7 +140,7 @@ class _StarfieldState extends State<TsukiStarfield>
           _clock,
           palette,
           _tonight.moon,
-          south: phoneInTheSouth(),
+          turn: _tonight.turn,
         ),
       ),
     );
@@ -251,20 +257,29 @@ class TsukiTonight {
   /// lights the sky and the faint stars fade into it.
   final double moon;
 
-  /// How far round the sky is ([SkyWheel.at]), at its quarter hour.
+  /// How far round the sky is ([SkyWheel.held]).
   final double turn;
 
   /// The shower on: how strong, and where its radiant is on the screen.
   final MeteorShowerTonight? shower;
 
   /// The one every page's night follows.
-  static final turns = SkyTurns<TsukiTonight>(TsukiTonight.now);
+  static final turns = SkyTurns<TsukiTonight>(
+    TsukiTonight.now,
+    onBack: SkyWheel.letGo,
+  );
 
   /// The sky at [SkyHour.clock]'s now, from the phone's half of the world.
-  factory TsukiTonight.now() =>
-      TsukiTonight.at(SkyHour.clock(), south: phoneInTheSouth());
+  factory TsukiTonight.now() {
+    final south = phoneInTheSouth();
+    return TsukiTonight.at(
+      SkyHour.clock(),
+      south: south,
+      turn: SkyWheel.held(SkyHour.clock, south: south),
+    );
+  }
 
-  factory TsukiTonight.at(DateTime now, {bool south = false}) {
+  factory TsukiTonight.at(DateTime now, {bool south = false, double turn = 0}) {
     final s = MeteorShower.at(now, south: south);
     return TsukiTonight(
       SkyHour.at(now),
@@ -275,7 +290,7 @@ class TsukiTonight {
               strength: s.strength,
               radiant: Offset(s.shower.radiantX, s.shower.radiantY),
             ),
-      SkyWheel.at(SkyWheel.quarter(now), south: south),
+      turn,
     );
   }
 
@@ -848,7 +863,7 @@ class _LivingSkyPainter extends CustomPainter {
     this.clock,
     this.palette,
     this.moon, {
-    required this.south,
+    required this.turn,
   }) : super(repaint: clock);
 
   final _Stars stars;
@@ -858,8 +873,8 @@ class _LivingSkyPainter extends CustomPainter {
   /// The Moon's light ([TsukiTonight.moon]): the smaller stars dim in it.
   final double moon;
 
-  /// Round which pole they turn ([SkyWheel.at]).
-  final bool south;
+  /// How far round they are ([TsukiTonight.turn]).
+  final double turn;
 
   /// How bright a star is now, 0..1: its slow breathing, plus (for the
   /// shimmering ones) fast, uneven flicker on top. No two alike.
@@ -881,9 +896,6 @@ class _LivingSkyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final t = clock.t;
     final wheel = SkyWheel(size);
-    // Each goes on round by itself, on every frame: some hundredths of a
-    // pixel, never a step.
-    final turn = SkyWheel.at(SkyHour.clock(), south: south);
     final sin = math.sin(turn) * wheel.reach,
         cos = math.cos(turn) * wheel.reach;
     final count = stars.brightOn(wheel);
@@ -959,7 +971,7 @@ class _LivingSkyPainter extends CustomPainter {
       old.clock != clock ||
       old.palette != palette ||
       old.moon != moon ||
-      old.south != south;
+      old.turn != turn;
 }
 
 /// The shooting star's own clock: asleep between stars; while one flies

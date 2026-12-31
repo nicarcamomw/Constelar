@@ -43,11 +43,29 @@ void main() {
     );
   });
 
-  test('what is painted once turns by the quarter hour', () {
-    TsukiTonight at(int minute) =>
-        TsukiTonight.at(DateTime(2026, 6, 1, 1, minute));
-    expect(at(14), at(0));
-    expect(at(15), isNot(at(14)));
+  testWidgets('it never moves while it is looked at: only the next time', (
+    tester,
+  ) async {
+    addTearDown(() => SkyHour.clock = DateTime.now);
+    SkyWheel.letGo();
+    var now = DateTime(2026, 6, 1, 22);
+    SkyHour.clock = () => now;
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: TsukiStarfield(),
+      ),
+    );
+    final before = TsukiTonight.turns.value.turn;
+    now = DateTime(2026, 6, 2, 1);
+    await tester.pump(const Duration(minutes: 4));
+    await tester.pump(const Duration(seconds: 4));
+    expect(TsukiTonight.turns.value.turn, before);
+    // The app is opened again, hours later.
+    SkyWheel.letGo();
+    expect(TsukiTonight.now().turn, isNot(before));
+    await tester.pumpWidget(const SizedBox());
+    SkyWheel.letGo();
   });
 
   test('the disc covers every corner at any turn', () {
