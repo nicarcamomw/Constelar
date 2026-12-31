@@ -287,7 +287,7 @@ void main() {
     );
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('3 h').first);
+    await tester.tap(find.text('3\u00a0h').first);
     await tester.pumpAndSettle();
     final save = find.widgetWithText(SeronButton, 'Guardar');
     await tester.enterText(find.byType(TextField).last, 'tres');
@@ -302,8 +302,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(save, findsNothing);
     expect(
-      find.text('4,5 h').evaluate().isNotEmpty ||
-          find.text('4.5 h').evaluate().isNotEmpty,
+      find.text('4,5\u00a0h').evaluate().isNotEmpty ||
+          find.text('4.5\u00a0h').evaluate().isNotEmpty,
       isTrue,
     );
     expect(tester.takeException(), isNull);

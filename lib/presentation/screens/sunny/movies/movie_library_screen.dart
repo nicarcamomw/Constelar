@@ -262,7 +262,7 @@ class _MovieLibraryScreenState extends ConsumerState<MovieLibraryScreen> {
                 field: GlassTextField(
                   controller: _search,
                   focusNode: _focus,
-                  hint: l.movieSearchLibrary,
+                  hint: l.searchHere,
                   icon: Icons.search_rounded,
                   textInputAction: TextInputAction.search,
                   onChanged: ref.read(movieQueryProvider.notifier).setSearch,

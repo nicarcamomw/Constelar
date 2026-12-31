@@ -494,7 +494,7 @@ class WatchSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _YoursLine(names: yours.toList(), chosen: mine.isNotEmpty),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.xs),
         for (final (label, list) in groups) ...[
           Text(label.toUpperCase(), style: AppFonts.label()),
           const SizedBox(height: AppSpacing.xs),
@@ -523,10 +523,14 @@ class WatchSection extends ConsumerWidget {
               Pressable(
                 radius: 8,
                 onTap: () => openLink(context, watch.link!),
-                child: IconLabel(
-                  l.movieWatchOpen,
-                  icon: Icons.north_east_rounded,
-                  color: SunnyColors.sol,
+                child: Padding(
+                  // Tall enough for a finger.
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  child: IconLabel(
+                    l.movieWatchOpen,
+                    icon: Icons.north_east_rounded,
+                    color: SunnyColors.sol,
+                  ),
                 ),
               ),
           ],
@@ -574,7 +578,8 @@ class _YoursLine extends StatelessWidget {
       radius: 10,
       onTap: () => showMyStreamersSheet(context),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        // Tall enough for a finger.
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Semantics(button: true, child: line),
       ),
     );

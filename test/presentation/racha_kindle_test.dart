@@ -88,7 +88,7 @@ void main() {
     expect(find.text('2 días seguidos'), findsOneWidget);
     expect(find.text('PARA ENCENDERLA HOY'), findsOneWidget);
     expect(find.text('Hollow Knight'), findsOneWidget);
-    expect(find.text('3 h'), findsOneWidget);
+    expect(find.text('3\u00a0h'), findsOneWidget);
     expect(find.text('Severance'), findsOneWidget);
     expect(find.text('4 de 19 episodios'), findsOneWidget);
 
@@ -105,7 +105,7 @@ void main() {
     expect(find.text('3 días seguidos'), findsOneWidget);
     expect(find.text('HOY LA ENCENDIÓ'), findsOneWidget);
     expect(find.text('PARA ENCENDERLA HOY'), findsNothing);
-    expect(find.text('+1 h'), findsOneWidget);
+    expect(find.text('+1\u00a0h'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

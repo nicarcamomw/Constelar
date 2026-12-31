@@ -143,7 +143,7 @@ class _NewsRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     detail,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.ui(
                       size: AppFontSize.caption,

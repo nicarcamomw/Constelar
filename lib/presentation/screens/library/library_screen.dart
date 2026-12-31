@@ -319,7 +319,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     field: GlassTextField(
                       controller: _search,
                       focusNode: _focus,
-                      hint: l.librarySearchHint,
+                      hint: l.searchHere,
                       icon: Icons.search_rounded,
                       textInputAction: TextInputAction.search,
                       onChanged: ref

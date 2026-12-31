@@ -166,6 +166,12 @@ void main() {
       scrollable: _page(),
     );
     expect(titled('0 de 62 episodios'), findsOneWidget);
+    // In the middle of the screen, clear of its bars.
+    await Scrollable.ensureVisible(
+      tester.element(titled('+1 episodio')),
+      alignment: 0.5,
+    );
+    await _settle(tester, 4);
     await tester.tap(titled('+1 episodio'));
     await _settle(tester, 4);
     await tester.tap(titled('+1 episodio'));

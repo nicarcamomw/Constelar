@@ -253,7 +253,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusComplete.
   ///
   /// In es, this message translates to:
-  /// **'100 %'**
+  /// **'100 %'**
   String get statusComplete;
 
   /// No description provided for @statusPending.
@@ -283,7 +283,7 @@ abstract class AppLocalizations {
   /// No description provided for @pluralComplete.
   ///
   /// In es, this message translates to:
-  /// **'100 %'**
+  /// **'100 %'**
   String get pluralComplete;
 
   /// No description provided for @pluralPending.
@@ -643,7 +643,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqComplete.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Saca el 100 % de un mundo} other{Saca el 100 % de {count} mundos}}'**
+  /// **'{count, plural, =1{Saca el 100 % de un mundo} other{Saca el 100 % de {count} mundos}}'**
   String reqComplete(int count);
 
   /// No description provided for @reqGenre.
@@ -739,7 +739,7 @@ abstract class AppLocalizations {
   /// No description provided for @travDescComplete.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{Saca el 100 % de un mundo {when}} other{Saca el 100 % de {count} mundos {when}}}'**
+  /// **'{count, plural, =1{Saca el 100 % de un mundo {when}} other{Saca el 100 % de {count} mundos {when}}}'**
   String travDescComplete(int count, String when);
 
   /// No description provided for @travDescGenre.
@@ -799,7 +799,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNowPlaying.
   ///
   /// In es, this message translates to:
-  /// **'Recorriendo ahora'**
+  /// **'Recorriendo'**
   String get homeNowPlaying;
 
   /// No description provided for @solenGathered.
@@ -973,8 +973,14 @@ abstract class AppLocalizations {
   /// No description provided for @statComplete.
   ///
   /// In es, this message translates to:
-  /// **'100 %'**
+  /// **'100 %'**
   String get statComplete;
+
+  /// No description provided for @searchHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar aquí'**
+  String get searchHere;
 
   /// No description provided for @librarySearchHint.
   ///
@@ -1171,7 +1177,7 @@ abstract class AppLocalizations {
   /// No description provided for @revealedPct.
   ///
   /// In es, this message translates to:
-  /// **'Revelado al {count} %'**
+  /// **'Revelado al {count} %'**
   String revealedPct(int count);
 
   /// No description provided for @vitrinaNearest.
@@ -1777,7 +1783,7 @@ abstract class AppLocalizations {
   /// No description provided for @seronSourceCompleto.
   ///
   /// In es, this message translates to:
-  /// **'100 %'**
+  /// **'100 %'**
   String get seronSourceCompleto;
 
   /// No description provided for @seronSourceTravesia.
@@ -1807,7 +1813,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsCardGlimpse.
   ///
   /// In es, this message translates to:
-  /// **'{hours} · terminas el {count} % de lo que empiezas'**
+  /// **'{hours} · terminas el {count} % de lo que empiezas'**
   String statsCardGlimpse(String hours, int count);
 
   /// No description provided for @statsCardLocked.
@@ -1939,7 +1945,7 @@ abstract class AppLocalizations {
   /// No description provided for @rachaSparkFull.
   ///
   /// In es, this message translates to:
-  /// **'100 %'**
+  /// **'100 %'**
   String get rachaSparkFull;
 
   /// No description provided for @rachaSparkSeen.
@@ -1987,7 +1993,7 @@ abstract class AppLocalizations {
   /// No description provided for @rachaKindleHour.
   ///
   /// In es, this message translates to:
-  /// **'+1 h'**
+  /// **'+1 h'**
   String get rachaKindleHour;
 
   /// No description provided for @toNextLevel.
@@ -2251,7 +2257,7 @@ abstract class AppLocalizations {
   /// No description provided for @previousChapter.
   ///
   /// In es, this message translates to:
-  /// **'Capítulo anterior'**
+  /// **'Anterior'**
   String get previousChapter;
 
   /// No description provided for @levelGiftStar.
@@ -3453,13 +3459,13 @@ abstract class AppLocalizations {
   /// No description provided for @movieHoursMinutes.
   ///
   /// In es, this message translates to:
-  /// **'{hours} h {minutes} min'**
+  /// **'{hours} h {minutes} min'**
   String movieHoursMinutes(int hours, int minutes);
 
   /// No description provided for @movieMinutes.
   ///
   /// In es, this message translates to:
-  /// **'{minutes} min'**
+  /// **'{minutes} min'**
   String movieMinutes(int minutes);
 
   /// No description provided for @movieImdbOpen.
@@ -4725,7 +4731,7 @@ abstract class AppLocalizations {
   /// No description provided for @movieEpisodeRuntime.
   ///
   /// In es, this message translates to:
-  /// **'{minutes} min por episodio'**
+  /// **'{minutes} min por episodio'**
   String movieEpisodeRuntime(int minutes);
 
   /// No description provided for @lightLedger.
@@ -5439,7 +5445,7 @@ abstract class AppLocalizations {
   /// No description provided for @durationComplete.
   ///
   /// In es, this message translates to:
-  /// **'100 % completado'**
+  /// **'100 % completado'**
   String get durationComplete;
 
   /// No description provided for @durationYours.
@@ -6069,7 +6075,7 @@ abstract class AppLocalizations {
   /// No description provided for @tonightProgress.
   ///
   /// In es, this message translates to:
-  /// **'Vas en {percent} %'**
+  /// **'Vas en {percent} %'**
   String tonightProgress(int percent);
 
   /// No description provided for @tonightHours.

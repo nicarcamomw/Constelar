@@ -25,12 +25,12 @@
   "languageSystem": "Sistema",
   "statusPlaying": "En curso",
   "statusFinished": "Terminado",
-  "statusComplete": "100 %",
+  "statusComplete": "100 %",
   "statusPending": "Pendiente",
   "statusAbandoned": "Abandonado",
   "pluralPlaying": "En curso",
   "pluralFinished": "Terminados",
-  "pluralComplete": "100 %",
+  "pluralComplete": "100 %",
   "pluralPending": "Pendientes",
   "pluralAbandoned": "Abandonados",
   "lorePlaying": "Generando Seron",
@@ -104,7 +104,7 @@
       }
     }
   },
-  "reqComplete": "{count, plural, =1{Saca el 100 % de un mundo} other{Saca el 100 % de {count} mundos}}",
+  "reqComplete": "{count, plural, =1{Saca el 100 % de un mundo} other{Saca el 100 % de {count} mundos}}",
   "@reqComplete": {
     "placeholders": {
       "count": {
@@ -188,7 +188,7 @@
       }
     }
   },
-  "travDescComplete": "{count, plural, =1{Saca el 100 % de un mundo {when}} other{Saca el 100 % de {count} mundos {when}}}",
+  "travDescComplete": "{count, plural, =1{Saca el 100 % de un mundo {when}} other{Saca el 100 % de {count} mundos {when}}}",
   "@travDescComplete": {
     "placeholders": {
       "count": {
@@ -267,7 +267,7 @@
       }
     }
   },
-  "homeNowPlaying": "Recorriendo ahora",
+  "homeNowPlaying": "Recorriendo",
   "solenGathered": "SOLEN ACUMULADO",
   "homeNowWatching": "Viendo ahora",
   "homeLight": "Encender",
@@ -362,7 +362,8 @@
     }
   },
   "statStars": "Estrellas",
-  "statComplete": "100 %",
+  "statComplete": "100 %",
+  "searchHere": "Buscar aquí",
   "librarySearchHint": "Buscar en tu biblioteca",
   "worldsCount": "{count, plural, =1{1 mundo} other{{count} mundos}}",
   "@worldsCount": {
@@ -445,7 +446,7 @@
   "usurpadoresTrophies": "Usurpadores · Trofeos",
   "usurpadoresTitle": "Usurpadores",
   "skyOfAsobi": "El cielo de Asobi",
-  "revealedPct": "Revelado al {count} %",
+  "revealedPct": "Revelado al {count} %",
   "vitrinaNearest": "El más cerca de revelarse",
   "@revealedPct": {
     "placeholders": {
@@ -679,7 +680,7 @@
   "seronSourceMundo": "Mundos añadidos",
   "seronSourceHoras": "Horas",
   "seronSourceEstrella": "Estrellas",
-  "seronSourceCompleto": "100 %",
+  "seronSourceCompleto": "100 %",
   "seronSourceTravesia": "Travesías",
   "seronSourceRacha": "Rachas",
   "statsCardOpen": "Tus mundos en números",
@@ -691,7 +692,7 @@
       }
     }
   },
-  "statsCardGlimpse": "{hours} · terminas el {count} % de lo que empiezas",
+  "statsCardGlimpse": "{hours} · terminas el {count} % de lo que empiezas",
   "@statsCardGlimpse": {
     "placeholders": {
       "hours": {
@@ -785,7 +786,7 @@
     }
   },
   "rachaSparkStar": "Estrella",
-  "rachaSparkFull": "100 %",
+  "rachaSparkFull": "100 %",
   "rachaSparkSeen": "Vista",
   "rachaSparkAgain": "Otra vez",
   "rachaSparkEpisodes": "Episodios",
@@ -814,7 +815,7 @@
     }
   },
   "rachaKindleTitle": "Para encenderla hoy",
-  "rachaKindleHour": "+1 h",
+  "rachaKindleHour": "+1 h",
   "toNextLevel": "{amount} para Nv. {count}",
   "@toNextLevel": {
     "placeholders": {
@@ -1026,7 +1027,7 @@
   "cronicaGoOn": "Seguir leyendo",
   "cronicaGoesOn": "Su historia sigue aquí",
   "nextChapter": "Siguiente capítulo",
-  "previousChapter": "Capítulo anterior",
+  "previousChapter": "Anterior",
   "levelGiftStar": "Tu anillo ganó una estrella",
   "levelGiftChapter": "Se encendió un capítulo de la Crónica",
   "paredTitle": "La pared blanca",
@@ -1562,7 +1563,7 @@
       }
     }
   },
-  "movieHoursMinutes": "{hours} h {minutes} min",
+  "movieHoursMinutes": "{hours} h {minutes} min",
   "@movieHoursMinutes": {
     "placeholders": {
       "hours": {
@@ -1573,7 +1574,7 @@
       }
     }
   },
-  "movieMinutes": "{minutes} min",
+  "movieMinutes": "{minutes} min",
   "@movieMinutes": {
     "placeholders": {
       "minutes": {
@@ -2113,7 +2114,7 @@
   "cineStatsLongest": "La más larga que viste",
   "cineStatsEmpty": "Todavía no hay nada que contar",
   "cineStatsEmptyBody": "Marca una película como vista, o un episodio de una serie, y aquí aparecerán tus números.",
-  "movieEpisodeRuntime": "{minutes} min por episodio",
+  "movieEpisodeRuntime": "{minutes} min por episodio",
   "@movieEpisodeRuntime": {
     "placeholders": {
       "minutes": {
@@ -2469,7 +2470,7 @@
   "durationTitle": "Duración estimada",
   "durationMain": "Historia principal",
   "durationExtras": "Principal y secundarias",
-  "durationComplete": "100 % completado",
+  "durationComplete": "100 % completado",
   "durationYours": "Llevas {yours} de unas {main} de historia principal",
   "@durationYours": {
     "placeholders": {
@@ -2744,7 +2745,7 @@
       }
     }
   },
-  "tonightProgress": "Vas en {percent} %",
+  "tonightProgress": "Vas en {percent} %",
   "@tonightProgress": {
     "placeholders": {
       "percent": {

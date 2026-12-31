@@ -211,7 +211,7 @@ class _Unlit extends StatelessWidget {
                   elsewhere == null
                       ? l.sessionStartHint
                       : l.sessionElsewhere(elsewhere!),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.ui(
                     size: AppFontSize.caption,

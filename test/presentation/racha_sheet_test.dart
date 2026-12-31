@@ -160,7 +160,7 @@ void main() {
     expect(find.text('HOY LA ENCENDIÓ'), findsOneWidget);
     expect(find.text('Dune'), findsOneWidget);
     expect(find.text('Vista'), findsOneWidget);
-    expect(find.text('+2 h · Estrella'), findsOneWidget);
+    expect(find.text('+2\u00a0h · Estrella'), findsOneWidget);
     // Four rows, then a count.
     expect(find.text('C'), findsNothing);
     expect(find.text('y 1 más'), findsOneWidget);

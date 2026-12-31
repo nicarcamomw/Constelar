@@ -84,7 +84,7 @@ void main() {
     expect(session.kind, GameEventKind.session);
     expect(session.hours, 1.5);
     expect(find.text('Encender este mundo'), findsOneWidget);
-    expect(find.text('+1,5 h a Hollow Knight'), findsOneWidget);
+    expect(find.text('+1,5\u00a0h a Hollow Knight'), findsOneWidget);
 
     // A word about it, from the notice.
     await tester.tap(find.text('Anotar'));

@@ -85,7 +85,7 @@ void main() {
     }
     await open(tester, store);
     expect(_choice('3 mundos'), findsOneWidget);
-    await _pick(tester, 'Hasta 10 h');
+    await _pick(tester, 'Hasta 10\u00a0h');
     expect(_choice('2 mundos'), findsOneWidget);
     await _pick(tester, 'Terror');
     expect(_choice('1 mundo'), findsOneWidget);

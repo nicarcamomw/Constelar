@@ -146,6 +146,7 @@
   "wakeLongest": "眠っている{count}の世界のうち、いちばん長く待っています。",
   "statStars": "星",
   "statComplete": "100%",
+  "searchHere": "ここで検索",
   "librarySearchHint": "ライブラリを検索",
   "worldsCount": "{count}の世界",
   "starsCount": "{count}個の星",

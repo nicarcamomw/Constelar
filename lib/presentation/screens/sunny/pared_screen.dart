@@ -19,6 +19,7 @@ import '../../state/seron_providers.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/gone_page.dart';
+import '../../widgets/lore/chapter_steps.dart';
 import '../../widgets/lore/lore_text.dart';
 import '../../widgets/lore/read_to_the_end.dart';
 import '../../widgets/lore/white_wall.dart';
@@ -312,34 +313,18 @@ class ParedChapterScreen extends ConsumerWidget {
                       style: AppFonts.ui(color: AppColors.lunaFaint),
                     ),
                   const SizedBox(height: AppSpacing.lg),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      if (index > 0)
-                        TextButton.icon(
-                          onPressed: () =>
-                              context.pushReplacement('/pared/${index - 1}'),
-                          icon: const Icon(
-                            Icons.chevron_left_rounded,
-                            color: AppColors.lunaDim,
-                          ),
-                          label: Text(
-                            l.previousChapter,
-                            style: AppFonts.ui(color: AppColors.lunaDim),
-                          ),
-                        )
-                      else
-                        const SizedBox.shrink(),
-                      if (hasNext)
-                        SunButton(
-                          label: l.nextChapter,
-                          icon: Icons.chevron_right_rounded,
-                          onPressed: () =>
-                              context.pushReplacement('/pared/${index + 1}'),
-                        ),
-                    ],
+                  ChapterSteps(
+                    onBack: index > 0
+                        ? () => context.pushReplacement('/pared/${index - 1}')
+                        : null,
+                    next: hasNext
+                        ? SunButton(
+                            label: l.nextChapter,
+                            icon: Icons.chevron_right_rounded,
+                            onPressed: () =>
+                                context.pushReplacement('/pared/${index + 1}'),
+                          )
+                        : null,
                   ),
                 ],
               ),

@@ -90,7 +90,7 @@ void main() {
     final games = await open(tester);
     await tester.tap(find.text('En curso').first);
     await settle(tester);
-    await tester.tap(find.text('0 h').hitTestable().last);
+    await tester.tap(find.text('0\u00a0h').hitTestable().last);
     await settle(tester);
     await tester.enterText(find.byType(TextField).hitTestable(), '20,5');
     // The keyboard goes as the sheet does: it's laid out again on its way.

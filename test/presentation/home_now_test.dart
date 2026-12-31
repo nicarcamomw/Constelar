@@ -98,7 +98,7 @@ void main() {
 
     final light = find.bySemanticsLabel('Encender este mundo');
     // In sight as Inicio opens, above the tabs' bar.
-    expect(find.text('RECORRIENDO AHORA').hitTestable(), findsOneWidget);
+    expect(find.text('RECORRIENDO').hitTestable(), findsOneWidget);
     expect(light.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(light.first).dy, lessThan(720));
     // The other one peeks in beside it, a swipe away.

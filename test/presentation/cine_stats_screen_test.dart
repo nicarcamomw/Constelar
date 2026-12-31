@@ -62,7 +62,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     // The figure, and the room kept for it.
-    expect(find.textContaining(' h'), findsWidgets);
+    expect(find.textContaining('\u00a0h'), findsWidgets);
     expect(find.text('un día entero de cine'), findsOneWidget);
     expect(find.text('TU FAVORITA'), findsOneWidget);
     expect(find.text('LA MÁS LARGA QUE VISTE'), findsOneWidget);

@@ -28,6 +28,17 @@ class UsurpadoresScreen extends ConsumerWidget {
   /// About how wide a trophy stands where more than three fit.
   static const _tile = 160.0;
 
+  /// A tile's width to its height, at [width] of page: the figure as it's
+  /// drawn best, and under it room for what they're called in three lines,
+  /// at any text size.
+  static double _shape(BuildContext context, double width) {
+    final across = math.max(3, width ~/ _tile);
+    final tile = (width - AppSpacing.sm * (across - 1)) / across;
+    const line = AppFontSize.caption * 1.25;
+    final letters = MediaQuery.textScalerOf(context).scale(line) * 3;
+    return tile / (tile / 0.52 + letters - line * 2);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final earned = ref.watch(earnedByIdProvider);
@@ -120,7 +131,7 @@ class UsurpadoresScreen extends ConsumerWidget {
                       crossAxisCount: math.max(3, width ~/ _tile),
                       mainAxisSpacing: AppSpacing.sm,
                       crossAxisSpacing: AppSpacing.sm,
-                      childAspectRatio: 0.52,
+                      childAspectRatio: _shape(context, width),
                       children: [
                         for (final u in UsurpadorCatalog.all.where(
                           (u) => u.rarity == rarity,
@@ -132,6 +143,7 @@ class UsurpadoresScreen extends ConsumerWidget {
                                 ? 0
                                 : u.progress(progress),
                             compact: true,
+                            epithetLines: 3,
                           ),
                       ],
                     ),

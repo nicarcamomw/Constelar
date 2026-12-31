@@ -286,7 +286,11 @@ class _GlideRatingState extends State<GlideRating>
                 excludeSemantics: true,
                 onTap: () => _tap(i.toDouble()),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: widget.gap / 2),
+                  // As tall as a finger, however small the icons.
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.gap / 2,
+                    vertical: math.max(0, (44 - widget.size) / 2),
+                  ),
                   child: _Glyph(
                     index: i,
                     light: _light[i - 1],

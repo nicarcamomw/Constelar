@@ -282,7 +282,7 @@ class CicloNuevoBanner extends ConsumerWidget {
             style: FilledButton.styleFrom(
               backgroundColor: ciclo.color.withValues(alpha: 0.9),
               foregroundColor: ink,
-              minimumSize: const Size(0, 34),
+              minimumSize: const Size(0, 40),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),

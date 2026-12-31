@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sky/sky_map.dart';
 import 'baked_paint.dart';
@@ -228,10 +229,21 @@ class StarsPainter extends CustomPainter {
       old.focus != focus;
 }
 
+/// Where a constellation's name goes: over its stars or [below] them, how far
+/// [aside] of their middle (in its own widths), and [away] from them (in its
+/// own heights) past where it'd be.
+typedef _Side = ({bool below, double aside, double away});
+
 /// The names: each constellation's above it, and each world's under its
 /// star once close enough. Always the same size on screen, whatever the zoom.
 class NamesPainter extends CustomPainter {
-  NamesPainter(this.map, this.sight, this.l, {this.chosen});
+  NamesPainter(
+    this.map,
+    this.sight,
+    this.l, {
+    required this.whole,
+    this.chosen,
+  });
 
   final SkyMap map;
   final SkySight sight;
@@ -240,59 +252,187 @@ class NamesPainter extends CustomPainter {
   final String? chosen;
   double get scale => sight.scale;
 
+  /// The scale the whole sky is seen at: when names are nearest to each
+  /// other.
+  final double whole;
+
   double _light(String genre) => chosen == null || chosen == genre ? 1 : 0.3;
 
   /// Painters have no context: the words come in ready.
   final AppLocalizations l;
 
+  // The app's own letters, asked for once.
+  static final _genre = AppFonts.ui(
+    size: 11,
+    weight: FontWeight.w700,
+    letterSpacing: 2.5,
+  );
+  static final _word = AppFonts.ui(size: 11.5);
+
+  /// A constellation's name and how many it has, laid out.
+  TextPainter _nameOf(Constellation c) {
+    final light = _light(c.genre);
+    return SkyLabels.of(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: l.genre(c.genre).toUpperCase(),
+            style: _genre.copyWith(
+              color: constellationHue(c.genre).withValues(alpha: 0.9 * light),
+            ),
+          ),
+          TextSpan(
+            text: '\n${_count(c)}',
+            style: _word.copyWith(
+              fontSize: 9.5,
+              color: AppColors.lunaFaint.withValues(
+                alpha: AppColors.lunaFaint.a * light,
+              ),
+            ),
+          ),
+        ],
+      ),
+      maxWidth: 220,
+    );
+  }
+
+  /// Where [c]'s name goes with the sky at [scale], [name] being its size on
+  /// screen: over its highest star (clear too of the rays of the whole ones
+  /// under the words), or under its lowest.
+  static Rect _placeOf(Constellation c, Size name, double scale, _Side side) {
+    final (:below, :aside, :away) = side;
+    final px = 1 / scale;
+    final x = c.anchor.dx + aside * name.width * px;
+    final wide = (name.width / 2 + 4) * px;
+    final way = below ? -1.0 : 1.0; // up, or down
+    var edge = 0.0;
+    for (final s in c.stars) {
+      final under = (s.position.dx - x).abs() < wide;
+      final far = under && s.isLit
+          ? StarsPainter.reachOf(s, scale) - 8 * px
+          : 0.0;
+      final out = (c.anchor.dy - s.position.dy) * way;
+      edge = math.max(edge, out + math.max(s.radius, far));
+    }
+    final near = c.anchor.dy - (edge + (14 + away * name.height) * px) * way;
+    return Rect.fromLTWH(
+      x - name.width * px / 2,
+      below ? near : near - name.height * px,
+      name.width * px,
+      name.height * px,
+    );
+  }
+
+  /// Which side of its stars each name goes, for [map] in [l]'s words: over
+  /// them, unless others' stars or names are there and there's more room
+  /// under them or a little to one side. Chosen once, as the whole sky is
+  /// seen: a name never changes sides as the sky comes nearer.
+  static Map<String, _Side> _sidesOf(NamesPainter of) {
+    if (_sided case (final map, final words, final whole, final sides)
+        when identical(map, of.map) &&
+            words == of.l.localeName &&
+            whole == of.whole) {
+      return sides;
+    }
+    final sides = <String, _Side>{};
+    final places = <Constellation, Rect>{};
+    // Each takes its best place with the others where they are; twice more,
+    // for those that came first to make room for the last.
+    for (var round = 0; round < 3; round++) {
+      for (final c in of.map.constellations) {
+        final name = of._nameOf(c).size;
+        var least = double.infinity;
+        for (final side in _choices) {
+          final at = _placeOf(c, name, of.whole, side);
+          // Where it's expected weighs, and a star behind it, and another
+          // name most of all.
+          var cost =
+              (side.below ? 0.4 : 0.0) +
+              side.aside.abs() * 1.5 +
+              side.away * 0.6;
+          final near = at.inflate(3 / of.whole);
+          // Tsuki, in the middle.
+          if (near.overlaps(_moon)) cost += 2;
+          var own = double.infinity, others = double.infinity;
+          for (final o in of.map.constellations) {
+            for (final s in o.stars) {
+              final reach = Rect.fromCircle(
+                center: s.position,
+                radius: s.radius,
+              );
+              if (near.overlaps(reach)) cost += o == c ? 1 : 2;
+              final d = (s.position - at.center).distance;
+              if (o == c) {
+                own = math.min(own, d);
+              } else {
+                others = math.min(others, d);
+              }
+            }
+            if (o == c) continue;
+            if (places[o] case final taken? when near.overlaps(taken)) {
+              cost += 4;
+            }
+          }
+          // Nearer to others' stars, it'd be taken for theirs.
+          if (others < own) cost += 3;
+          if (cost < least) {
+            least = cost;
+            places[c] = at;
+            sides[c.genre] = side;
+          }
+        }
+      }
+    }
+    _sided = (of.map, of.l.localeName, of.whole, sides);
+    return sides;
+  }
+
+  static final _choices = [
+    for (final below in [false, true])
+      for (final aside in [0.0, -0.3, 0.3, -0.6, 0.6])
+        for (final away in [0.0, 0.5, 1.0])
+          (below: below, aside: aside, away: away),
+  ];
+
+  /// The last sky's, kept while it's the same.
+  static (SkyMap, String, double, Map<String, _Side>)? _sided;
+
+  static final _moon = Rect.fromCircle(center: SkyMap.center, radius: 100);
+
+  /// The constellation whose name is at [point] with the sky at [scale], or
+  /// [slop] screen pixels from it.
+  static Constellation? namedAt(
+    SkyMap map,
+    AppLocalizations l,
+    Offset point, {
+    required double scale,
+    required double whole,
+    double slop = 8,
+  }) {
+    final p = NamesPainter(
+      map,
+      (scale: scale, area: Rect.largest),
+      l,
+      whole: whole,
+    );
+    final sides = _sidesOf(p);
+    for (final c in map.constellations) {
+      final side = sides[c.genre]!;
+      final at = _placeOf(c, p._nameOf(c).size, scale, side);
+      if (at.inflate(slop / scale).contains(point)) return c;
+    }
+    return null;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final px = 1 / scale; // one screen pixel, in sky units
+    final sides = _sidesOf(this);
     for (final c in map.constellations) {
-      final hue = constellationHue(c.genre);
-      final light = _light(c.genre);
-      final tp = SkyLabels.of(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: l.genre(c.genre).toUpperCase(),
-              style: TextStyle(
-                fontSize: 11,
-                letterSpacing: 2.5,
-                fontWeight: FontWeight.w700,
-                color: hue.withValues(alpha: 0.9 * light),
-              ),
-            ),
-            TextSpan(
-              text: '\n${_count(c)}',
-              style: TextStyle(
-                fontSize: 9.5,
-                color: AppColors.lunaFaint.withValues(
-                  alpha: AppColors.lunaFaint.a * light,
-                ),
-              ),
-            ),
-          ],
-        ),
-        maxWidth: 220,
-      );
-      // Over its highest star; clear too of the rays of the whole ones
-      // under the words.
-      var top = c.anchor.dy;
-      final wide = (tp.width / 2 + 4) * px;
-      for (final s in c.stars) {
-        final under = (s.position.dx - c.anchor.dx).abs() < wide;
-        final up = under && s.isLit
-            ? StarsPainter.reachOf(s, scale) - 8 * px
-            : 0.0;
-        top = math.min(top, s.position.dy - math.max(s.radius, up));
-      }
-      SkyLabels.paint(
-        canvas,
-        tp,
-        Offset(c.anchor.dx - tp.width * px / 2, top - 14 * px - tp.height * px),
-        px,
-      );
+      final tp = _nameOf(c);
+      final side = sides[c.genre]!;
+      final at = _placeOf(c, tp.size, scale, side);
+      SkyLabels.paint(canvas, tp, at.topLeft, px);
     }
 
     final opacity = ((scale - SkyCamera.titlesFrom) / 0.4).clamp(0.0, 1.0);
@@ -302,7 +442,7 @@ class NamesPainter extends CustomPainter {
       final tp = SkyLabels.of(
         TextSpan(
           text: s.game.title,
-          style: TextStyle(
+          style: _word.copyWith(
             fontSize: 11.5,
             color: (s.isLit ? AppColors.luna : AppColors.lunaFaint).withValues(
               alpha: opacity * _light(s.constellation) * (s.isLit ? 0.75 : 0.5),
@@ -334,6 +474,7 @@ class NamesPainter extends CustomPainter {
   bool shouldRepaint(NamesPainter old) =>
       old.map != map ||
       old.sight != sight ||
+      old.whole != whole ||
       old.chosen != chosen ||
       old.l != l;
 }

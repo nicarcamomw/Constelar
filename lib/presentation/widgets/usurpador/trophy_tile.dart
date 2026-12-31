@@ -18,6 +18,7 @@ class TrophyTile extends ConsumerWidget {
     required this.unlocked,
     required this.progress,
     this.compact = false,
+    this.epithetLines = 2,
   });
   final Usurpador usurpador;
   final bool unlocked;
@@ -25,6 +26,9 @@ class TrophyTile extends ConsumerWidget {
 
   /// Smaller type, for three to a row.
   final bool compact;
+
+  /// How many lines what they're called has: three where tiles are narrow.
+  final int epithetLines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,18 +83,18 @@ class TrophyTile extends ConsumerWidget {
               ),
             ),
           ),
-          // Room for two lines on every tile, so the figures stand level.
+          // The same room on every tile, so the figures stand level.
           SizedBox(
             height:
                 MediaQuery.textScalerOf(context).scale(AppFontSize.caption) *
                     1.25 *
-                    2 +
+                    epithetLines +
                 1,
             child: Text(
               unlocked
                   ? lore.epithet(u)
                   : context.l.revealedPct((progress * 100).floor()),
-              maxLines: 2,
+              maxLines: epithetLines,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: AppFonts.ui(

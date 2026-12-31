@@ -158,6 +158,8 @@ class _SunSkyScreenState extends ConsumerState<SunSkyScreen>
                 boundaryMargin: EdgeInsets.all(viewport.longestSide),
                 onInteractionStart: (_) => _camera.stop(),
                 child: GestureDetector(
+                  // Without the sky in sight, its genres are the way in.
+                  excludeFromSemantics: true,
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (d) => _onTap(d, map),
                   child: SizedBox.square(

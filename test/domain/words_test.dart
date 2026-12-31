@@ -21,15 +21,15 @@ void main() {
   });
 
   test('hours, and what is almost one', () {
-    expect(formatHours(0.75), '45 min');
-    expect(formatHours(0.995), '1 h');
-    expect(formatHours(12.5), '12,5 h');
+    expect(formatHours(0.75), '45\u00a0min');
+    expect(formatHours(0.995), '1\u00a0h');
+    expect(formatHours(12.5), '12,5\u00a0h');
   });
 
   test("a movie's length and its votes", () {
-    expect(formatRuntime(l, 45), '45 min');
-    expect(formatRuntime(l, 120), '2 h');
-    expect(formatRuntime(l, 155), '2 h 35 min');
+    expect(formatRuntime(l, 45), '45\u00a0min');
+    expect(formatRuntime(l, 120), '2\u00a0h');
+    expect(formatRuntime(l, 155), '2\u00a0h 35\u00a0min');
     expect(formatVotes(912000), '912 k');
     expect(formatVotes(999700), '1 M');
     expect(formatVotes(1240000, decimal: ','), '1,2 M');
