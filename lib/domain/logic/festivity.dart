@@ -36,11 +36,11 @@ enum Festivity {
     };
   }
 
-  /// What the sky does on [day]: rarer than [at], so it stays a treat. The
-  /// snow goes on until the year ends; the fireworks are for its two days.
+  /// What the sky does on [day]: rarer than [at], so it stays a treat. It
+  /// snows on Christmas Day; the fireworks are for the year's two days.
   static Festivity? inTheSky(DateTime day) => switch ((day.month, day.day)) {
     (12, 31) || (1, 1) => newYear,
-    (12, _) => christmas,
+    (12, 25) => christmas,
     (2, 13 || 14) => valentine,
     (10, >= 24) => halloween,
     _ => null,

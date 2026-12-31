@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -11,7 +12,7 @@ import '../../state/season_providers.dart';
 import '../sky/sky_clock.dart';
 
 /// The festivity's own weather, behind every tab and over either sky: snow
-/// at Christmas, far fireworks on New Year's Eve, petals for Valentine's,
+/// at Christmas, a few far fireworks on New Year's Eve, petals for Valentine's,
 /// bats crossing now and then before Halloween. Nothing the rest of the
 /// year, with it turned off in Ajustes, or when the phone asks for less
 /// motion.
@@ -28,14 +29,21 @@ class SeasonSky extends ConsumerWidget {
     if (f == null || MediaQuery.disableAnimationsOf(context)) {
       return const SizedBox.shrink();
     }
-    return SeasonWeather(key: ValueKey(f), festivity: f);
+    return SeasonWeather(
+      key: ValueKey(f),
+      festivity: f,
+      onOver: ref.read(skyShowOverProvider.notifier).today,
+    );
   }
 }
 
 /// [SeasonSky]'s drawing, for one [festivity].
 class SeasonWeather extends StatefulWidget {
-  const SeasonWeather({super.key, required this.festivity});
+  const SeasonWeather({super.key, required this.festivity, this.onOver});
   final Festivity festivity;
+
+  /// It has come to its end, if it has one ([_Weather.lasts]).
+  final VoidCallback? onOver;
 
   @override
   State<SeasonWeather> createState() => _SeasonWeatherState();
@@ -50,6 +58,21 @@ class _SeasonWeatherState extends State<SeasonWeather>
     Festivity.valentine => _Petals(),
     Festivity.halloween => _Bats(),
   };
+
+  @override
+  void initState() {
+    super.initState();
+    if (_weather.lasts != null) _clock.addListener(_watch);
+  }
+
+  void _watch() {
+    if (_clock.t < _weather.lasts!) return;
+    _clock.removeListener(_watch);
+    // Not in the middle of the frame it ticks on.
+    scheduleMicrotask(() {
+      if (mounted) widget.onOver?.call();
+    });
+  }
 
   @override
   void dispose() {
@@ -101,6 +124,10 @@ class _WeatherPainter extends CustomPainter {
 /// One kind of weather: where everything is at each moment.
 abstract class _Weather {
   _Stamps get stamps;
+
+  /// Seconds until it's over; null, as long as its day.
+  double? get lasts => null;
+
   void place(double t, Size size, Color accent);
 }
 
@@ -307,7 +334,7 @@ double _hash(int a, int b) {
 
 /// Snow at three depths: mostly far and small, a few flakes near and out
 /// of focus, all leaning a little on the same slow wind.
-class _Snow implements _Weather {
+class _Snow extends _Weather {
   _Snow() : stamps = _Stamps(_far + _mid + _near);
 
   static const _far = 34, _mid = 18, _near = 6;
@@ -367,9 +394,10 @@ class _Snow implements _Weather {
 }
 
 /// Far fireworks, high up: one climbs, opens and falls away, and a while
-/// later another somewhere else. Each spark is the line it draws: long as
+/// later another somewhere else. Seven, and that's it: all day long they
+/// would only be in the way. Each spark is the line it draws: long as
 /// it's flung out, short as it hangs and falls.
-class _Fireworks implements _Weather {
+class _Fireworks extends _Weather {
   _Fireworks() : stamps = _Stamps(_shells * (_sparks * 2 + 1), additive: true);
 
   static const _shells = 3, _sparks = 52;
@@ -377,6 +405,12 @@ class _Fireworks implements _Weather {
   /// Seconds between one and the next in the same shell's turn, to climb
   /// and to fall.
   static const _every = 7.8, _climb = 0.9, _fall = 2.6;
+
+  /// None goes up after this many seconds.
+  static const _last = 14.0;
+
+  @override
+  double get lasts => _last + _climb + _fall;
 
   static const _colors = [
     0xFFD27A, 0xFF8E9E, 0x8FD0FF, 0xC9A8FF, 0x9FF0CF, 0xFFF1D0, //
@@ -391,8 +425,15 @@ class _Fireworks implements _Weather {
     var i = 0;
     for (var s = 0; s < _shells; s++) {
       // The first opens soon after the app does.
-      final at = t / _every + s / _shells + 0.9;
+      final first = s / _shells + 0.9;
+      final at = t / _every + first;
       final turn = at.floor();
+      if ((turn - first) * _every > _last) {
+        for (final end = i + _sparks * 2 + 1; i < end; i++) {
+          stamps.hide(i);
+        }
+        continue;
+      }
       final age = (at - turn) * _every;
       // To either side: the middle of Inicio is the moon's, or the sun's.
       final side = w * (0.05 + 0.2 * _hash(turn, s * 7 + 1));
@@ -473,7 +514,7 @@ class _Fireworks implements _Weather {
 }
 
 /// Petals let go somewhere above, turning as they come down.
-class _Petals implements _Weather {
+class _Petals extends _Weather {
   _Petals() : stamps = _Stamps(_count);
 
   static const _count = 20;
@@ -509,7 +550,7 @@ class _Petals implements _Weather {
 
 /// A few bats that cross now and then, high up, and embers rising slowly
 /// from the foot of the sky.
-class _Bats implements _Weather {
+class _Bats extends _Weather {
   _Bats() : stamps = _Stamps(_flock + _embers);
 
   static const _flock = 6, _embers = 16;

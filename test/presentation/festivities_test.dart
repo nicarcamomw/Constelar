@@ -31,7 +31,7 @@ import 'package:http/testing.dart';
 import '../helpers/memory_store.dart';
 import '../helpers/titled.dart';
 
-final _christmas = DateTime(2026, 12, 24, 21);
+final _christmas = DateTime(2026, 12, 25, 21);
 final _may = DateTime(2026, 5, 20, 21);
 
 void main() {
@@ -252,11 +252,46 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('once over, the fireworks are gone, not still running', (
+      tester,
+    ) async {
+      final c = await open(tester, DateTime(2026, 12, 31, 21));
+      expect(find.byType(SeasonWeather), findsOneWidget);
+      c.read(skyShowOverProvider.notifier).today();
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(SeasonWeather), findsNothing);
+      await close(tester);
+    });
+
     testWidgets('with less motion asked for, nothing falls', (tester) async {
       await open(tester, _christmas, still: true);
       expect(find.byType(SeasonWeather), findsNothing);
       await close(tester);
     });
+  });
+
+  testWidgets('the fireworks are a few and that is it; the snow goes on', (
+    tester,
+  ) async {
+    for (final (f, over) in [
+      (Festivity.newYear, 1),
+      (Festivity.christmas, 0),
+    ]) {
+      var told = 0;
+      await tester.pumpWidget(
+        SeasonWeather(key: UniqueKey(), festivity: f, onOver: () => told++),
+      );
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(told, 0, reason: '$f, fifteen seconds in');
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(told, over, reason: '$f');
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('every weather draws, at any size and moment', (tester) async {
@@ -308,7 +343,7 @@ void main() {
   test('the greeting wishes the day, after an anniversary', () {
     expect(GreetingMoment.at(_christmas).festivity, Festivity.christmas);
     expect(
-      GreetingMoment.at(_christmas, firstDay: DateTime(2025, 12, 24)).kind,
+      GreetingMoment.at(_christmas, firstDay: DateTime(2025, 12, 25)).kind,
       GreetingKind.anniversary,
     );
     expect(

@@ -31,5 +31,21 @@ final festivityProvider = Provider<Festivity?>(
 final skyFestivityProvider = Provider<Festivity?>((ref) {
   if (!ref.watch(_seasonRawProvider).hasValue) return null;
   if (!ref.watch(seasonTouchesProvider)) return null;
-  return Festivity.inTheSky(ref.watch(todayProvider));
+  final day = ref.watch(todayProvider);
+  if (ref.watch(skyShowOverProvider) == day) return null;
+  return Festivity.inTheSky(day);
 });
+
+/// The day whose show in the sky is over: some last (the snow), some are a
+/// few and that's it (the fireworks), once each time the app is opened, and
+/// again as the year turns.
+final skyShowOverProvider = NotifierProvider<SkyShowOver, DateTime?>(
+  SkyShowOver.new,
+);
+
+class SkyShowOver extends Notifier<DateTime?> {
+  @override
+  DateTime? build() => null;
+
+  void today() => state = ref.read(todayProvider);
+}

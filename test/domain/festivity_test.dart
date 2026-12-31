@@ -20,6 +20,17 @@ void main() {
     expect(on(7, 1), isNull);
   });
 
+  test('it snows on Christmas Day only', () {
+    Festivity? sky(int m, int d) => Festivity.inTheSky(DateTime(2026, m, d));
+    expect(sky(12, 24), isNull);
+    expect(sky(12, 25), Festivity.christmas);
+    expect(sky(12, 26), isNull);
+    expect(sky(12, 30), isNull);
+    expect(sky(12, 31), Festivity.newYear);
+    expect(sky(1, 1), Festivity.newYear);
+    expect(sky(1, 2), isNull);
+  });
+
   test('the sky and the greeting keep to days that have a row too', () {
     for (
       var d = DateTime(2026);
@@ -28,7 +39,6 @@ void main() {
     ) {
       final wished = Festivity.wishedOn(d), sky = Festivity.inTheSky(d);
       if (wished != null) expect(Festivity.at(d), wished, reason: '$d');
-      // The snow stays a few days into New Year's row.
       if (sky != null) expect(Festivity.at(d), isNotNull, reason: '$d');
     }
   });
