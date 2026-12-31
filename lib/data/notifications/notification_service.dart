@@ -30,19 +30,23 @@ class NoticeAction {
 /// status bar Android keeps only the icon's shape, so each world has its own
 /// (drawn by tool/notice_icons.py).
 enum NoticeMark {
-  /// The moon and a star.
+  /// The moon and two stars.
   tsuki('ic_stat_tsuki', Color(0xFF5BC2FF)),
 
-  /// The sun and its rays, golden.
+  /// The sun and the stars that go round it, golden.
   sunny('ic_stat_sunny', Color(0xFFFFC454)),
 
-  /// The two together: the whole app's.
-  both('ic_stat_constelar', Color(0xFF5BC2FF));
+  /// The two together: the whole app's. Its [picture] shows each in its own
+  /// color, which no small icon can.
+  both('ic_stat_constelar', Color(0xFF5BC2FF), picture: 'notice_constelar');
 
-  const NoticeMark(this.icon, this.color);
+  const NoticeMark(this.icon, this.color, {this.picture});
 
   final String icon;
   final Color color;
+
+  /// The drawable beside its words, for a notice with no picture of its own.
+  final String? picture;
 }
 
 /// One notice, with its words, to show at [at] (local time).
@@ -77,7 +81,7 @@ class PhoneNotice {
   /// Its body shown whole when it's opened up, not cut to one line.
   final bool expanded;
 
-  /// A picture beside its words (PNG); none, the app's.
+  /// A picture beside its words (PNG); none, its [mark]'s.
   final Uint8List? picture;
 
   /// The world it comes from.
@@ -260,7 +264,10 @@ class LocalNotifications implements NotificationService {
       timeoutAfter: n.lasts?.inMilliseconds,
       largeIcon: switch (n.picture) {
         final png? => ByteArrayAndroidBitmap(png),
-        null => null,
+        null => switch (n.mark.picture) {
+          final name? => DrawableResourceAndroidBitmap(name),
+          null => null,
+        },
       },
       styleInformation: n.expanded ? BigTextStyleInformation(n.body) : null,
       actions: [

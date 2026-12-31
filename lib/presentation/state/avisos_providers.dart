@@ -249,7 +249,7 @@ class AvisosScheduler {
 
   /// The streak's call: what it's worth (the best there's been, a
   /// milestone a day away), what lights the day, and the buttons that do
-  /// it without looking for it; the ember with its days beside it.
+  /// it without looking for it.
   Future<PhoneNotice> _rachaNotice(
     Aviso a,
     RachaCall call,
@@ -272,9 +272,17 @@ class AvisosScheduler {
     // time, and soon after if not.
     final midnight = DateTime(a.at.year, a.at.month, a.at.day + 1);
     final left = midnight.difference(a.at);
+    // Kept alight by one ambiente only, with its mark and the ember; else,
+    // both, and their picture.
+    final mark = switch ((call.worldId, call.seriesId)) {
+      (_?, null) => NoticeMark.tsuki,
+      (null, _?) => NoticeMark.sunny,
+      _ => NoticeMark.both,
+    };
     // Drawn only for a real phone's shade: nothing else shows it.
     Uint8List? picture;
-    if (_ref.read(notificationServiceProvider) is LocalNotifications) {
+    if (mark != NoticeMark.both &&
+        _ref.read(notificationServiceProvider) is LocalNotifications) {
       try {
         picture = await EmberPicture.of(a.days, last: call.last);
       } on Object {
@@ -297,13 +305,8 @@ class AvisosScheduler {
           : left - const Duration(minutes: 10),
       expanded: true,
       picture: picture,
-      // Kept alight by one ambiente only, with its mark; else, both. The
-      // last call of the night, in its warning pink.
-      mark: switch ((call.worldId, call.seriesId)) {
-        (_?, null) => NoticeMark.tsuki,
-        (null, _?) => NoticeMark.sunny,
-        _ => NoticeMark.both,
-      },
+      mark: mark,
+      // The last call of the night, in its warning pink.
       color: call.last ? SunnyColors.alba : null,
       actions: [
         if (call.worldId case final id?)

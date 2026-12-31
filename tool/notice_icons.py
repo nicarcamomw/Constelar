@@ -2,7 +2,10 @@
 
 Android keeps only their shape: white in the status bar, in the notice's color
 (or white on it) in the shade. So each world has a shape of its own, told
-apart without color, and none is a disc held by a crescent.
+apart without color.
+
+What belongs to both has a picture too, beside its words: only there can two
+colors stand together.
 
     python3 tool/notice_icons.py      (needs pillow)
 """
@@ -37,51 +40,77 @@ def together(first, *rest):
     return first
 
 
-def star(x, y, r, waist):
-    """Four points."""
-    m = layer()
+def star(x, y, r, wide=None, waist=0.13):
+    """Four points with curved sides."""
+    wide = wide or r
+    tips = [(0, -r), (wide, 0), (0, r), (-wide, 0)]
     points = []
-    for i in range(8):
-        a = math.pi * i / 4 - math.pi / 2
-        q = r if i % 2 == 0 else r * waist
-        points.append(((x + q * math.cos(a)) * K, (y + q * math.sin(a)) * K))
+    for i in range(4):
+        (x0, y0), (x1, y1) = tips[i], tips[(i + 1) % 4]
+        cx, cy = (x0 + x1) * waist, (y0 + y1) * waist
+        for j in range(24):
+            t = j / 24
+            a, b, c = (1 - t) ** 2, 2 * t * (1 - t), t * t
+            points.append(((x + a * x0 + b * cx + c * x1) * K, (y + a * y0 + b * cy + c * y1) * K))
+    m = layer()
     ImageDraw.Draw(m).polygon(points, fill=255)
     return m
 
 
-def ray(x0, y0, x1, y1, w):
-    """A line with round ends."""
-    m = layer()
-    a = math.atan2(y1 - y0, x1 - x0)
-    dx, dy = -math.sin(a) * w / 2, math.cos(a) * w / 2
-    corners = [(x0 + dx, y0 + dy), (x1 + dx, y1 + dy), (x1 - dx, y1 - dy), (x0 - dx, y0 - dy)]
-    ImageDraw.Draw(m).polygon([(x * K, y * K) for x, y in corners], fill=255)
-    return together(m, disc(x0, y0, w / 2), disc(x1, y1, w / 2))
+def around(x, y, r, turn):
+    """The point at [turn] (of a whole one, from the top) round (x, y)."""
+    a = (turn - 0.25) * 2 * math.pi
+    return x + r * math.cos(a), y + r * math.sin(a)
 
 
 def crescent(x, y, r, bx, by, br):
     return ImageChops.subtract(disc(x, y, r), disc(bx, by, br))
 
 
-def sun(x, y, r, near, far, w):
-    m = disc(x, y, r)
-    for i in range(8):
-        c, s = math.cos(math.pi * i / 4), math.sin(math.pi * i / 4)
-        m = together(m, ray(x + near * c, y + near * s, x + far * c, y + far * s, w))
-    return m
+def hollow(x, y, r, bx, by, br, w=1.5):
+    """A crescent's outline."""
+    return ImageChops.subtract(
+        crescent(x, y, r, bx, by, br), crescent(x, y, r - w, bx, by, br + w)
+    )
+
+
+def shared_moon():
+    """The moon that shares its place with the sun."""
+    return hollow(10.4, 13.6, 10, 14.6, 10, 9)
+
+
+def orbited_sun():
+    """A ball, and three stars on the ring round it."""
+    ring = ImageChops.subtract(disc(12, 12, 9.3), disc(12, 12, 8.2))
+    stars = [(0.12, 3.6), (0.477, 2.7), (0.788, 2.2)]
+    for turn, r in stars:
+        # The ring stops short of each star.
+        ring = ImageChops.subtract(ring, disc(*around(12, 12, 8.75, turn), r + 0.3))
+    return together(
+        ring, disc(12, 12, 4.7), *[star(*around(12, 12, 8.75, t), r) for t, r in stars]
+    )
+
+
+def crowned_sun(x, y, k):
+    """A ball in a crown of stars: the sun when it's drawn small."""
+    crown = [
+        star(*around(x, y, 8.9 * k, i / 8), (1.9 if i % 2 else 2.9) * k, waist=0.16)
+        for i in range(8)
+    ]
+    return together(disc(x, y, 4.7 * k), *crown)
 
 
 ICONS = {
-    # The moon and a star: Tsuki's.
+    # The moon and two stars: Tsuki's.
     "ic_stat_tsuki": lambda: together(
-        crescent(11, 13, 9, 15.4, 9.4, 7.9), star(17.6, 7.2, 4.6, 0.27)
+        hollow(11.2, 12.8, 10.2, 15.5, 9.4, 8.9),
+        star(16.4, 7.6, 5.2, wide=4.2, waist=0.1),
+        star(20.9, 13, 2.5),
     ),
-    # The sun and its rays: Sunny's.
-    "ic_stat_sunny": lambda: sun(12, 12, 4.6, 7.3, 10.2, 1.9),
+    # The sun and the stars that go round it: Sunny's.
+    "ic_stat_sunny": orbited_sun,
     # Both: what belongs to the whole app.
-    "ic_stat_constelar": lambda: together(
-        crescent(10.6, 13.4, 9.4, 14.6, 9.4, 9.0), sun(15.9, 8.1, 2.9, 4.7, 6.6, 1.45)
-    ),
+    "ic_stat_constelar": lambda: together(shared_moon(), crowned_sun(16, 8, 0.62)),
 }
 
 for name, draw in ICONS.items():
@@ -90,3 +119,15 @@ for name, draw in ICONS.items():
         icon = Image.new("RGBA", (side, side), (255, 255, 255, 0))
         icon.putalpha(shape.resize((side, side), Image.LANCZOS))
         icon.save(RES / f"drawable-{density}" / f"{name}.png", optimize=True)
+
+SIDE = 256
+picture = Image.new("RGBA", (SIDE, SIDE), (0, 0, 0, 0))
+for shape, color in [
+    (shared_moon(), (0x5B, 0xC2, 0xFF)),
+    (crowned_sun(16, 8, 0.62), (0xFF, 0xC4, 0x54)),
+]:
+    one = Image.new("RGBA", (SIDE, SIDE), (*color, 0))
+    one.putalpha(shape.resize((SIDE, SIDE), Image.LANCZOS))
+    picture.alpha_composite(one)
+(RES / "drawable-nodpi").mkdir(exist_ok=True)
+picture.save(RES / "drawable-nodpi/notice_constelar.png", optimize=True)

@@ -18,6 +18,10 @@ void main() {
         );
       }
       expect(keep, matches('@drawable/${mark.icon}[",]'));
+      if (mark.picture case final name?) {
+        expect(File('$res/drawable-nodpi/$name.png').existsSync(), isTrue);
+        expect(keep, matches('@drawable/$name[",]'));
+      }
     }
     // Told apart without color, as the status bar shows them.
     expect({for (final m in NoticeMark.values) m.icon}, hasLength(3));
