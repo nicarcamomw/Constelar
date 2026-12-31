@@ -43,6 +43,7 @@ class _SunnyBodyState extends ConsumerState<SunnyBody> {
     final now = ref.read(clockProvider)();
     return HomeBody(
       light: SunnyColors.sol,
+      sun: true,
       // Where it is, it stays: only its tone follows the hour.
       child: HourTone(
         tone: BodyTone.sunAt(now),

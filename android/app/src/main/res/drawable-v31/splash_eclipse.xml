@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Made by tool/splash_eclipse.py. The eclipse as the app opens: the sun comes out
      from behind the crescent, the crescent turns into place, and their light and the
-     stars come on. The app carries it on from there (EclipseMark). -->
+     stars come on; then they twinkle and breathe until the app carries it on from
+     that very moment (EclipseMark). -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
@@ -30,96 +31,191 @@
                         </gradient>
                     </aapt:attr>
                 </path>
-                <path
-                    android:name="star0"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-71.95,40.2a1.25,1.25 0 1,1 2.50,0a1.25,1.25 0 1,1 -2.50,0zM-70.70,35.70L-70.30,39.80L-66.20,40.20L-70.30,40.60L-70.70,44.70L-71.10,40.60L-75.20,40.20L-71.10,39.80z" />
-                <path
-                    android:name="star1"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M60.80,45.5a1.2,1.2 0 1,1 2.40,0a1.2,1.2 0 1,1 -2.40,0zM62.00,41.18L62.38,45.12L66.32,45.50L62.38,45.88L62.00,49.82L61.62,45.88L57.68,45.50L61.62,45.12z" />
-                <path
-                    android:name="star2"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-64.50,61.5a1.0,1.0 0 1,1 2.00,0a1.0,1.0 0 1,1 -2.00,0zM-63.50,57.90L-63.18,61.18L-59.90,61.50L-63.18,61.82L-63.50,65.10L-63.82,61.82L-67.10,61.50L-63.82,61.18z" />
-                <path
-                    android:name="star3"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-13.50,-91.6a0.8,0.8 0 1,1 1.60,0a0.8,0.8 0 1,1 -1.60,0z" />
-                <path
-                    android:name="star4"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M45.85,-79.8a0.75,0.75 0 1,1 1.50,0a0.75,0.75 0 1,1 -1.50,0z" />
-                <path
-                    android:name="star5"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-35.50,-65.0a0.8,0.8 0 1,1 1.60,0a0.8,0.8 0 1,1 -1.60,0z" />
-                <path
-                    android:name="star6"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-1.00,-74.5a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
-                <path
-                    android:name="star7"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-13.55,-52.0a0.75,0.75 0 1,1 1.50,0a0.75,0.75 0 1,1 -1.50,0z" />
-                <path
-                    android:name="star8"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-16.60,8.6a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
-                <path
-                    android:name="star9"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M71.05,-39.7a0.85,0.85 0 1,1 1.70,0a0.85,0.85 0 1,1 -1.70,0z" />
-                <path
-                    android:name="star10"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-18.45,78.4a0.85,0.85 0 1,1 1.70,0a0.85,0.85 0 1,1 -1.70,0z" />
-                <path
-                    android:name="star11"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M23.40,33.9a0.8,0.8 0 1,1 1.60,0a0.8,0.8 0 1,1 -1.60,0z" />
-                <path
-                    android:name="star12"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-88.40,22.7a0.9,0.9 0 1,1 1.80,0a0.9,0.9 0 1,1 -1.80,0z" />
-                <path
-                    android:name="star13"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M-41.75,-73.2a0.65,0.65 0 1,1 1.30,0a0.65,0.65 0 1,1 -1.30,0z" />
-                <path
-                    android:name="star14"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M44.60,-64.7a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
-                <path
-                    android:name="star15"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M72.30,57.9a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
-                <path
-                    android:name="star16"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M7.50,90.1a0.6,0.6 0 1,1 1.20,0a0.6,0.6 0 1,1 -1.20,0z" />
-                <path
-                    android:name="star17"
-                    android:fillAlpha="0"
-                    android:fillColor="#E2EAFF"
-                    android:pathData="M84.60,-8.7a0.6,0.6 0 1,1 1.20,0a0.6,0.6 0 1,1 -1.20,0z" />
+                <group
+                    android:name="sky"
+                    android:scaleX="0.72"
+                    android:scaleY="0.72">
+                    <group
+                        android:name="twinkle0"
+                        android:translateX="-70.7"
+                        android:translateY="40.2">
+                        <path
+                            android:name="star0"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-1.25,0a1.25,1.25 0 1,1 2.50,0a1.25,1.25 0 1,1 -2.50,0zM0.000,-4.500L0.400,-0.400L4.500,0.000L0.400,0.400L0.000,4.500L-0.400,0.400L-4.500,0.000L-0.400,-0.400z" />
+                    </group>
+                    <group
+                        android:name="twinkle1"
+                        android:translateX="62.0"
+                        android:translateY="45.5">
+                        <path
+                            android:name="star1"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-1.20,0a1.2,1.2 0 1,1 2.40,0a1.2,1.2 0 1,1 -2.40,0zM0.000,-4.320L0.384,-0.384L4.320,0.000L0.384,0.384L0.000,4.320L-0.384,0.384L-4.320,0.000L-0.384,-0.384z" />
+                    </group>
+                    <group
+                        android:name="twinkle2"
+                        android:translateX="-63.5"
+                        android:translateY="61.5">
+                        <path
+                            android:name="star2"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-1.00,0a1.0,1.0 0 1,1 2.00,0a1.0,1.0 0 1,1 -2.00,0zM0.000,-3.600L0.320,-0.320L3.600,0.000L0.320,0.320L0.000,3.600L-0.320,0.320L-3.600,0.000L-0.320,-0.320z" />
+                    </group>
+                    <group
+                        android:name="twinkle3"
+                        android:translateX="-12.7"
+                        android:translateY="-90.6">
+                        <path
+                            android:name="star3"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.95,0a0.95,0.95 0 1,1 1.90,0a0.95,0.95 0 1,1 -1.90,0zM0.000,-3.420L0.304,-0.304L3.420,0.000L0.304,0.304L0.000,3.420L-0.304,0.304L-3.420,0.000L-0.304,-0.304z" />
+                    </group>
+                    <group
+                        android:name="twinkle4"
+                        android:translateX="46.6"
+                        android:translateY="-79.8">
+                        <path
+                            android:name="star4"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.75,0a0.75,0.75 0 1,1 1.50,0a0.75,0.75 0 1,1 -1.50,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle5"
+                        android:translateX="-34.7"
+                        android:translateY="-65.0">
+                        <path
+                            android:name="star5"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-1.00,0a1.0,1.0 0 1,1 2.00,0a1.0,1.0 0 1,1 -2.00,0zM0.000,-3.600L0.320,-0.320L3.600,0.000L0.320,0.320L0.000,3.600L-0.320,0.320L-3.600,0.000L-0.320,-0.320z" />
+                    </group>
+                    <group
+                        android:name="twinkle6"
+                        android:translateX="-0.3"
+                        android:translateY="-74.5">
+                        <path
+                            android:name="star6"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.70,0a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle7"
+                        android:translateX="-12.8"
+                        android:translateY="-52.0">
+                        <path
+                            android:name="star7"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.75,0a0.75,0.75 0 1,1 1.50,0a0.75,0.75 0 1,1 -1.50,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle8"
+                        android:translateX="-15.9"
+                        android:translateY="8.6">
+                        <path
+                            android:name="star8"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.70,0a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle9"
+                        android:translateX="71.9"
+                        android:translateY="-39.7">
+                        <path
+                            android:name="star9"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-1.05,0a1.05,1.05 0 1,1 2.10,0a1.05,1.05 0 1,1 -2.10,0zM0.000,-3.780L0.336,-0.336L3.780,0.000L0.336,0.336L0.000,3.780L-0.336,0.336L-3.780,0.000L-0.336,-0.336z" />
+                    </group>
+                    <group
+                        android:name="twinkle10"
+                        android:translateX="-17.6"
+                        android:translateY="78.4">
+                        <path
+                            android:name="star10"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.95,0a0.95,0.95 0 1,1 1.90,0a0.95,0.95 0 1,1 -1.90,0zM0.000,-3.420L0.304,-0.304L3.420,0.000L0.304,0.304L0.000,3.420L-0.304,0.304L-3.420,0.000L-0.304,-0.304z" />
+                    </group>
+                    <group
+                        android:name="twinkle11"
+                        android:translateX="24.2"
+                        android:translateY="33.9">
+                        <path
+                            android:name="star11"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.80,0a0.8,0.8 0 1,1 1.60,0a0.8,0.8 0 1,1 -1.60,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle12"
+                        android:translateX="-87.5"
+                        android:translateY="22.7">
+                        <path
+                            android:name="star12"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.90,0a0.9,0.9 0 1,1 1.80,0a0.9,0.9 0 1,1 -1.80,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle13"
+                        android:translateX="-41.1"
+                        android:translateY="-73.2">
+                        <path
+                            android:name="star13"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.65,0a0.65,0.65 0 1,1 1.30,0a0.65,0.65 0 1,1 -1.30,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle14"
+                        android:translateX="45.3"
+                        android:translateY="-64.7">
+                        <path
+                            android:name="star14"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.70,0a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle15"
+                        android:translateX="73.0"
+                        android:translateY="57.9">
+                        <path
+                            android:name="star15"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.70,0a0.7,0.7 0 1,1 1.40,0a0.7,0.7 0 1,1 -1.40,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle16"
+                        android:translateX="8.1"
+                        android:translateY="90.1">
+                        <path
+                            android:name="star16"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.60,0a0.6,0.6 0 1,1 1.20,0a0.6,0.6 0 1,1 -1.20,0z" />
+                    </group>
+                    <group
+                        android:name="twinkle17"
+                        android:translateX="85.2"
+                        android:translateY="-8.7">
+                        <path
+                            android:name="star17"
+                            android:fillAlpha="0"
+                            android:fillColor="#E2EAFF"
+                            android:pathData="M-0.60,0a0.6,0.6 0 1,1 1.20,0a0.6,0.6 0 1,1 -1.20,0z" />
+                    </group>
+                </group>
                 <group
                     android:name="sun"
                     android:pivotX="24.96"
@@ -128,6 +224,10 @@
                     android:scaleY="0.72"
                     android:translateX="-35.5"
                     android:translateY="25.9">
+                    <group
+                        android:name="sunbreath"
+                        android:pivotX="24.96"
+                        android:pivotY="-18.54">
                 <path
                     android:name="sunlight"
                     android:fillAlpha="0"
@@ -146,6 +246,7 @@
                         </gradient>
                     </aapt:attr>
                 </path>
+                    </group>
                 <path android:pathData="M-16.31,-18.54a41.27,41.27 0 1,1 82.54,0a41.27,41.27 0 1,1 -82.54,0z">
                     <aapt:attr name="android:fillColor">
                         <gradient
@@ -166,6 +267,34 @@
                     android:pivotX="-0.85"
                     android:pivotY="-0.12"
                     android:rotation="-50">
+                    <group
+                        android:name="edgerun"
+                        android:pivotX="-0.85"
+                        android:pivotY="-0.12">
+                        <group
+                            android:pivotX="-13"
+                            android:pivotY="-61.5"
+                            android:rotation="-11.2"
+                            android:scaleX="1.7"
+                            android:scaleY="0.66">
+                <path
+                    android:name="edge"
+                    android:fillAlpha="0"
+                    android:pathData="M-43.00,-61.5a30,30 0 1,1 60.00,0a30,30 0 1,1 -60.00,0z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:type="radial"
+                            android:centerX="-13"
+                            android:centerY="-61.5"
+                            android:gradientRadius="30">
+                            <item android:offset="0" android:color="#F2BFE2FF" />
+                            <item android:offset="0.35" android:color="#806FB4FF" />
+                            <item android:offset="1" android:color="#003C78C8" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+                        </group>
+                    </group>
                 <path android:pathData="M-13.53,-63.75A64.88,64.88 0 1,0 55.89,31.35A58.99,58.99 0 0,1 -13.53,-63.75z">
                     <aapt:attr name="android:fillColor">
                         <gradient
@@ -180,6 +309,89 @@
                         </gradient>
                     </aapt:attr>
                 </path>
+                    <group>
+                        <clip-path android:pathData="M-13.53,-63.75A64.88,64.88 0 1,0 55.89,31.35A58.99,58.99 0 0,1 -13.53,-63.75z" />
+                    <group
+                        android:name="whiterun"
+                        android:pivotX="-0.85"
+                        android:pivotY="-0.12">
+                        <group
+                            android:pivotX="-13"
+                            android:pivotY="-61.5"
+                            android:rotation="-11.2"
+                            android:scaleX="1.7"
+                            android:scaleY="0.66">
+                <path
+                    android:name="white"
+                    android:fillAlpha="0"
+                    android:pathData="M-39.00,-61.5a26,26 0 1,1 52.00,0a26,26 0 1,1 -52.00,0z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:type="radial"
+                            android:centerX="-13"
+                            android:centerY="-61.5"
+                            android:gradientRadius="26">
+                            <item android:offset="0" android:color="#FFFFFFFF" />
+                            <item android:offset="0.4" android:color="#B3FFFFFF" />
+                            <item android:offset="1" android:color="#00FFFFFF" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+                        </group>
+                    </group>
+                    </group>
+                    <group
+                        android:name="top"
+                        android:scaleX="0"
+                        android:scaleY="0"
+                        android:translateX="-13.53"
+                        android:translateY="-63.75">
+                <path
+                    android:name="topglow"
+                    android:fillAlpha="1"
+                    android:pathData="M-13.00,0a13,13 0 1,1 26.00,0a13,13 0 1,1 -26.00,0z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:type="radial"
+                            android:centerX="0"
+                            android:centerY="0"
+                            android:gradientRadius="13">
+                            <item android:offset="0" android:color="#E6FFFFFF" />
+                            <item android:offset="0.3" android:color="#66BFE0FF" />
+                            <item android:offset="1" android:color="#007FB8FF" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+                        <path
+                            android:fillColor="#FFFFFF"
+                            android:pathData="M0.000,-17.000L1.050,-1.050L17.000,0.000L1.050,1.050L0.000,17.000L-1.050,1.050L-17.000,0.000L-1.050,-1.050z" />
+                    </group>
+                    <group
+                        android:name="end"
+                        android:scaleX="0"
+                        android:scaleY="0"
+                        android:translateX="55.89"
+                        android:translateY="31.35">
+                <path
+                    android:name="endglow"
+                    android:fillAlpha="1"
+                    android:pathData="M-13.00,0a13,13 0 1,1 26.00,0a13,13 0 1,1 -26.00,0z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:type="radial"
+                            android:centerX="0"
+                            android:centerY="0"
+                            android:gradientRadius="13">
+                            <item android:offset="0" android:color="#E6FFFFFF" />
+                            <item android:offset="0.3" android:color="#66BFE0FF" />
+                            <item android:offset="1" android:color="#007FB8FF" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+                        <path
+                            android:fillColor="#FFFFFF"
+                            android:pathData="M0.000,-17.000L1.050,-1.050L17.000,0.000L1.050,1.050L0.000,17.000L-1.050,1.050L-17.000,0.000L-1.050,-1.050z" />
+                    </group>
                 </group>
             </group>
         </vector>
@@ -195,6 +407,16 @@
                     android:startOffset="0"
                     android:duration="900"
                     android:interpolator="@interpolator/splash_glide" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="3"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="3500"
+                    android:repeatCount="2"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -247,6 +469,16 @@
                     android:startOffset="250"
                     android:duration="700"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.8"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1960"
+                    android:repeatCount="4"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -261,6 +493,64 @@
                     android:startOffset="250"
                     android:duration="700"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.8"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1500"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="sunbreath">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="1.05"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1500"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="1.05"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1500"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="sky">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0.72"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="250"
+                    android:duration="750"
+                    android:interpolator="@interpolator/splash_glide" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0.72"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="250"
+                    android:duration="750"
+                    android:interpolator="@interpolator/splash_glide" />
             </set>
         </aapt:attr>
     </target>
@@ -270,11 +560,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="330"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="700"
+                    android:repeatCount="14"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -284,11 +584,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="350"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="971"
+                    android:repeatCount="10"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -298,11 +608,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="370"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1242"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -312,11 +632,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="390"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1513"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -326,11 +656,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="410"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="884"
+                    android:repeatCount="11"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -340,11 +680,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="430"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1155"
+                    android:repeatCount="8"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -354,11 +704,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="450"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1426"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -368,11 +728,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="470"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="797"
+                    android:repeatCount="12"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -382,11 +752,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="490"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1068"
+                    android:repeatCount="9"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -396,11 +776,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="510"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1339"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -410,11 +800,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="530"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="710"
+                    android:repeatCount="14"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -424,11 +824,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="550"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="981"
+                    android:repeatCount="10"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -438,11 +848,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="570"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1252"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -452,11 +872,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="590"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1523"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -466,11 +896,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="610"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="894"
+                    android:repeatCount="11"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -480,11 +920,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="630"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1165"
+                    android:repeatCount="8"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -494,11 +944,21 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="650"
                     android:duration="280"
                     android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1436"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
             </set>
         </aapt:attr>
     </target>
@@ -508,10 +968,860 @@
                 <objectAnimator
                     android:propertyName="fillAlpha"
                     android:valueFrom="0"
-                    android:valueTo="0.85"
+                    android:valueTo="0.95"
                     android:valueType="floatType"
                     android:startOffset="670"
                     android:duration="280"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0.95"
+                    android:valueTo="0.2375"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="807"
+                    android:repeatCount="12"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="700"
+                    android:repeatCount="14"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="700"
+                    android:repeatCount="14"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="971"
+                    android:repeatCount="10"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="971"
+                    android:repeatCount="10"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1242"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1242"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1513"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1513"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle4">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="884"
+                    android:repeatCount="11"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="884"
+                    android:repeatCount="11"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle5">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1155"
+                    android:repeatCount="8"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1155"
+                    android:repeatCount="8"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle6">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1426"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1426"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle7">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="797"
+                    android:repeatCount="12"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="797"
+                    android:repeatCount="12"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle8">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1068"
+                    android:repeatCount="9"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1068"
+                    android:repeatCount="9"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle9">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1339"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1339"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle10">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="710"
+                    android:repeatCount="14"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="710"
+                    android:repeatCount="14"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle11">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="981"
+                    android:repeatCount="10"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="981"
+                    android:repeatCount="10"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle12">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1252"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1252"
+                    android:repeatCount="7"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle13">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1523"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1523"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle14">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="894"
+                    android:repeatCount="11"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="894"
+                    android:repeatCount="11"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle15">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1165"
+                    android:repeatCount="8"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1165"
+                    android:repeatCount="8"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle16">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1436"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="1436"
+                    android:repeatCount="6"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="twinkle17">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="807"
+                    android:repeatCount="12"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0.7"
+                    android:valueType="floatType"
+                    android:startOffset="1000"
+                    android:duration="807"
+                    android:repeatCount="12"
+                    android:repeatMode="reverse"
+                    android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="edgerun">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="-229.7"
+                    android:valueType="floatType"
+                    android:startOffset="1150"
+                    android:duration="950"
+                    android:interpolator="@interpolator/splash_run" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="-229.7"
+                    android:valueType="floatType"
+                    android:startOffset="4550"
+                    android:duration="950"
+                    android:interpolator="@interpolator/splash_run" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="-229.7"
+                    android:valueType="floatType"
+                    android:startOffset="7950"
+                    android:duration="950"
+                    android:interpolator="@interpolator/splash_run" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="whiterun">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="-229.7"
+                    android:valueType="floatType"
+                    android:startOffset="1150"
+                    android:duration="950"
+                    android:interpolator="@interpolator/splash_run" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="-229.7"
+                    android:valueType="floatType"
+                    android:startOffset="4550"
+                    android:duration="950"
+                    android:interpolator="@interpolator/splash_run" />
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="-229.7"
+                    android:valueType="floatType"
+                    android:startOffset="7950"
+                    android:duration="950"
+                    android:interpolator="@interpolator/splash_run" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="edge">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="1150"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="1910"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="4550"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="5310"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="7950"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="8710"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="white">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="1150"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="1910"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="4550"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="5310"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="7950"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+                <objectAnimator
+                    android:propertyName="fillAlpha"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="8710"
+                    android:duration="190"
+                    android:interpolator="@android:interpolator/linear" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="top">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="760"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="760"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="960"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="960"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="4350"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="4350"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="4550"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="4550"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="7750"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="7750"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="7950"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="7950"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="end">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="1950"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="1950"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="2150"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="2150"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="5350"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="5350"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="5550"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="5550"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="8750"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:startOffset="8750"
+                    android:duration="200"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="8950"
+                    android:duration="520"
+                    android:interpolator="@interpolator/splash_kindle" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:startOffset="8950"
+                    android:duration="520"
                     android:interpolator="@interpolator/splash_kindle" />
             </set>
         </aapt:attr>

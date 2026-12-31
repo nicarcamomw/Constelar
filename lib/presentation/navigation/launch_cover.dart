@@ -9,14 +9,20 @@ import 'package:flutter/widgets.dart';
 import '../../core/frame_log.dart';
 import 'eclipse_mark.dart';
 import 'hands_off.dart';
+import 'phone_launch.dart';
 
-/// The phone's launch screen, carried on by the app while it gets ready:
-/// the void and the eclipse, drawn the same and at the same size
-/// ([EclipseMark]), so the handover can't be seen. Under it Inicio is built and drawn, and what the
-/// first seconds used to do while the Controller was already scrolling is
-/// done now, each on a frame of its own: both skies painted ahead, the GPU
-/// programs of Tsuki and Sunny drawn once, the other tabs built and drawn.
-/// Then it fades, and Inicio is simply there, still: no entrance of its own.
+/// The phone's launch screen, carried on by the app: the void and the
+/// eclipse, drawn the same, at the same size and at the very same moment of
+/// its life ([EclipseMark]), so the handover can't be seen. Where the phone's
+/// own stays over the app until told ([PhoneLaunch]), it's the one seen
+/// while the app gets ready, and this one takes it from there only to open.
+///
+/// Under it Inicio is built and drawn, and what the first seconds used to do
+/// while the Controller was already scrolling is done now, each on a frame
+/// of its own: both skies painted ahead, the GPU programs of Tsuki and Sunny
+/// drawn once, the other tabs built and drawn. Then the eclipse turns into
+/// the moon or the sun that stands on Inicio ([LaunchLanding]) as the void
+/// clears, and Inicio is simply there, still: no entrance of its own.
 ///
 /// Only as the app starts from nothing. If a step takes too long, it goes
 /// anyway ([longest]) and what's left is done as it always was, a little
@@ -45,6 +51,12 @@ class LaunchCover extends StatefulWidget {
 
   static const _fade = Duration(milliseconds: 420);
 
+  /// Turning into Inicio's moon or sun takes a little longer.
+  static const _land = Duration(milliseconds: 760);
+
+  /// How long the phone has to say how its launch screen is.
+  static const _told = Duration(milliseconds: 500);
+
   static bool _up = false;
   static final _jobs = SplayTreeMap<int, List<VoidCallback>>();
 
@@ -69,7 +81,11 @@ class LaunchCover extends StatefulWidget {
   }
 
   @visibleForTesting
+  static Stopwatch Function() watch = Stopwatch.new;
+
+  @visibleForTesting
   static void reset() {
+    watch = Stopwatch.new;
     _up = false;
     rehearsing.value = false;
     _jobs.clear();
@@ -97,6 +113,69 @@ class WorldSide extends StatelessWidget {
   );
 }
 
+/// The body that stands on Inicio, for the eclipse to turn into as the app
+/// opens.
+class LaunchLanding extends StatefulWidget {
+  const LaunchLanding({
+    super.key,
+    required this.sun,
+    required this.radius,
+    required this.child,
+  });
+
+  /// The sun, or else the moon.
+  final bool sun;
+
+  /// Of the body, in the middle of [child].
+  final double radius;
+  final Widget child;
+
+  static final _all = <_LaunchLandingState>{};
+
+  /// The one in sight now, on a screen of [size]; null with none (another
+  /// page, or Inicio scrolled away from it).
+  static ({Offset at, double radius, bool sun})? seen(Size size) {
+    for (final one in _all) {
+      final at = one._at(size);
+      if (at != null) {
+        return (at: at, radius: one.widget.radius, sun: one.widget.sun);
+      }
+    }
+    return null;
+  }
+
+  @override
+  State<LaunchLanding> createState() => _LaunchLandingState();
+}
+
+class _LaunchLandingState extends State<LaunchLanding> {
+  @override
+  void initState() {
+    super.initState();
+    LaunchLanding._all.add(this);
+  }
+
+  @override
+  void dispose() {
+    LaunchLanding._all.remove(this);
+    super.dispose();
+  }
+
+  Offset? _at(Size screen) {
+    if (!TickerMode.getValuesNotifier(context).value.enabled) return null;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return null;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+    final at = box.localToGlobal(box.size.center(Offset.zero));
+    return (Offset.zero & screen).deflate(widget.radius / 2).contains(at)
+        ? at
+        : null;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// See [LaunchCover.lifting].
 class Lifting extends ChangeNotifier {
   void tell() => notifyListeners();
@@ -104,26 +183,71 @@ class Lifting extends ChangeNotifier {
 
 class _LaunchCoverState extends State<LaunchCover>
     with TickerProviderStateMixin {
-  late final bool _shown = LaunchCover._up;
+  late final bool _up = LaunchCover._up;
   var _gone = !LaunchCover._up;
   Timer? _longest;
   var _waited = Duration.zero;
 
-  /// Seconds the eclipse has been at rest: its lights breathe and its stars
-  /// twinkle while it waits, so it never looks frozen. Counted from when the
-  /// phone's launch screen, still over it, has let go of it ([_handover]),
-  /// and never by more than a frame's worth: a frame late under the work
-  /// doesn't show in so slow a move.
-  final _rest = ValueNotifier(0.0);
+  /// How long ago the eclipse started, in milliseconds; null while there's
+  /// only the void to draw: the phone's own is still over it.
+  final _ms = ValueNotifier<double?>(null);
   late final _ticker = createTicker(_tick);
   var _last = Duration.zero;
-  static const _handover = Duration(milliseconds: 700);
+
+  /// Where the phone's is and since when, once told; the app's goes by the
+  /// same clock from then on.
+  PhoneEclipse? _phone;
+  final _since = LaunchCover.watch();
+  Timer? _untold;
+
+  /// Taken from a picture of it, not from the one that lives.
+  var _fromStill = false;
+
+  /// Not lifted before all of it has arrived.
+  var _waiting = false;
 
   void _tick(Duration elapsed) {
     final step = elapsed - _last;
     _last = elapsed;
-    if (elapsed < _handover) return;
-    _rest.value += math.min(0.034, step.inMicroseconds / 1e6);
+    if (_phone != null) {
+      _ms.value = _now;
+    } else {
+      // Never by more than a frame's worth: a frame late under the work
+      // doesn't show in so slow a move.
+      _ms.value = _ms.value! + math.min(34, step.inMicroseconds / 1e3);
+    }
+    if (_waiting && _ms.value! >= EclipseMark.settled) {
+      _waiting = false;
+      _lift();
+    }
+  }
+
+  double get _now => _phone!.ms + _since.elapsedMicroseconds / 1e3;
+
+  bool get _still => MediaQuery.disableAnimationsOf(context);
+
+  void _start(double ms) {
+    _ms.value = _still ? math.max(ms, EclipseMark.settled) : ms;
+    if (!_still && !_ticker.isActive) _ticker.start();
+  }
+
+  /// The phone says how its launch screen is: with none, the eclipse arrives
+  /// here.
+  void _shown(PhoneEclipse? phone) {
+    if (!mounted || _gone || _out.isAnimating) return;
+    _untold?.cancel();
+    if (phone == null) {
+      if (_ms.value == null) _start(0);
+      return;
+    }
+    FrameLog.mark(
+      'eclipse del teléfono: ${phone.ms.round()} ms, '
+      '${phone.width.round()} px en ${phone.center.dx.round()},'
+      '${phone.center.dy.round()}',
+    );
+    _phone = phone;
+    _since.start();
+    if (_waiting && !_ticker.isActive) _lift();
   }
 
   late final _out = AnimationController(
@@ -134,20 +258,27 @@ class _LaunchCoverState extends State<LaunchCover>
   @override
   void initState() {
     super.initState();
-    if (!_shown) return;
+    if (!_up) return;
     FrameLog.mark('cubierta arriba');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _longest = Timer(LaunchCover.longest, _lift);
+      _longest = Timer(LaunchCover.longest, _goNow);
+      if (PhoneLaunch.stays) {
+        _untold = Timer(LaunchCover._told, () => _shown(null));
+      }
       _next();
     });
+    if (PhoneLaunch.stays) PhoneLaunch.onShown(_shown);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_shown && !_ticker.isActive && !_gone) {
-      if (!MediaQuery.disableAnimationsOf(context)) _ticker.start();
+    // With no launch screen of the phone's that lives, this one goes on from
+    // the picture of it, all in its place.
+    if (_up && !PhoneLaunch.stays && _ms.value == null) {
+      _fromStill = true;
+      _start(EclipseMark.settled);
     }
   }
 
@@ -190,10 +321,47 @@ class _LaunchCoverState extends State<LaunchCover>
       ..scheduleFrame();
   }
 
-  /// Fades away; what's still waiting is done as before, apart.
+  /// All is ready: it opens, once the eclipse has arrived.
   void _lift() {
-    if (!mounted || _out.isAnimating || _gone) return;
+    if (!mounted || _out.isAnimating || _gone || _leaving) return;
+    final ms = _phone != null ? _now : _ms.value;
+    if (ms == null || ms < EclipseMark.settled) {
+      _waiting = true;
+      // The phone's is the one seen: this one only keeps the time.
+      if (ms != null && !_ticker.isActive) {
+        Timer(Duration(milliseconds: (EclipseMark.settled - ms).ceil()), _lift);
+      }
+      return;
+    }
+    _goNow();
+  }
+
+  /// The phone's launch screen goes, with the app's already drawn under it
+  /// at the same moment, and then this one opens.
+  void _goNow() {
+    if (!mounted || _out.isAnimating || _gone || _leaving) return;
+    _leaving = true;
     _longest?.cancel();
+    _untold?.cancel();
+    if (!PhoneLaunch.stays) return _open();
+    if (_phone != null) {
+      _start(_now);
+    } else if (_ms.value == null) {
+      _start(EclipseMark.settled);
+    }
+    _afterFrame(
+      () => _afterFrame(() {
+        FrameLog.mark('la pantalla del teléfono se va');
+        PhoneLaunch.letGo().then((_) => _open());
+      }),
+    );
+  }
+
+  var _leaving = false;
+
+  /// Opens; what's still waiting is done as before, apart.
+  void _open() {
+    if (!mounted || _out.isAnimating || _gone) return;
     LaunchCover._up = false;
     LaunchCover.rehearsing.value = false;
     LaunchCover.lifting.tell();
@@ -210,6 +378,15 @@ class _LaunchCoverState extends State<LaunchCover>
 
     next();
     FrameLog.mark('cubierta se va');
+    final body = _still ? null : LaunchLanding.seen(MediaQuery.sizeOf(context));
+    if (body != null) {
+      _into = (
+        center: body.at - _middle(MediaQuery.sizeOf(context)),
+        radius: body.radius,
+        sun: body.sun,
+      );
+      _out.duration = LaunchCover._land;
+    }
     // Touches go through to Inicio as soon as it starts to fade.
     setState(() {});
     _out.forward().whenComplete(() {
@@ -220,11 +397,35 @@ class _LaunchCoverState extends State<LaunchCover>
     });
   }
 
+  /// What it turns into as it opens; null when it only fades.
+  EclipseLanding? _into;
+
+  /// The middle of the eclipse: where the phone has its own, or the middle
+  /// of the screen.
+  Offset _middle(Size size) {
+    final phone = _phone;
+    if (phone == null) return size.center(Offset.zero);
+    return phone.center / MediaQuery.devicePixelRatioOf(context);
+  }
+
+  /// How large the phone draws it, next to its [EclipseMark.box]. Its
+  /// picture is the box, or, on most, the two thirds of it that no mask can
+  /// cut: the one that comes nearer is it.
+  double get _scale {
+    final phone = _phone;
+    if (phone == null || phone.width <= 0) return 1;
+    final box =
+        phone.width / MediaQuery.devicePixelRatioOf(context) / EclipseMark.box;
+    final k = (box - 1).abs() < (box * 1.5 - 1).abs() ? box : box * 1.5;
+    return k > 0.7 && k < 1.4 ? k : 1;
+  }
+
   @override
   void dispose() {
     _longest?.cancel();
+    _untold?.cancel();
     _ticker.dispose();
-    _rest.dispose();
+    _ms.dispose();
     _out.dispose();
     super.dispose();
   }
@@ -243,8 +444,17 @@ class _LaunchCoverState extends State<LaunchCover>
           IgnorePointer(
             ignoring: _out.isAnimating,
             child: AbsorbPointer(
-              child: CustomPaint(
-                painter: _CoverPainter(rest: _rest, out: _out),
+              child: Builder(
+                builder: (context) => CustomPaint(
+                  painter: _CoverPainter(
+                    ms: _ms,
+                    out: _out,
+                    into: _into,
+                    middle: _middle(MediaQuery.sizeOf(context)),
+                    scale: _scale,
+                    fromStill: _fromStill,
+                  ),
+                ),
               ),
             ),
           ),
@@ -254,33 +464,62 @@ class _LaunchCoverState extends State<LaunchCover>
 }
 
 /// The void and the eclipse in its middle, drawn straight (no layer to fade
-/// through), and on the way out lighter and a touch larger, its light
-/// spreading, as if the app came up through it.
+/// through). On the way out the eclipse turns into the body on Inicio as the
+/// void clears; with none in sight it goes lighter and a touch larger, its
+/// light spreading, as if the app came up through it.
 class _CoverPainter extends CustomPainter {
-  _CoverPainter({required this.rest, required this.out})
-    : super(repaint: Listenable.merge([rest, out]));
+  _CoverPainter({
+    required this.ms,
+    required this.out,
+    required this.into,
+    required this.middle,
+    required this.scale,
+    required this.fromStill,
+  }) : super(repaint: Listenable.merge([ms, out]));
 
-  final ValueListenable<double> rest;
+  final ValueListenable<double?> ms;
   final Animation<double> out;
+  final EclipseLanding? into;
+  final Offset middle;
+  final double scale;
+  final bool fromStill;
+
+  static const _clears = Interval(0.42, 0.94, curve: Curves.easeInOut);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final o = Curves.easeOutCubic.transform(out.value);
+    final o = into == null
+        ? Curves.easeOutCubic.transform(out.value)
+        : out.value;
+    final clear = into == null ? o : _clears.transform(o);
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = LaunchCover.void_.withValues(alpha: 1 - o),
+      Paint()..color = LaunchCover.void_.withValues(alpha: 1 - clear),
     );
-    // The eclipse goes a little sooner than the void: Inicio shows round it.
-    final left = (1 - o * 1.25).clamp(0.0, 1.0);
-    if (left == 0) return;
+    final now = ms.value;
+    if (now == null) return;
+    final to = into;
     canvas
       ..save()
-      ..translate(size.width / 2, size.height / 2)
-      ..scale(1 + 0.08 * o);
-    EclipseMark.draw(canvas, seconds: rest.value, left: left, spread: 0.5 * o);
+      ..translate(middle.dx, middle.dy)
+      ..scale(scale);
+    EclipseMark.draw(
+      canvas,
+      ms: now,
+      gone: o,
+      fromStill: fromStill,
+      into: to == null
+          ? null
+          : (center: to.center / scale, radius: to.radius / scale, sun: to.sun),
+    );
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_CoverPainter old) => old.rest != rest || old.out != out;
+  bool shouldRepaint(_CoverPainter old) =>
+      old.ms != ms ||
+      old.out != out ||
+      old.into != into ||
+      old.middle != middle ||
+      old.scale != scale;
 }

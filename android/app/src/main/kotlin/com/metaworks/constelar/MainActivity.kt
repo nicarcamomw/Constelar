@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.view.View
 import com.metaworks.constelar.widget.ConstelarWidget
 import com.metaworks.constelar.widget.WidgetStore
 import io.flutter.embedding.android.FlutterActivity
@@ -44,28 +45,72 @@ class MainActivity : FlutterActivity() {
             route = routeIn(intent)
         }
         super.onCreate(savedInstanceState)
-        letTheEclipseArrive()
+        keepTheEclipse()
     }
 
-    // The launch screen's eclipse arrives in just under a second, and the app
-    // can draw sooner than that: the launch screen stays until it's in its
-    // place, where the app's own cover holds it too, so nothing leaps. The app
-    // is getting ready under it all the while.
-    private fun letTheEclipseArrive() {
+    // The launch screen's eclipse, over the app until it lets go of it: the
+    // phone draws it apart, so it goes on twinkling, never stumbling, while
+    // the app gets ready under it. The app is told since when it lives and
+    // where it is, draws the same one at the same moment, and says so; then
+    // this one goes, and nothing is seen to change.
+    private var launch: MethodChannel? = null
+    private var letGo: ((then: () -> Unit) -> Unit)? = null
+
+    private fun keepTheEclipse() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         splashScreen.setOnExitAnimationListener { splash ->
-            val start = splash.iconAnimationStart
-            val length = splash.iconAnimationDuration
-            val left = if (start == null || length == null) {
-                0L
-            } else {
-                Duration.between(Instant.now(), start.plus(length)).toMillis()
-            }
-            if (left <= 0L) {
+            val icon = splash.iconView
+            val app = launch
+            if (icon == null || icon.width == 0) {
+                // Opened without its picture: the app draws its arrival.
                 splash.remove()
-            } else {
-                splash.postDelayed({ splash.remove() }, left.coerceAtMost(1000L))
+                app?.invokeMethod("shown", null)
+                return@setOnExitAnimationListener
             }
+            var going = false
+            fun go(then: () -> Unit) {
+                if (going) return then()
+                going = true
+                letGo = null
+                splash.animate().alpha(0f).setDuration(120).withEndAction {
+                    splash.remove()
+                    then()
+                }.start()
+            }
+            letGo = ::go
+            val ms = splash.iconAnimationStart
+                ?.let { Duration.between(it, Instant.now()).toMillis() }
+                ?.coerceAtLeast(0L)
+                ?: ARRIVED
+            // Nobody to tell it (the login comes first): gone once arrived.
+            val alone = Runnable { go {} }
+            fun byItself() {
+                splash.postDelayed(alone, (ARRIVED - ms).coerceAtLeast(0L))
+            }
+            if (app == null) {
+                byItself()
+                return@setOnExitAnimationListener
+            }
+            // Never for good, whatever happens to the app.
+            splash.postDelayed(alone, LONGEST)
+            val at = IntArray(2)
+            icon.getLocationInWindow(at)
+            val content = IntArray(2)
+            findViewById<View>(android.R.id.content).getLocationInWindow(content)
+            app.invokeMethod(
+                "shown",
+                mapOf(
+                    "ms" to ms,
+                    "x" to at[0] - content[0] + icon.width / 2.0,
+                    "y" to at[1] - content[1] + icon.height / 2.0,
+                    "width" to icon.width,
+                ),
+                object : MethodChannel.Result {
+                    override fun success(result: Any?) = Unit
+                    override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) = byItself()
+                    override fun notImplemented() = byItself()
+                },
+            )
         }
     }
 
@@ -78,6 +123,15 @@ class MainActivity : FlutterActivity() {
                     pending = null
                 } else {
                     result.notImplemented()
+                }
+            }
+        }
+        launch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "constelar/launch").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "stays" -> result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                    "letGo" -> letGo?.invoke { result.success(null) } ?: result.success(null)
+                    else -> result.notImplemented()
                 }
             }
         }
@@ -134,6 +188,7 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         ConstelarWidget.onStep = null
         widget = null
+        launch = null
         runCatching { applicationContext.unregisterReceiver(powerSaver) }
         power = null
         super.cleanUpFlutterEngine(flutterEngine)
@@ -161,4 +216,11 @@ class MainActivity : FlutterActivity() {
 
     private fun fromHistory(intent: Intent?): Boolean =
         ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+
+    private companion object {
+        // When the eclipse is all in its place, in milliseconds
+        // (EclipseMark.settled), and the most it waits for the app.
+        const val ARRIVED = 1000L
+        const val LONGEST = 6000L
+    }
 }

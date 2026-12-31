@@ -1,4 +1,5 @@
 import 'package:constelar/presentation/navigation/launch_cover.dart';
+import 'package:constelar/presentation/navigation/phone_launch.dart';
 import 'package:constelar/presentation/navigation/warm_tab.dart';
 import 'package:constelar/presentation/screens/explore/sunny_explore_screen.dart';
 import 'package:constelar/presentation/screens/explore/tsuki_explore_screen.dart';
@@ -11,6 +12,7 @@ import 'package:constelar/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/memory_store.dart';
@@ -29,7 +31,10 @@ bool _covered(WidgetTester tester) =>
         .isNotEmpty;
 
 void main() {
-  tearDown(LaunchCover.reset);
+  tearDown(() {
+    LaunchCover.reset();
+    PhoneLaunch.pretend(stays: false);
+  });
 
   testWidgets('under it the first seconds\' work is done, each on a frame '
       'of its own and in order; then it fades and Inicio is there', (
@@ -176,6 +181,152 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  group('over the phone\'s own launch screen', () {
+    const channel = MethodChannel('constelar/launch');
+
+    /// The phone says how its launch screen is; what the app answers.
+    Future<Object?> shown(WidgetTester tester, Map<String, num>? how) async {
+      Object? said;
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(MethodCall('shown', how)),
+        (reply) => said = channel.codec.decodeEnvelope(reply!),
+      );
+      return said;
+    }
+
+    void phone(WidgetTester tester, VoidCallback letGo) {
+      // Pictures another test left on their way: it'd wait for them.
+      PaintingBinding.instance.imageCache.clear();
+      LaunchCover.watch = () => tester.binding.clock.stopwatch();
+      PhoneLaunch.pretend(stays: true);
+      LaunchCover.raise();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        if (call.method == 'letGo') letGo();
+        return null;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+    }
+
+    testWidgets('it stays until all is ready and the eclipse has arrived; '
+        'then it goes, and only then the app opens', (tester) async {
+      var gone = false;
+      phone(tester, () => gone = true);
+      await tester.pumpWidget(
+        const MaterialApp(home: LaunchCover(child: _Inicio())),
+      );
+      expect(
+        await shown(tester, {'ms': 600, 'x': 1200, 'y': 900, 'width': 576}),
+        isTrue,
+        reason: 'the app takes it from there',
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(gone, isFalse, reason: 'still arriving');
+      expect(LaunchCover.up, isTrue);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(gone, isTrue);
+      expect(LaunchCover.up, isFalse);
+      await tester.pump(const Duration(seconds: 1));
+      expect(_covered(tester), isFalse);
+    });
+
+    testWidgets('with the login first, the phone hears it goes by itself', (
+      tester,
+    ) async {
+      PhoneLaunch.pretend(stays: true);
+      PhoneLaunch.leave();
+      var answered = false;
+      ByteData? said;
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(const MethodCall('shown')),
+        (reply) {
+          answered = true;
+          said = reply;
+        },
+      );
+      expect(answered, isTrue);
+      expect(said, isNull, reason: 'nobody takes it');
+      expect(PhoneLaunch.stays, isFalse);
+    });
+
+    testWidgets('opened without its picture, or with no word of it, the '
+        'eclipse arrives in the app', (tester) async {
+      for (final told in [true, false]) {
+        phone(tester, () {});
+        await tester.pumpWidget(
+          MaterialApp(
+            home: LaunchCover(key: UniqueKey(), child: const _Inicio()),
+          ),
+        );
+        if (told) await shown(tester, null);
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(LaunchCover.up, isTrue, reason: 'arriving, told: $told');
+        for (var i = 0; i < 100 && LaunchCover.up; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(LaunchCover.up, isFalse);
+        await tester.pump(const Duration(milliseconds: 16));
+        await tester.pump(const Duration(seconds: 1));
+        expect(_covered(tester), isFalse);
+      }
+    });
+  });
+
+  testWidgets('it turns into the body in sight on Inicio, and into none that '
+      'waits or is under another page', (tester) async {
+    const screen = Size(800, 600);
+    Widget page({required bool awake, required double top}) => MaterialApp(
+      home: Stack(
+        children: [
+          Positioned(
+            left: 300,
+            top: top,
+            width: 200,
+            height: 200,
+            child: TickerMode(
+              enabled: awake,
+              child: const LaunchLanding(
+                sun: true,
+                radius: 91,
+                child: SizedBox(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(page(awake: true, top: 100));
+    expect(LaunchLanding.seen(screen), (
+      at: const Offset(400, 200),
+      radius: 91.0,
+      sun: true,
+    ));
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => const SizedBox()));
+    await tester.pumpAndSettle();
+    expect(LaunchLanding.seen(screen), isNull, reason: 'another page over it');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(page(awake: false, top: 100));
+    expect(LaunchLanding.seen(screen), isNull, reason: 'it waits');
+    await tester.pumpWidget(page(awake: true, top: -400));
+    expect(LaunchLanding.seen(screen), isNull, reason: 'scrolled away');
+    await tester.pumpWidget(const SizedBox());
+    expect(LaunchLanding.seen(screen), isNull);
   });
 
   testWidgets('with no cover, nothing is built ahead', (tester) async {

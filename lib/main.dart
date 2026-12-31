@@ -29,6 +29,7 @@ import 'domain/ambiente/ambiente.dart';
 import 'l10n/l10n.dart';
 import 'presentation/navigation/from_outside.dart';
 import 'presentation/navigation/launch_cover.dart';
+import 'presentation/navigation/phone_launch.dart';
 import 'presentation/navigation/progress_host.dart';
 import 'presentation/navigation/router.dart';
 import 'presentation/navigation/share_inbox.dart';
@@ -90,6 +91,7 @@ Future<void> main() async {
   // and sync) on the Android app, and what Inicio shows. Without the cloud,
   // everything still works on the phone alone.
   await Future.wait([
+    PhoneLaunch.ask(),
     initializeDateFormatting(),
     CelestialShaders.load(),
     _loadInter(),
@@ -101,7 +103,7 @@ Future<void> main() async {
   FrameLog.mark('carga lista');
   // The launch screen carries on while Inicio gets ready under it; not
   // over the login, which comes first.
-  if (!loginFirst) LaunchCover.raise();
+  loginFirst ? PhoneLaunch.leave() : LaunchCover.raise();
   // Inter ships inside the app: its license goes with it.
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/google_fonts/OFL.txt');

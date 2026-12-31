@@ -1,0 +1,77 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+/// The phone's own launch screen (Android 12 and up), which stays over the
+/// app, alive, until the app lets go of it (`MainActivity`): the phone draws
+/// it apart from the app, so it never stumbles while the app gets ready.
+abstract final class PhoneLaunch {
+  static const _channel = MethodChannel('constelar/launch');
+
+  static bool _stays = false;
+
+  /// Whether there's one, waiting to be let go of.
+  static bool get stays => _stays;
+
+  /// Asked once as the app starts, before its first frame.
+  static Future<void> ask() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      _stays =
+          await _channel
+              .invokeMethod<bool>('stays')
+              .timeout(const Duration(milliseconds: 300)) ??
+          false;
+    } on Object {
+      _stays = false;
+    }
+  }
+
+  /// [told] once it's over the app's first frame: how it is, or null when
+  /// the phone opened the app without a picture of it.
+  static void onShown(ValueChanged<PhoneEclipse?> told) {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method != 'shown') throw MissingPluginException();
+      final said = (call.arguments as Map?)?.cast<String, num>();
+      told(
+        said == null
+            ? null
+            : (
+                ms: said['ms']!.toDouble(),
+                center: Offset(said['x']!.toDouble(), said['y']!.toDouble()),
+                width: said['width']!.toDouble(),
+              ),
+      );
+      return true;
+    });
+  }
+
+  /// Nothing of the app's goes on from it (the login comes first): it goes by
+  /// itself. Said, for a word with nobody to hear it is kept, not answered.
+  static void leave() {
+    if (!_stays) return;
+    _stays = false;
+    _channel.setMethodCallHandler((_) => throw MissingPluginException());
+  }
+
+  /// Takes it away; done once it's gone.
+  static Future<void> letGo() async {
+    _stays = false;
+    try {
+      await _channel
+          .invokeMethod<void>('letGo')
+          .timeout(const Duration(milliseconds: 500));
+    } on Object {
+      // It goes by itself a little later.
+    }
+    _channel.setMethodCallHandler(null);
+  }
+
+  @visibleForTesting
+  static void pretend({required bool stays}) => _stays = stays;
+}
+
+/// The eclipse on the phone's launch screen: how long ago it started, in
+/// milliseconds, and where its picture is and how wide, in pixels.
+typedef PhoneEclipse = ({double ms, Offset center, double width});

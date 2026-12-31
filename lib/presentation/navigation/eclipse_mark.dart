@@ -9,8 +9,9 @@ import 'package:flutter/widgets.dart';
 ///
 /// The phone draws the same one by itself as the app opens, arriving
 /// (`drawable-v31/splash_eclipse.xml`, made with the same numbers by
-/// `tool/splash_eclipse.py`): change one, change the other. The app takes it
-/// from there already in place, and breathing ([draw]).
+/// `tool/splash_eclipse.py`): change one, change the other
+/// (`launch_mark_test.dart` draws both and compares them). There it already
+/// twinkles and breathes, and the app takes it from the very moment it's in.
 abstract final class EclipseMark {
   static const box = 288.0;
 
@@ -41,14 +42,14 @@ abstract final class EclipseMark {
     (-70.7, 40.2, 1.25, true),
     (62.0, 45.5, 1.2, true),
     (-63.5, 61.5, 1.0, true),
-    (-12.7, -91.6, 0.8, false),
+    (-12.7, -90.6, 0.95, true),
     (46.6, -79.8, 0.75, false),
-    (-34.7, -65.0, 0.8, false),
+    (-34.7, -65.0, 1.0, true),
     (-0.3, -74.5, 0.7, false),
     (-12.8, -52.0, 0.75, false),
     (-15.9, 8.6, 0.7, false),
-    (71.9, -39.7, 0.85, false),
-    (-17.6, 78.4, 0.85, false),
+    (71.9, -39.7, 1.05, true),
+    (-17.6, 78.4, 0.95, true),
     (24.2, 33.9, 0.8, false),
     (-87.5, 22.7, 0.9, false),
     (-41.1, -73.2, 0.65, false),
@@ -99,33 +100,112 @@ abstract final class EclipseMark {
 
   static const _glide = Cubic(0.16, 1, 0.3, 1);
   static const _kindle = Cubic(0.4, 0, 0.2, 1);
+  static const _run = Cubic(0.45, 0, 0.35, 1);
 
-  /// How long it takes to arrive on the phone's launch screen.
-  static const arrival = Duration(milliseconds: 950);
+  /// When it's all in its place, in milliseconds from the start: from here on
+  /// it lives (the lights breathe, the stars twinkle, a light runs along the
+  /// crescent), on the phone's launch screen as in the app.
+  static const settled = 1000.0;
+
+  /// Half of each slow wave, in milliseconds: from its least to its most.
+  static const _sunHalf = 1500.0, _moonHalf = 1960.0, _swayHalf = 3500.0;
+  static const _sway = 3 * math.pi / 180;
+  static double _starHalf(int i) => 700.0 + i * 271 % 900;
+
+  /// A light runs along the crescent's edge from its upper tip to the lower
+  /// one, and each tip gleams: it starts there, and there it ends.
+  static const _runs = [1150.0, 4550.0, 7950.0];
+  static const _runLasts = 950.0, _around = -229.7 * math.pi / 180;
+  static const _topGleams = [760.0, 4350.0, 7750.0];
+  static const _endGleams = [1950.0, 5350.0, 8750.0];
+  static const _gleamUp = 200.0, _gleamLasts = 720.0;
+
+  /// Each star round its middle, rays and all in one: drawn over one another
+  /// they'd show through.
+  static final _starShapes = [
+    for (final (_, _, r, rays) in _stars)
+      (rays ? _rays(0, 0, r * 3.6, r * 0.32) : Path())
+        ..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+  ];
+
+  static final _gleam = _rays(0, 0, 17, 1.05);
+  static final _gleamGlow = _lit(Offset.zero, 13, const [
+    (0, 0xE6FFFFFF),
+    (0.3, 0x66BFE0FF),
+    (1, 0x007FB8FF),
+  ]);
+  static const _edge = Offset(-13, -61.5);
+  static const _lies = -11.2 * math.pi / 180, _long = 1.7, _thin = 0.66;
+  static final _edgeGlow = _lit(_edge, 30, const [
+    (0, 0xF2BFE2FF),
+    (0.35, 0x806FB4FF),
+    (1, 0x003C78C8),
+  ]);
+  static final _edgeWhite = _lit(_edge, 26, const [
+    (0, 0xFFFFFFFF),
+    (0.4, 0xB3FFFFFF),
+    (1, 0x00FFFFFF),
+  ]);
 
   static double _part(double ms, double from, double to, Curve curve) =>
       curve.transform(((ms - from) / (to - from)).clamp(0.0, 1.0));
 
-  /// Draws it round the origin: [ms] into its [arrival], and then [seconds]
-  /// into its rest, where the two lights breathe in turns, the crescent
-  /// sways and the stars twinkle. [left] is how much of it is left as it
-  /// goes, and its light spreads by [spread].
+  /// 0..1 and back, softly, from [settled] on.
+  static double _wave(double ms, double half) =>
+      ms <= settled ? 0 : (1 - math.cos(math.pi * (ms - settled) / half)) / 2;
+
+  /// Draws it round the origin as it is [ms] after it started to arrive.
+  ///
+  /// As the app opens ([gone] 0..1) it turns into the body of the world it
+  /// opens in: the moon into Tsuki's, or the sun into Sunny's ([into]). With
+  /// none in sight it only fades, its light spreading.
+  ///
+  /// Taken from a picture of it, still ([fromStill]), its first gleam has
+  /// gone by: at once, it would leap.
   static void draw(
     Canvas canvas, {
-    double ms = 950,
-    double seconds = 0,
-    double left = 1,
-    double spread = 0,
+    required double ms,
+    double gone = 0,
+    EclipseLanding? into,
+    bool fromStill = false,
   }) {
-    // Both from nothing at rest's start, so it goes on from where it was.
-    final sunBreath = (1 - math.cos(seconds * 2.1)) / 2;
-    final moonBreath = (1 - math.cos(seconds * 1.6)) / 2;
+    final left = into == null ? (1 - gone * 1.25).clamp(0.0, 1.0) : 1.0;
+    if (left == 0) return;
+    final sunBreath = _wave(ms, _sunHalf), moonBreath = _wave(ms, _moonHalf);
     final glide = _part(ms, 0, 900, _glide);
     final rise = _part(ms, 60, 950, _glide);
     final lit = _part(ms, 250, 950, _kindle);
 
+    // On its way out: what stays, what goes, and how much of each is left.
+    final asSun = into?.sun ?? false;
+    // It's in its place before the body under it shows: never two of them.
+    final way = into == null
+        ? 0.0
+        : const Interval(0, 0.68, curve: Curves.easeInOutCubic).transform(gone);
+    final other = into == null
+        ? left
+        : 1 - const Interval(0, 0.4, curve: Curves.easeOut).transform(gone);
+    final self = into == null
+        ? left
+        : 1 - const Interval(0.68, 1, curve: Curves.easeInOut).transform(gone);
+    final sunLeft = asSun ? self : other, moonLeft = asSun ? other : self;
+    final spread = into == null ? 0.5 * gone : 0.0;
+
+    canvas.save();
+    if (into == null) {
+      canvas.scale(1 + 0.08 * gone);
+    } else {
+      final (from, r) = asSun ? (_sun, _sunR) : (_moon, _moonR);
+      final at = Offset.lerp(from, into.center, way)!;
+      canvas
+        ..translate(at.dx, at.dy)
+        ..scale(1 + (into.radius / r - 1) * way)
+        ..translate(-from.dx, -from.dy);
+    }
+
     void light(Paint paint, Offset at, double radius, double alpha, double k) {
-      paint.color = Color.fromRGBO(0, 0, 0, (alpha * left).clamp(0, 1));
+      if (alpha <= 0) return;
+      paint.color = Color.fromRGBO(0, 0, 0, alpha.clamp(0, 1));
       canvas
         ..save()
         ..translate(at.dx, at.dy)
@@ -135,51 +215,152 @@ abstract final class EclipseMark {
         ..restore();
     }
 
-    light(_moonLight, _moon, 94, lit * (0.8 + 0.2 * moonBreath), 1 + spread);
+    light(
+      _moonLight,
+      _moon,
+      94,
+      lit * (0.8 + 0.2 * moonBreath) * moonLeft,
+      1 + spread,
+    );
 
-    // The stars, one after another.
-    for (var i = 0; i < _stars.length; i++) {
-      final (x, y, r, rays) = _stars[i];
-      final on = _part(ms, 330 + i * 20, 610 + i * 20, _kindle);
-      if (on == 0) continue;
-      final twinkle =
-          1 - 0.65 * (1 - math.cos(seconds * (1.4 + (i * 0.37) % 1.9))) / 2;
-      final paint = Paint()
-        ..color = Color.fromRGBO(226, 234, 255, 0.85 * on * twinkle * left);
-      canvas.drawCircle(Offset(x, y), r, paint);
-      if (rays) {
-        final l = r * 3.6 * (0.7 + 0.3 * twinkle);
-        canvas.drawPath(_rays(x, y, l, r * 0.32), paint);
+    // The stars, one after another, opening out from behind it; as the app
+    // opens they go on outwards, into its sky.
+    if (other > 0) {
+      canvas
+        ..save()
+        ..scale(0.72 + 0.28 * _part(ms, 250, 1000, _glide) + 0.5 * way);
+      for (var i = 0; i < _stars.length; i++) {
+        final (x, y, _, _) = _stars[i];
+        final on = _part(ms, 330 + i * 20, 610 + i * 20, _kindle);
+        if (on == 0) continue;
+        final dim = _wave(ms, _starHalf(i));
+        final paint = Paint()
+          ..color = Color.fromRGBO(
+            226,
+            234,
+            255,
+            0.95 * on * (1 - 0.75 * dim) * other,
+          );
+        canvas
+          ..save()
+          ..translate(x, y)
+          ..scale(1 - 0.3 * dim)
+          ..drawPath(_starShapes[i], paint)
+          ..restore();
       }
+      canvas.restore();
     }
 
     // The sun, from behind the crescent to its place in it.
-    final size = _small + (1 - _small) * rise;
-    final away = _behind * (1 - rise);
-    canvas
-      ..save()
-      ..translate(_sun.dx + away.dx, _sun.dy + away.dy)
-      ..scale(size)
-      ..translate(-_sun.dx, -_sun.dy);
-    light(
-      _sunLight,
-      _sun,
-      64,
-      lit * (0.8 + 0.2 * sunBreath),
-      1 + 0.05 * sunBreath + spread,
-    );
-    canvas
-      ..drawCircle(_sun, _sunR, _sunFill..color = Color.fromRGBO(0, 0, 0, left))
-      ..restore();
+    if (sunLeft > 0) {
+      // Turning into the moon, the sun draws in on itself as it goes.
+      final size =
+          (_small + (1 - _small) * rise) *
+          (into == null || asSun ? 1 : 0.45 + 0.55 * other);
+      final away = _behind * (1 - rise);
+      canvas
+        ..save()
+        ..translate(_sun.dx + away.dx, _sun.dy + away.dy)
+        ..scale(size)
+        ..translate(-_sun.dx, -_sun.dy);
+      light(
+        _sunLight,
+        _sun,
+        64,
+        lit * (0.8 + 0.2 * sunBreath) * sunLeft,
+        1 + 0.05 * sunBreath + spread,
+      );
+      canvas
+        ..drawCircle(
+          _sun,
+          _sunR,
+          _sunFill..color = Color.fromRGBO(0, 0, 0, sunLeft),
+        )
+        ..restore();
+    }
 
     // The crescent over it, turning into place.
-    canvas
-      ..save()
-      ..translate(_moon.dx, _moon.dy)
-      ..rotate(_turned * (1 - glide) + 0.04 * math.sin(seconds * 0.9))
-      ..translate(-_moon.dx, -_moon.dy)
-      ..drawPath(_crescent, _moonFill..color = Color.fromRGBO(0, 0, 0, left))
-      ..restore();
+    if (moonLeft > 0) {
+      canvas
+        ..save()
+        ..translate(_moon.dx, _moon.dy)
+        ..rotate(
+          _turned * (1 - glide) +
+              _sway * _wave(ms, _swayHalf) +
+              (asSun ? -0.9 * way : 0),
+        )
+        ..translate(-_moon.dx, -_moon.dy);
+      final run = _during(ms, _runs, _runLasts);
+      final seen = run == null
+          ? 0.0
+          : math.min(run / 0.2, (1 - run) / 0.2).clamp(0.0, 1.0) * moonLeft;
+      void along(Paint paint, double r) {
+        canvas
+          ..save()
+          ..translate(_moon.dx, _moon.dy)
+          ..rotate(_around * _run.transform(run!))
+          ..translate(-_moon.dx, -_moon.dy)
+          // Long along the edge, thin across it.
+          ..translate(_edge.dx, _edge.dy)
+          ..rotate(_lies)
+          ..scale(_long, _thin)
+          ..translate(-_edge.dx, -_edge.dy)
+          ..drawCircle(_edge, r, paint..color = Color.fromRGBO(0, 0, 0, seen))
+          ..restore();
+      }
+
+      if (seen > 0) along(_edgeGlow, 30);
+      canvas.drawPath(
+        _crescent,
+        _moonFill..color = Color.fromRGBO(0, 0, 0, moonLeft),
+      );
+      if (seen > 0) {
+        canvas
+          ..save()
+          ..clipPath(_crescent);
+        along(_edgeWhite, 26);
+        canvas.restore();
+      }
+      for (final (at, starts) in const [
+        (_top, _topGleams),
+        (_end, _endGleams),
+      ]) {
+        final g = _during(ms, starts, _gleamLasts);
+        if (g == null || g == 0) continue;
+        if (fromStill && ms < _topGleams.first + _gleamLasts) continue;
+        final now = g * _gleamLasts;
+        final k = now < _gleamUp
+            ? _kindle.transform(now / _gleamUp)
+            : 1 -
+                  _kindle.transform(
+                    (now - _gleamUp) / (_gleamLasts - _gleamUp),
+                  );
+        canvas
+          ..save()
+          ..translate(at.dx, at.dy)
+          ..scale(k)
+          ..drawCircle(
+            Offset.zero,
+            13,
+            _gleamGlow..color = Color.fromRGBO(0, 0, 0, moonLeft),
+          )
+          ..drawPath(
+            _gleam,
+            Paint()..color = Color.fromRGBO(255, 255, 255, moonLeft),
+          )
+          ..restore();
+      }
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  /// How far into the one of [starts] under way, 0..1; null between them.
+  static double? _during(double ms, List<double> starts, double lasts) {
+    for (final from in starts) {
+      if (ms >= from && ms < from + lasts) return (ms - from) / lasts;
+    }
+    return null;
   }
 
   static Path _rays(double x, double y, double l, double w) => Path()
@@ -193,3 +374,7 @@ abstract final class EclipseMark {
     ..lineTo(x - w, y - w)
     ..close();
 }
+
+/// Where the eclipse goes as the app opens: onto the body that stands on
+/// Inicio, from the middle of the eclipse.
+typedef EclipseLanding = ({Offset center, double radius, bool sun});
