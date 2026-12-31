@@ -54,8 +54,9 @@ class LaunchCover extends StatefulWidget {
   /// Turning into Inicio's moon or sun takes a little longer.
   static const _land = Duration(milliseconds: 760);
 
-  /// How long the phone has to say how its launch screen is.
-  static const _told = Duration(milliseconds: 500);
+  /// How long the phone has to say how its launch screen is: on the first
+  /// opening after installing it took half a second.
+  static const _told = Duration(milliseconds: 1500);
 
   static bool _up = false;
   static final _jobs = SplayTreeMap<int, List<VoidCallback>>();
@@ -247,6 +248,12 @@ class _LaunchCoverState extends State<LaunchCover>
     );
     _phone = phone;
     _since.start();
+    // The phone's is the one seen: what this one had begun to draw rests
+    // under it, and leaves the time to what the app is getting ready.
+    if (!_leaving) {
+      _ticker.stop();
+      _ms.value = null;
+    }
     if (_waiting && !_ticker.isActive) _lift();
   }
 

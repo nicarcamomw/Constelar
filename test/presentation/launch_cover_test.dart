@@ -243,6 +243,33 @@ void main() {
       expect(_covered(tester), isFalse);
     });
 
+    testWidgets('told late, the app rests under it and draws nothing of its '
+        'own until it goes', (tester) async {
+      var gone = false;
+      phone(tester, () => gone = true);
+      await tester.pumpWidget(
+        const MaterialApp(home: LaunchCover(child: _Inicio())),
+      );
+      await tester.pump(const Duration(milliseconds: 1600));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        tester.binding.hasScheduledFrame,
+        isTrue,
+        reason: 'with no word of it, it arrives in the app',
+      );
+      await shown(tester, {'ms': 100, 'x': 1200, 'y': 900, 'width': 576});
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.binding.hasScheduledFrame, isFalse, reason: 'at rest');
+      expect(gone, isFalse);
+      for (var i = 0; i < 70; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(gone, isTrue);
+      await tester.pump(const Duration(seconds: 1));
+      expect(_covered(tester), isFalse);
+    });
+
     testWidgets('with the login first, the phone hears it goes by itself', (
       tester,
     ) async {
@@ -275,7 +302,7 @@ void main() {
         if (told) await shown(tester, null);
         await tester.pump(const Duration(milliseconds: 600));
         expect(LaunchCover.up, isTrue, reason: 'arriving, told: $told');
-        for (var i = 0; i < 100 && LaunchCover.up; i++) {
+        for (var i = 0; i < 180 && LaunchCover.up; i++) {
           await tester.pump(const Duration(milliseconds: 16));
         }
         expect(LaunchCover.up, isFalse);
