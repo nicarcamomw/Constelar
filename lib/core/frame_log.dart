@@ -44,12 +44,10 @@ abstract final class FrameLog {
   /// Frames written this session, for Perfil to show.
   static final frames = ValueNotifier<int>(0);
 
-  /// The app's binding: a measuring build's also notes what the app asks of
-  /// the phone as it opens.
-  static WidgetsBinding binding() {
-    if (enabled) _MeasuringBinding();
-    return WidgetsFlutterBinding.ensureInitialized();
-  }
+  /// [phone], and in a measuring build what's asked of it as the app opens
+  /// noted, with how long it took to answer.
+  static BinaryMessenger noting(BinaryMessenger phone) =>
+      enabled ? _MeasuredMessenger(phone) : phone;
 
   /// How long after the start what's asked of the phone, and what holds the
   /// app's thread, is noted.
@@ -172,14 +170,6 @@ abstract final class FrameLog {
     _flush?.cancel();
     _flush = null;
   }
-}
-
-/// Notes what's asked of the phone while the app opens, and how long it took
-/// to answer.
-class _MeasuringBinding extends WidgetsFlutterBinding {
-  @override
-  BinaryMessenger createBinaryMessenger() =>
-      _MeasuredMessenger(super.createBinaryMessenger());
 }
 
 class _MeasuredMessenger implements BinaryMessenger {

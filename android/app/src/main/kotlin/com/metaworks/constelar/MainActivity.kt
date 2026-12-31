@@ -4,9 +4,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.Process
+import android.os.SystemClock
 import android.view.View
 import com.metaworks.constelar.widget.ConstelarWidget
 import com.metaworks.constelar.widget.WidgetStore
@@ -46,7 +49,9 @@ class MainActivity : FlutterActivity() {
             pending = sharedIn(intent)
             route = routeIn(intent)
         }
+        val from = SystemClock.elapsedRealtime()
         super.onCreate(savedInstanceState)
+        before = listOf(from - Process.getStartElapsedRealtime(), SystemClock.elapsedRealtime() - from)
         keepTheEclipse()
     }
 
@@ -56,6 +61,10 @@ class MainActivity : FlutterActivity() {
     // where it is, draws the same one at the same moment, and says so; then
     // this one goes, and nothing is seen to change.
     private var launch: MethodChannel? = null
+
+    // How long the phone took to start the app, and Flutter to get ready,
+    // in milliseconds: only a measuring build asks.
+    private var before = listOf(0L, 0L)
     private var letGo: ((then: () -> Unit) -> Unit)? = null
 
     private fun keepTheEclipse() {
@@ -132,11 +141,31 @@ class MainActivity : FlutterActivity() {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "stays" -> result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                    "before" ->
+                        result.success(before + (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()))
                     "letGo" -> letGo?.invoke { result.success(null) } ?: result.success(null)
                     else -> result.notImplemented()
                 }
             }
         }
+        // Which apps offer something for a text selected, looked up off this
+        // thread (lib/core/app_binding.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "constelar/texts")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "query") {
+                    aside.execute {
+                        val found = runCatching { textActions() }
+                        runOnUiThread {
+                            found.fold(
+                                { result.success(it) },
+                                { result.error("texts", it.message, null) },
+                            )
+                        }
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
         // The home-screen widget: what it shows comes from Flutter; its +1s
         // and the taps on it go there.
         widget = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "constelar/widget").apply {
@@ -186,6 +215,19 @@ class MainActivity : FlutterActivity() {
         )
         // A +1 tapped while the app is open: taken in right away.
         ConstelarWidget.onStep = { widget?.invokeMethod("steps", null) }
+    }
+
+    // By id and name, as Flutter's own ProcessTextPlugin gives them.
+    private fun textActions(): Map<String, String> {
+        val intent = Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain")
+        val apps = packageManager
+        val infos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            apps.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            apps.queryIntentActivities(intent, 0)
+        }
+        return infos.associate { it.activityInfo.name to it.loadLabel(apps).toString() }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

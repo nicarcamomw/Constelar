@@ -22,6 +22,22 @@ void main() {
     addTearDown(() => CrashReports.sink = null);
   });
 
+  test('what went wrong before Firebase was up is told once it is', () {
+    CrashReports.sink = null;
+    CrashReports.report(StateError('nobody hears'), StackTrace.current);
+    CrashReports.hold();
+    CrashReports.report(StateError('early'), StackTrace.current, doing: 'x');
+    expect(told, isEmpty);
+    CrashReports.settle((what, _, {doing}) => told.add((what, doing)));
+    expect(told, [('Bad state: early', 'x')]);
+    // Nobody to tell in the end: let go of.
+    CrashReports.hold();
+    CrashReports.sink = null;
+    CrashReports.report(StateError('late'), StackTrace.current);
+    CrashReports.settle(null);
+    expect(told, hasLength(1));
+  });
+
   test('what the Controller wrote never goes with a report', () async {
     const review = 'Mi reseña secreta';
     Future<Object> thrown(Future<void> Function() f) async {

@@ -75,9 +75,18 @@ class LaunchCover extends StatefulWidget {
   static void raise() {
     _up = true;
     _calm ??= Completer<void>();
+    _opened ??= Completer<void>();
   }
 
-  static Completer<void>? _calm;
+  static Completer<void>? _opened, _calm;
+
+  /// Once it's gone and the app is there, whole; already, if it isn't up.
+  static Future<void> get opened => _opened?.future ?? Future<void>.value();
+
+  static void _open() {
+    _opened?.complete();
+    _opened = null;
+  }
 
   /// Once the app has opened and nothing moves on it (or it's gone to the
   /// back): for what the phone is told that nobody waits for, its notices,
@@ -86,6 +95,7 @@ class LaunchCover extends StatefulWidget {
   static Future<void> get calm => _calm?.future ?? Future<void>.value();
 
   static void _becalm() {
+    _open();
     _calm?.complete();
     _calm = null;
   }
@@ -443,6 +453,7 @@ class _LaunchCoverState extends State<LaunchCover>
       _ticker.stop();
       setState(() => _gone = true);
       BigMoves.end(this);
+      LaunchCover._open();
       _quiet = QuietJob(LaunchCover._rest, LaunchCover._becalm);
       FrameLog.mark('cubierta fuera');
     });

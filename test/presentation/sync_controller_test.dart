@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:constelar/data/cloud/cloud_store.dart';
 import 'package:constelar/data/cloud/cloud_sync.dart';
 import 'package:constelar/data/repositories/memory_game_repository.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/travesias/travesia.dart';
+import 'package:constelar/presentation/navigation/launch_cover.dart';
 import 'package:constelar/presentation/state/cloud_providers.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/travesia_providers.dart';
@@ -81,6 +84,78 @@ void main() {
       down ? SyncPhase.failed : SyncPhase.synced,
     );
   }
+
+  group('the cloud on its way up as the app opens', () {
+    ProviderContainer opening({bool cloud = true}) {
+      store = MemoryStore(games: MemoryGameRepository([game('h')]));
+      final c = ProviderContainer(
+        overrides: [
+          ...store.overrides,
+          if (cloud) authServiceProvider.overrideWithValue(FakeAuth()),
+          cloudStoreProvider.overrideWithValue(_FlakyCloud()),
+        ],
+      );
+      addTearDown(c.dispose);
+      addTearDown(() {
+        firebaseReady = cloudStarting = false;
+        cloudStarted = null;
+      });
+      return c;
+    }
+
+    testWidgets('nothing waits for it: theirs is taken as on its way, and '
+        'the account comes once it is up', (tester) async {
+      final c = opening();
+      final up = Completer<void>();
+      startCloud(c, () => up.future).ignore();
+      c.listen(syncControllerProvider, (_, _) {});
+      expect(c.read(syncControllerProvider).arriving, isTrue);
+      up.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(cloudStarting, isFalse);
+      expect(c.read(syncControllerProvider).phase, SyncPhase.signedOut);
+      await c.read(syncControllerProvider.notifier).signIn();
+      await pump(tester);
+      expect(c.read(syncControllerProvider).phase, SyncPhase.synced);
+    });
+
+    testWidgets('it fails, or never answers: the app goes on as with none', (
+      tester,
+    ) async {
+      for (final fails in [true, false]) {
+        final c = opening(cloud: false);
+        final started = startCloud(
+          c,
+          () => fails ? Future.error('no Play') : Completer<void>().future,
+          patience: const Duration(seconds: 2),
+        );
+        c.listen(syncControllerProvider, (_, _) {});
+        expect(c.read(syncControllerProvider).arriving, isTrue);
+        await tester.pump(const Duration(seconds: 2));
+        await started;
+        expect(cloudStarting, isFalse);
+        expect(
+          c.read(syncControllerProvider).phase,
+          SyncPhase.unavailable,
+          reason: 'fails: $fails',
+        );
+      }
+    });
+
+    testWidgets('it syncs once the app has opened, not while', (tester) async {
+      addTearDown(LaunchCover.reset);
+      LaunchCover.raise();
+      final c = opening();
+      c.listen(syncControllerProvider, (_, _) {});
+      await c.read(syncControllerProvider.notifier).signIn();
+      await pump(tester);
+      expect(c.read(syncControllerProvider).arriving, isTrue);
+      LaunchCover.reset();
+      await pump(tester);
+      expect(c.read(syncControllerProvider).phase, SyncPhase.synced);
+    });
+  });
 
   testWidgets('a change that could not go up, sent later: synced again', (
     tester,

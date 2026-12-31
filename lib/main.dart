@@ -14,6 +14,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import 'core/app_binding.dart';
 import 'core/frame_log.dart';
 import 'core/theme/app_theme.dart';
 import 'data/cloud/app_check.dart';
@@ -62,9 +63,10 @@ const _imagesShown = 200 << 20;
 const _imagesHidden = 48 << 20;
 
 Future<void> main() async {
-  FrameLog.binding();
+  AppBinding.ensureInitialized();
   // A measuring build writes down every frame from here on.
   await FrameLog.start();
+  if (FrameLog.enabled) PhoneLaunch.noteBefore().ignore();
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
   // The measuring build keeps its made-up library in memory: never in the
@@ -87,18 +89,17 @@ Future<void> main() async {
   if (_perfLog) await seedForPerf(container);
   // What stands between the tap on the icon and the first frame, all at
   // once instead of one after another: month names and number formats for
-  // every language, the GPU programs of Tsuki and Sunny, the cloud (account
-  // and sync) on the Android app, and what Inicio shows. Without the cloud,
-  // everything still works on the phone alone.
+  // every language, the GPU programs of Tsuki and Sunny, and what Inicio
+  // shows. The cloud (account and sync, on the Android app) starts now too,
+  // but only the first opening waits for it, for the login: everything
+  // works on the phone alone, and it's taken as it comes.
   await Future.wait([
     PhoneLaunch.ask(),
     initializeDateFormatting(),
     CelestialShaders.load(),
     _loadInter(),
-    _startCloud().then((_) => _readLogin(container)),
+    _readLogin(container, _startCloud(container)),
     _readFirstScreen(container),
-    // What an earlier measuring build left in the real library, out.
-    if (!_perfLog) purgePerfSeed(container).catchError((Object _) {}),
   ]);
   FrameLog.mark('carga lista');
   // The launch screen carries on while Inicio gets ready under it; not
@@ -163,6 +164,9 @@ Future<void> main() async {
       child: const ConstelarApp(),
     ),
   );
+  // What an earlier measuring build left in the real library, out.
+  if (!_perfLog) purgePerfSeedIfAny(container).ignore();
+  _hearOtherPhones().ignore();
   // A link shared from another app (also the one that launched it).
   ShareInbox.start(container);
   // The home-screen widget: its +1s, and where a tap on it goes.
@@ -270,10 +274,15 @@ Future<void> _readFirstScreen(ProviderContainer c) async {
 
 /// Whether the app opens on the login. A phone that takes too long to say
 /// opens on Inicio, and the login comes over it.
-Future<void> _readLogin(ProviderContainer c) async {
-  if (!firebaseReady) return;
+///
+/// Chosen before, nothing of the cloud is waited for.
+Future<void> _readLogin(ProviderContainer c, Future<void> cloud) async {
+  if (!cloudStarting) return;
   try {
-    loginFirst = await loginDue(c).timeout(const Duration(milliseconds: 700));
+    const slow = Duration(milliseconds: 700);
+    if (await loginChosen(c).timeout(slow)) return;
+    await cloud.timeout(const Duration(seconds: 3));
+    loginFirst = await loginDue(c).timeout(slow);
   } on Object {
     // Asked again once Inicio is up.
   }
@@ -335,22 +344,27 @@ void _logFrameTimes() {
   });
 }
 
-Future<void> _startCloud() async {
+Future<void> _startCloud(ProviderContainer c) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
   // Measuring: no account, nothing goes up.
   if (_perfLog) return;
-  try {
+  CrashReports.expect();
+  await (AppCheck.starting = startCloud(c, () async {
     await Firebase.initializeApp(options: FirebaseConfig.android);
     // Before the cloud is asked anything: its first answer already needs it.
     await Future.wait([CrashReports.start(), AppCheck.start()]);
-    firebaseReady = true;
-    // The streak lit on another phone: tonight's call is taken back, with
-    // the app closed (its own isolate) or open.
-    FirebaseMessaging.onBackgroundMessage(rachaPushInBackground);
-    FirebaseMessaging.onMessage.listen(takeBackLitDay);
-  } catch (_) {
-    firebaseReady = false;
-  }
+  }));
+}
+
+/// The streak lit on another phone: tonight's call is taken back, with the
+/// app closed (its own isolate) or open. Once the app has opened: Android
+/// gets that isolate ready then and there, a second engine.
+Future<void> _hearOtherPhones() async {
+  await LaunchCover.calm;
+  await cloudStarted;
+  if (!firebaseReady) return;
+  FirebaseMessaging.onBackgroundMessage(rachaPushInBackground);
+  FirebaseMessaging.onMessage.listen(takeBackLitDay);
 }
 
 class ConstelarApp extends ConsumerWidget {

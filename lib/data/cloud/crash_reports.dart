@@ -32,6 +32,31 @@ abstract final class CrashReports {
   static final _told = <String>{};
   static const _most = 40;
 
+  /// What went wrong before Firebase was up, told once it is; null: nothing
+  /// is kept.
+  static List<void Function()>? _early;
+
+  /// Hears from now, with Firebase still on its way.
+  static void expect() {
+    if (!kReleaseMode) return;
+    hold();
+    listen();
+  }
+
+  @visibleForTesting
+  static void hold() => _early = [];
+
+  /// Now there's who to tell, or nobody ever.
+  @visibleForTesting
+  static void settle(CrashSink? to) {
+    sink = to;
+    final early = _early ?? const [];
+    _early = null;
+    for (final tell in early) {
+      tell();
+    }
+  }
+
   /// Once Firebase is up.
   static Future<void> start() async {
     try {
@@ -40,12 +65,13 @@ abstract final class CrashReports {
       if (!kReleaseMode) return;
       // None of them is fatal: the app goes on. What closes it is caught by
       // Crashlytics itself, on Android's side.
-      sink = (what, stack, {doing}) => crashlytics
-          .recordError(what, stack, reason: doing, printDetails: false)
-          .ignore();
-      listen();
+      settle(
+        (what, stack, {doing}) => crashlytics
+            .recordError(what, stack, reason: doing, printDetails: false)
+            .ignore(),
+      );
     } on Object {
-      sink = null;
+      settle(null);
     }
   }
 
@@ -76,7 +102,13 @@ abstract final class CrashReports {
   /// Tells of [error], unless it's just the connection or was told already.
   static void report(Object error, StackTrace? stack, {String? doing}) {
     final sink = CrashReports.sink;
-    if (sink == null) return;
+    if (sink == null) {
+      if (_early case final early? when early.length < 10) {
+        final at = stack ?? StackTrace.current;
+        early.add(() => report(error, at, doing: doing));
+      }
+      return;
+    }
     // A provider that reads one that failed fails with it: it's that one's.
     while (error is ProviderException) {
       stack = error.stackTrace;

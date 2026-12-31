@@ -64,7 +64,8 @@ void main() {
     ]);
   });
 
-  test('purgePerfSeed takes out only what the seed put in', () async {
+  test('found in what the app has read, only what the seed put in is taken '
+      'out', () async {
     final c = ProviderContainer(
       overrides: [
         gameRepositoryProvider.overrideWithValue(games),
@@ -75,7 +76,7 @@ void main() {
       ],
     );
     addTearDown(c.dispose);
-    await purgePerfSeed(c);
+    await purgePerfSeedIfAny(c);
     expect((await games.watchAll().first).map((g) => g.id).toSet(), {
       'h',
       'perf-9',

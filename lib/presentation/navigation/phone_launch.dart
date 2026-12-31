@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/frame_log.dart';
+
 /// The phone's own launch screen (Android 12 and up), which stays over the
 /// app, alive, until the app lets go of it (`MainActivity`): the phone draws
 /// it apart from the app, so it never stumbles while the app gets ready.
@@ -25,6 +27,23 @@ abstract final class PhoneLaunch {
           false;
     } on Object {
       _stays = false;
+    }
+  }
+
+  /// Notes, in a measuring build, what went by before the app's own code
+  /// ran: the phone starting it, and Flutter with its plugins.
+  static Future<void> noteBefore() async {
+    if (!FrameLog.enabled) return;
+    try {
+      final ms = await _channel.invokeListMethod<int>('before');
+      if (ms case [final phone, final flutter, final now]) {
+        FrameLog.mark(
+          'antes de Dart: el teléfono $phone ms, Flutter $flutter ms, '
+          'ahora van $now ms',
+        );
+      }
+    } on Object {
+      // Only a note.
     }
   }
 

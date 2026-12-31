@@ -12,6 +12,10 @@ const appCheckHeader = 'X-Firebase-AppCheck';
 abstract final class AppCheck {
   static bool _on = false;
 
+  /// While Firebase is on its way up: a token asked for meanwhile waits for
+  /// it, instead of being taken for one there isn't.
+  static Future<void>? starting;
+
   /// Once Firebase is up, before anything is asked of it. Without it the
   /// app works the same, only nobody vouches for it.
   static Future<void> start() async {
@@ -31,8 +35,10 @@ abstract final class AppCheck {
 
   /// What vouches for the app now; null when nothing does. [fresh]: a new
   /// one, not the one kept.
-  static Future<String?> token({bool fresh = false}) async =>
-      _on ? FirebaseAppCheck.instance.getToken(fresh) : null;
+  static Future<String?> token({bool fresh = false}) async {
+    if (starting case final starting?) await starting;
+    return _on ? FirebaseAppCheck.instance.getToken(fresh) : null;
+  }
 }
 
 /// Asks the functions with the app's token on. It never keeps anyone waiting

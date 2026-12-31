@@ -15,6 +15,7 @@ import '../domain/sunny/movie.dart';
 import '../domain/sunny/solen.dart';
 import '../presentation/state/library_providers.dart';
 import '../presentation/state/movie_providers.dart';
+import '../presentation/state/read_awake.dart';
 import '../presentation/state/seron_providers.dart';
 import '../presentation/state/sky_providers.dart';
 
@@ -137,6 +138,20 @@ Future<void> purgePerfSeed(ProviderContainer container) async {
     prefs: container.read(prefsRepositoryProvider),
     at: container.read(clockProvider)(),
   );
+}
+
+/// [purgePerfSeed], only if what the app has read already shows there's
+/// something of it: nothing is read again to find out there isn't, which is
+/// almost always.
+Future<void> purgePerfSeedIfAny(ProviderContainer c) async {
+  final games = await c.readAwake(gamesProvider.future);
+  final movies = await c.readAwake(moviesProvider.future);
+  final lines = await c.readAwake(seronLedgerProvider.future);
+  if (games.any((g) => PerfSeed.game(g.id, g.title)) ||
+      movies.any((m) => PerfSeed.movie(m.id, m.title)) ||
+      lines.any((e) => PerfSeed.line(e.key, e.title))) {
+    await purgePerfSeed(c);
+  }
 }
 
 /// The Usurpadores taken back by [revokeUnearned]: id, and when (ms). Kept

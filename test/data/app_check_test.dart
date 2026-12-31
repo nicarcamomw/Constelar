@@ -35,6 +35,22 @@ void main() {
         waitIfRefused: const Duration(milliseconds: 200),
       );
 
+  test(
+    'asked while Firebase is on its way up, the token waits for it',
+    () async {
+      final up = Completer<void>();
+      AppCheck.starting = up.future;
+      addTearDown(() => AppCheck.starting = null);
+      var said = false;
+      final token = AppCheck.token().then((_) => said = true);
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(said, isFalse);
+      up.complete();
+      await token;
+      expect(said, isTrue);
+    },
+  );
+
   test('the token goes with the request; asked once for several', () async {
     final c = client((_) async => 'a');
     await Future.wait([c.get(at), c.get(at), c.get(at)]);

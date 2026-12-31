@@ -37,19 +37,23 @@ const _seenKey = 'welcome_seen';
 /// start (see [loginDue]). The screen isn't shown until it does.
 var loginFirst = false;
 
+/// Whether the Controller chose before (an account, or none): the app opens
+/// on Inicio without asking the cloud who's there.
+Future<bool> loginChosen(ProviderContainer c) async =>
+    await c.read(prefsRepositoryProvider).watch(_seenKey).first == 'yes';
+
 /// Whether the login is to be offered: the cloud is there, nobody is signed
 /// in, and the Controller hasn't chosen yet to go on without an account.
 Future<bool> loginDue(ProviderContainer c) async {
   if (!c.read(authServiceProvider).available) return false;
-  final prefs = c.read(prefsRepositoryProvider);
-  if (await prefs.watch(_seenKey).first == 'yes') return false;
+  if (await loginChosen(c)) return false;
   // Who's signed in is only known once Firebase answers.
   try {
     if (await c.readAwake(cloudUserProvider.future) == null) return true;
   } catch (_) {
     return false;
   }
-  await prefs.set(_seenKey, 'yes');
+  await c.read(prefsRepositoryProvider).set(_seenKey, 'yes');
   return false;
 }
 
@@ -69,6 +73,8 @@ void openOnLogin(BuildContext context) {
 Future<bool> maybeShowLogin(BuildContext context) async {
   if (_loginOpen) return true;
   final container = ProviderScope.containerOf(context, listen: false);
+  // Who's signed in can't be known before (and what follows asks it too).
+  if (cloudStarted case final started?) await started;
   if (!await loginDue(container) || !context.mounted) return _loginOpen;
   unawaited(_push(context, transition: AppMotion.slow));
   return true;

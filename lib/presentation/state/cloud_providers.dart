@@ -9,6 +9,7 @@ import '../../data/cloud/crash_reports.dart';
 import '../../data/cloud/cloud_store.dart';
 import '../../data/cloud/cloud_sync.dart';
 import '../../data/cloud/racha_relay.dart' show devicesCollection;
+import '../navigation/launch_cover.dart';
 import 'boveda_providers.dart';
 import 'library_providers.dart';
 import 'movie_providers.dart';
@@ -21,6 +22,37 @@ import 'words_left.dart';
 /// Set by main once Firebase is up (the Android app). Off on the web preview
 /// and in tests: there, the cloud simply isn't there.
 var firebaseReady = false;
+
+/// The cloud is on its way up: the app opens meanwhile, without it.
+var cloudStarting = false;
+
+/// Done once the cloud is up, or known not to be; null if it never started.
+Future<void>? cloudStarted;
+
+/// Gets the cloud up with [bringUp], without keeping anyone waiting: what
+/// reads it before then is told it's on its way ([SyncState.arriving]), and
+/// reads it again after. Past [patience] the app goes on as with none; up
+/// later, it's taken then.
+Future<void> startCloud(
+  ProviderContainer c,
+  Future<void> Function() bringUp, {
+  Duration patience = const Duration(seconds: 12),
+}) {
+  cloudStarting = true;
+  void settled({required bool up}) {
+    firebaseReady = up;
+    cloudStarting = false;
+    c
+      ..invalidate(authServiceProvider)
+      ..invalidate(cloudStoreProvider)
+      ..invalidate(rachaRelayProvider)
+      ..invalidate(syncControllerProvider);
+  }
+
+  return cloudStarted = bringUp()
+      .then((_) => settled(up: true), onError: (Object _) => settled(up: false))
+      .timeout(patience, onTimeout: () => settled(up: false));
+}
 
 final authServiceProvider = Provider<AuthService>(
   (ref) => firebaseReady ? FirebaseAuthService() : const NoAuthService(),
@@ -95,6 +127,8 @@ class SyncController extends Notifier<SyncState> {
       _retry?.cancel();
       _sync?.stop();
     });
+    // Nobody known yet, and what's theirs may be on its way.
+    if (cloudStarting) return const SyncState(SyncPhase.syncing);
     if (!auth.available) return const SyncState(SyncPhase.unavailable);
     ref.listen(
       cloudUserProvider,
@@ -199,6 +233,10 @@ class SyncController extends Notifier<SyncState> {
         settle();
       };
     try {
+      // Not on top of the app opening: Inicio is getting ready on this same
+      // thread.
+      await LaunchCover.opened;
+      if (run != _run) return;
       await sync.claim(user.uid);
       if (run != _run) return;
       await sync.syncAll(
