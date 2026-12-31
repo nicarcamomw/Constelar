@@ -132,6 +132,7 @@ class SyncController extends Notifier<SyncState> {
     movies: ref.read(movieRepositoryProvider),
     travesias: ref.read(travesiaRepositoryProvider),
     mirror: ref.read(cloudMirrorProvider),
+    publishes: ref.read(publicBovedasOpenProvider),
   );
 
   /// Nothing failed, or it's no longer this run's business: no more tries.

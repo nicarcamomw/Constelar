@@ -1,7 +1,7 @@
 import { contactEmail, PAGE_STYLE } from './page.js';
 
 /** The day the policy last changed: with every change to what it says. */
-const UPDATED = { es: '26 de diciembre de 2026', en: 'December 26, 2026' };
+const UPDATED = { es: '30 de diciembre de 2026', en: 'December 30, 2026' };
 
 /**
  * The privacy policy: public, for Google Play and for whoever uses the app
@@ -40,7 +40,7 @@ ${PAGE_STYLE}
   <p>Constelar (com.metaworks.constelar) es una app de Metaworks Company. Para cualquier duda o pedido sobre tus datos: ${mail('contacto por definir')}.</p>
 
   <h2>Qué se guarda en tu teléfono</h2>
-  <p>Tus juegos, películas y series, horas, notas, reseñas, Bóvedas, progreso y preferencias. Si tienes activada la copia de seguridad de Android, Google puede incluirlos en la copia de tu propia cuenta. El respaldo que creas desde Perfil es un archivo tuyo: queda donde tú lo guardes.</p>
+  <p>Tus juegos, películas y series, horas, notas, reseñas, Bóvedas, progreso y preferencias. Si tienes activada la copia de seguridad de Android, Google puede incluirlos en la copia de tu propia cuenta. El respaldo que creas desde Ajustes es un archivo tuyo: queda donde tú lo guardes.</p>
 
   <h2>Qué se guarda si entras con Google</h2>
   <div class="card">
@@ -53,7 +53,7 @@ ${PAGE_STYLE}
   </div>
 
   <h2>Lo que haces público</h2>
-  <p>Una Bóveda es privada hasta que la haces pública. Si la publicas, cualquiera puede ver <strong>tu nombre de Google</strong>, tu avatar en la app, el nombre de la Bóveda y sus juegos. Al volverla privada o borrarla, deja de verse.</p>
+  <p>Nada, por ahora. Tus Bóvedas son privadas: solo tú las ves. Las que alguien hizo públicas con una versión anterior de la app ya no se muestran a nadie más, y su copia pública se borra cuando esa persona abre la versión nueva con su cuenta.</p>
 
   <h2>Qué se envía al usar la app, con o sin cuenta</h2>
   <div class="card">
@@ -75,8 +75,8 @@ ${PAGE_STYLE}
   <h2>Tus derechos</h2>
   <ul>
     <li><strong>Ver y corregir</strong> tus datos: en la app.</li>
-    <li><strong>Llevártelos:</strong> Perfil → Respaldo.</li>
-    <li><strong>Borrarlos:</strong> Perfil → Cuenta → Borrar cuenta, o <a href="/cuenta">por esta página</a>.</li>
+    <li><strong>Llevártelos:</strong> Perfil → Ajustes → Traer y respaldar.</li>
+    <li><strong>Borrarlos:</strong> Perfil → Ajustes → Cuenta → Borrar cuenta, o <a href="/cuenta">por esta página</a>.</li>
     <li><strong>Oponerte o preguntar</strong> por cualquier otro uso: escríbenos. Respondemos en un plazo de 30 días. También puedes reclamar ante la autoridad de protección de datos de tu país.</li>
   </ul>
   <p>Usamos tus datos para darte lo que pides (guardar y sincronizar tu biblioteca, buscar), y los informes de errores y registros técnicos para que la app funcione y sea segura.</p>
@@ -108,7 +108,7 @@ ${PAGE_STYLE}
   <p>Constelar (com.metaworks.constelar) is an app by Metaworks Company. For any question or request about your data: ${mail('contact to be defined')}.</p>
 
   <h2>What is kept on your phone</h2>
-  <p>Your games, movies and series, hours, ratings, reviews, Bóvedas, progress and preferences. If Android's backup is on, Google may include them in the backup of your own account. The backup you make from Profile is your own file: it stays where you save it.</p>
+  <p>Your games, movies and series, hours, ratings, reviews, Bóvedas, progress and preferences. If Android's backup is on, Google may include them in the backup of your own account. The backup you make from Settings is your own file: it stays where you save it.</p>
 
   <h2>What is kept if you sign in with Google</h2>
   <div class="card">
@@ -121,7 +121,7 @@ ${PAGE_STYLE}
   </div>
 
   <h2>What you make public</h2>
-  <p>A Bóveda is private until you make it public. If you do, anyone can see <strong>your Google name</strong>, your avatar in the app, the Bóveda's name and its games. Make it private again or delete it, and it's no longer shown.</p>
+  <p>Nothing, for now. Your Bóvedas are private: only you see them. Those someone made public with an earlier version of the app are no longer shown to anyone else, and their public copy is deleted once that person opens the new version with their account.</p>
 
   <h2>What is sent as you use the app, with or without an account</h2>
   <div class="card">
@@ -143,8 +143,8 @@ ${PAGE_STYLE}
   <h2>Your rights</h2>
   <ul>
     <li><strong>See and correct</strong> your data: in the app.</li>
-    <li><strong>Take it with you:</strong> Profile → Backup.</li>
-    <li><strong>Delete it:</strong> Profile → Account → Delete account, or <a href="/cuenta">through this page</a>.</li>
+    <li><strong>Take it with you:</strong> Profile → Settings → Import and back up.</li>
+    <li><strong>Delete it:</strong> Profile → Settings → Account → Delete account, or <a href="/cuenta">through this page</a>.</li>
     <li><strong>Object or ask</strong> about any other use: write to us. We answer within 30 days. You can also complain to your country's data protection authority.</li>
   </ul>
   <p>We use your data to give you what you ask for (keeping and syncing your library, searching), and error reports and technical logs to keep the app working and safe.</p>

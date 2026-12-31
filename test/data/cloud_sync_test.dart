@@ -352,7 +352,8 @@ void main() {
   });
 
   /// The same phone, the app opened again.
-  CloudSync reopened(Phone p) => CloudSync(
+  CloudSync reopened(Phone p, {bool publishes = true}) => CloudSync(
+    publishes: publishes,
     games: p.games,
     seron: p.seron,
     trophies: p.trophies,
@@ -898,6 +899,40 @@ void main() {
     expect(two.worlds.first.title, 'Tronos');
     expect(two.faces.first.title, 'Matrix');
     await a.sync.stop();
+  });
+
+  test('while public Bóvedas are closed none goes up, and those there come '
+      'down', () {
+    fakeAsync((async) {
+      final cloud = MemoryCloudStore();
+      final a = Phone(cloud);
+      final b1 = Boveda(
+        id: 'b1',
+        name: 'Para siempre',
+        isPublic: true,
+        createdAt: t0,
+        updatedAt: t0,
+      );
+      a.bovedas.save(b1);
+      a.sync.syncAll(uid);
+      async.flushMicrotasks();
+      expect(cloud.public, hasLength(1));
+
+      final closed = reopened(a, publishes: false)..syncAll(uid);
+      async.flushMicrotasks();
+      expect(cloud.public, isEmpty);
+      closed.start(uid);
+      async.flushMicrotasks();
+      a.bovedas.save(
+        b1.copyWith(name: 'Otra', updatedAt: t0.add(const Duration(days: 1))),
+      );
+      async.elapse(const Duration(seconds: 1));
+      expect(cloud.public, isEmpty);
+      // The Controller's own copy goes on as always.
+      expect(cloud.data['$uid/bovedas']!['b1']!['name'], 'Otra');
+      closed.stop();
+      async.flushMicrotasks();
+    });
   });
 
   group('a public Bóveda deleted with nobody watching', () {

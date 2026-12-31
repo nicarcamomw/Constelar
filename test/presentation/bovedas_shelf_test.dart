@@ -3,6 +3,7 @@ import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/boveda/bovedas_screen.dart';
+import 'package:constelar/presentation/state/boveda_providers.dart';
 import 'package:constelar/presentation/state/cloud_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,7 @@ void main() {
     int bovedas = 0,
     Size size = const Size(412, 900),
     double letters = 1,
+    bool public = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -69,6 +71,7 @@ void main() {
         overrides: [
           ...store.overrides,
           syncControllerProvider.overrideWith(_SignedOut.new),
+          publicBovedasOpenProvider.overrideWithValue(public),
         ],
         child: const ConstelarApp(),
       ),
@@ -86,7 +89,7 @@ void main() {
   testWidgets(
     'side by side, a tap opens one, and a new one is always at hand',
     (tester) async {
-      await open(tester, bovedas: 40);
+      await open(tester, bovedas: 40, public: true);
       final tiles = find.byType(BovedaTile);
       expect(
         tester.getTopLeft(tiles.at(0)).dy,
@@ -121,6 +124,40 @@ void main() {
       await leave(tester);
     },
   );
+
+  testWidgets('while the public ones are closed nothing speaks of them', (
+    tester,
+  ) async {
+    await open(tester, bovedas: 3);
+    expect(find.byType(BovedaTile), findsNWidgets(3));
+    void nothingPublic() {
+      expect(find.byIcon(Icons.public_rounded), findsNothing);
+      expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
+      expect(find.textContaining('ública'), findsNothing);
+    }
+
+    nothingPublic();
+    // The first was made public before.
+    await tester.tap(find.text('Los que me marcaron de verdad 0'));
+    await settle(tester);
+    expect(appRouter.state.uri.path, '/boveda/b0');
+    nothingPublic();
+    await tester.tap(find.byTooltip('Más opciones'));
+    await settle(tester);
+    expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+    nothingPublic();
+    Navigator.of(tester.element(find.byIcon(Icons.delete_outline_rounded)))
+        .pop();
+    await settle(tester);
+
+    appRouter.go('/bovedas/publicas/u1_b1');
+    await settle(tester);
+    expect(appRouter.state.uri.path, '/bovedas');
+    expect(tester.takeException(), isNull);
+    await leave(tester);
+    // Inicio is made anew here: until it has come in.
+    await settle(tester);
+  });
 
   testWidgets('with none, what one is and the way to the first', (
     tester,

@@ -129,6 +129,13 @@ const FIELDS =
   'fields name,cover.image_id,first_release_date,genres.name,themes.name,keywords.name,' +
   'platforms.name,total_rating,total_rating_count,hypes,summary,game_type,version_parent,parent_game;';
 
+/**
+ * No erotic games (IGDB's theme 42) in anything the app offers: searches,
+ * rows, similar ones, sagas and studios. A game asked for by its own id
+ * (/game, a Steam library) is someone's already, and is answered.
+ */
+export const NOT_EROTIC = '(themes = null | themes != (42))';
+
 /** Strips what could break out of an Apicalypse string. */
 export function cleanSearch(q: string): string {
   return q.replace(/["\\;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -136,7 +143,7 @@ export function cleanSearch(q: string): string {
 
 export function searchQuery(q: string, limit: number): string {
   // Asks for more than shown: DLCs and bundles are dropped afterwards.
-  return `search "${cleanSearch(q)}"; ${FIELDS} where version_parent = null; limit 50;`;
+  return `search "${cleanSearch(q)}"; ${FIELDS} where version_parent = null & ${NOT_EROTIC}; limit 50;`;
 }
 
 /** IGDB's fields for a game's extras, and what each holds. */
@@ -174,21 +181,21 @@ export function gameQuery(id: number): string {
 export function originalsQuery(q: string): string {
   return (
     `search "${cleanSearch(q)}"; ${FIELDS.replace(/;$/, '')},${FRANCHISE_FIELDS}; ` +
-    'where version_parent = null & cover != null; limit 30;'
+    `where version_parent = null & cover != null & ${NOT_EROTIC}; limit 30;`
   );
 }
 
 /** Games with [q] somewhere in their name, the best known first: IGDB's
  * search wants whole words, and finds nothing for "hollow kni". */
 export function containsQuery(q: string): string {
-  return `${FIELDS} where name ~ *"${cleanSearch(q)}"* & version_parent = null; sort total_rating_count desc; limit 20;`;
+  return `${FIELDS} where name ~ *"${cleanSearch(q)}"* & version_parent = null & ${NOT_EROTIC}; sort total_rating_count desc; limit 20;`;
 }
 
 /** The most rated games, [offset] on: the names searches are corrected to. */
 export function knownGamesQuery(offset: number): string {
   return (
     'fields name,alternative_names.name,total_rating_count,game_type; ' +
-    `where total_rating_count >= 10 & version_parent = null; sort total_rating_count desc; limit 500; offset ${Math.trunc(offset)};`
+    `where total_rating_count >= 10 & version_parent = null & ${NOT_EROTIC}; sort total_rating_count desc; limit 500; offset ${Math.trunc(offset)};`
   );
 }
 
@@ -200,7 +207,7 @@ export function similarIdsQuery(id: number): string {
 /** Step two: those games, whole. */
 export function idsQuery(ids: number[], limit: number): string {
   const clean = ids.filter((n) => Number.isInteger(n) && n > 0).slice(0, 50);
-  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null; limit ${Math.max(1, Math.min(clean.length, limit * 2, 50))};`;
+  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null & ${NOT_EROTIC}; limit ${Math.max(1, Math.min(clean.length, limit * 2, 50))};`;
 }
 
 /** Up to 500 games by id, whole, editions included (a Steam library's). */
@@ -213,7 +220,7 @@ export function trendingQuery(nowSeconds: number, limit: number): string {
   const yearAgo = Math.trunc(nowSeconds - 365 * 24 * 3600);
   return (
     `${FIELDS} where first_release_date > ${yearAgo} & first_release_date < ${Math.trunc(nowSeconds)} ` +
-    `& total_rating_count > 20 & version_parent = null; sort total_rating desc; limit ${Math.min(limit * 2, 50)};`
+    `& total_rating_count > 20 & version_parent = null & ${NOT_EROTIC}; sort total_rating desc; limit ${Math.min(limit * 2, 50)};`
   );
 }
 
@@ -586,7 +593,7 @@ export function sagaQuery(saga: { field: 'collections' | 'franchises'; id: numbe
   const where = saga.field === 'collections' ? `collections = (${id})` : `(franchises = (${id}) | franchise = ${id})`;
   return (
     `${FIELDS} where ${where} & version_parent = null & cover != null & first_release_date != null ` +
-    `& first_release_date <= ${Math.trunc(nowSeconds)} & game_type = (${SAGA_TYPES.join(',')}); ` +
+    `& first_release_date <= ${Math.trunc(nowSeconds)} & game_type = (${SAGA_TYPES.join(',')}) & ${NOT_EROTIC}; ` +
     'sort total_rating_count desc; limit 50;'
   );
 }
@@ -622,7 +629,7 @@ export function studioQuery(id: number): string {
 export function studioGamesQuery(ids: number[]): string {
   const clean = ids.filter((n) => Number.isInteger(n) && n > 0).slice(0, 400);
   // With a cover: a nameless placeholder ("Untitled sequel") is not one of its worlds yet.
-  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null & cover != null; sort total_rating_count desc; limit 50;`;
+  return `${FIELDS} where id = (${clean.join(',')}) & version_parent = null & cover != null & ${NOT_EROTIC}; sort total_rating_count desc; limit 50;`;
 }
 
 /** Many games' times at once, for lists (how long each still takes). */

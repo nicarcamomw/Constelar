@@ -2867,7 +2867,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソレン、簒奪者、保管庫、旅路、レビュー）、公開保管庫、そしてアカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
+      'クラウド上のコピー（ゲーム、映画とシリーズ、セロン、ソレン、簒奪者、保管庫、旅路、レビュー）と、アカウント自体が完全に削除されます。確認のため、Googleでもう一度アカウントを選んでください。元に戻せません。';
 
   @override
   String get accountDeleteClearPhone => 'この端末に保存したデータも削除する';

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/game.dart';
@@ -8,6 +9,7 @@ import '../../domain/sunny/movie_result.dart' show MovieResult, PersonResult;
 
 import '../../core/theme/ambient_palette.dart';
 import '../../domain/ambiente/ambiente.dart';
+import '../state/boveda_providers.dart';
 import '../screens/game/studio_screen.dart';
 import '../screens/boveda/boveda_screen.dart';
 import '../screens/boveda/bovedas_screen.dart';
@@ -60,6 +62,15 @@ final _rootKey = GlobalKey<NavigatorState>();
 
 /// One navigator per tab: tapping the tab you're on finds what scrolls in it.
 final branchKeys = List.generate(4, (_) => GlobalKey<NavigatorState>());
+
+/// Everyone's Bóvedas, while they're closed: the Controller's own instead.
+String? _whileOpen(BuildContext context, GoRouterState state) =>
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(publicBovedasOpenProvider)
+    ? null
+    : '/bovedas';
 
 final appRouter = GoRouter(
   navigatorKey: _rootKey,
@@ -323,11 +334,13 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/bovedas/publicas',
       parentNavigatorKey: _rootKey,
+      redirect: _whileOpen,
       pageBuilder: (_, state) => _surfaced(state, const PublicBovedasScreen()),
     ),
     GoRoute(
       path: '/bovedas/publicas/:id',
       parentNavigatorKey: _rootKey,
+      redirect: _whileOpen,
       pageBuilder: (_, state) => _surfaced(
         state,
         PublicBovedaScreen(id: state.pathParameters['id'] ?? ''),

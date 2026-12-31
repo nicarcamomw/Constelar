@@ -32,6 +32,7 @@ class BovedasScreen extends ConsumerWidget {
     final ambiente = palette.ambiente;
     final bovedas = ref.watch(bovedasInProvider(ambiente));
     final phase = ref.watch(syncControllerProvider).phase;
+    final shared = ref.watch(publicBovedasOpenProvider);
     final alone = phase == SyncPhase.signedOut || phase == SyncPhase.failed;
     final l = context.l;
 
@@ -58,9 +59,11 @@ class BovedasScreen extends ConsumerWidget {
                   AppSpacing.page,
                   MediaQuery.paddingOf(context).top + 76,
                   AppSpacing.page,
-                  AppSpacing.xl,
+                  shared ? AppSpacing.xl : 0,
                 ),
-                sliver: const SliverToBoxAdapter(child: _PublicDoor()),
+                sliver: SliverToBoxAdapter(
+                  child: shared ? const _PublicDoor() : null,
+                ),
               ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
@@ -79,7 +82,7 @@ class BovedasScreen extends ConsumerWidget {
                             child: SectionLabel(l.bovedasOpen),
                           ),
                           // One said to be public that nobody can see yet.
-                          if (alone && bovedas.any((b) => b.isPublic))
+                          if (shared && alone && bovedas.any((b) => b.isPublic))
                             SliverToBoxAdapter(
                               child: Padding(
                                 padding: const EdgeInsets.fromLTRB(
@@ -169,13 +172,13 @@ class _PublicDoor extends StatelessWidget {
 }
 
 /// None yet: what one is, who sees it, and the way to the first.
-class _First extends StatelessWidget {
+class _First extends ConsumerWidget {
   const _First({required this.ambiente, required this.onCreate});
   final Ambiente ambiente;
   final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     return GlassCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -187,7 +190,9 @@ class _First extends StatelessWidget {
               Ambiente.tsuki => l.bovedasIntro,
               Ambiente.sunny => l.bovedasIntroSunny,
             },
-            hint: l.bovedasPublicNote,
+            hint: ref.watch(publicBovedasOpenProvider)
+                ? l.bovedasPublicNote
+                : l.bovedaPrivateHint,
           ),
           const SizedBox(height: AppSpacing.lg),
           BovedaButton(
@@ -299,14 +304,15 @@ class BovedaTile extends ConsumerWidget {
               ),
             ),
             // Who sees it, at a glance: the open ones in color.
-            Tooltip(
-              message: open ? l.bovedaPublic : l.bovedaPrivate,
-              child: Icon(
-                open ? Icons.public_rounded : Icons.lock_outline_rounded,
-                size: 16,
-                color: open ? accent : AppColors.lunaFaint,
+            if (ref.watch(publicBovedasOpenProvider))
+              Tooltip(
+                message: open ? l.bovedaPublic : l.bovedaPrivate,
+                child: Icon(
+                  open ? Icons.public_rounded : Icons.lock_outline_rounded,
+                  size: 16,
+                  color: open ? accent : AppColors.lunaFaint,
+                ),
               ),
-            ),
           ],
         ),
       ],

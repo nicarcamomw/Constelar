@@ -20,6 +20,13 @@ final bovedaRepositoryProvider = Provider<BovedaRepository>((ref) {
   return DriftBovedaRepository(ref.watch(databaseProvider));
 });
 
+/// Whether a Bóveda can be made public and everyone's can be walked. Closed
+/// until what others write can be reported and its owner blocked, as Google
+/// Play asks (docs/FICHA_PLAY.md): until then none is shown nor sent.
+final publicBovedasOpenProvider = Provider<bool>(
+  (_) => const bool.fromEnvironment('BOVEDAS_PUBLICAS'),
+);
+
 final bovedasProvider = StreamProvider<List<Boveda>>(
   (ref) => ref.watch(bovedaRepositoryProvider).watchAll(),
 );

@@ -780,7 +780,7 @@
   "lightLedger": "Where your light comes from",
   "accountDelete": "Delete account",
   "accountDeleteTitle": "Delete your account?",
-  "accountDeleteBody": "This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas, Journeys and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can't be undone.",
+  "accountDeleteBody": "This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas, Journeys and reviews) and the account itself. Google will ask you to pick your account again to confirm. It can't be undone.",
   "accountDeleteClearPhone": "Also delete what's saved on this phone",
   "accountDeleteClearPhoneOn": "The app is left empty, as if just installed.",
   "accountDeleteClearPhoneOff": "What's on this phone stays, and you can keep using the app without an account.",

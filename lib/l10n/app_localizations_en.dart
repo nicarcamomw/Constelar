@@ -3105,7 +3105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas, Journeys and reviews), your public Bóvedas and the account itself. Google will ask you to pick your account again to confirm. It can\'t be undone.';
+      'This permanently deletes your copy in the cloud (games, movies and series, Seron, Solen, Usurpadores, Bóvedas, Journeys and reviews) and the account itself. Google will ask you to pick your account again to confirm. It can\'t be undone.';
 
   @override
   String get accountDeleteClearPhone =>
