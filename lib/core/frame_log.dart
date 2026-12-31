@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:developer' show Timeline;
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -42,6 +44,34 @@ abstract final class FrameLog {
   /// Frames written this session, for Perfil to show.
   static final frames = ValueNotifier<int>(0);
 
+  /// The app's binding: a measuring build's also notes what the app asks of
+  /// the phone as it opens.
+  static WidgetsBinding binding() {
+    if (enabled) _MeasuringBinding();
+    return WidgetsFlutterBinding.ensureInitialized();
+  }
+
+  /// How long after the start what's asked of the phone, and what holds the
+  /// app's thread, is noted.
+  static const _opening = 8000;
+
+  static bool get _opens =>
+      _origin != 0 && _ms(Timeline.now - _origin) < _opening;
+
+  /// Notes each time the app's thread was held for a while, whoever did it:
+  /// a frame's own work is known; this is all the rest.
+  static void _listenHeld() {
+    const step = Duration(milliseconds: 4);
+    var last = Timeline.now;
+    Timer.periodic(step, (t) {
+      final now = Timeline.now;
+      final held = _ms(now - last);
+      last = now;
+      if (held > 24) mark('hilo ocupado ${held.round()} ms');
+      if (!_opens) t.cancel();
+    });
+  }
+
   /// Begins the session, as early as `main` can.
   static Future<void> start() async {
     if (!enabled) return;
@@ -62,6 +92,7 @@ abstract final class FrameLog {
           '${view?.display.refreshRate.toStringAsFixed(0)} Hz',
     );
     SchedulerBinding.instance.addTimingsCallback(_timings);
+    _listenHeld();
     AppLifecycleListener(
       onStateChange: (state) {
         mark('app ${state.name}');
@@ -141,4 +172,54 @@ abstract final class FrameLog {
     _flush?.cancel();
     _flush = null;
   }
+}
+
+/// Notes what's asked of the phone while the app opens, and how long it took
+/// to answer.
+class _MeasuringBinding extends WidgetsFlutterBinding {
+  @override
+  BinaryMessenger createBinaryMessenger() =>
+      _MeasuredMessenger(super.createBinaryMessenger());
+}
+
+class _MeasuredMessenger implements BinaryMessenger {
+  _MeasuredMessenger(this._inner);
+  final BinaryMessenger _inner;
+
+  @override
+  Future<ByteData?>? send(String channel, ByteData? message) {
+    final answer = _inner.send(channel, message);
+    if (!FrameLog._opens || answer == null) return answer;
+    final from = Timeline.now;
+    final what = '$channel ${_method(message)}';
+    return answer.then((data) {
+      final took = FrameLog._ms(Timeline.now - from);
+      if (took > 8) FrameLog.mark('teléfono: $what, ${took.round()} ms');
+      return data;
+    });
+  }
+
+  /// The method's name, from the first bytes of the message.
+  static String _method(ByteData? message) {
+    if (message == null) return '';
+    final bytes = message.buffer.asUint8List(
+      message.offsetInBytes,
+      math.min(message.lengthInBytes, 60),
+    );
+    final name = RegExp('[A-Za-z][A-Za-z.#]{2,}');
+    return name.stringMatch(String.fromCharCodes(bytes)) ?? '';
+  }
+
+  @override
+  void setMessageHandler(String channel, MessageHandler? handler) =>
+      _inner.setMessageHandler(channel, handler);
+
+  @override
+  Future<void> handlePlatformMessage(
+    String channel,
+    ByteData? data,
+    ui.PlatformMessageResponseCallback? callback,
+  ) =>
+      // ignore: deprecated_member_use
+      _inner.handlePlatformMessage(channel, data, callback);
 }

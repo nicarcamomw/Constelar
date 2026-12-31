@@ -12,6 +12,7 @@ import '../../domain/logic/racha.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
 import '../../l10n/l10n.dart';
+import '../navigation/launch_cover.dart';
 import '../widgets/racha/ember_picture.dart';
 import 'estrenos_providers.dart';
 import 'language_providers.dart';
@@ -138,8 +139,15 @@ class AvisosScheduler {
 
   /// One at a time: a plan that's no longer true can't land after the one
   /// that replaced it.
-  Future<void> sync() =>
-      _last = _last.catchError((Object _) {}).then((_) => _sync());
+  ///
+  /// Not while the app opens: every notice is written down by the phone on
+  /// the thread that's getting Inicio ready.
+  Future<void> sync() => _last = _last
+      .catchError((Object _) {})
+      .then((_) => LaunchCover.calm)
+      .then((_) async {
+        if (_ref.mounted) await _sync();
+      });
 
   Future<void> _sync() async {
     final signature = _ref.read(avisosSignatureProvider);

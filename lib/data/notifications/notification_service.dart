@@ -224,10 +224,16 @@ class LocalNotifications implements NotificationService {
     Set<int> withdraw = const {},
   }) async {
     try {
-      // Only what's waiting: cancelling all would also clear the shade.
+      // Only what's waiting and no longer true: cancelling all would also
+      // clear the shade, and one planned again takes its own place.
       final waiting = await _plugin.pendingNotificationRequests();
-      for (final id in {...waiting.map((r) => r.id), ...withdraw}) {
+      final again = {for (final n in notices) n.id};
+      for (final id in {
+        ...waiting.map((r) => r.id).where((id) => !again.contains(id)),
+        ...withdraw,
+      }) {
         await _plugin.cancel(id: id);
+        await _breath();
       }
     } on Object {
       await _plugin.cancelAll();
@@ -246,10 +252,18 @@ class LocalNotifications implements NotificationService {
           payload: n.route,
         );
       } on Object {
-        // One that can't be scheduled doesn't stop the rest.
+        // One that can't be scheduled doesn't stop the rest; nor does it
+        // stay as it was before.
+        await _plugin.cancel(id: n.id).catchError((Object _) {});
       }
+      await _breath();
     }
   }
+
+  /// Between one and the next: the phone writes its whole list each time,
+  /// on the thread that draws the app.
+  static Future<void> _breath() =>
+      Future<void>.delayed(const Duration(milliseconds: 24));
 
   /// How [n] shows on Android: its channel, color, picture and buttons.
   static NotificationDetails _details(PhoneNotice n) => NotificationDetails(

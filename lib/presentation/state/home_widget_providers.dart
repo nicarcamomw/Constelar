@@ -14,6 +14,7 @@ import '../../domain/logic/racha.dart';
 import '../../domain/sunny/movie.dart';
 import '../../l10n/l10n.dart';
 import '../navigation/from_outside.dart';
+import '../navigation/launch_cover.dart';
 import '../widgets/sky/moon_phase.dart';
 import 'language_providers.dart';
 import 'library_providers.dart';
@@ -232,6 +233,9 @@ final homeWidgetKeeperProvider = Provider<void>((ref) {
   ref.onDispose(() => gone = true);
   // A moment after the last change: a burst of edits sends once.
   final wait = Timer(const Duration(milliseconds: 600), () async {
+    // Nor while the app opens: it can wait, Inicio can't.
+    await LaunchCover.calm;
+    if (gone) return;
     final poster = await _posterFile(cover);
     if (gone) return;
     await HomeWidget.send(

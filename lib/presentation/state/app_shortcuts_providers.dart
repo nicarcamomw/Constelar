@@ -8,6 +8,7 @@ import '../../domain/entities/game.dart';
 import '../../domain/sunny/movie.dart';
 import '../../l10n/l10n.dart';
 import '../navigation/from_outside.dart' show tonightRoute;
+import '../navigation/launch_cover.dart';
 import 'estrenos_providers.dart' show notOutYetProvider;
 import 'language_providers.dart';
 import 'library_providers.dart';
@@ -69,7 +70,11 @@ final appShortcutsKeeperProvider = Provider<void>((ref) {
   final json = jsonEncode(items);
   if (json == _sent) return;
   _sent = json;
-  _channel.invokeMethod<void>('set', items).catchError((Object _) {
-    _sent = null;
+  // Once the app has opened, and only the latest.
+  LaunchCover.calm.then((_) {
+    if (_sent != json) return;
+    _channel.invokeMethod<void>('set', items).catchError((Object _) {
+      _sent = null;
+    });
   });
 });

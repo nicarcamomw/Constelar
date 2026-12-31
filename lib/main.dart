@@ -62,7 +62,7 @@ const _imagesShown = 200 << 20;
 const _imagesHidden = 48 << 20;
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  FrameLog.binding();
   // A measuring build writes down every frame from here on.
   await FrameLog.start();
   // No automatic retries anywhere: a failure is shown (with a way to retry)

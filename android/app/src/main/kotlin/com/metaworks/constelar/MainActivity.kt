@@ -16,6 +16,8 @@ import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     // What another app shared (a link, a title), until Flutter asks for it.
@@ -151,7 +153,7 @@ class MainActivity : FlutterActivity() {
                             result.error("data", "not the widget's JSON", null)
                         } else {
                             WidgetStore.save(applicationContext, data)
-                            ConstelarWidget.refresh(applicationContext)
+                            aside.execute { runCatching { ConstelarWidget.refresh(applicationContext) } }
                             result.success(null)
                         }
                     }
@@ -165,7 +167,8 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "set") {
                     @Suppress("UNCHECKED_CAST")
-                    AppShortcuts.set(applicationContext, call.arguments as List<Map<String, String>>)
+                    val items = call.arguments as List<Map<String, String>>
+                    aside.execute { runCatching { AppShortcuts.set(applicationContext, items) } }
                     result.success(null)
                 } else {
                     result.notImplemented()
@@ -222,5 +225,10 @@ class MainActivity : FlutterActivity() {
         // (EclipseMark.settled), and the most it waits for the app.
         const val ARRIVED = 1000L
         const val LONGEST = 6000L
+
+        // What the phone is told that takes a while (the widget drawn, the
+        // icon's shortcuts), one after another: this thread is the one that
+        // draws the app.
+        val aside: ExecutorService = Executors.newSingleThreadExecutor()
     }
 }

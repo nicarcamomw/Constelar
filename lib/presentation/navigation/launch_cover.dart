@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/frame_log.dart';
+import '../widgets/net_image.dart';
 import 'eclipse_mark.dart';
 import 'hands_off.dart';
 import 'phone_launch.dart';
@@ -19,7 +20,8 @@ import 'phone_launch.dart';
 ///
 /// Under it Inicio is built and drawn, and what the first seconds used to do
 /// while the Controller was already scrolling is done now, each on a frame
-/// of its own: both skies painted ahead, the GPU programs of Tsuki and Sunny
+/// of its own (a few on each under the phone's, whose eclipse no late frame
+/// can stop): both skies painted ahead, the GPU programs of Tsuki and Sunny
 /// drawn once, the other tabs built and drawn. Then the eclipse turns into
 /// the moon or the sun that stands on Inicio ([LaunchLanding]) as the void
 /// clears, and Inicio is simply there, still: no entrance of its own.
@@ -38,8 +40,10 @@ class LaunchCover extends StatefulWidget {
   /// The most it stays up, from the first frame.
   static const longest = Duration(milliseconds: 4200);
 
-  /// The most it waits for pictures once all else is done.
-  static const _pictures = Duration(milliseconds: 900);
+  /// The most it waits, once all else is done, for the pictures seen on
+  /// Inicio ([NetImage.awaited]): on the phone already, they're there by
+  /// then; from the network, they fade in with Inicio open.
+  static const pictures = Duration(milliseconds: 400);
 
   /// The world the app isn't in is the one drawn, for a few frames under the
   /// cover: the first change to it finds its text, its pictures and its GPU
@@ -50,6 +54,9 @@ class LaunchCover extends StatefulWidget {
   static final lifting = Lifting();
 
   static const _fade = Duration(milliseconds: 420);
+
+  /// How long after it's gone it's all [calm].
+  static const _rest = Duration(milliseconds: 600);
 
   /// Turning into Inicio's moon or sun takes a little longer.
   static const _land = Duration(milliseconds: 760);
@@ -65,7 +72,27 @@ class LaunchCover extends StatefulWidget {
   static bool get up => _up;
 
   /// Puts it up for this launch; not when the login opens first.
-  static void raise() => _up = true;
+  static void raise() {
+    _up = true;
+    _calm ??= Completer<void>();
+  }
+
+  static Completer<void>? _calm;
+
+  /// Once the app has opened and nothing moves on it (or it's gone to the
+  /// back): for what the phone is told that nobody waits for, its notices,
+  /// its widget. Said while the app opened, the phone answered on the very
+  /// thread that was getting Inicio ready. Already, if it's not opening.
+  static Future<void> get calm => _calm?.future ?? Future<void>.value();
+
+  static void _becalm() {
+    _calm?.complete();
+    _calm = null;
+  }
+
+  /// From this place in line on, what's drawn on one frame is let go of on
+  /// the next: never two at once.
+  static const _alone = 90;
 
   /// Runs [job] under the cover, [order]th in line, each on a frame of its
   /// own; with no cover, after [otherwise] as before.
@@ -90,6 +117,7 @@ class LaunchCover extends StatefulWidget {
     _up = false;
     rehearsing.value = false;
     _jobs.clear();
+    _becalm();
   }
 
   @override
@@ -193,6 +221,8 @@ class _LaunchCoverState extends State<LaunchCover>
   /// only the void to draw: the phone's own is still over it.
   final _ms = ValueNotifier<double?>(null);
   late final _ticker = createTicker(_tick);
+  AppLifecycleListener? _life;
+  QuietJob? _quiet;
   var _last = Duration.zero;
 
   /// Where the phone's is and since when, once told; the app's goes by the
@@ -267,6 +297,7 @@ class _LaunchCoverState extends State<LaunchCover>
     super.initState();
     if (!_up) return;
     FrameLog.mark('cubierta arriba');
+    _life = AppLifecycleListener(onHide: LaunchCover._becalm);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _longest = Timer(LaunchCover.longest, _goNow);
@@ -289,18 +320,28 @@ class _LaunchCoverState extends State<LaunchCover>
     }
   }
 
-  /// The next job, on a frame of its own; once none are left, two quiet
-  /// frames for the last of them to be drawn, and the pictures on screen
-  /// decoded, then it lifts.
+  /// Only the phone's eclipse is seen, which goes on by itself however late
+  /// the app's frames are.
+  bool get _unseen => PhoneLaunch.stays && _ms.value == null;
+
+  /// The next job, on a frame of its own, or with the others of its ten
+  /// while the app isn't seen; once none are left, two quiet frames for the
+  /// last of them to be drawn, and the pictures on screen decoded, then it
+  /// lifts.
   void _next() {
     if (!mounted || _out.isAnimating || _gone) return;
     final jobs = LaunchCover._jobs;
     if (jobs.isNotEmpty) {
-      final order = jobs.firstKey()!;
-      final list = jobs[order]!;
-      final job = list.removeAt(0);
-      if (list.isEmpty) jobs.remove(order);
-      job();
+      final ten = jobs.firstKey()! ~/ 10;
+      final together = _unseen && ten < LaunchCover._alone ~/ 10;
+      do {
+        final order = jobs.firstKey()!;
+        final list = jobs[order]!;
+        final job = list.removeAt(0);
+        if (list.isEmpty) jobs.remove(order);
+        job();
+        FrameLog.mark('hecho bajo la cubierta: $order');
+      } while (together && jobs.isNotEmpty && jobs.firstKey()! ~/ 10 == ten);
       _afterFrame(_next);
       return;
     }
@@ -309,8 +350,7 @@ class _LaunchCoverState extends State<LaunchCover>
 
   void _waitPictures() {
     if (!mounted || _out.isAnimating || _gone) return;
-    if (PaintingBinding.instance.imageCache.pendingImageCount > 0 &&
-        _waited < LaunchCover._pictures) {
+    if (_waited < LaunchCover.pictures && NetImage.awaited) {
       const step = Duration(milliseconds: 32);
       _waited += step;
       Timer(step, _waitPictures);
@@ -394,12 +434,16 @@ class _LaunchCoverState extends State<LaunchCover>
       );
       _out.duration = LaunchCover._land;
     }
+    // What an answer would build waits for it to be over.
+    BigMoves.start(this);
     // Touches go through to Inicio as soon as it starts to fade.
     setState(() {});
     _out.forward().whenComplete(() {
       if (!mounted) return;
       _ticker.stop();
       setState(() => _gone = true);
+      BigMoves.end(this);
+      _quiet = QuietJob(LaunchCover._rest, LaunchCover._becalm);
       FrameLog.mark('cubierta fuera');
     });
   }
@@ -431,6 +475,10 @@ class _LaunchCoverState extends State<LaunchCover>
   void dispose() {
     _longest?.cancel();
     _untold?.cancel();
+    _life?.dispose();
+    _quiet?.cancel();
+    BigMoves.end(this);
+    if (_up) LaunchCover._becalm();
     _ticker.dispose();
     _ms.dispose();
     _out.dispose();

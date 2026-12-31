@@ -1,3 +1,4 @@
+import 'package:constelar/presentation/navigation/hands_off.dart';
 import 'package:constelar/presentation/navigation/launch_cover.dart';
 import 'package:constelar/presentation/navigation/phone_launch.dart';
 import 'package:constelar/presentation/navigation/warm_tab.dart';
@@ -8,6 +9,7 @@ import 'package:constelar/presentation/screens/search/search_screen.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_library_screen.dart';
 import 'package:constelar/presentation/screens/sunny/movies/movie_search_screen.dart';
 import 'package:constelar/presentation/widgets/explore/explore_parts.dart';
+import 'package:constelar/presentation/widgets/net_image.dart';
 import 'package:constelar/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -80,22 +82,125 @@ void main() {
       'later, apart', (tester) async {
     LaunchCover.raise();
     final done = <String>[];
-    // A picture that never arrives keeps it waiting.
-    final never = ImageStreamCompleterHandleHolder();
-    addTearDown(never.dispose);
+    // Work that never ends.
+    void more() {
+      if (LaunchCover.up) {
+        LaunchCover.during(10, more, otherwise: Duration.zero);
+      }
+    }
+
+    more();
     await tester.pumpWidget(
       const MaterialApp(home: LaunchCover(child: Text('Inicio'))),
     );
-    never.start();
     LaunchCover.during(20, () => done.add('late'), otherwise: Duration.zero);
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 16));
     expect(LaunchCover.up, isTrue);
     await tester.pump(LaunchCover.longest);
     expect(LaunchCover.up, isFalse);
-    await tester.pump(const Duration(seconds: 2));
+    // One at a time, once the opening is over.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
     expect(done, ['late']);
     expect(_covered(tester), isFalse);
+  });
+
+  group('the pictures it waits for', () {
+    /// How long it stays up with a cover on its way at [at].
+    Future<Duration> up(
+      WidgetTester tester,
+      Widget Function(Widget cover) at,
+    ) async {
+      final cache = PaintingBinding.instance.imageCache..clear();
+      addTearDown(cache.clear);
+      const url = 'https://images.igdb.com/never.jpg';
+      // Known at once: nothing of it is really asked for.
+      NetImage.providerFor(url, null)
+          .obtainKey(ImageConfiguration.empty)
+          .then((key) => cache.putIfAbsent(key, _Never.new));
+      LaunchCover.raise();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LaunchCover(
+            key: UniqueKey(),
+            child: at(const NetImage(url: url, width: 90, height: 120)),
+          ),
+        ),
+      );
+      var waited = Duration.zero;
+      const frame = Duration(milliseconds: 16);
+      while (LaunchCover.up && waited < LaunchCover.longest) {
+        await tester.pump(frame);
+        waited += frame;
+      }
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      return waited;
+    }
+
+    testWidgets('one seen on Inicio, for a moment only', (tester) async {
+      final waited = await up(tester, (cover) => Center(child: cover));
+      expect(waited, greaterThanOrEqualTo(LaunchCover.pictures));
+      expect(waited.inMilliseconds, lessThan(600));
+    });
+
+    testWidgets('none of the other tabs, of the other world or further down', (
+      tester,
+    ) async {
+      for (final at in <Widget Function(Widget)>[
+        (cover) => TickerMode(enabled: false, child: cover),
+        (cover) => Offstage(child: cover),
+        (cover) =>
+            Stack(children: [Positioned(left: 0, top: 900, child: cover)]),
+      ]) {
+        expect((await up(tester, at)).inMilliseconds, lessThan(100));
+      }
+    });
+  });
+
+  testWidgets('what the phone is told waits for the app to be open and '
+      'still, or gone to the back', (tester) async {
+    for (final away in [false, true]) {
+      LaunchCover.raise();
+      var told = false;
+      LaunchCover.calm.then((_) => told = true);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LaunchCover(key: UniqueKey(), child: const _Inicio()),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      void go(List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      if (away) {
+        go([AppLifecycleState.inactive, AppLifecycleState.hidden]);
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(told, isTrue, reason: 'nobody looking');
+        go([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+      } else {
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(LaunchCover.up, isFalse);
+        expect(told, isFalse, reason: 'opening');
+        expect(BigMoves.on, isTrue);
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(BigMoves.on, isFalse);
+        expect(told, isFalse, reason: 'just open');
+      }
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 1));
+      expect(told, isTrue);
+    }
+    // With nothing opening, at once.
+    LaunchCover.reset();
+    var now = false;
+    LaunchCover.calm.then((_) => now = true);
+    await tester.pump();
+    expect(now, isTrue);
   });
 
   testWidgets('a page built ahead under it (Perfil) is built and drawn '
@@ -241,6 +346,44 @@ void main() {
       expect(LaunchCover.up, isFalse);
       await tester.pump(const Duration(seconds: 1));
       expect(_covered(tester), isFalse);
+    });
+
+    testWidgets('under it, nobody sees the app: the work goes by tens, and '
+        'only what\'s drawn keeps a frame of its own', (tester) async {
+      phone(tester, () {});
+      final frames = <int, int>{};
+      var frame = 0;
+      for (final order in [0, 5, 6, 10, 11, 90, 91]) {
+        LaunchCover.during(
+          order,
+          () => frames[order] = frame,
+          otherwise: Duration.zero,
+        );
+      }
+      await tester.pumpWidget(
+        const MaterialApp(home: LaunchCover(child: _Inicio())),
+      );
+      await shown(tester, {'ms': 100, 'x': 1200, 'y': 900, 'width': 576});
+      for (var i = 0; i < 6; i++) {
+        frame++;
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect({
+        for (final o in [0, 5, 6]) frames[o],
+      }, hasLength(1));
+      expect({
+        for (final o in [10, 11]) frames[o],
+      }, hasLength(1));
+      expect(
+        {
+          for (final o in [0, 10, 90, 91]) frames[o],
+        },
+        hasLength(4),
+        reason: '$frames',
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
     });
 
     testWidgets('told late, the app rests under it and draws nothing of its '
@@ -409,22 +552,7 @@ class _Drawn extends CustomPainter {
   bool shouldRepaint(_Drawn old) => false;
 }
 
-/// An image in the cache that's still loading, for as long as it's held.
-class ImageStreamCompleterHandleHolder {
-  ImageStreamCompleterHandle? _handle;
-
-  void start() {
-    final completer = _Never();
-    PaintingBinding.instance.imageCache.putIfAbsent('never', () => completer);
-    _handle = completer.keepAlive();
-  }
-
-  void dispose() {
-    _handle?.dispose();
-    PaintingBinding.instance.imageCache.clear();
-  }
-}
-
+/// An image that's always still on its way.
 class _Never extends ImageStreamCompleter {}
 
 class _Inicio extends StatefulWidget {

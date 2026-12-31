@@ -39,6 +39,13 @@ class NetImage extends StatefulWidget {
 
   static final _warmed = <String>{};
 
+  static final _onTheirWay = <_NetImageState>{};
+
+  /// Whether a picture that would be seen now, on the page in sight and
+  /// inside the screen, hasn't come yet. Those of the tabs behind, or
+  /// further down the page, aren't.
+  static bool get awaited => _onTheirWay.any((s) => s._inSight);
+
   const NetImage({
     super.key,
     required this.url,
@@ -152,8 +159,26 @@ class _NetImageState extends State<NetImage>
     }
     _stream = stream;
     _asking = true;
+    NetImage._onTheirWay.add(this);
     stream.addListener(_listener);
     _asking = false;
+  }
+
+  /// Whether it's (or would be) on the screen now. Looked up without
+  /// depending on any of it: nothing of this rebuilds a cover.
+  bool get _inSight {
+    if (!TickerMode.getValuesNotifier(context).value.enabled) return false;
+    var hidden = false;
+    context.visitAncestorElements((e) {
+      final w = e.widget;
+      return !(hidden = w is Offstage && w.offstage);
+    });
+    if (hidden) return false;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return false;
+    final at = box.localToGlobal(Offset.zero) & box.size;
+    final screen = context.getInheritedWidgetOfExactType<MediaQuery>();
+    return screen != null && at.overlaps(Offset.zero & screen.data.size);
   }
 
   void _got(ImageInfo info, bool sync) {
@@ -161,6 +186,7 @@ class _NetImageState extends State<NetImage>
     void put() {
       _info?.dispose();
       _info = info;
+      NetImage._onTheirWay.remove(this);
       _failed = false;
       _back?.dispose();
       _back = null;
@@ -185,6 +211,7 @@ class _NetImageState extends State<NetImage>
   }
 
   void _lost(Object error, StackTrace? stack) {
+    NetImage._onTheirWay.remove(this);
     if (!mounted) return;
     _back ??= AppLifecycleListener(onResume: _retry);
     if (_asking) {
@@ -196,6 +223,7 @@ class _NetImageState extends State<NetImage>
 
   @override
   void dispose() {
+    NetImage._onTheirWay.remove(this);
     _back?.dispose();
     _stream?.removeListener(_listener);
     _info?.dispose();

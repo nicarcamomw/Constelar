@@ -99,6 +99,9 @@ class ConstelarWidget : AppWidgetProvider() {
             if (ids.isNotEmpty()) renderAll(context, manager, ids)
         }
 
+        // One at a time, each from what's kept by then: the app asks from a
+        // thread of its own, and an older one can't land over a newer.
+        @Synchronized
         private fun renderAll(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val data = WidgetStore.data(context)
             for (id in ids) {
