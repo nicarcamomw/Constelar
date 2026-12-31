@@ -10,10 +10,10 @@ import 'package:constelar/domain/usurpadores/usurpador_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('each Usurpador has one house: 21 of Tsuki, 18 of Sunny', () {
+  test('each Usurpador has one house: 21 of Tsuki, 19 of Sunny', () {
     final sunny = UsurpadorCatalog.all.where((u) => u.casa == Casa.sunny);
-    expect(sunny, hasLength(18));
-    expect(UsurpadorCatalog.all, hasLength(39));
+    expect(sunny, hasLength(19));
+    expect(UsurpadorCatalog.all, hasLength(40));
   });
 
   test(

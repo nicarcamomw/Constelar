@@ -196,3 +196,13 @@ C['vulkan'] = (49, 'Las dos que no rompió', [
   "Rompió las armas de una guerra entera, el piso de un Trono y la cuenta de un dios. Y con todo eso, lo que más le debe la historia son las dos cosas que no rompió: una marca dorada y un escudo.",
   "La marca la dibujó de memoria en la pared de la forja. No sabe qué es. Thessar pasó un día, la miró, se tocó la nuca y se fue sin decir nada. El martillo cuelga al lado. Ahora Vulkan forja, y antes de empezar pregunta siempre para qué. Los clientes se impacientan. Él espera la respuesta con el hierro en la mano.",
 ])
+
+C['afelio'] = (58, 'Los que vuelven', [
+ "Todavía baja a la Mancha. Inés le sostiene la cuerda y le grita el nombre cada tanto, por si acaso. Durante un tiempo no se lo contó a nadie más, para que Thanatos no se preocupara. Thanatos lo sabía desde el primer día.",
+ "Sigue cayendo gente. Ya no son miles, como en los días malos. Son los de siempre: en Asobi alguien se durmió, alguien perdió un tren, a alguien se le hizo tarde. Afelio los espera en la grada de arriba con una silla. Les pregunta cómo se llaman y les dice lo único que sabe seguro. «Tranquilo. Esto es la mitad.»",
+ "Él creía que de ahí solo se salía de una manera, con un final dicho al oído. Una noche, una mujer gris que llevaba nueve años subiendo la misma escalera se detuvo y miró hacia arriba. En una casa de Asobi, alguien había encontrado una historia que dejó sin terminar. Ya no se acordaba de por qué. Le dio curiosidad y la puso donde la había dejado. El hilo cortado volvió a subir, tembló un poco y se anudó solo. La mujer se volvió de color ahí mismo, sin que nadie le hubiera contado nada, y pisó el escalón que le faltaba.",
+ "Afelio subió corriendo. Se olvidó de la cuerda. Llegó a la fila de piedras sin aire, con las palabras enredadas. «Vuelven», le dijo a Thanatos. «A veces vuelven a buscarlos.»",
+ "Thanatos ha visto todos los finales que hay. Se quedó callado tanto rato que Afelio pensó que no lo había oído. «Eso no lo sabía», dijo.",
+ "Ahora apunta en un cuaderno por dónde iba cada uno, para que no se pierda el sitio. No les promete nada. De cada cien, vuelven a buscar a unos pocos, y puede pasar una semana o media vida. A los demás les consigue quien les cuente. La silla la deja puesta.",
+ "Cuando una de sus historias termina, el pedazo que lleva en el manto recupera el color. Al principio lo tapaba con la mano para no verlo. Hoy lo enseña. El velo de la novia resultó ser color crema.",
+])

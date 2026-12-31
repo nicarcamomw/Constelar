@@ -192,6 +192,22 @@ abstract final class Duelos {
         'La segunda vez no había viento. Celes esperó un poco, por si acaso, y después siguió caminando. A los pocos pasos se detuvo, como si quisiera preguntarle algo, pero no tenía boca para eso. Vanguard lo vio alejarse y anotó en su informe que el objetivo había escapado. Fue la primera mentira de su vida.',
       ], after: null),
     ),
+    Duelo(
+      id: 'cien-pasos',
+      a: 'thanatos',
+      b: 'afelio',
+      winner: null,
+      why: 'El que hace que todo termine contra el único que puede impedirlo.',
+      chapter: StoryChapter('Cien pasos', [
+        'Empezó porque las polillas se quedaban quietas. Desde la noche en que sostuvo al Vacío con los brazos, Afelio no había vuelto a detener nada, y lo que no usaba se le escapaba solo. Una polilla clavada en el aire. Una gota que no llegaba al vaso. Le dolían los hombros y no se lo decía a nadie.',
+        '«Eso no se guarda», le dijo Thanatos. «Se gasta. Conmigo.» Caminó hasta el otro extremo del prado y se dio la vuelta. «De aquí a tu piedra hay cien pasos. Detenme.»',
+        'Nadie ha detenido nunca a Thanatos. Afelio lo miró con todas sus fuerzas. Pensó en la noche más larga, cuando lo vio irse sin saber si volvería. En el paso veinte la hierba dejó de moverse. En el cincuenta se callaron los tumultos, y el de metal avanzaba como quien camina dentro del agua. Las espadas de su espalda dejaron de sonar una por una. En el noventa, Afelio lloraba. No quería que llegara, y le daba miedo que no llegara.',
+        'En el noventa y nueve, el pie de Thanatos se quedó en el aire.',
+        'Fue un instante. Inés estaba mirando y jura que lo vio. Después el pie bajó, la hierba se movió, las polillas echaron a volar todas juntas, y él se sentó en su piedra con un ruido de metal. A Afelio ya no le dolía nada.',
+        '«¿Te detuve yo», preguntó, «o te detuviste tú?»',
+        'Thanatos se miró el pie durante un buen rato. Sabe cómo termina todo, y acababa de sentir, por primera vez, cómo sería no llegar. «Mañana otra vez», dijo.',
+      ], after: 58),
+    ),
   ];
 }
 

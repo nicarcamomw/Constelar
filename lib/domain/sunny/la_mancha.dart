@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../usurpadores/usurpador.dart';
+import '../usurpadores/usurpador_catalog.dart';
 
 /// La Mancha (黒点): Sunny's dead zone, the dark spot on its face where the
 /// light went out, and the home of a Usurpador of Sunny.
@@ -42,23 +42,6 @@ abstract final class LaMancha {
     return dx * dx + dy * dy <= reach * reach;
   }
 
-  static const dweller = SunnyDweller(
-    id: 'afelio',
-    kanji: '日蝕',
-    rarity: Rarity.ul,
-  );
-}
-
-/// A Usurpador who lives in Sunny, still sealed: no art, story or
-/// requirements yet, so it stays out of `UsurpadorCatalog` (Tsuki's trophies).
-class SunnyDweller {
-  const SunnyDweller({
-    required this.id,
-    required this.kanji,
-    required this.rarity,
-  });
-
-  final String id;
-  final String kanji;
-  final Rarity rarity;
+  /// Who lives in it.
+  static const dweller = UsurpadorCatalog.afelio;
 }

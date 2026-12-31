@@ -429,14 +429,13 @@ afuera hacia adentro de lo que el ojo no ve:
   desaparece: se transforma, y la luz que muere baja hasta su fondo y se
   vuelve brasa. La Mancha es un lugar de Sunny, así que gira con él.
   - **Ahí vive Afelio (日蝕), "el Eclipse que no termina"**, Usurpador **UL**.
-    El nombre es provisorio, hasta que crees al personaje. Celes es 月蝕 (el
+    Celes es 月蝕 (el
     eclipse de la luna) y Afelio es 日蝕 (el del sol). Hilo: el día en que
     Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.
   - Pista: "Vive dentro del sol, lo más lejos de su luz que se puede estar."
-  - Por ahora está **sellado**: no tiene arte, historia ni requisitos. Llegan
-    con la energía de Sunny (fase S9). Por eso no está en
-    `UsurpadorCatalog` (los trofeos de Tsuki), sino en
-    `lib/domain/sunny/la_mancha.dart`.
+  - Es el Usurpador más difícil: pide 80.000 Solen, 300 vistas y 25 series
+    terminadas (`UsurpadorCatalog.afelio`). Hasta ganarlo, en la Mancha solo se ve
+    su brasa.
   - **En la app:** el shader del sol la dibuja en los tres looks y gira con
     el Sol: en el Sol de luz (una esfera) da la vuelta alrededor del eje,
     pasa por detrás y vuelve; en las fotos de SDO gira en el plano con la
@@ -447,7 +446,7 @@ afuera hacia adentro de lo que el ojo no ve:
     hacia el centro y el plasma de alrededor que se la traga. En lo hondo
     respira una brasa roja. No hay otras manchas: la Mancha es el único
     lugar oscuro de Sunny. Al tocarla en Inicio de Sunny se abre la tarjeta de Afelio
-    (`la_mancha_sheet.dart`).
+    (`la_mancha_sheet.dart`), que lleva a su página.
 
 ## Pendientes que decides tú
 - [x] Una app con dos ambientes.

@@ -136,3 +136,41 @@ S['thanatos'] = [
   "Y hay algo que no ha podido terminar. Una vez caminó hacia el borde más hondo, donde la oscuridad no acaba, para ver el final de Constelar. Caminó durante eras. No lo encontró. Volvió por primera vez sin haber visto el final de algo, y desde entonces no descansa. Nekros, que no mira a nadie más que a Tsuki, se da vuelta cuando oye sus pasos. Es lo único en el universo que el primero que subió teme: alguien que sabe que todo, incluso la sed, tiene que terminar.",
  ]),
 ]
+
+S['afelio'] = [
+('La chispa', [
+  "El rey llevaba en el pecho un fuego que no era suyo. Se lo había tragado porque tenía frío, y el fuego, encerrado ahí, se puso de mal humor. Gritaba por él. Apagaba ciudades por él. La noche de la Caída, cuando el rostro se rompió en cuatro, del pecho saltó una chispa. Nadie se agachó a buscarla. Había cosas más grandes en el suelo.",
+  "Cruzó el cielo entero y cayó en el sol. A cualquiera, la luz de Sunny le va quitando los recuerdos hasta que no queda nadie. Una chispa no tiene ninguno. Pasó de largo, abrió un agujero y siguió bajando hasta que se acabó el abajo.",
+  "En el fondo no había a quién obedecer ni con quién enojarse. Ardió bajito durante mucho tiempo. El mismo fuego que en un rey había sido furia, a solas y sin nada que quemar, se fue volviendo otra cosa. Primero fue solo calor. Después empezó a caer gente a su alrededor, y el fuego, que nunca había mirado a nadie, quiso saber quiénes eran.",
+ ]),
+ ('Un cuerpo de otros', [
+  "Nadie le explicó cómo se hace un cuerpo, así que copió. De un hombre que cruzaba un desierto sacó la manera de andar. De un panadero que amasaba siempre el mismo pan, las manos. De un perro, la costumbre de ladear la cabeza cuando no entiende algo. De un cartero, los buenos días, que da a cualquier hora. Iba tomando un poco de cada uno y no había nadie para avisarle de que ya era suficiente. Por eso salió tan grande.",
+  "La piel la hizo con lo que tenía a mano, que era ceniza. Los ojos los dejó para el final. Como no sabía lo que era un final, se le quedaron cerrados. Veía de todos modos, a través de los párpados, como se ve una lámpara cuando uno está casi dormido.",
+  "El manto se lo cosió después. Las historias que repiten tanto lo mismo van soltando cosas: un botón, un trozo de vela, medio velo de novia. Él las recogía y al día siguiente intentaba devolverlas, y sus dueños ya no se acordaban de haberlas tenido. Las unió con los cabos de los hilos de luz que se habían cortado. Cose muy mal. No se le ha descosido nada.",
+ ]),
+ ('Las piedras que no se oyen caer', [
+  "En los tumultos, los niños tienen una costumbre. Se ponen en la Línea con una honda, tiran una piedra a la Mancha y cuentan en voz alta hasta oírla caer. Nadie la ha oído nunca. Hubo quien llegó contando a cuatro mil. Por eso se dice que la Mancha no tiene fondo.",
+  "Tiene fondo, y no está tan lejos. Lo que pasaba era que abajo había alguien que las atrapaba.",
+  "La primera le había caído al hombre del sobre en el hombro, y el hombre ni se había movido, pero a Afelio le pareció una falta de respeto. Desde entonces, cuando oía silbar algo, corría gradas arriba con los brazos abiertos. Se dio golpes de todas clases. No se le escapó ninguna. Las fue poniendo en fila sobre la grada más alta, de la más pequeña a la más grande, y las limpiaba con el manto.",
+  "No sabía que alguien las tiraba. Creía que allá arriba llovía así. Los días en que caían muchas se quedaba un rato más mirando hacia el agujero, sin saber por qué, de bastante buen humor.",
+ ]),
+ ('Las palmas abiertas', [
+  "Su fuego no es como los otros. No alumbra ni calienta. Es negro, con un borde dorado y otro violeta, como si le hubiera salido un eclipse en cada palma, y no quema las cosas: las deshace. Lo que toca se seca, se agrieta y sube en escamas de ceniza, sin llama y sin ruido. Queda el sitio vacío y un olor a lluvia lejana.",
+  "Se enteró por una puerta. Había caído a la Mancha atravesada en la escalera de un niño que subía corriendo, siempre la misma escalera, y cada vez el niño chocaba con ella y tenía que volver al primer peldaño. Afelio puso la mano en la puerta. No estaba enojado. Solo pensó que ahí no hacía falta. Era de hierro y duró lo que dura un suspiro.",
+  "Se asustó muchísimo. Corrió a revisar uno por uno a los que había tocado ese día, y estaban todos. Tardó años en entenderlo: su fuego no puede con nada que él quiera conservar. Y como él quiere conservarlo casi todo, casi nunca se ve.",
+  "Por eso camina con las palmas abiertas, para que cualquiera sepa dónde las tiene. Los que pelean por el Trono han visto el hueco que deja en una muralla cuando necesita pasar, redondo y limpio, del tamaño de un muchacho enorme. Ninguno le ha preguntado qué pasaría si un día algo dejara de importarle. Él sí se lo pregunta. Antes de darle la mano a alguien, se la limpia dos veces en el manto.",
+ ]),
+ ('Donde mira la novia', [
+  "Los Inconclusos no lo veían. No es que fueran antipáticos: una historia a medias tiene la vista ocupada. Él les hablaba, los acompañaba, les sostenía la puerta. Una vez quiso presentarle el detective al caballo que nadie había ganado. Pasaron uno a través del otro y siguieron con lo suyo.",
+  "Pero la novia, cuando bajaba del coche, levantaba la vista. Siempre hacia el mismo punto, un poco por encima de la puerta de la iglesia. Afelio tardó mucho en darse cuenta, y cuando se dio cuenta fue corriendo a ponerse ahí.",
+  "Ella bajó del coche, levantó la vista y lo miró a la cara.",
+  "Miraba la iglesia, claro. Él lo sabía. Fue todos los días. Se arreglaba un poco antes de ir. Duraba lo que dura levantar la cara, y luego ella volvía a bajar del coche, y él pensaba que seguramente no lo había oído bien, y le daba otra vez los buenos días.",
+  "Mucho después, en un prado lleno de gente, a la novia le contaron por fin cómo seguía lo suyo. Dijo «ah» y se volvió de color. Mientras subía pasó delante de Afelio y se detuvo un momento. «A ti te conozco», le dijo. «Tú estabas en la puerta.»",
+ ]),
+ ('Lo que quiere', [
+  "En la luna pelean por un asiento. En los tumultos, por estar cerca del sol. Afelio vivió más adentro que nadie y nunca supo que eso valiera algo. Lo que él quiere cabe en una frase y no hace daño a nadie, o eso parece: quiere que no se vaya nadie.",
+  "Es lo más peligroso que se ha querido en Constelar. Los que quieren el Trono necesitan un ejército. Él solo tiene que mirar algo y desear con todas sus fuerzas que no se acabe. Un universo entero se podría quedar quieto así, por cariño, con todos adentro y muy bien iluminados.",
+  "Hay además quien hace cuentas. El rostro de un rey cayó en la luna. Su fuego cayó en el sol. Malakor tiene las dos cantidades apuntadas en la misma página, y debajo una raya, y debajo de la raya nada, porque no se atreve a escribir el resultado. A Afelio nadie le ha preguntado qué opina. Una vez le hablaron de sentarse en un trono y quiso saber si cabían dos.",
+  "Su nombre se lo pusieron desde arriba, sin conocerlo. Quiere decir el punto más lejano al sol. A él, que se crió dentro del sol, le hace mucha gracia. Lo cuida como si fuera de vidrio. Es lo primero que tuvo que no estaba a la mitad.",
+ ]),
+]

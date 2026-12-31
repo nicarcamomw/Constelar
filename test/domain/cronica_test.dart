@@ -204,13 +204,13 @@ void main() {
     }
   });
 
-  test('each of the 18 of Sunny has a chapter about their house there, '
+  test('each of the 19 of Sunny has a chapter about their house there, '
       'before the closing one, opened by the white wall', () {
     final home = {
       for (final u in UsurpadorCatalog.all)
         if (u.story.any((ch) => ch.afterSunny != null)) u.id: u,
     };
-    expect(home, hasLength(18));
+    expect(home, hasLength(19));
     for (final u in home.values) {
       final at = u.story.indexWhere((ch) => ch.afterSunny != null);
       expect(at, u.story.length - 2, reason: u.id);
@@ -243,8 +243,13 @@ void main() {
     for (final u in UsurpadorCatalog.all) {
       // "Ignis & Umbra" reads "Ignis y Umbra", or either of them.
       final names = [u.name, ...u.name.split(' & ')];
-      final chapters = Cronica.chapters
-          .where((c) => c.chapter.paragraphs.any((p) => names.any(p.contains)))
+      // Afelio never leaves Sunny: his part is in its Crónica.
+      final told = u == UsurpadorCatalog.afelio
+          ? CronicaSunny.tomos
+          : Cronica.tomos;
+      final chapters = told
+          .expand((t) => t.chapters)
+          .where((c) => c.paragraphs.any((p) => names.any(p.contains)))
           .length;
       expect(chapters, greaterThanOrEqualTo(2), reason: u.name);
     }
@@ -273,7 +278,8 @@ void main() {
   test('the stories are woven: every Usurpador is named in the Crónica or in another Usurpador\'s story', () {
     String all(Iterable<String> xs) => xs.join(' ');
     final cronica = all([
-      for (final c in Cronica.chapters) ...c.chapter.paragraphs,
+      for (final t in [...Cronica.tomos, ...CronicaSunny.tomos])
+        for (final c in t.chapters) ...c.paragraphs,
     ]);
     for (final u in UsurpadorCatalog.all) {
       final others = all([

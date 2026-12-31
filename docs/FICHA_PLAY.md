@@ -85,7 +85,7 @@ AVANZA MIENTRAS JUEGAS Y VES
 
 • Gana Seron con tus juegos y Solen con tus películas y series, y sube de nivel en cada mundo.
 • Cumple Travesías: metas nuevas cada semana y cada mes, a tu medida.
-• Consigue a los Usurpadores, 39 personajes con su propia historia. Se ganan jugando y viendo de verdad: nada se compra.
+• Consigue a los Usurpadores, 40 personajes con su propia historia. Se ganan jugando y viendo de verdad: nada se compra.
 • Lee la Crónica de Constelar, que se abre a medida que avanzas.
 
 TUYO DE VERDAD
@@ -156,7 +156,7 @@ MOVE FORWARD AS YOU PLAY AND WATCH
 
 • Earn Seron with your games and Solen with your movies and series, and level up in each world.
 • Complete Journeys: new goals every week and every month, made to your measure.
-• Win over the Usurpadores, 39 characters with stories of their own. They're earned by really playing and watching: nothing is for sale.
+• Win over the Usurpadores, 40 characters with stories of their own. They're earned by really playing and watching: nothing is for sale.
 • Read the Chronicle of Constelar, which opens as you go.
 
 TRULY YOURS
@@ -229,7 +229,7 @@ Constelarは、ゲーム、映画、ドラマを記録して光に変えるア�
 
 • ゲームでセロン、映画とドラマでソレンを集め、それぞれの世界でレベルアップ
 • 毎週、毎月あらわれる目標「旅路」
-• それぞれに物語をもつ39人の「簒奪者」。本当に遊び、観ることでだけ出会えます。販売はありません
+• それぞれに物語をもつ40人の「簒奪者」。本当に遊び、観ることでだけ出会えます。販売はありません
 • 進むほどにひらく「コンステラール年代記」
 
 あなたのもの
@@ -285,7 +285,7 @@ Orden propuesto para las capturas, con su frase arriba:
 4. Explorar: «Encuentra qué jugar y qué ver»
 5. Ficha de un título: «Todo sobre cada uno, y dónde verlo»
 6. El Cielo de Asobi: «Cada juego terminado, una estrella»
-7. Usurpadores: «39 personajes que se ganan jugando y viendo»
+7. Usurpadores: «40 personajes que se ganan jugando y viendo»
 8. Calendario: «Que no se te pase ningún estreno»
 
 Las portadas y los pósters son de sus dueños. En las capturas y en la imagen

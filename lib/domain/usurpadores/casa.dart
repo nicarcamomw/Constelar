@@ -7,7 +7,7 @@ enum Casa { tsuki, sunny }
 
 /// Those of Sunny; everyone else is of Tsuki.
 const _sunny = {
-  'valthor', 'thanatos', //
+  'valthor', 'thanatos', 'afelio', //
   'aurelia', 'caelum', 'kargoth', 'ignis_vrak',
   'kitsune', 'midas', 'pyros', 'gorgoroth', 'ragnar', 'anselmo',
   'akane', 'ares_x', 'jadkar', 'kaida', 'khora', 'tatsu',

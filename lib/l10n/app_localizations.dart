@@ -2215,19 +2215,19 @@ abstract class AppLocalizations {
   /// No description provided for @claseOf.
   ///
   /// In es, this message translates to:
-  /// **'{id, select, nekros{Primigenio} valthor{Caballero infernal} astraeus{Archimago} thanatos{Segador} celes{Hechicero} aurelia{Paladina del alba} lyra{Clériga astral} caelum{Bardo} malakor{Nigromante} kargoth{Señor de la guerra} ignis_vrak{Coloso} lilith{Bruja} valkan{Paladín caído} vaelor{Clérigo de sangre} ignis_umbra{Asesino doble} kaelen{Asesino} kitsune{Ilusionista} vectron{Centinela} midas{Buscador} kurogane{Monje de puño} pyros{Brujo} gorgoroth{Herrero de guerra} anselmo{Bruto} ironclad{Guardián} ragnar{Bárbaro} akane{Danzarina del abanico} ares_x{Centinela} jadkar{Lancero} kael{Tecnomaga} kaida{Druida} khora{Artificiera} nerida{Bruja del mar} ren{Ronin} sora{Mística} vanguard{Tirador} vespera{Asesina} vulkan{Bárbaro} amaya{Mística guardiana} tatsu{Artista marcial} other{}}'**
+  /// **'{id, select, nekros{Primigenio} valthor{Caballero infernal} astraeus{Archimago} thanatos{Segador} celes{Hechicero} aurelia{Paladina del alba} lyra{Clériga astral} caelum{Bardo} malakor{Nigromante} kargoth{Señor de la guerra} ignis_vrak{Coloso} lilith{Bruja} valkan{Paladín caído} vaelor{Clérigo de sangre} ignis_umbra{Asesino doble} kaelen{Asesino} kitsune{Ilusionista} vectron{Centinela} midas{Buscador} kurogane{Monje de puño} pyros{Brujo} gorgoroth{Herrero de guerra} anselmo{Bruto} ironclad{Guardián} ragnar{Bárbaro} akane{Danzarina del abanico} ares_x{Centinela} jadkar{Lancero} kael{Tecnomaga} kaida{Druida} khora{Artificiera} nerida{Bruja del mar} ren{Ronin} sora{Mística} vanguard{Tirador} vespera{Asesina} vulkan{Bárbaro} amaya{Mística guardiana} tatsu{Artista marcial} afelio{El que mira} other{}}'**
   String claseOf(String id);
 
   /// No description provided for @poderName.
   ///
   /// In es, this message translates to:
-  /// **'{poder, select, cosmico{Cósmico} infernal{Infernal} necromancia{Necromancia} abismo{Abismo} sangre{Sangre} sagrado{Sagrado} sombra{Sombra} tecnomancia{Tecnomancia} naturaleza{Naturaleza} bestial{Bestial} ilusion{Ilusión} forja{Forja} memoria{Memoria} jade{Jade} inframundo{Inframundo} fin{Fin} reliquia{Reliquia} trueque{Trueque} other{}}'**
+  /// **'{poder, select, cosmico{Cósmico} infernal{Infernal} necromancia{Necromancia} abismo{Abismo} sangre{Sangre} sagrado{Sagrado} sombra{Sombra} tecnomancia{Tecnomancia} naturaleza{Naturaleza} bestial{Bestial} ilusion{Ilusión} forja{Forja} memoria{Memoria} jade{Jade} inframundo{Inframundo} fin{Fin} reliquia{Reliquia} trueque{Trueque} calcinacion{Calcinación} other{}}'**
   String poderName(String poder);
 
   /// No description provided for @linajeName.
   ///
   /// In es, this message translates to:
-  /// **'{linaje, select, humano{Humano} astral{Astral} cornudo{Cornudo} escamado{Escamado} driade{Dríade} bestial{Bestial} forjado{Forjado} draconido{Dracónido} cristalino{Cristalino} infernal{Infernal} alado{Alado} noMuerto{No muerto} sombrio{Sombrío} dual{Dual} sangriento{Sangriento} oni{Medio oni} other{}}'**
+  /// **'{linaje, select, humano{Humano} astral{Astral} cornudo{Cornudo} escamado{Escamado} driade{Dríade} bestial{Bestial} forjado{Forjado} draconido{Dracónido} cristalino{Cristalino} infernal{Infernal} alado{Alado} noMuerto{No muerto} sombrio{Sombrío} dual{Dual} sangriento{Sangriento} oni{Medio oni} chispa{Chispa} other{}}'**
   String linajeName(String linaje);
 
   /// No description provided for @cronicaGoOn.
@@ -3180,24 +3180,6 @@ abstract class AppLocalizations {
   /// **'La Mancha'**
   String get manchaName;
 
-  /// No description provided for @manchaDweller.
-  ///
-  /// In es, this message translates to:
-  /// **'Afelio'**
-  String get manchaDweller;
-
-  /// No description provided for @manchaEpithet.
-  ///
-  /// In es, this message translates to:
-  /// **'el Eclipse que no termina'**
-  String get manchaEpithet;
-
-  /// No description provided for @manchaHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Vive dentro del sol, lo más lejos de su luz que se puede estar.'**
-  String get manchaHint;
-
   /// No description provided for @manchaLoreLight.
   ///
   /// In es, this message translates to:
@@ -3210,11 +3192,17 @@ abstract class AppLocalizations {
   /// **'Ahí vive Afelio. Nadie lo ha visto entero, solo su respiración: una brasa roja que se enciende y se apaga en lo más hondo. Celes es 月蝕, el eclipse de la luna; Afelio es 日蝕, el del sol. Dicen que el día en que Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.'**
   String get manchaLoreDweller;
 
-  /// No description provided for @manchaSealed.
+  /// No description provided for @manchaWake.
   ///
   /// In es, this message translates to:
-  /// **'Sellado. Su forma, su historia y cómo despertarlo llegarán con la energía de Sunny.'**
-  String get manchaSealed;
+  /// **'Qué pide para despertar'**
+  String get manchaWake;
+
+  /// No description provided for @manchaVisit.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir con Afelio'**
+  String get manchaVisit;
 
   /// No description provided for @manchaSemantics.
   ///

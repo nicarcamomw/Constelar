@@ -3,28 +3,45 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/sunny/la_mancha.dart';
 import '../../../l10n/l10n.dart';
+import '../../state/lore_providers.dart';
+import '../../state/seron_providers.dart';
+import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/usurpador/usurpador_visuals.dart';
 
-/// What a tap on La Mancha opens: Sunny's dead zone and who lives in it,
-/// still sealed.
+/// What a tap on La Mancha opens: Sunny's dead zone and who lives in it, only
+/// an ember until he's earned, and the way to him.
 Future<void> showLaManchaSheet(BuildContext context) {
   HapticFeedback.mediumImpact();
-  return showGlassSheet(context, builder: (_) => const LaManchaSheet());
+  return showGlassSheet(
+    context,
+    builder: (_) => LaManchaSheet(
+      onVisit: () => context.push('/usurpador/${LaMancha.dweller.id}'),
+    ),
+  );
 }
 
-class LaManchaSheet extends StatelessWidget {
-  const LaManchaSheet({super.key});
+class LaManchaSheet extends ConsumerWidget {
+  const LaManchaSheet({super.key, required this.onVisit});
+
+  /// Goes to his page, once the sheet is closed.
+  final VoidCallback onVisit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
     const d = LaMancha.dweller;
+    final said = loreOf(context, ref);
+    final awake = ref.watch(
+      earnedByIdProvider.select((e) => e.containsKey(d.id)),
+    );
     final rarity = d.rarity.color;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -42,7 +59,11 @@ class LaManchaSheet extends StatelessWidget {
             style: AppFonts.label(color: SunnyColors.sol),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const Center(child: _Ember()),
+          Center(
+            child: awake
+                ? const UsurpadorAvatar(usurpador: d, size: 112)
+                : const _Ember(),
+          ),
           const SizedBox(height: AppSpacing.lg),
           Text(
             l.manchaHere.toUpperCase(),
@@ -56,7 +77,7 @@ class LaManchaSheet extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                l.manchaDweller,
+                said.name(d),
                 style: AppFonts.display(size: AppFontSize.display),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -65,7 +86,7 @@ class LaManchaSheet extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            l.manchaEpithet,
+            said.epithet(d),
             textAlign: TextAlign.center,
             style: AppFonts.ui(
               size: AppFontSize.title,
@@ -107,7 +128,7 @@ class LaManchaSheet extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
           ],
           Text(
-            '“${l.manchaHint}”',
+            '“${said.hint(d)}”',
             textAlign: TextAlign.center,
             style: AppFonts.ui(
               size: AppFontSize.body,
@@ -116,13 +137,14 @@ class LaManchaSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text(
-            l.manchaSealed,
-            textAlign: TextAlign.center,
-            style: AppFonts.ui(
-              size: AppFontSize.caption,
-              color: AppColors.lunaFaint,
-              height: 1.4,
+          Center(
+            child: SeronButton(
+              solen: true,
+              label: awake ? l.manchaVisit : l.manchaWake,
+              onPressed: () {
+                Navigator.of(context).pop();
+                onVisit();
+              },
             ),
           ),
         ],

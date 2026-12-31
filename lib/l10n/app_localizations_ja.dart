@@ -1285,6 +1285,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'vulkan': '狂戦士',
       'amaya': '守りの巫女',
       'tatsu': '武闘家',
+      'afelio': '見つめる者',
       'other': '',
     });
     return '$_temp0';
@@ -1311,6 +1312,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'fin': '終焉',
       'reliquia': '形見',
       'trueque': '取引',
+      'calcinacion': '焼滅',
       'other': '',
     });
     return '$_temp0';
@@ -1335,6 +1337,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'dual': '二身',
       'sangriento': '血の身',
       'oni': '半鬼',
+      'chispa': '火花',
       'other': '',
     });
     return '$_temp0';
@@ -1919,15 +1922,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get manchaName => 'ラ・マンチャ';
 
   @override
-  String get manchaDweller => 'アフェリオ';
-
-  @override
-  String get manchaEpithet => '終わらない日蝕';
-
-  @override
-  String get manchaHint => '太陽のなかで、その光からいちばん遠いところに住んでいる。';
-
-  @override
   String get manchaLoreLight =>
       'サニーの顔には、光の戻らない場所がある。ラ・マンチャである。サニーで燃えるものはみな、遅かれ早かれその近くを通り、そこに落ちたものは消える。けれど、何ものもなくなりはしない。変わるのだ。ラ・マンチャで死んだ光は、その底まで下りて、熾火になる。';
 
@@ -1936,7 +1930,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'そこに、アフェリオが住んでいる。まるごと見た者はいない。見えるのは息だけだ。いちばん深いところで、灯っては消える赤い熾火。セレスは月蝕、アフェリオは日蝕。ツキがサニーを覆う日、ふたりは同時に目を開けるのだという。';
 
   @override
-  String get manchaSealed => '封印中。その姿と物語、目覚めさせる方法は、サニーのエネルギーとともに訪れる。';
+  String get manchaWake => '目覚めさせるには';
+
+  @override
+  String get manchaVisit => 'アフェリオのところへ';
 
   @override
   String get manchaSemantics => 'ラ・マンチャ、サニーの死の領域';

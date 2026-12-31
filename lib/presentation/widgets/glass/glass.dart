@@ -314,17 +314,20 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
-/// A glowing Seron button: the primary action of a screen.
+/// A glowing Seron button: the primary action of a screen. In what is always
+/// Sunny's ([solen]), of its gold.
 class SeronButton extends StatelessWidget {
   const SeronButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.icon,
+    this.solen = false,
   });
 
   final String label;
   final IconData? icon;
+  final bool solen;
 
   /// Null: it can't be pressed yet, and it's dim.
   final VoidCallback? onPressed;
@@ -343,12 +346,16 @@ class SeronButton extends StatelessWidget {
           child: DecoratedBox(
             decoration: GlowDecoration(
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              gradient: const LinearGradient(
-                colors: [AppColors.seron, AppColors.seronDeep],
+              gradient: LinearGradient(
+                colors: solen
+                    ? const [SunnyColors.sol, SunnyColors.solDeep]
+                    : const [AppColors.seron, AppColors.seronDeep],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.seron.withValues(alpha: 0.45),
+                  color: (solen ? SunnyColors.sol : AppColors.seron).withValues(
+                    alpha: solen ? 0.35 : 0.45,
+                  ),
                   blurRadius: 24,
                   spreadRadius: -4,
                 ),

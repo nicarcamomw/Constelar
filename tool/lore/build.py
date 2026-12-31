@@ -8,7 +8,6 @@
 #   lib/domain/lore/cronica_sunny.dart      <- sunny1..sunny5.py (its 5 tomes)
 #   docs/sunny/CRONICA_SUNNY_TOMO_*.md      <- the same, to read
 # Run from anywhere:  python3 tool/lore/build.py
-# And docs/sunny/AFELIO.md <- afelio.py, who waits for his drawing.
 # It refuses any text with "jugar", "juego", "partida" or "jugador".
 import sys,re,runpy,os,subprocess
 L=os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +51,7 @@ for f in ('usA','usB','usC','usD'):
 ids=re.findall(r"story: UsurpadorStories\.(\w+)",open('lib/domain/usurpadores/usurpador_catalog.dart').read())
 assert sorted(ids)==sorted(US)==sorted(CIERRES), set(ids)^set(US)^set(CIERRES)
 assert all(1<=c[0]<=60 for c in CIERRES.values())
-assert len(CASAS)==18 and set(CASAS)<set(US) and all(1<=c[0]<=30 for c in CASAS.values())
+assert len(CASAS)==19 and set(CASAS)<set(US) and all(1<=c[0]<=30 for c in CASAS.values())
 d=["// Each Usurpador's own story, woven into the Crónica (lib/domain/lore).","//",
 "// Writing rule (docs/CANON.md): the lore never says \"jugar\", \"juego\",","// \"partida\" or \"jugador\". Every power has an origin (the laws of Seron).",
 "import 'usurpador.dart';","","abstract final class UsurpadorStories {"]
@@ -174,10 +173,10 @@ open('lib/domain/lore/hermandades.dart','w').write('\n'.join(w)+'\n')
 cat=open('lib/domain/usurpadores/usurpador_catalog.dart').read()
 uns=lambda s:s.replace("\\'","'").replace('\\$','$')
 us=[dict(name=uns(m.group(1)),epithet=uns(m.group(2)),rarity=m.group(3),sid=m.group(4)) for m in re.finditer(r"name: '((?:[^'\\]|\\.)*)',\s*epithet: '((?:[^'\\]|\\.)*)',.*?rarity: Rarity\.(\w+).*?story: UsurpadorStories\.(\w+)",cat,re.S)]
-assert len(us)==39
+assert len(us)==40
 stories={k:US[k]+[c[1:] for c in (CASAS.get(k),CIERRES[k]) if c] for k in ids}
 o=['# Constelar · La historia completa','',
-'> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 1000) y las **historias de los 39 Usurpadores**, por rareza, con el nombre completo de cada uno.','',
+'> Todo el lore de Constelar en un solo texto: la **Crónica de Constelar** (la historia general, que en la app se enciende capítulo a capítulo al subir de nivel, del Nv. 1 al 1000) y las **historias de los 40 Usurpadores**, por rareza, con el nombre completo de cada uno.','',
 '## Constelar','',
 'Constelar es el universo original y el único: no hay nada antes, nada fuera y nada después. Todo lo que existe (Asobi, Tsuki, los dioses, los Celestiales, los Usurpadores) nació dentro de Constelar. El Vacío no es otro lugar: es la oscuridad de Constelar adonde todavía no llegó la luz.','',
 '## La jerarquía de Constelar','',
@@ -243,20 +242,3 @@ try:
     subprocess.run(['dart','format','lib/domain/lore','lib/domain/usurpadores/usurpador_stories.dart'],check=True,capture_output=True)
 except Exception as e:
     print('dart format no corrió:', e)
-
-# Afelio: written, and not in the app until he's drawn.
-A=runpy.run_path(f'{L}/afelio.py')
-def say(title,ps,note=''):
-    for x in (title,*ps): check(x)
-    return [f'### {title}',*([f'*{note}*'] if note else []),*ps]
-o=['# Afelio, el Eclipse que no termina (日蝕)',
-'Su historia, su Lazo y su duelo. Todavía no están en la app: esperan su dibujo ([la ficha](../DISENOS_NUEVOS.md)). Sale de `tool/lore/afelio.py`; no se edita aquí.',
-'## Su historia']
-for title,ps in A['S']: o+=say(title,ps)
-o+=say(*A['CASA'][1:],f"Se abrirá con el capítulo {A['CASA'][0]} de la Crónica de Sunny.")
-o+=say(*A['CIERRE'][1:],f"Se abrirá con el capítulo {A['CIERRE'][0]} de la Crónica.")
-o+=['## Su Lazo con Celes']+say(A['LAZO'][1],A['LAZO'][5])
-check(A['DUELO'][6])
-o+=['## Su duelo con Thanatos']+say(A['DUELO'][1],A['DUELO'][7],A['DUELO'][6])
-o.append('*Sin ganador.*')
-open('docs/sunny/AFELIO.md','w').write('\n\n'.join(o)+'\n')

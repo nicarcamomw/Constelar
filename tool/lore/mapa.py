@@ -15,7 +15,7 @@ E=[(snake(z[2]),snake(z[3])) for f in ('lazos','lazosD','lazosE')
 ids=re.findall(r"^\s+id: '(\w+)'",open('lib/domain/usurpadores/usurpador_catalog.dart').read(),re.M)
 casa=open('lib/domain/usurpadores/casa.dart').read().split('const _sunny')[1].split('};')[0]
 sunny=set(re.findall(r"'(\w+)'",casa))
-assert len(ids)==39 and len(sunny)==18 and sunny<=set(ids)
+assert len(ids)==40 and len(sunny)==19 and sunny<=set(ids)
 H,MID=1.9,0.86          # the map's height and where the two houses meet
 GAP,MARGIN=0.175,0.09   # least distance between faces, and to the edge
 rnd=random.Random(7)

@@ -13,7 +13,7 @@ La guía completa de la historia de Constelar: el universo, sus leyes, quién vi
 6. [La historia completa en orden](#6-la-historia-completa-en-orden)
 7. [La Crónica de Tsuki, tomo por tomo](#7-la-crónica-de-tsuki-tomo-por-tomo)
 8. [La Crónica de Sunny, tomo por tomo](#8-la-crónica-de-sunny-tomo-por-tomo)
-9. [Los 39 Usurpadores y Afelio](#9-los-39-usurpadores-y-afelio)
+9. [Los 40 Usurpadores](#9-los-40-usurpadores)
 10. [Los que no son Usurpadores](#10-los-que-no-son-usurpadores)
 11. [Quién es quién para quién](#11-quién-es-quién-para-quién)
 12. [Objetos y símbolos](#12-objetos-y-símbolos)
@@ -179,7 +179,7 @@ Un Celestial no puede amar a un Usurpador. Es más vieja que el Trono, y ya la s
 - **Los siete Vigías**: ven en la oscuridad y a través de las mentiras. Al principio miraban hacia afuera.
 - **Coros**: voces que solo existen juntas. Su canto hace subir el Seron y enciende las estrellas.
 
-**Los Usurpadores.** Controladores que trascendieron. Hay 39 con historia propia, más Afelio, que es un caso aparte. Van por rango: **R, SR, SSR y UL**. Cada uno pertenece a una **casa**:
+**Los Usurpadores.** Controladores que trascendieron. Hay 40 con historia propia. Afelio es un caso aparte: no trascendió, es una chispa que aprendió a ser alguien. Van por rango: **R, SR, SSR y UL**. Cada uno pertenece a una **casa**:
 - **Los de Tsuki** (21), al terminar un mundo, buscaban el siguiente.
 - **Los de Sunny** (18), al terminarlo, se quedaban un rato más, mirando.
 
@@ -289,7 +289,7 @@ El Vacío llega a Sunny como una voz amable: «¿Y a mí qué?». La gente deja 
 
 ---
 
-## 9. Los 39 Usurpadores y Afelio
+## 9. Los 40 Usurpadores
 
 Entre paréntesis: casa · clase · poder · linaje. La app los muestra en la ficha de cada uno al ganarlo.
 
@@ -507,17 +507,16 @@ Entre paréntesis: casa · clase · poder · linaje. La app los muestra en la fi
 - Aparta a patadas las brasas antes de que se vuelvan onis. Cuenta con palos cuánto avanza la luna.
 - **Termina:** gracias a los onis que no nacieron, Ragnar resistió. Le enseña a Valthor a barrer.
 
-### El que falta: Afelio
-**Afelio (日蝕), el Eclipse que no termina** (Sunny · UL)
+### El de la Mancha: Afelio
+**Afelio (日蝕), el Eclipse que no termina** (Sunny · UL · El que mira · Calcinación · Chispa)
 - **Qué es:** la chispa de Fuego primero que saltó del pecho del rey en la Caída. Celes se quedó con el rostro; él, con el fuego. Como no recordaba nada, nada olvidó al cruzar el sol.
 - **Cómo creció:** en el fondo de la Mancha, entre historias a la mitad. Aprendió a andar mirando a un hombre que cruzaba un desierto: era su rey. Nunca había visto un final.
-- **Qué puede hacer:** lo que mira deseando que no termine se queda a la mitad. Es lo contrario de Thanatos, y su mejor amigo.
-- **Cómo es:** joven, enorme, amable, con un borde de luz alrededor. Nadie se pone de acuerdo en su cara, a propósito, porque todavía no tiene diseño.
+- **Qué puede hacer:** lo que mira deseando que no termine se queda a la mitad. Es lo contrario de Thanatos, y su mejor amigo. Con las manos calcina la materia: un fuego negro de borde dorado y violeta que no quema, deshace, y que no puede con nada que él quiera conservar.
+- **Cómo es:** joven, enorme, amable, con un borde de luz alrededor. Piel de carbón con grietas de fuego, un eclipse en el pecho y un manto cosido con pedazos de historias a la mitad.
 - **De quién está hecho:** copió el paso del rey, las manos de un panadero, la cabeza ladeada de un perro y los buenos días de un cartero. Nadie le avisó de que ya era suficiente, y por eso es enorme.
 - **Termina:** guarda el sitio de Thanatos, escucha entera a la niña de la manta y retiene una palabra del Vacío lo justo para que alguien diga «cuidado». Después aprende a dejar ir, primero con una sopa y luego con un perro. Hoy baja a la Mancha a esperar a los que caen, y descubre algo que Thanatos no sabía: a veces, en Asobi, alguien vuelve a buscar la historia que dejó.
 - **Con Celes (Lazo, familia):** se ven cuando abren los ojos en el mismo instante. Celes le enseña su propia cara en un cubo de agua, y no es la del rey.
 - **Con Thanatos (duelo, sin ganador):** cien pasos por el prado. En el noventa y nueve, el pie se queda en el aire, y nadie sabe quién detuvo a quién.
-- **Todo lo suyo:** [AFELIO.md](sunny/AFELIO.md).
 
 ---
 
@@ -738,8 +737,7 @@ En los duelos nadie muere, pero en la historia algunos sí. En la app **todos co
 | Rango Usurpador | Constelar empieza a tratarlo de tú |
 | Nv. 1000 en los dos mundos | Trascender y recibir un Usurpador propio |
 
-**Ya está en la app:** las dos Crónicas (la de Tsuki en los vitrales y la de Sunny en la pared blanca, que se ilumina con el nivel de Sunny), las 39 historias, los Lazos, los duelos y las hermandades. Los 18 de Sunny tienen además un capítulo sobre su casa, que se abre desde la pared. Lo más nuevo, solo en español por ahora.
-**Todavía no:** Afelio. Su historia, su Lazo y su duelo ya están escritos ([AFELIO.md](sunny/AFELIO.md)) y esperan su dibujo.
+**Ya está en la app:** las dos Crónicas (la de Tsuki en los vitrales y la de Sunny en la pared blanca, que se ilumina con el nivel de Sunny), las 40 historias, los Lazos, los duelos y las hermandades. Los 18 de Sunny tienen además un capítulo sobre su casa, que se abre desde la pared. Lo más nuevo, solo en español por ahora.
 
 ---
 
@@ -755,6 +753,3 @@ Estas ideas nacieron al escribir los tomos IV y V de Sunny y se pueden cambiar:
 Esto ya quedó decidido, y también se puede cambiar:
 - **La niña del capítulo 2** no es la hermana de Nekros: es otra, eras antes. La escena se repite desde siempre, con otros hermanos y otra lámpara, y por eso se parecen. La historia no lo aclara a propósito.
 - **Dos poderes nuevos:** *Reliquia* (Khora y Ren), el Seron que sigue vivo en una cosa que alguien quiso, y *Trueque* (Midas), el que cambia de manos cuando se da una palabra. Pyros es Infernal y Jadkar, medio oni.
-
-Y esto sigue pendiente:
-- **El diseño de Afelio.** La ficha para dibujarlo está en [DISENOS_NUEVOS.md](DISENOS_NUEVOS.md).

@@ -1436,6 +1436,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'vulkan': 'Barbarian',
       'amaya': 'Guardian mystic',
       'tatsu': 'Martial artist',
+      'afelio': 'The one who watches',
       'other': '',
     });
     return '$_temp0';
@@ -1462,6 +1463,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'fin': 'Ending',
       'reliquia': 'Keepsake',
       'trueque': 'Barter',
+      'calcinacion': 'Calcination',
       'other': '',
     });
     return '$_temp0';
@@ -1486,6 +1488,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'dual': 'Dual',
       'sangriento': 'Bloodborne',
       'oni': 'Half oni',
+      'chispa': 'Spark',
       'other': '',
     });
     return '$_temp0';
@@ -2097,16 +2100,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manchaName => 'La Mancha';
 
   @override
-  String get manchaDweller => 'Afelio';
-
-  @override
-  String get manchaEpithet => 'the Eclipse That Does Not End';
-
-  @override
-  String get manchaHint =>
-      'Lives inside the sun, as far from its light as anyone can be.';
-
-  @override
   String get manchaLoreLight =>
       'On Sunny\'s face there is a place the light doesn\'t come back from: La Mancha. Everything that burns in Sunny passes near it sooner or later, and what falls in goes out. But nothing disappears: it is transformed. The light that dies in La Mancha sinks to its depths and turns to ember.';
 
@@ -2115,8 +2108,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That is where Afelio lives. No one has seen Afelio whole, only the breathing: a red ember that kindles and dims at the very bottom. Celes is 月蝕, the eclipse of the moon; Afelio is 日蝕, the eclipse of the sun. They say that on the day Tsuki covers Sunny, both will open their eyes at once.';
 
   @override
-  String get manchaSealed =>
-      'Sealed. Their form, their story and how to wake them will come with Sunny\'s energy.';
+  String get manchaWake => 'What waking him takes';
+
+  @override
+  String get manchaVisit => 'Go to Afelio';
 
   @override
   String get manchaSemantics => 'La Mancha, Sunny\'s dead zone';

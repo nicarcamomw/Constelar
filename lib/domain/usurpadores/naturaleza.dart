@@ -55,6 +55,9 @@ enum Poder {
 
   /// What changes hands when a word is given.
   trueque,
+
+  /// A black fire that burns nothing: it unmakes.
+  calcinacion,
 }
 
 /// What the Seron made of their body when they transcended.
@@ -75,6 +78,9 @@ enum Linaje {
   dual,
   sangriento,
   oni,
+
+  /// Never born, never transcended: a spark that learned to be someone.
+  chispa,
 }
 
 /// What a Usurpador is, besides their name: what they fight with and what
@@ -92,6 +98,7 @@ class Naturaleza {
     'valthor': Naturaleza([Poder.infernal], Linaje.infernal),
     'astraeus': Naturaleza([Poder.cosmico], Linaje.astral),
     'thanatos': Naturaleza([Poder.fin, Poder.cosmico], Linaje.forjado),
+    'afelio': Naturaleza([Poder.calcinacion], Linaje.chispa),
     'celes': Naturaleza([Poder.cosmico], Linaje.astral),
     'aurelia': Naturaleza([Poder.sagrado], Linaje.alado),
     'lyra': Naturaleza([Poder.cosmico, Poder.sagrado], Linaje.cornudo),

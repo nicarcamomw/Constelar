@@ -240,8 +240,8 @@ al compilar (`--dart-define=TRANSCEND_CONTACT=...`).
   bastante cerca para beber su luz.
 - **La Mancha** (黒点) es el punto negro del sol, donde cayó una chispa del fuego
   del rey. Por dentro es un pozo con gradas de ceniza donde se repiten las
-  historias que alguien dejó a la mitad. Ahí creció **Afelio** (日蝕). En la app
-  siguen sellados hasta que tengan diseño.
+  historias que alguien dejó a la mitad. Ahí creció **Afelio** (日蝕). En la app,
+  al tocarla se llega a él.
 
 ### La casa de cada Usurpador
 Todos se cruzan y pueden visitar el otro lado, pero cada uno **pertenece a uno
@@ -308,7 +308,7 @@ con su capítulo de la pared.
 - Un Controlador que llega al rango **Usurpador** (60.000 de Seron) es
   saludado así en Inicio: «Buenas noches, Usurpador».
 
-### Los 39
+### Los 40
 - **UL:** Astraeus (el Usurpador de las Estrellas infinitas), Valthor (el
   Tirano de la Furia Cósmica), Nekros (el Caído Primigenio), Thanatos (la
   Muerte Andante).
@@ -338,15 +338,18 @@ Todos cruzan y visitan los dos lados, pero cada Usurpador pertenece a uno
   Astraeus, Celes, Lyra, Malakor, Lilith, Valkan, Vaelor, Ignis & Umbra,
   Kaelen, Vectron, Ironclad, Kurogane, Kael, Nerida, Ren, Sora, Vanguard,
   Vespera, Vulkan, Amaya.
-- **Sunny (18)**, en los tumultos, peleando por la órbita más cercana: Valthor,
+- **Sunny (19)**, en los tumultos, peleando por la órbita más cercana: Valthor,
   Thanatos, Aurelia, Caelum, Kargoth, Ignis-Vrak, Kitsune, Midas, Pyros,
-  Gorgoroth, Ragnar, Anselmo, Akane, Ares-X, Jadkar, Kaida, Khora, Tatsu.
-- **Afelio** (日蝕) será de Sunny: la chispa del fuego del rey que cayó en la
+  Gorgoroth, Ragnar, Anselmo, Akane, Ares-X, Jadkar, Kaida, Khora, Tatsu,
+  Afelio.
+- **Afelio** (日蝕): la chispa del fuego del rey que cayó en la
   Mancha, despertó y aprendió a ser alguien. Es como un hermano de Celes: Celes
-  guarda el rostro del rey y Afelio su fuego. Todavía no tiene diseño, y por eso
-  en los tomos nadie se pone de acuerdo en su cara. Es joven, amable y curioso,
+  guarda el rostro del rey y Afelio su fuego. En los tomos nadie se pone de
+  acuerdo en su cara. Es joven, amable y curioso,
   no un villano. Solo conocía principios («¿Y entonces?»). Lo que mira deseando
   que no termine **se queda a la mitad**: es lo contrario de Thanatos, y su amigo.
+  Su fuego no quema: **calcina y deshace la materia**, negro con el borde dorado y
+  violeta, y no puede con nada que él quiera conservar.
 
 ### La regla de las dos luces
 «Lo que pesa y lo que flota pueden mirarse. No pueden quedarse juntos.» Está

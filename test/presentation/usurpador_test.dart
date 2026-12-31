@@ -242,16 +242,16 @@ void main() {
     expect(find.textContaining('se lee cuando'), findsNothing);
   });
 
-  test('the roster: 14 R, 12 SR, 9 SSR and 4 UL, with unique ids, and harder as they rise', () {
+  test('the roster: 14 R, 12 SR, 9 SSR and 5 UL, with unique ids, and harder as they rise', () {
     final by = <Rarity, List<Usurpador>>{};
     for (final u in UsurpadorCatalog.all) {
       by.putIfAbsent(u.rarity, () => []).add(u);
     }
     expect(
       {for (final e in by.entries) e.key: e.value.length},
-      {Rarity.r: 14, Rarity.sr: 12, Rarity.ssr: 9, Rarity.ul: 4},
+      {Rarity.r: 14, Rarity.sr: 12, Rarity.ssr: 9, Rarity.ul: 5},
     );
-    expect(UsurpadorCatalog.all.map((u) => u.id).toSet(), hasLength(39));
+    expect(UsurpadorCatalog.all.map((u) => u.id).toSet(), hasLength(40));
     // Seron or Solen: the two are gathered at the same pace.
     int light(Usurpador u) =>
         u.requirements.firstWhere((r) => r.kind.isEnergy).target;

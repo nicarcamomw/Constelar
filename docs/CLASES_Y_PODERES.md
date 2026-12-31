@@ -8,7 +8,7 @@ Nadie sabe qué es: se sabe lo que hace. De cómo se despierta salen los
 clase, porque cada uno es un ser único, hecho con un propósito por alguien
 que nadie conoce.
 
-> Propuesta armada mirando las 39 imágenes. Todo se puede cambiar. La app la
+> Propuesta armada mirando las 40 imágenes. Todo se puede cambiar. La app la
 > muestra en la ficha de cada Usurpador ganado
 > (`lib/domain/usurpadores/naturaleza.dart` y los textos `claseOf`,
 > `poderName` y `linajeName`).
@@ -41,6 +41,7 @@ que nadie conoce.
 | **Inframundo** | Seron propio hilado hacia los pliegues sin luz | Rojo oscuro | Lilith |
 | **Reliquia** | El que sigue vivo en una cosa que alguien quiso | Azul tenue | Khora (la bombilla y todo lo que arregla), Ren (la espada que subió intacta) |
 | **Trueque** | El que cambia de manos cuando se da una palabra | Oro | Midas |
+| **Calcinación** | Una chispa del Fuego primero que, sin nada que quemar, aprendió a deshacer | Negro con borde dorado y violeta | Afelio |
 | **Fin** | Lo que hace que el cambio ocurra (la segunda ley) | Violeta y blanco | Thanatos |
 
 Los poderes se pueden mezclar y cambiar: Valkan era **Sagrado** y la puerta lo
@@ -101,6 +102,7 @@ ellos y no forman pueblo.
 | **Cristalino** | Piel de vidrio | Sora | Sí (raro) | Unos pocos Cristalinos al pie de la torre |
 | **Infernal** | Armadura fundida con el cuerpo, piel de brasa | Valthor, Ironclad, Valkan, Kargoth, Kurogane, Pyros (piedra y lava bajo la capucha) | Sí | Los Infernales, junto a los Cornudos |
 | **Medio oni** | Una cara que cambia, líneas verdes | Jadkar (la máscara se le estaba volviendo de verdad) | No | — |
+| **Chispa** | Piel de ceniza con grietas de fuego | Afelio (no nació ni trascendió: aprendió a ser alguien) | No | — |
 | **Alado** | Alas de Seron dorado prestadas | Aurelia | No (son un préstamo) | — |
 | **No-muerto** | Hueso y Seron verde | Malakor | No | — |
 | **Sombrío** | Cuerpo de sombra | Nekros | No (es único) | — |
@@ -112,7 +114,7 @@ sus padres, no son Usurpadores y casi ninguno quiere el Trono. Por ahora se
 mencionan en la historia sin personajes propios.
 
 ## 5. Opciones para agregar
-**Clases que faltan** (no hay nadie así en las 39 imágenes):
+**Clases que faltan** (no hay nadie así en las 40 imágenes):
 - **Arquera/o**: por ejemplo **Thessar**, el Vigía sin aureola, que dispara
   flechas de la poca luz dorada que le queda.
 - **Domador / invocador de bestias**: alguien que manda onis (¿un servidor del

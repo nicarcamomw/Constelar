@@ -1467,6 +1467,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'vulkan': 'Bárbaro',
       'amaya': 'Mística guardiana',
       'tatsu': 'Artista marcial',
+      'afelio': 'El que mira',
       'other': '',
     });
     return '$_temp0';
@@ -1493,6 +1494,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'fin': 'Fin',
       'reliquia': 'Reliquia',
       'trueque': 'Trueque',
+      'calcinacion': 'Calcinación',
       'other': '',
     });
     return '$_temp0';
@@ -1517,6 +1519,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'dual': 'Dual',
       'sangriento': 'Sangriento',
       'oni': 'Medio oni',
+      'chispa': 'Chispa',
       'other': '',
     });
     return '$_temp0';
@@ -2131,16 +2134,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get manchaName => 'La Mancha';
 
   @override
-  String get manchaDweller => 'Afelio';
-
-  @override
-  String get manchaEpithet => 'el Eclipse que no termina';
-
-  @override
-  String get manchaHint =>
-      'Vive dentro del sol, lo más lejos de su luz que se puede estar.';
-
-  @override
   String get manchaLoreLight =>
       'En la cara de Sunny hay un lugar donde la luz no vuelve: la Mancha. Todo lo que arde en Sunny pasa cerca tarde o temprano, y lo que cae ahí se apaga. Pero nada desaparece: se transforma. La luz que muere en la Mancha baja hasta su fondo y se vuelve brasa.';
 
@@ -2149,8 +2142,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahí vive Afelio. Nadie lo ha visto entero, solo su respiración: una brasa roja que se enciende y se apaga en lo más hondo. Celes es 月蝕, el eclipse de la luna; Afelio es 日蝕, el del sol. Dicen que el día en que Tsuki tape a Sunny, los dos van a abrir los ojos a la vez.';
 
   @override
-  String get manchaSealed =>
-      'Sellado. Su forma, su historia y cómo despertarlo llegarán con la energía de Sunny.';
+  String get manchaWake => 'Qué pide para despertar';
+
+  @override
+  String get manchaVisit => 'Ir con Afelio';
 
   @override
   String get manchaSemantics => 'La Mancha, la zona muerta de Sunny';

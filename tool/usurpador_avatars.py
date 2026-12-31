@@ -30,6 +30,7 @@ from PIL import Image, ImageFilter
 from rembg import new_session, remove
 
 FACES = {
+    'afelio': (869, 378, 519, 1.0),
     'akane': (911, 425, 592, 1.0),
     'amaya': (937, 392, 559, 1.0),
     'anselmo': (979, 465, 644, 1.0),

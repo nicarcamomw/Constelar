@@ -1,109 +1,13 @@
 # Constelar · Fichas de diseño para personajes nuevos
 
 Estos personajes **ya existen en la historia** pero **todavía no tienen
-diseño**. Cada ficha sirve para dibujarlos en el mismo estilo que los 39
+diseño**. Cada ficha sirve para dibujarlos en el mismo estilo que los 40
 Usurpadores: ilustración de cuerpo entero, pose de presentación, fondo blanco,
 partículas del color de su Seron alrededor.
 
 Cuando estén listos, se agregan como los demás: carpeta `Usurpadores/<RAREZA>/`
 con el nombre completo (`Nombre, epíteto.jpg`) y se importan con
 `tool/import_usurpador.dart`.
-
----
-
-## Afelio, el Eclipse que no termina (日蝕) · UL
-
-El más urgente: es el centro de los Tomos IV y V de la Crónica de Sunny, y es
-el único del lore que tiene su lugar guardado sin tener cara.
-
-- **Casa:** Sunny. **Clase:** ninguna; aprendió a pelear mirando (propuesta:
-  «El que mira»). **Linaje:** ninguno: no nació ni trascendió, es una chispa que
-  aprendió a ser alguien.
-- **Poder: la calcinación.** No usa el fuego como los demás. El suyo no quema ni
-  ilumina: **deshace la materia**. Es negro en el centro, como un eclipse, con el
-  borde dorado y violeta. Lo que toca se seca, se agrieta y se va en escamas de
-  ceniza encendida, sin llama y sin ruido.
-  - Con los ojos detiene lo que no quiere que termine. Con las manos deshace
-    todo lo demás. Por eso camina con las palmas abiertas y no toca a nadie.
-- **Quién es:** la chispa de fuego que saltó del pecho del rey en la Caída.
-  Celes se quedó con el rostro y él con el fuego. Creció en el fondo de la
-  Mancha, entre historias que alguien dejó a la mitad. Es joven, enorme,
-  amable y curioso. No es un villano.
-- **La idea en una frase:** un eclipse con cara de buena persona.
-
-### Cómo es
-- **Cuerpo:** un muchacho muy alto y ancho, de unos dieciocho o veinte años,
-  que todavía no sabe cuánto mide. Hombros un poco encogidos, como quien no
-  quiere romper nada. Descalzo.
-- **Piel:** carbón apagado, casi negra, con grietas finas de fuego naranja. Son
-  las mismas grietas de Celes, porque son del mismo rey. En las mejillas las
-  brasas se notan más: es su forma de ponerse colorado.
-- **El pecho:** en el centro, un sol pequeño tapado por un disco negro. Es la
-  chispa. Se enciende y se apaga con su respiración.
-- **La cara:** descubierta, sin máscara, sin colmillos y sin cuernos. Rasgos
-  jóvenes y suaves, la boca entreabierta, a punto de preguntar «¿y entonces?».
-  Casi todos los demás llevan máscara; él no tiene nada que esconder.
-- **Los ojos:** recién abiertos, muy grandes. Cada iris es un eclipse: el centro
-  negro y un aro dorado muy fino alrededor.
-- **El pelo:** corto y revuelto, negro, con las puntas encendidas como un papel
-  que se empieza a quemar.
-- **El borde de luz:** un contorno dorado muy fino que le recorre todo el
-  cuerpo. Sobre un hombro, un solo punto de luz más fuerte, como el anillo de
-  diamante de los eclipses de verdad.
-
-### Qué lleva
-- **Un manto hecho de mitades**, cosido con hilo de luz por alguien que no sabe
-  coser. Cada pedazo es de una historia que cayó a la Mancha: medio velo de
-  novia, media chaqueta de cartero, un trozo de vela de barco, el forro de un
-  traje de abogado, tela de desierto. Ninguno está entero.
-- **Una cuerda vieja en la cintura.** Es la de Inés, con la que cruzó la luz.
-- **Ningún arma.** Tiene las manos grandes y vacías, y eso es lo que da miedo.
-
-### Qué hace en el dibujo
-- **Pose:** de frente y plantado, enorme, con las dos palmas abiertas a los lados.
-  No ataca: apenas abre las manos y el mundo se deshace a su alrededor.
-- **En las manos:** su fuego, negro en el centro y dorado y violeta en el borde.
-- **Alrededor, la materia calcinándose:** una espada, una cadena, un trozo de
-  columna y unas rocas que flotan, enteras de un lado y del otro ya deshechas en
-  escamas de ceniza encendida que suben.
-- **A sus pies:** el suelo se vuelve ceniza en círculos y se levanta en pedazos.
-- **La cara, tranquila.** El poder está en lo que pasa alrededor, no en el gesto.
-
-### Paleta
-| Dónde | Color |
-|---|---|
-| Piel y disco del eclipse | negro carbón `#17120F` |
-| Borde de luz y aro de los ojos | dorado `#F2B544` |
-| Grietas y brasas | naranja `#FF6A1F` |
-| Manto | crema viejo `#C9B48F`, vino `#6B2430`, gris ceniza `#6E6761` |
-| Su fuego | centro negro `#0B0708`, borde dorado `#F2B544` y violeta `#7B3FBF` |
-
-### Lo que no debe pasar
-- **Que se parezca a Nekros.** Nekros ya tiene un aro grande de fuego detrás,
-  esferas de lava y el aire de un dios. Afelio no lleva aro detrás ni esferas:
-  su eclipse es él.
-- **Que dé miedo.** Es enorme, pero al salir del pozo se golpeó un pie y dijo «ay».
-- **Que sea una silueta negra lisa.** La app tiene el fondo oscuro y no se vería.
-  Lo sostienen el borde dorado, las grietas y el manto claro.
-- **Que el borde de luz sea blanco.** Al recortar el dibujo se borra lo casi
-  blanco que toca el fondo, y con él se iría el borde. Dorado, y con línea negra
-  por fuera. Lo mismo con el velo: crema, no blanco.
-
-### Texto para pedir el dibujo a una herramienta de imágenes
-Se adjunta el primer dibujo, para que siga siendo el mismo personaje.
-
-> Redraw the attached character keeping the same person: same face, messy black hair, eclipse eyes, charcoal skin with glowing cracks, patchwork cloak, rope belt, bare feet, same ink and watercolor trading card style with bold black outlines. Make him look far more powerful and magical. Full body, front view, vertical 3:4, the whole figure and all effects inside the frame with margin, plain pure white background.
->
-> His power is not ordinary fire: he disintegrates matter by calcining it. In both open palms burns a special eclipse fire: pitch black core, edges of saturated gold and deep violet, dense and heavy, no orange flames. Around him floating objects are being unmade by it: a steel sword, an iron chain, a broken stone column and large rocks, each one intact on one side and, on the other, cracking and crumbling into glowing ember flakes and dark ash that drift upward. The ground under his feet turns to ash in concentric rings and breaks into pieces that rise into the air. In the center of his chest, a small blazing sun covered by a black disc, a total eclipse with a golden corona, its power running through every crack of his body. The cloak and hair lift in the surge. His face stays calm and gentle, almost sad, not angry.
->
-> Strong contrast, saturated gold, violet and black, every effect with dark outlines.
->
-> Avoid: ordinary campfire flames, pale or white effects, faded watercolor smoke, big halo or ring behind him, lava spheres, armor, weapons in his hands, mask, horns, wings, crown, angry expression, text, watermark, cropped hands or feet.
-
-### Cuando esté listo
-Se guarda en `Usurpadores/UL/` como `Afelio, el Eclipse que no termina.jpg`.
-Su historia, su Lazo con Celes y su duelo con Thanatos ya están escritos
-([AFELIO.md](sunny/AFELIO.md)): con el dibujo se le da su lugar en la app.
 
 ---
 

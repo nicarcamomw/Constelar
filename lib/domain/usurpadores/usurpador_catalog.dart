@@ -57,6 +57,7 @@ abstract final class UsurpadorCatalog {
     valthor,
     nekros,
     thanatos,
+    afelio,
   ];
 
   static Usurpador? byId(String id) {
@@ -575,6 +576,24 @@ abstract final class UsurpadorCatalog {
     hasPortrait: true,
     hint: 'Ningún reinado es eterno, y alguien tiene que ir a decírselo.',
     story: UsurpadorStories.thanatos,
+  );
+
+  /// Who lives in La Mancha, inside Sunny. He wants nobody to leave: what he
+  /// asks for is stories seen to their end.
+  static const afelio = Usurpador(
+    id: 'afelio',
+    kanji: '日蝕',
+    name: 'Afelio',
+    epithet: 'el Eclipse que no termina',
+    rarity: Rarity.ul,
+    requirements: [
+      Requirement.solen(80000),
+      Requirement.vistas(300),
+      Requirement.series(25),
+    ],
+    hasPortrait: true,
+    hint: 'Vive dentro del sol, lo más lejos de su luz que se puede estar.',
+    story: UsurpadorStories.afelio,
   );
 
   /// Was Getsumen: the same art, now Celes. Earned trophies and avatars

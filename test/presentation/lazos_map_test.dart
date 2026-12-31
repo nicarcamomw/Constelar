@@ -77,7 +77,7 @@ void main() {
       expect(find.text('Kaelen'), findsOneWidget);
       expect(find.text('Vespera'), findsOneWidget);
       expect(find.text('Valthor'), findsNothing);
-      expect(find.text('?'), findsNWidgets(37));
+      expect(find.text('?'), findsNWidgets(38));
 
       await tester.tap(find.text('Kaelen'));
       for (var i = 0; i < 10; i++) {
