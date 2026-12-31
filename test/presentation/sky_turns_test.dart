@@ -81,7 +81,7 @@ void main() {
         child: Stack(children: [TsukiStarfield(), SunnySky()]),
       ),
     );
-    expect(SunnyHour.turns.value, SunnyHour.day);
+    expect(SunnyHour.turns.value.sun, SunnyHour.day.sun);
     final noon = TsukiTonight.turns.value;
     SkyHour.clock = () => DateTime(2026, 12, 27, 23);
     await tester.runAsync(
@@ -89,7 +89,7 @@ void main() {
     );
     await tester.pump(const Duration(minutes: 3));
     await tester.pump(const Duration(seconds: 2));
-    expect(SunnyHour.turns.value, SunnyHour.night);
+    expect(SunnyHour.turns.value.sun, SunnyHour.night.sun);
     expect(TsukiTonight.turns.value, isNot(noon));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

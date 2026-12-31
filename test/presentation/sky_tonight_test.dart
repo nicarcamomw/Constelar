@@ -114,12 +114,71 @@ void main() {
     });
   });
 
-  group('Sunny leans on the hour, barely', () {
-    test('its own dusk in the evening, other light by day and night', () {
-      expect(SunnyHour.at(DateTime(2026, 1, 1, 19, 30)), SunnyHour.dusk);
-      expect(SunnyHour.at(DateTime(2026, 1, 1, 12)), SunnyHour.day);
-      expect(SunnyHour.at(DateTime(2026, 1, 1, 2)), SunnyHour.night);
-      expect(SunnyHour.at(DateTime(2026, 1, 1, 6, 30)), SunnyHour.dawn);
+  group('Sunny follows the hour', () {
+    test('dawn, day, sunset, dusk and night, each its own light', () {
+      // The south's midsummer: the sun goes down near nine.
+      SunnyHour at(int h, [int m = 0]) =>
+          SunnyHour.at(DateTime(2026, 12, 21, h, m), south: true);
+      expect(at(6, 30), SunnyHour.dawn);
+      expect(at(14), SunnyHour.day);
+      expect(at(20, 45), SunnyHour.sunset);
+      expect(at(2), SunnyHour.night);
+    });
+
+    test('the sun sets later in summer, each half of the world its own', () {
+      final june = DateTime(2026, 6, 21), december = DateTime(2026, 12, 21);
+      expect(SunnyHour.sunAt(june).down, 20.75);
+      expect(SunnyHour.sunAt(december).down, 17.75);
+      expect(SunnyHour.sunAt(june, south: true).down, 17.75);
+      expect(SunnyHour.sunAt(december, south: true).down, 20.75);
+    });
+
+    test('what is written on it reads at every hour', () {
+      for (var q = 0; q < 96; q++) {
+        final hour = SunnyHour.at(
+          DateTime(2026, 12, 21, q ~/ 4, q % 4 * 15),
+          south: true,
+        );
+        // The horizon, where the sunset is brightest.
+        var ground = const Color(0xFF24100D);
+        for (final light in [
+          SunnyColors.solDeep.withValues(alpha: 0.14),
+          hour.low,
+          hour.rise,
+          hour.shade,
+        ]) {
+          ground = Color.alphaBlend(light, ground);
+        }
+        for (final (ink, least) in [
+          (AppColors.luna, 4.5),
+          (AppColors.lunaFaint, 3.0),
+        ]) {
+          final contrast =
+              (Color.alphaBlend(ink, ground).computeLuminance() + 0.05) /
+              (ground.computeLuminance() + 0.05);
+          expect(contrast, greaterThan(least), reason: '$q $ink');
+        }
+      }
+    });
+
+    testWidgets('its dust is further round each hour, never as it is looked '
+        'at', (tester) async {
+      addTearDown(() => SkyHour.clock = DateTime.now);
+      final nine = DateTime(2026, 6, 1, 9);
+      double between(Duration d) =>
+          SunnyHour.spinAt(nine.add(d)) - SunnyHour.spinAt(nine);
+      expect(between(Duration.zero), 0);
+      expect(between(const Duration(hours: 1)).abs(), greaterThan(0.2));
+      expect(between(const Duration(days: 1)), closeTo(0, 1e-9));
+
+      SunnyHour.letGo();
+      SkyHour.clock = () => nine;
+      final before = SunnyHour.turns.value.spin;
+      SkyHour.clock = () => nine.add(const Duration(hours: 1));
+      expect(SunnyHour.turns.value.spin, before);
+      SunnyHour.letGo();
+      expect(SunnyHour.turns.value.spin, isNot(before));
+      SunnyHour.letGo();
     });
 
     test('a quarter hour never moves it much', () {
@@ -128,9 +187,16 @@ void main() {
         final next = SunnyHour.at(
           DateTime(2026, 1, 1).add(Duration(minutes: 15 * q)),
         );
-        expect((next.sun - prev.sun).abs(), lessThanOrEqualTo(0.08));
-        expect((next.stars - prev.stars).abs(), lessThanOrEqualTo(0.15));
-        expect((next.veil.a - prev.veil.a).abs(), lessThan(0.03));
+        expect((next.sun - prev.sun).abs(), lessThan(0.22));
+        expect((next.stars - prev.stars).abs(), lessThan(0.22));
+        for (final (a, b) in [
+          (prev.veil, next.veil),
+          (prev.shade, next.shade),
+          (prev.low, next.low),
+          (prev.rise, next.rise),
+        ]) {
+          expect((a.a - b.a).abs(), lessThan(0.1), reason: '$q');
+        }
         prev = next;
       }
     });

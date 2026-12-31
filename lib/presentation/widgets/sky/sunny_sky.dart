@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../../core/theme/tokens.dart';
 import 'baked_paint.dart';
 import 'glow_batch.dart';
+import 'moon_phase.dart' show phoneInTheSouth;
 import 'sky_clock.dart';
 import 'sky_parallax.dart';
 import 'sky_turns.dart';
@@ -22,8 +23,8 @@ import 'starfield.dart' show SkyHour, softCloud;
 ///
 /// Per frame it costs two images and a few atlas calls.
 ///
-/// Its light follows the real hour, barely ([SunnyHour]): rose at dawn,
-/// golden by day, its own dusk in the evening, deeper at night.
+/// Its light follows the real hour ([SunnyHour]): rose at dawn, golden by
+/// day, coral as the sun sets, embers in the dark at night.
 class SunnySky extends StatefulWidget {
   const SunnySky({super.key, this.seed = 7, this.parallax = false});
 
@@ -76,7 +77,7 @@ class _SunnySkyState extends State<SunnySky>
     );
     final living = RepaintBoundary(
       child: CustomPaint(
-        painter: _LivingSunnyPainter(_motes, _clock, _rays, _hour.stars),
+        painter: _LivingSunnyPainter(_motes, _clock, _rays, _hour),
       ),
     );
     return Stack(
@@ -113,36 +114,65 @@ const _sunX = 0.82, _sunY = -0.06;
 /// What Sunny's dust goes round, further off than its light.
 Offset _heartOf(Size size) => Offset(size.width * 1.3, -size.height * 0.14);
 
-/// The light of the hour on Sunny's sky, kept faint: its dusk is still
-/// the sky, the hour only leans on it. Rose low down at dawn, a golden
-/// lift and a stronger sun by day, its own dusk in the evening, a deeper
-/// night with more stars out after. Eased between, in steps of a quarter
-/// hour: each step is too small to see, the day's turn is not.
+/// The light of the hour on Sunny's sky: rose low down at dawn, golden by
+/// day, a sunset of its own that climbs from the horizon, and a night where
+/// the sun has gone and its dust is left glowing like embers. Eased between,
+/// in steps of a quarter hour: each step is too small to see, the day's turn
+/// is not. The sun sets when it does this time of the year, more or less.
 class SunnyHour {
   const SunnyHour({
     this.veil = _none,
+    this.shade = _none,
     this.low = _none,
+    this.rise = _none,
     this.sun = 1,
     this.stars = 1,
+    this.disc = 1,
+    this.embers = 1,
+    this.spin = 0,
   });
 
-  /// Over the top of the sky (light or shade), and a glow along the bottom.
-  final Color veil, low;
+  /// Over the top of the sky (light or shade), over all of it, a glow along
+  /// the bottom, and the one that climbs from it at sunset.
+  final Color veil, shade, low, rise;
 
-  /// How bright the sun's glow is, and the stars still out, against dusk.
-  final double sun, stars;
+  /// How bright the sun's glow is, the stars still out, the disc of dust and
+  /// its grains, against dusk.
+  final double sun, stars, disc, embers;
+
+  /// How far round the dust has gone, in radians ([held]).
+  final double spin;
 
   static const _none = Color(0x00000000);
 
   /// The one every page's sky follows.
-  static final turns = SkyTurns<SunnyHour>(() => SunnyHour.at(SkyHour.clock()));
+  static final turns = SkyTurns<SunnyHour>(() {
+    final now = SkyHour.clock();
+    return SunnyHour.at(
+      now,
+      south: phoneInTheSouth(),
+      spin: _held ??= spinAt(now),
+    );
+  }, onBack: letGo);
+
+  /// The dust never moves on while it's looked at, as Tsuki's stars: it's
+  /// only further round the next time.
+  static double? _held;
+  static void letGo() => _held = null;
+
+  /// Fifteen degrees an hour or so: four times round what's seen, a day.
+  static double spinAt(DateTime now) =>
+      (now.hour + now.minute / 60) / 24 * 4 * _discTurn % _discTurn;
 
   static const dusk = SunnyHour();
   static const night = SunnyHour(
-    veil: Color(0x24040108),
-    low: Color(0x00FF7E9D),
-    sun: 0.66,
-    stars: 1.45,
+    veil: Color(0x4D030109),
+    shade: Color(0x47060209),
+    low: Color(0x1AFF5A2E),
+    sun: 0.3,
+    stars: 1.6,
+    disc: 1.35,
+    embers: 1.9,
   );
   static const dawn = SunnyHour(
     veil: Color(0x14FFB0C0),
@@ -156,42 +186,67 @@ class SunnyHour {
     sun: 1.45,
     stars: 0.35,
   );
+  static const sunset = SunnyHour(
+    veil: Color(0x2E7A3BA8),
+    low: Color(0x30FFA04A),
+    rise: Color(0x5CFF5F5A),
+    sun: 0.8,
+    stars: 0.7,
+    disc: 1.12,
+    embers: 1.15,
+  );
 
-  /// Through the day: when each light is full (hours), eased between.
-  static const _turns = [
-    (0.0, night),
-    (4.5, night),
-    (6.5, dawn),
-    (10.0, day),
-    (15.5, day),
-    (18.5, dusk),
-    (20.5, dusk),
-    (22.5, night),
-    (24.0, night),
-  ];
-
-  /// The light at [now], in steps of a quarter hour.
-  static SunnyHour at(DateTime now) {
-    final h = now.hour + (now.minute ~/ 15) / 4;
-    for (var i = 1; i < _turns.length; i++) {
-      final (to, b) = _turns[i];
-      if (h > to) continue;
-      final (from, a) = _turns[i - 1];
-      final t = to == from ? 1.0 : (h - from) / (to - from);
-      return lerp(a, b, Curves.easeInOut.transform(t.clamp(0.0, 1.0)));
-    }
-    return night;
+  /// When the sun comes up and goes down, on the clock: about right for
+  /// where most of the phone's half of the world lives.
+  static ({double up, double down}) sunAt(DateTime now, {bool south = false}) {
+    final day = now.difference(DateTime(now.year, 6, 21)).inHours / 24;
+    final summer = math.cos(day / 365.25 * 2 * math.pi) * (south ? -1 : 1);
+    double quarter(double h) => (h * 4).round() / 4;
+    return (
+      up: quarter(7.1 - 0.6 * summer),
+      down: quarter(19.3 + 1.5 * summer),
+    );
   }
 
-  static SunnyHour lerp(SunnyHour a, SunnyHour b, double t) {
-    if (t <= 0 || a == b) return a;
-    if (t >= 1) return b;
+  /// The light at [now], in steps of a quarter hour.
+  static SunnyHour at(DateTime now, {bool south = false, double spin = 0}) {
+    final h = now.hour + (now.minute ~/ 15) / 4;
+    final (:up, :down) = sunAt(now, south: south);
+    // Through the day: when each light is full, eased between.
+    final lights = [
+      (0.0, night),
+      (up - 1.7, night),
+      (up, dawn),
+      (up + 2.5, day),
+      (down - 2.2, day),
+      (down - 0.2, sunset),
+      (down + 0.2, sunset),
+      (down + 1.8, dusk),
+      (down + 3.2, night),
+      (24.0, night),
+    ];
+    for (var i = 1; i < lights.length; i++) {
+      final (to, b) = lights[i];
+      if (h > to) continue;
+      final (from, a) = lights[i - 1];
+      final t = to == from ? 1.0 : (h - from) / (to - from);
+      return lerp(a, b, Curves.easeInOut.transform(t.clamp(0.0, 1.0)), spin);
+    }
+    return lerp(night, night, 0, spin);
+  }
+
+  static SunnyHour lerp(SunnyHour a, SunnyHour b, double t, [double spin = 0]) {
     double num(double x, double y) => ((x + (y - x) * t) * 100).round() / 100;
     return SunnyHour(
       veil: Color.lerp(a.veil, b.veil, t)!,
+      shade: Color.lerp(a.shade, b.shade, t)!,
       low: Color.lerp(a.low, b.low, t)!,
+      rise: Color.lerp(a.rise, b.rise, t)!,
       sun: num(a.sun, b.sun),
       stars: num(a.stars, b.stars),
+      disc: num(a.disc, b.disc),
+      embers: num(a.embers, b.embers),
+      spin: spin,
     );
   }
 
@@ -199,13 +254,23 @@ class SunnyHour {
   bool operator ==(Object other) =>
       other is SunnyHour &&
       other.veil == veil &&
+      other.shade == shade &&
       other.low == low &&
+      other.rise == rise &&
       other.sun == sun &&
-      other.stars == stars;
+      other.stars == stars &&
+      other.disc == disc &&
+      other.embers == embers &&
+      other.spin == spin;
 
   @override
-  int get hashCode => Object.hash(veil, low, sun, stars);
+  int get hashCode =>
+      Object.hash(veil, shade, low, rise, sun, stars, disc, embers, spin);
 }
+
+/// The part of its turn the disc of dust is drawn over: what the screen sees
+/// of it and a little more, so it comes round again out of sight.
+const _discFrom = 1.45, _discTo = 3.05, _discTurn = _discTo - _discFrom;
 
 class _StillSunnyPainter extends CustomPainter {
   _StillSunnyPainter(this.seed, [this.hour = SunnyHour.dusk]);
@@ -265,6 +330,32 @@ class _StillSunnyPainter extends CustomPainter {
       SunnyColors.solDeep.withValues(alpha: 0.14),
     );
     if (hour.low.a > 0) glow(Offset(w * 0.5, h * 1.1), w * 1.15, hour.low);
+    // Sunset: it climbs from the horizon, coral and then rose, into the
+    // violet above.
+    if (hour.rise.a > 0) {
+      final up = Rect.fromLTRB(0, h * 0.28, w, h);
+      final rose = Color.lerp(hour.rise, const Color(0xFFC04A9A), 0.6)!;
+      canvas.drawRect(
+        up,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            up.bottomCenter,
+            up.topCenter,
+            [
+              hour.rise,
+              Color.lerp(
+                hour.rise,
+                rose,
+                0.5,
+              )!.withValues(alpha: hour.rise.a * 0.62),
+              rose.withValues(alpha: hour.rise.a * 0.26),
+              rose.withValues(alpha: 0),
+            ],
+            const [0, 0.3, 0.64, 1],
+          ),
+      );
+    }
+    if (hour.shade.a > 0) canvas.drawRect(rect, Paint()..color = hour.shade);
 
     // A few warm stars still out, fading toward the horizon.
     final rnd = math.Random(seed * 13 + 5);
@@ -318,29 +409,38 @@ class _StillSunnyPainter extends CustomPainter {
 
     // And along them: thicker here, thinner there, drawn out by the turning.
     double along(double far, double turn) =>
-        0.62 +
-        0.24 * math.sin(turn * 4.2 + far * 7) +
-        0.14 * math.sin(turn * 9.1 - far * 13 + 2);
+        0.7 +
+        0.2 * math.sin((turn - hour.spin) * _round + far * 7) +
+        0.1 * math.sin((turn - hour.spin) * _round * 2 - far * 13 + 2);
+    // Gone round so far; past the far edge, it comes in again by the near.
+    double round(double turn) =>
+        _discFrom + (turn - _discFrom + hour.spin) % _discTurn;
 
-    Color tone(double far) => far < 0.75
-        ? Color.lerp(SunnyColors.corazon, SunnyColors.sol, far / 0.75)!
-        : Color.lerp(
-            SunnyColors.sol,
-            _copper,
-            math.min(1, (far - 0.75) / 0.3),
-          )!;
+    // As the sun goes it reddens: embers, that glow by themselves.
+    final red = ((0.9 - hour.sun) / 0.6).clamp(0.0, 1.0);
+    Color tone(double far) => Color.lerp(
+      far < 0.75
+          ? Color.lerp(SunnyColors.corazon, SunnyColors.sol, far / 0.75)
+          : Color.lerp(
+              SunnyColors.sol,
+              _copper,
+              math.min(1, (far - 0.75) / 0.3),
+            ),
+      _ember,
+      red * 0.75,
+    )!;
 
     // Its glow, strong on a layer of its own and laid faint (see Tsuki's
     // Milky Way).
     const firm = 4.0;
-    final lit = 0.8 + 0.2 * hour.sun;
+    final lit = (0.8 + 0.2 * hour.sun) * hour.disc;
     canvas.saveLayer(
       Offset.zero & size,
       Paint()
         ..color = const Color.fromRGBO(0, 0, 0, 1 / firm)
         ..blendMode = BlendMode.plus,
     );
-    const from = 1.45, to = 3.05, parts = 7;
+    const from = _discFrom, to = _discTo, parts = 12;
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = _ringStep * h * 3;
@@ -374,7 +474,7 @@ class _StillSunnyPainter extends CustomPainter {
     for (final (mid, wide, much) in _arcs) {
       for (var i = 0; i < 46; i++) {
         final far = mid + gauss() * wide * 1.6;
-        final turn = from + (to - from) * rnd.nextDouble();
+        final turn = round(from + (to - from) * rnd.nextDouble());
         final rx = w * (0.12 + 0.3 * rnd.nextDouble());
         softCloud(
           canvas,
@@ -391,24 +491,25 @@ class _StillSunnyPainter extends CustomPainter {
 
     // Its grains, by how bright they are: one draw each. Worked out once for
     // a size: the hour turns, they stay.
-    if (_grainsFor != (seed, size)) {
+    if (_grainsFor != (seed, size, hour.spin)) {
       final grains = List.generate(6, (_) => <double>[]);
       for (final (mid, wide, much) in _arcs) {
         for (var i = 0; i < 9500 * much * much; i++) {
           final far = mid + gauss() * wide * 2.5;
-          final turn = from + (to - from) * rnd.nextDouble();
+          final turn = round(from + (to - from) * rnd.nextDouble());
+          final keep = rnd.nextDouble(), bright = rnd.nextDouble();
           final p = at(far, turn);
           if (p.dx < 0 || p.dx > w || p.dy < 0 || p.dy > h) continue;
           final a = along(far, turn);
-          if (rnd.nextDouble() > fine(far) * a * a * 1.7) continue;
-          final k = (math.pow(rnd.nextDouble(), 13) * 5.99).floor();
+          if (keep > fine(far) * a * a * 1.7) continue;
+          final k = (math.pow(bright, 13) * 5.99).floor();
           grains[k]
             ..add(p.dx)
             ..add(p.dy);
         }
       }
       _grains = [for (final g in grains) Float32List.fromList(g)];
-      _grainsFor = (seed, size);
+      _grainsFor = (seed, size, hour.spin);
     }
     for (final (k, points) in _grains.indexed) {
       canvas.drawRawPoints(
@@ -419,16 +520,19 @@ class _StillSunnyPainter extends CustomPainter {
           ..blendMode = BlendMode.plus
           ..strokeWidth = 0.6 + 0.2 * k
           ..color = Color.lerp(
-            SunnyColors.sol,
-            const Color(0xFFFFF0D8),
+            Color.lerp(SunnyColors.sol, _ember, red * 0.8)!,
+            Color.lerp(const Color(0xFFFFF0D8), const Color(0xFFFFB676), red)!,
             k / 6,
-          )!.withValues(alpha: 0.2 + 0.13 * k),
+          )!.withValues(alpha: math.min(1, (0.2 + 0.13 * k) * hour.embers)),
       );
     }
   }
 
   static var _grains = <Float32List>[];
-  static (int, Size)? _grainsFor;
+  static (int, Size, double)? _grainsFor;
+
+  /// Once round what's seen of it.
+  static const _round = 2 * math.pi / _discTurn;
 
   /// The arcs of the disc: how far out (of the screen's height), how wide,
   /// and how much dust.
@@ -441,7 +545,7 @@ class _StillSunnyPainter extends CustomPainter {
   static const _discIn = 0.38, _discOut = 1.24, _ringStep = 0.0046;
   static const _discLight = 0.115;
 
-  static const _copper = Color(0xFFFF8E5E);
+  static const _copper = Color(0xFFFF8E5E), _ember = Color(0xFFFF6A32);
 
   @override
   bool shouldRepaint(_StillSunnyPainter old) =>
@@ -463,7 +567,7 @@ class _Rays {
 
   /// Lays them at [t] seconds over [size]. Two fans each larger than the
   /// screen, added on every frame, were its two dearest layers; this is one.
-  void lay(Canvas canvas, Size size, double t) {
+  void lay(Canvas canvas, Size size, double t, double sun) {
     final at = (t * _perSecond).floor();
     if (_both == null || at != _at || size != _size) {
       final fans = _RayFans.of(size);
@@ -497,9 +601,13 @@ class _Rays {
       both,
       Rect.fromLTWH(0, 0, both.width.toDouble(), both.height.toDouble()),
       Rect.fromLTWH(0, 0, both.width / _bothScale, both.height / _bothScale),
-      _RayFans._light,
+      _laid..color = Color.fromRGBO(0, 0, 0, math.min(1, sun)),
     );
   }
+
+  static final _laid = Paint()
+    ..blendMode = BlendMode.plus
+    ..filterQuality = FilterQuality.low;
 
   void dispose() {
     _both?.dispose();
@@ -809,11 +917,10 @@ class _Orbiting {
 }
 
 class _LivingSunnyPainter extends CustomPainter {
-  _LivingSunnyPainter(this.motes, this.clock, this.rays, [this.stars = 1])
+  _LivingSunnyPainter(this.motes, this.clock, this.rays, this.hour)
     : super(repaint: clock);
 
-  /// How bright the stars still out are at this hour ([SunnyHour.stars]).
-  final double stars;
+  final SunnyHour hour;
 
   final _Motes motes;
   final SkyClock clock;
@@ -825,10 +932,10 @@ class _LivingSunnyPainter extends CustomPainter {
     final w = size.width, h = size.height;
 
     // Rays: two fans swaying against each other, so the light shimmers.
-    rays.lay(canvas, size, t);
+    rays.lay(canvas, size, t, hour.sun);
 
     // A few warm stars still out, low in the dusk.
-    motes.stars.paint(canvas, w, h, t, stars);
+    motes.stars.paint(canvas, w, h, t, hour.stars);
 
     // Dust: far sparks that twinkle, then the nearer embers over them.
     motes.far.paint(
@@ -859,5 +966,5 @@ class _LivingSunnyPainter extends CustomPainter {
       old.motes != motes ||
       old.clock != clock ||
       old.rays != rays ||
-      old.stars != stars;
+      old.hour != hour;
 }
