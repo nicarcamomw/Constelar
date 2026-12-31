@@ -14,21 +14,23 @@ aquí primero.
 
 ## 1. Antes de publicar
 
-1. **Reportar y bloquear en las Bóvedas públicas.** Muestran un nombre y títulos
-   escritos por otras personas. Para Google eso es contenido de usuarios, y pide
-   poder reportarlo, bloquear a quien lo escribió y aceptar unas reglas antes de
-   publicar. Hoy no existe nada de eso. Dos salidas: hacerlo, o esconder las
-   Bóvedas públicas en la primera versión.
-2. **Un correo de soporte.** Lo piden la ficha y las páginas de privacidad y de
+1. **Un correo de soporte.** Lo piden la ficha y las páginas de privacidad y de
    borrar la cuenta, donde sale de la variable `SUPPORT_EMAIL`
    (`docs/FIREBASE.md`, sección 9). Mejor uno solo para la app: es público.
-3. **Revisar los juegos para adultos.** El servidor no los filtra al pedirlos a
-   IGDB. Conviene dejarlos fuera de Buscar y Explorar antes de responder la
-   clasificación por edad.
-4. **Corregir la política de privacidad:** dice «Perfil → Respaldo» y «Perfil →
-   Cuenta», y ahora los dos están en Perfil → Ajustes.
-5. **La cuenta de desarrollador** (25 dólares, una vez) y la prueba cerrada: 12
+2. **La cuenta de desarrollador** (25 dólares, una vez) y la prueba cerrada: 12
    personas durante 14 días seguidos si la cuenta es personal y nueva.
+
+### Las Bóvedas públicas, escondidas
+
+Muestran un nombre y títulos escritos por otras personas. Para Google eso es
+contenido de usuarios, y pide poder reportarlo, bloquear a quien lo escribió y
+aceptar unas reglas antes de publicar. Hasta tener eso, nadie las ve: la app no
+las muestra ni las sube, y las reglas de Firestore solo dejan leer las propias.
+
+Para abrirlas de nuevo: hacer lo de arriba, preguntar otra vez a quien ya tenía
+alguna pública, abrir la lectura en `firestore.rules`, encender
+`BOVEDAS_PUBLICAS` en el build y actualizar la política de privacidad y los
+formularios de abajo.
 
 ---
 
@@ -299,8 +301,7 @@ Respuestas según lo que hace la app y lo que dice la política de privacidad.
 - **¿La app recopila datos?** Sí.
 - **¿Van cifrados en el camino?** Sí.
 - **¿Se puede pedir que se borren?** Sí: desde la app y en la página de arriba.
-- **¿Se venden o se comparten?** No se venden. Google los procesa por nosotros, y
-  lo que alguien hace público en una Bóveda lo decide esa persona.
+- **¿Se venden o se comparten?** No. Google los procesa por nosotros.
 
 | Dato | Se recopila | Obligatorio | Para qué |
 |---|---|---|---|
@@ -321,15 +322,15 @@ la ubicación.
 
 - **Anuncios:** no tiene.
 - **Acceso a la app:** se usa sin cuenta. Entrar con Google solo agrega la copia en
-  la nube y publicar Bóvedas.
+  la nube.
 - **Público:** de 13 años en adelante. No está dirigida a niños, igual que dice la
   política de privacidad.
 - **Clasificación por edad** (cuestionario IARC, «otro tipo de app»):
-  - Violencia, sexo, drogas o lenguaje fuerte: responder después de revisar los
-    juegos para adultos y mirando los personajes. Hay portadas y pósters de
-    títulos para mayores.
-  - Los usuarios interactúan o comparten contenido: **sí**, mientras existan las
-    Bóvedas públicas.
+  - Violencia, sexo, drogas o lenguaje fuerte: responder mirando los
+    personajes. Los juegos y películas eróticos no salen, pero hay portadas y
+    pósters de otros títulos para mayores.
+  - Los usuarios interactúan o comparten contenido entre ellos: no, mientras las
+    Bóvedas públicas estén escondidas.
   - Comparte la ubicación: no.
   - Compras digitales: no.
   - Apuestas o premios al azar: no. Los personajes tienen rareza, pero se ganan

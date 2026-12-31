@@ -61,7 +61,8 @@ class BovedaScreen extends ConsumerWidget {
                                   bovedaCount(l, ambiente, items.length),
                                   style: AppFonts.ui(color: AppColors.lunaDim),
                                 ),
-                                _Visibility(boveda: boveda),
+                                if (ref.watch(publicBovedasOpenProvider))
+                                  _Visibility(boveda: boveda),
                                 if (boveda.note == null && items.isNotEmpty)
                                   _AddNote(
                                     onTap: () => _words(
@@ -195,19 +196,20 @@ class BovedaScreen extends ConsumerWidget {
               ),
               option(_Option.order, Icons.swap_vert_rounded, l.bovedaOrder),
             ],
-            boveda.isPublic
-                ? option(
-                    _Option.open,
-                    Icons.lock_outline_rounded,
-                    l.bovedaMakePrivate,
-                    hint: l.bovedaPrivateHint,
-                  )
-                : option(
-                    _Option.open,
-                    Icons.public_rounded,
-                    l.bovedaMakePublic,
-                    hint: l.bovedaPublicHint,
-                  ),
+            if (ref.read(publicBovedasOpenProvider))
+              boveda.isPublic
+                  ? option(
+                      _Option.open,
+                      Icons.lock_outline_rounded,
+                      l.bovedaMakePrivate,
+                      hint: l.bovedaPrivateHint,
+                    )
+                  : option(
+                      _Option.open,
+                      Icons.public_rounded,
+                      l.bovedaMakePublic,
+                      hint: l.bovedaPublicHint,
+                    ),
             option(
               _Option.delete,
               Icons.delete_outline_rounded,

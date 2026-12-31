@@ -31,6 +31,13 @@ describe('privacyPage', () => {
     expect(bad).toContain('contacto por definir');
   });
 
+  it('sends to where things are in the app', () => {
+    expect(html).toContain('Perfil → Ajustes → Traer y respaldar');
+    expect(html).toContain('Perfil → Ajustes → Cuenta → Borrar cuenta');
+    expect(html).toContain('Profile → Settings → Import and back up');
+    expect(html).toContain('Profile → Settings → Account → Delete account');
+  });
+
   it('is linked from the deletion page', () => {
     expect(deletionPage('')).toContain('/cuenta/privacidad');
   });

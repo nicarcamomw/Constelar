@@ -64,6 +64,7 @@ class CloudSync {
     this.movies,
     this.travesias,
     this.mirror,
+    this.publishes = true,
     this.debounce = const Duration(seconds: 2),
     this.stopWait = const Duration(seconds: 5),
   });
@@ -80,6 +81,10 @@ class CloudSync {
   /// What the cloud had the last time; without one, everything is read every
   /// time.
   final CloudMirror? mirror;
+
+  /// Whether public Bóvedas have a copy anyone can read. Without it none goes
+  /// up, and the ones there come down.
+  final bool publishes;
 
   /// How the owner signs public Bóvedas (set before [syncAll]).
   String? ownerName;
@@ -970,7 +975,7 @@ class CloudSync {
     final titles = {for (final m in cinema) m.id: m};
     return {
       for (final b in list)
-        if (b.isPublic)
+        if (publishes && b.isPublic)
           publicDocId(uid, b.id): publicDoc(
             uid,
             b,
@@ -1067,7 +1072,7 @@ class CloudSync {
       alsoRemove: [
         if (whole) ...[
           for (final b in list)
-            if (!b.isPublic) publicDocId(uid, b.id),
+            if (!publishes || !b.isPublic) publicDocId(uid, b.id),
           for (final id in gone) publicDocId(uid, id),
         ],
       ],

@@ -3146,7 +3146,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'Se borra para siempre tu copia en la nube (mundos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.';
+      'Se borra para siempre tu copia en la nube (mundos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas) y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.';
 
   @override
   String get accountDeleteClearPhone =>

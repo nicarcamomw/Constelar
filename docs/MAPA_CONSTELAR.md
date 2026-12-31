@@ -167,7 +167,7 @@ actualizado: 2026-12-07
   - Temas de cielo que se compran con Seron.
 - **Madriguera** (`/madriguera`): árbol de juegos similares que se va abriendo. En Sunny, de películas y series, con las recomendaciones de TMDB: se entra con «Explorar» junto a «Si te gustó, mira», al final de la ficha. Es la misma pantalla; de dónde salen los títulos está en `madriguera/burrow.dart`. Cada título es su portada; al abrirse, la cámara se aleja hasta que entra toda la familia, y al tocar uno lo sigue mientras salen los suyos (de a dos por cuadro, para no trabarse). Cuántos hay y a qué profundidad, bajo el título.
 - **Travesías** (`/travesias`): tres metas por semana y tres por mes. La dificultad se adapta. Arriba, cuánto Seron o Solen queda por ganar y cuántas van; debajo, un camino por periodo (el que cierra antes, primero) con un anillo de avance en cada meta.
-- **Bóvedas** (`/bovedas`): colecciones propias, en cuadrícula con su portada y dos más; el «+» de arriba crea una. Son privadas al crearlas (se pueden hacer públicas), y un explorador de bóvedas públicas. Tsuki tiene las de juegos y Sunny las de películas y series: cada mundo muestra solo las suyas. Se entra desde la Biblioteca de cada uno, y se guarda desde la ficha con «Guardar en bóveda», o desde adentro con «Añadir»: toda la biblioteca para marcar y desmarcar, con buscador. Cada una lleva nombre, descripción, portada (el fondo de su página y la primera en las listas) y el orden que el Controlador le dé, desde su menú ⋯; las públicas se ven igual. De una bóveda pública solo se cargan portadas de IGDB y TMDB. Una de Sunny se reconoce por su id (`sunny…`), sin columna nueva.
+- **Bóvedas** (`/bovedas`): colecciones propias, en cuadrícula con su portada y dos más; el «+» de arriba crea una. Son privadas. Hacerlas públicas y el explorador de las de otros están escondidos hasta que se puedan reportar (`publicBovedasOpenProvider`; `--dart-define=BOVEDAS_PUBLICAS=true` los muestra). Tsuki tiene las de juegos y Sunny las de películas y series: cada mundo muestra solo las suyas. Se entra desde la Biblioteca de cada uno, y se guarda desde la ficha con «Guardar en bóveda», o desde adentro con «Añadir»: toda la biblioteca para marcar y desmarcar, con buscador. Cada una lleva nombre, descripción, portada (el fondo de su página y la primera en las listas) y el orden que el Controlador le dé, desde su menú ⋯; las públicas se ven igual. De una bóveda pública solo se cargan portadas de IGDB y TMDB. Una de Sunny se reconoce por su id (`sunny…`), sin columna nueva.
 - **Estadísticas** (`/estadisticas`). Se abren con 2.000 Seron.
 
 ### 1.3 Sunny · películas y series
@@ -228,7 +228,7 @@ actualizado: 2026-12-07
 
 ### 1.4 Backend e infraestructura
 - **Cloud Functions:** `igdb` y `tmdb`, con caché, límite de pedidos y notas de IMDb desde su archivo de datos.
-- **Firestore** con reglas: cada usuario lee y escribe solo lo suyo. Las bóvedas públicas las puede leer cualquiera.
+- **Firestore** con reglas: cada usuario lee y escribe solo lo suyo. Las bóvedas públicas están cerradas por ahora: solo las lee quien las hizo.
 - **CI en GitHub Actions**
   - Tests.
   - Despliegue de funciones.
@@ -474,8 +474,8 @@ actualizado: 2026-12-07
 - [x] Política de privacidad (URL pública: `docs/FIREBASE.md`, sección 9). Falta pegarla en Play Console.
 - [ ] Formulario de Seguridad de datos.
 - [ ] Clasificación de contenido (cuestionario IARC).
-- [ ] **Bóvedas públicas:** poder reportar y bloquear, y aceptar unas reglas antes de publicar (Google lo pide para lo que escriben los usuarios); o esconderlas en la primera versión.
-- [ ] **Juegos para adultos:** dejarlos fuera de lo que se pide a IGDB.
+- [x] **Bóvedas públicas** escondidas en la primera versión. Para abrirlas hace falta poder reportar y bloquear, y aceptar unas reglas antes de publicar (`docs/FICHA_PLAY.md`).
+- [x] **Juegos para adultos** fuera de Buscar, Explorar, parecidos, sagas y estudios.
 - [ ] Ficha: los textos en español, inglés y japonés y las respuestas de los formularios están en `docs/FICHA_PLAY.md`.
   - Ícono 512 px e imagen destacada de 1024×500.
   - Capturas de teléfono (Tsuki y Sunny).

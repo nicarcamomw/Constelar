@@ -1,5 +1,5 @@
 import { fitOf, relevance } from './fuzzy.js';
-import { cleanSearch } from './igdb.js';
+import { cleanSearch, NOT_EROTIC } from './igdb.js';
 import { type Occasion, OCCASION_SLUGS, occasionWhere, parseOccasion } from './occasion.js';
 
 /**
@@ -148,7 +148,7 @@ function conditions(
   short: number[],
 ): string[] {
   const now = Math.trunc(nowSeconds);
-  const where = ['version_parent = null'];
+  const where = ['version_parent = null', NOT_EROTIC];
   if (f.families.length) {
     where.push(`platforms = (${f.families.flatMap((x) => FAMILY_PLATFORMS[x]).join(',')})`);
   }

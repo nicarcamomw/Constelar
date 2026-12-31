@@ -2124,7 +2124,7 @@
   "lightLedger": "De dónde viene tu luz",
   "accountDelete": "Borrar cuenta",
   "accountDeleteTitle": "¿Borrar tu cuenta?",
-  "accountDeleteBody": "Se borra para siempre tu copia en la nube (mundos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas), tus Bóvedas públicas y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.",
+  "accountDeleteBody": "Se borra para siempre tu copia en la nube (mundos, películas y series, Seron, Solen, Usurpadores, Bóvedas, Travesías y reseñas) y la cuenta misma. Google te pedirá elegir tu cuenta otra vez para confirmar. No se puede deshacer.",
   "accountDeleteClearPhone": "Borrar también lo guardado en este teléfono",
   "accountDeleteClearPhoneOn": "La app queda vacía, como recién instalada.",
   "accountDeleteClearPhoneOff": "Lo de este teléfono se queda y puedes seguir usando la app sin cuenta.",

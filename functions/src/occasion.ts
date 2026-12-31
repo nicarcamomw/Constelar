@@ -44,9 +44,6 @@ export const OCCASION_GAMES: Record<Occasion, { keywords: string[]; themes?: num
 /** The occasions' share of the keyword slugs looked up in IGDB. */
 export const OCCASION_SLUGS = [...new Set(Object.values(OCCASION_GAMES).flatMap((o) => o.keywords))];
 
-/** Erotic games carry these keywords and names too: never in a festive row. */
-const EROTIC = 42;
-
 /** IGDB's conditions for [occasion], to be joined with the others. */
 export function occasionWhere(occasion: Occasion, keywordIds: Map<string, number>): string[] {
   const o = OCCASION_GAMES[occasion];
@@ -55,7 +52,7 @@ export function occasionWhere(occasion: Occasion, keywordIds: Map<string, number
   if (kws.length) any.push(`keywords = (${kws.join(',')})`);
   if (o.themes?.length) any.push(`themes = (${o.themes.join(',')})`);
   for (const n of o.names ?? []) any.push(`name ~ *"${n}"*`);
-  return [`(${any.join(' | ')})`, `(themes = null | themes != (${EROTIC}))`];
+  return [`(${any.join(' | ')})`];
 }
 
 /** What an occasion is in TMDB: any title with one of these keywords. */

@@ -1,7 +1,8 @@
 rules_version = '2';
 
 // Each Controller reads and writes only their own copy: users/{uid}/...
-// Public Bóvedas are readable by anyone; only their owner writes them.
+// Public Bóvedas are closed for now: only their owner reads and writes them
+// (docs/FICHA_PLAY.md says what opening them again asks for).
 // Everything else is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -10,7 +11,9 @@ service cloud.firestore {
     }
 
     match /bovedasPublicas/{id} {
-      allow read: if true;
+      // Their owner's: deleting an account looks for its own.
+      allow read: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
       allow create, update: if request.auth != null
         && id.matches(request.auth.uid + '_[a-z0-9]+')
         && request.resource.data.ownerUid == request.auth.uid
