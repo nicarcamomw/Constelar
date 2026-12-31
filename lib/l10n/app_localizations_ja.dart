@@ -4307,7 +4307,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get spoilersTitle => 'ネタバレを防ぐ';
 
   @override
-  String get spoilersBody => 'まだ観ていない内容を隠します。タップで表示できます。';
+  String get spoilersBody => '次に観るエピソードより先の内容を隠します。タップで表示できます。';
 
   @override
   String get myStreamersTitle => 'マイ配信サービス';

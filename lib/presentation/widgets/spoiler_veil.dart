@@ -41,6 +41,16 @@ class SpoilerVeil extends StatefulWidget {
 class _SpoilerVeilState extends State<SpoilerVeil> {
   var _shown = false;
 
+  /// Veiled at some time: from then on it clears (and comes back) softly,
+  /// as when the episode before it is marked seen.
+  late var _wasVeiled = widget.veiled;
+
+  @override
+  void didUpdateWidget(SpoilerVeil old) {
+    super.didUpdateWidget(old);
+    _wasVeiled |= widget.veiled;
+  }
+
   void _reveal() {
     HapticFeedback.selectionClick();
     setState(() => _shown = true);
@@ -51,7 +61,7 @@ class _SpoilerVeilState extends State<SpoilerVeil> {
   Widget build(BuildContext context) {
     final veiled = widget.veiled && !_shown;
     // Never veiled: nothing around it, not even a layer.
-    if (!widget.veiled) return widget.child;
+    if (!_wasVeiled) return widget.child;
     final still = MediaQuery.disableAnimationsOf(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: veiled ? 1 : 0),

@@ -6993,7 +6993,7 @@ abstract class AppLocalizations {
   /// No description provided for @spoilersBody.
   ///
   /// In es, this message translates to:
-  /// **'Tapa lo que aún no ves de tus series. Un toque lo muestra.'**
+  /// **'Tapa los episodios que vienen después del que te toca. Un toque los muestra.'**
   String get spoilersBody;
 
   /// No description provided for @myStreamersTitle.

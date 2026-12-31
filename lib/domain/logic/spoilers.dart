@@ -5,9 +5,10 @@ import 'library_query.dart' show normalize;
 abstract final class Spoilers {
   /// Whether episode [at] (counted from the series' first, 1-based) keeps
   /// its summary and picture under a veil, with [seen] episodes seen: every
-  /// one not seen yet, but the very first (it only tells the premise).
+  /// one after the next to see. That one is clear, to know what comes now:
+  /// the first with none seen, the second once the first is, and so on.
   static bool episodeHidden({required int at, required int seen}) =>
-      at > seen && at > 1;
+      at > seen + 1;
 
   /// Whether a [summary] (of a film, a series, a world) seems to tell its
   /// ending or a twist. Words of an ending or a reveal only: a premise

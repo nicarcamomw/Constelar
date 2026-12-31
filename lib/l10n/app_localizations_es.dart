@@ -4722,7 +4722,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get spoilersBody =>
-      'Tapa lo que aún no ves de tus series. Un toque lo muestra.';
+      'Tapa los episodios que vienen después del que te toca. Un toque los muestra.';
 
   @override
   String get myStreamersTitle => 'Mis plataformas';

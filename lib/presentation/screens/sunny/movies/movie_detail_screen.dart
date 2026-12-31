@@ -1848,8 +1848,9 @@ class _EpisodeRow extends StatefulWidget {
   /// Null outside the Controller's cinema: nothing to mark.
   final bool? seen;
 
-  /// Not seen yet: its picture and summary under a veil (its title too,
-  /// when it seems to give it away), until a touch lifts it.
+  /// Later than the next to see: its picture and summary under a veil (its
+  /// title too, when it seems to give it away), until a touch lifts it or
+  /// the one before it is seen.
   final bool veiled;
   final VoidCallback? onTap;
 
