@@ -316,6 +316,35 @@ void main() {
     expect(titled('Aún no lo ves'), findsNothing);
   });
 
+  testWidgets('the next episode to see is never veiled: marking the first '
+      'clears the second', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final store = MemoryStore();
+    await store.prefs.set('language', 'es');
+    await store.prefs.set('ambiente', 'sunny');
+    await tester.pumpWidget(
+      ProviderScope(overrides: store.overrides, child: const ConstelarApp()),
+    );
+    await _settle(tester);
+    appRouter.push('/pelicula/tv:1396');
+    await _settle(tester);
+    final second = titled('El gato está en la bolsa');
+    await tester.scrollUntilVisible(
+      second,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(tester.element(second), alignment: 0.5);
+    await _settle(tester, 2);
+    expect(find.bySemanticsLabel(RegExp('Walt y Jesse')), findsNothing);
+    await tester.tap(titled('E1'));
+    await _settle(tester, 6);
+    expect((await store.movies.watch('tv:1396').first)?.episodesSeen, 1);
+    expect(titled('Aún no lo ves'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Walt y Jesse')), findsOneWidget);
+  });
+
   testWidgets('my services: where to watch says if it is on them', (
     tester,
   ) async {

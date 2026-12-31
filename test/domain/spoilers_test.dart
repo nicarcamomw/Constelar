@@ -2,11 +2,14 @@ import 'package:constelar/domain/logic/spoilers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('episodes not seen yet are veiled, but the first one', () {
+  test('episodes after the next to see are veiled', () {
     expect(Spoilers.episodeHidden(at: 1, seen: 0), isFalse);
     expect(Spoilers.episodeHidden(at: 2, seen: 0), isTrue);
     expect(Spoilers.episodeHidden(at: 5, seen: 5), isFalse);
-    expect(Spoilers.episodeHidden(at: 6, seen: 5), isTrue);
+    expect(Spoilers.episodeHidden(at: 6, seen: 5), isFalse);
+    expect(Spoilers.episodeHidden(at: 7, seen: 5), isTrue);
+    expect(Spoilers.episodeHidden(at: 2, seen: 1), isFalse);
+    expect(Spoilers.episodeHidden(at: 3, seen: 1), isTrue);
   });
 
   test('a summary that tells the ending; a premise that doesn\'t', () {

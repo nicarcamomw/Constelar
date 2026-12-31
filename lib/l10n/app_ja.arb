@@ -1159,7 +1159,7 @@
   "spoilerEnding": "結末に触れている可能性",
   "spoilersSection": "ネタバレ",
   "spoilersTitle": "ネタバレを防ぐ",
-  "spoilersBody": "まだ観ていない内容を隠します。タップで表示できます。",
+  "spoilersBody": "次に観るエピソードより先の内容を隠します。タップで表示できます。",
   "myStreamersTitle": "マイ配信サービス",
   "myStreamersPick": "配信サービスを選ぶ",
   "myStreamersBody": "契約中のサービスを選ぶと、各作品で観られるかどうかが表示され、検索もそのサービスだけに絞れます。",
