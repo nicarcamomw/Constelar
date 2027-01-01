@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own backup, and moving to a new phone (Android 12 on): the
+     library and nothing else. Who is signed in, and the phone's own keys,
+     never leave it: on a new phone one signs in again. backup_rules.xml says
+     the same before that. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="root" path="app_flutter/constelar.sqlite" />
+        <include domain="root" path="app_flutter/constelar.sqlite-wal" />
+        <include domain="root" path="app_flutter/constelar.sqlite-shm" />
+        <include domain="root" path="app_flutter/constelar.sqlite-journal" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="app_flutter/constelar.sqlite" />
+        <include domain="root" path="app_flutter/constelar.sqlite-wal" />
+        <include domain="root" path="app_flutter/constelar.sqlite-shm" />
+        <include domain="root" path="app_flutter/constelar.sqlite-journal" />
+    </device-transfer>
+</data-extraction-rules>

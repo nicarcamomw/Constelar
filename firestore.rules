@@ -6,8 +6,42 @@ rules_version = '2';
 // Everything else is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // No longer than [most], when there is one.
+    function short(d, field, most) {
+      return d.get(field, '') == null
+        || (d.get(field, '') is string && d.get(field, '').size() <= most);
+    }
+
+    // Generous: nothing the app writes comes near. An account can't be used
+    // to keep something else here.
+    function sound(d) {
+      return d.keys().size() <= 50
+        && short(d, 'title', 2000)
+        && short(d, 'name', 2000)
+        && short(d, 'notes', 100000)
+        && short(d, 'review', 100000)
+        && short(d, 'text', 100000)
+        && short(d, 'note', 100000);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && sound(request.resource.data);
+
+      // What the app keeps (CloudSync.collections and devicesCollection): a
+      // new one goes here too, or its sync is refused.
+      match /{collection}/{id} {
+        allow read, delete: if mine(uid);
+        allow create, update: if mine(uid)
+          && collection in ['games', 'events', 'seron', 'trophies', 'prefs',
+                            'bovedas', 'movies', 'travesias', 'devices']
+          && id.size() <= 1000
+          && sound(request.resource.data);
+      }
     }
 
     match /bovedasPublicas/{id} {
@@ -17,6 +51,7 @@ service cloud.firestore {
       allow create, update: if request.auth != null
         && id.matches(request.auth.uid + '_[a-z0-9]+')
         && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().size() <= 20
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80

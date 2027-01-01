@@ -178,6 +178,21 @@ Si algún día cambia la llave de firma, hay que registrar sus huellas otra vez
 (con `keytool` en español usa `'-J-Duser.language=en'`, entre comillas en
 PowerShell) y volver a bajar `google-services.json`.
 
+### La llave de firma
+
+El repo es público, así que la llave no debe vivir en él, ni siquiera cifrada:
+cualquiera puede bajarla y probar contraseñas sin límite. Su lugar es el secreto
+`ANDROID_KEYSTORE_B64` (GitHub → Settings → Secrets and variables → Actions),
+con el mismo archivo cifrado, en base64:
+
+```bash
+base64 -w0 android/app/release-keystore.jks.enc
+```
+
+Con el secreto puesto, la build lo usa y lo dice («Llave de firma: del
+secreto»). Recién entonces se borra el archivo del repo. El historial lo
+conserva: si la contraseña no es larga y al azar, hay que cambiar de llave.
+
 ## 8. Películas de Sunny (TMDB + IMDb)
 
 Sunny busca películas en **TMDB** (pósters, reparto, dirección, tendencias,

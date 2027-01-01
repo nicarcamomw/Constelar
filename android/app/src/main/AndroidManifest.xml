@@ -13,6 +13,8 @@
         android:label="Constelar"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true">
         <!-- singleTask: one Constelar, whoever opens it. With singleTop a share
              from another app opened a second one inside that app's task, with
