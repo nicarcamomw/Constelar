@@ -98,6 +98,8 @@ describe('how long it takes, and whether it has a story', () => {
     expect(mapModes([{ name: 'Multiplayer' }, { name: 'Battle Royale' }, { name: 'Single player' }])).toEqual(['single', 'multi', 'royale']);
     const fortnite = toDetails({ id: 1, name: 'Fortnite', game_modes: [{ name: 'Multiplayer' }, { name: 'Battle Royale' }] })!;
     expect(fortnite.onlineOnly).toBe(true);
+    const together = toDetails({ id: 2, name: 'It Takes Two', game_modes: [{ name: 'Multiplayer' }, { name: 'Co-operative' }, { name: 'Split screen' }] })!;
+    expect(together.onlineOnly).toBe(false);
     const hk = toDetails({ ...hollow, game_modes: [{ name: 'Single player' }] }, { hastily: 97200, count: 10 })!;
     expect(hk.onlineOnly).toBe(false);
     expect(hk.timeToBeat?.main).toBe(27);

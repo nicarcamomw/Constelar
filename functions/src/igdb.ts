@@ -81,7 +81,7 @@ export interface GameDetails extends GameResult {
   companyIds: Record<string, number>;
   /** How it's played: 'single', 'multi', 'coop', 'split', 'mmo', 'royale'. */
   modes: string[];
-  /** Only played with others online (no single player): no story to finish. */
+  /** Only played with others online (no single player, no shared screen): no story to finish. */
   onlineOnly: boolean;
   /** How long it takes, from IGDB players; null when nobody reported it. */
   timeToBeat: TimeToBeat | null;
@@ -736,8 +736,9 @@ export function toDetails(raw: Record<string, unknown>, ttb?: Record<string, unk
     storylineLang: 'en',
     ...mapCompanies(raw.involved_companies),
     modes,
-    // Online only: modes are known, and none is single player.
-    onlineOnly: modes.length > 0 && !modes.includes('single'),
+    // Online only: modes are known, and none is single player nor two on one
+    // screen (It Takes Two, A Way Out: no single player, yet a story to finish).
+    onlineOnly: modes.length > 0 && !modes.includes('single') && !modes.includes('split'),
     timeToBeat: toTimeToBeat(ttb),
     extras: mapExtras(raw),
     franchises: mapFranchises(raw),
