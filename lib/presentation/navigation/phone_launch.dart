@@ -17,16 +17,23 @@ abstract final class PhoneLaunch {
   static bool get stays => _stays;
 
   /// Asked once as the app starts, before its first frame.
+  ///
+  /// The phone answers on the thread the app is loading on: on the first
+  /// opening after installing, well after it was asked. Given up on too soon,
+  /// its launch screen was left over the app with nobody to let go of it,
+  /// until it was cut off seconds later. The app loads meanwhile, and there's
+  /// no first frame before the answer can come in.
   static Future<void> ask() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {
       _stays =
           await _channel
               .invokeMethod<bool>('stays')
-              .timeout(const Duration(milliseconds: 300)) ??
+              .timeout(const Duration(seconds: 3)) ??
           false;
     } on Object {
       _stays = false;
+      _nobody();
     }
   }
 
@@ -77,8 +84,11 @@ abstract final class PhoneLaunch {
   static void leave() {
     if (!_stays) return;
     _stays = false;
-    _channel.setMethodCallHandler((_) => throw MissingPluginException());
+    _nobody();
   }
+
+  static void _nobody() =>
+      _channel.setMethodCallHandler((_) => throw MissingPluginException());
 
   /// Takes it away; done once it's gone.
   static Future<void> letGo() async {
@@ -90,7 +100,8 @@ abstract final class PhoneLaunch {
     } on Object {
       // It goes by itself a little later.
     }
-    _channel.setMethodCallHandler(null);
+    // It may come up only now, over an app already open.
+    _nobody();
   }
 
   @visibleForTesting

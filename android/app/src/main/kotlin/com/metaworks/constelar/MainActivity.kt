@@ -68,6 +68,9 @@ class MainActivity : FlutterActivity() {
     private var before = listOf(0L, 0L)
     private var letGo: ((then: () -> Unit) -> Unit)? = null
 
+    // Let go of before the phone had even put it over the app.
+    private var opened = false
+
     private fun keepTheEclipse() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         splashScreen.setOnExitAnimationListener { splash ->
@@ -80,22 +83,26 @@ class MainActivity : FlutterActivity() {
                 return@setOnExitAnimationListener
             }
             var going = false
-            fun go(then: () -> Unit) {
+            fun go(ms: Long, then: () -> Unit) {
                 if (going) return then()
                 going = true
                 letGo = null
-                splash.animate().alpha(0f).setDuration(120).withEndAction {
+                splash.animate().alpha(0f).setDuration(ms).withEndAction {
                     splash.remove()
                     then()
                 }.start()
             }
-            letGo = ::go
+            if (opened) {
+                go(SOFTLY) {}
+                return@setOnExitAnimationListener
+            }
+            letGo = { then -> go(SAME, then) }
             val ms = splash.iconAnimationStart
                 ?.let { Duration.between(it, Instant.now()).toMillis() }
                 ?.coerceAtLeast(0L)
                 ?: ARRIVED
             // Nobody to tell it (the login comes first): gone once arrived.
-            val alone = Runnable { go {} }
+            val alone = Runnable { go(SOFTLY) {} }
             fun byItself() {
                 splash.postDelayed(alone, (ARRIVED - ms).coerceAtLeast(0L))
             }
@@ -145,7 +152,10 @@ class MainActivity : FlutterActivity() {
                     "before" ->
                         result.success(before + (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()))
                     "opening" -> result.success(if (BuildConfig.MEDIR) OpeningWatch.lines() else null)
-                    "letGo" -> letGo?.invoke { result.success(null) } ?: result.success(null)
+                    "letGo" -> {
+                        opened = true
+                        letGo?.invoke { result.success(null) } ?: result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -269,6 +279,11 @@ class MainActivity : FlutterActivity() {
         // (EclipseMark.settled), and the most it waits for the app.
         const val ARRIVED = 1000L
         const val LONGEST = 6000L
+
+        // How it goes: over the same picture, drawn by the app, or by itself
+        // over something else.
+        const val SAME = 120L
+        const val SOFTLY = 420L
 
         // What the phone is told that takes a while (the widget drawn, the
         // icon's shortcuts), one after another: this thread is the one that

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ draws its own splash: the void, and the eclipse arriving on it
+         (no tile, nothing a mask could cut). The app takes it from there. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/vacio</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_eclipse</item>
+        <item name="android:windowSplashScreenAnimationDuration">12000</item>
+        <!-- Android 13+: the eclipse also when it's opened from elsewhere than the
+             home screen (the installer, a notice, the widget), not a bare void. -->
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/vacio</item>
+    </style>
+</resources>

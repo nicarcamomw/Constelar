@@ -13,6 +13,7 @@ import 'package:constelar/presentation/widgets/net_image.dart';
 import 'package:constelar/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -411,6 +412,52 @@ void main() {
       expect(gone, isTrue);
       await tester.pump(const Duration(seconds: 1));
       expect(_covered(tester), isFalse);
+    });
+
+    testWidgets('a phone slow to answer (the first opening after '
+        'installing) still has one, and the app lets go of it', (tester) async {
+      final phone = tester.binding.defaultBinaryMessenger;
+      phone.setMockMethodCallHandler(channel, (call) async {
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+        return true;
+      });
+      addTearDown(() => phone.setMockMethodCallHandler(channel, null));
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final asked = PhoneLaunch.ask();
+      debugDefaultTargetPlatformOverride = null;
+      await tester.pump(const Duration(seconds: 1));
+      await asked;
+      expect(PhoneLaunch.stays, isTrue);
+    });
+
+    testWidgets('one the app won\'t let go of hears so, and goes by itself: '
+        'no answer at all, or told once it was let go of', (tester) async {
+      Future<bool> taken() async {
+        ByteData? said;
+        await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          channel.name,
+          channel.codec.encodeMethodCall(const MethodCall('shown')),
+          (reply) => said = reply,
+        );
+        return said != null;
+      }
+
+      final phone = tester.binding.defaultBinaryMessenger;
+      phone.setMockMethodCallHandler(channel, (call) => Future.any([]));
+      addTearDown(() => phone.setMockMethodCallHandler(channel, null));
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final asked = PhoneLaunch.ask();
+      debugDefaultTargetPlatformOverride = null;
+      await tester.pump(const Duration(seconds: 5));
+      await asked;
+      expect(PhoneLaunch.stays, isFalse);
+      expect(await taken(), isFalse);
+
+      phone.setMockMethodCallHandler(channel, (call) async => null);
+      PhoneLaunch.onShown((_) {});
+      expect(await taken(), isTrue);
+      await PhoneLaunch.letGo();
+      expect(await taken(), isFalse);
     });
 
     testWidgets('with the login first, the phone hears it goes by itself', (
