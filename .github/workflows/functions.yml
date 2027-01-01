@@ -53,6 +53,24 @@ jobs:
         working-directory: functions
         run: npm run build
 
+      # The games' ways and achievements (functions/src/guide.ts): locked in
+      # the repo, opened here with the secret GUIAS_KEY. Without it the
+      # functions go up with none, and the app offers none.
+      - name: Guides
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GUIAS_KEY: ${{ secrets.GUIAS_KEY }}
+        run: |
+          if [ -z "$GUIAS_KEY" ]; then
+            echo "::warning::GUIAS_KEY no está definido: se publica sin las guías de los juegos."
+            exit 0
+          fi
+          export GUIAS_KEY="$(printf '%s' "$GUIAS_KEY" | tr -d '[:space:]')"
+          mkdir -p functions/guias
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:GUIAS_KEY \
+            -in functions/guias.enc | tar -xJ -C functions/guias
+          echo "::notice::Guías publicadas: $(ls functions/guias | wc -l)"
+
       - name: Deploy
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

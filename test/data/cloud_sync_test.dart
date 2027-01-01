@@ -1336,6 +1336,45 @@ void main() {
       expect((now.camino, now.hours), (way, 5));
     });
 
+    test('achievements marked on two phones: both; one taken back, gone; an '
+        'older version leaves them', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      final g = Game(
+        id: 'r',
+        title: 'Resident Evil 2',
+        status: GameStatus.jugando,
+        addedAt: t0,
+        updatedAt: t0,
+      ).withLogro('llega', day(1));
+      Future<Set<String>> got(Phone p) async =>
+          (await p.games.watchAll().first).single.logros.keys.toSet();
+      await a.games.save(g);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.games.save(
+        g.withLogro('sal', day(2)).copyWith(updatedAt: day(2)),
+      );
+      await b.games.save(
+        g
+            .withLogro('llega', null)
+            .withLogro('sombrero', day(3))
+            .copyWith(updatedAt: day(3)),
+      );
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      expect(await got(a), {'sal', 'sombrero'});
+      expect(await got(b), {'sal', 'sombrero'});
+
+      final doc = {...(await cloud.readAll(uid, 'games'))['r']!}
+        ..remove('logros')
+        ..['hours'] = 5
+        ..['updatedAt'] = day(6).millisecondsSinceEpoch;
+      await cloud.writeAll(uid, 'games', {'r': doc});
+      await a.sync.syncAll(uid);
+      expect(await got(a), {'sal', 'sombrero'});
+    });
+
     test('goals set on two phones: both; another account starts with '
         'none', () async {
       final a = Phone(cloud), b = Phone(cloud);

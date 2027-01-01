@@ -75,3 +75,6 @@ client_secret*.json
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
+
+# The games' guides, unlocked (functions/guias.enc is what is kept)
+/functions/guias/

@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../../domain/logic/festivity.dart';
 import '../../domain/logic/fuzzy.dart';
 import '../../domain/entities/game_filters.dart';
+import '../../domain/entities/game_guide.dart';
 import '../../domain/entities/game_result.dart';
 import '../../domain/entities/steam_game.dart';
 import '../local/page_store.dart';
@@ -92,6 +93,12 @@ abstract interface class GameWorlds {
 
   /// Each one's time, by IGDB id; the ones nobody reported, missing.
   Future<Map<int, TimeToBeat>> timesToBeat(Iterable<int> igdbIds);
+}
+
+/// A backend that knows how some games are walked, and their achievements.
+abstract interface class GuideSource {
+  /// Null when it has none of this one.
+  Future<GameGuide?> guide(int igdbId);
 }
 
 /// A backend that can read a Steam library.
@@ -275,6 +282,7 @@ class HttpGameSearch
         GameBrowser,
         GameCounter,
         GameWorlds,
+        GuideSource,
         SteamSource {
   HttpGameSearch(
     this.baseUrl, {
@@ -451,6 +459,27 @@ class HttpGameSearch
     final body = await _getOnce(uri, const Duration(seconds: 30));
     return SteamShelf.fromJson(jsonDecode(body) as Map<String, dynamic>);
   }
+
+  final _guides = <int, Future<GameGuide?>>{};
+
+  @override
+  Future<GameGuide?> guide(int igdbId) => _latest(
+    _guides,
+    igdbId,
+    () => keptAnswer(
+      store: store,
+      key: 'igdb:guide:$lang:$igdbId',
+      fetch: () => _getText('/guide', {'id': '$igdbId', 'lang': lang}),
+      parse: (text) =>
+          GameGuide.of((jsonDecode(text) as Map<String, dynamic>)['guide']),
+      onFresh: (fresh) => _guides[igdbId] = Future.value(fresh),
+      // A game's way doesn't change: a month, and even older with nobody
+      // to ask.
+      keepFor: const Duration(days: 30),
+      freshFor: const Duration(days: 7),
+      now: _now,
+    ),
+  );
 
   final _sagas = <int, Future<GameSaga?>>{};
   final _studios = <int, Future<GameStudio?>>{};

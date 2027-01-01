@@ -32,6 +32,7 @@ import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
 import 'camino_card.dart';
+import 'logros_card.dart';
 import 'game_journal.dart';
 import 'game_related.dart';
 import 'game_stores.dart';
@@ -631,6 +632,8 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       ),
+      // Its achievements, if they're known.
+      _keep(#logros, [game, kept], () => LogrosSection(game: game, kept: kept)),
       // Lighting it while it's lived: the time goes to its hours.
       _keep(
         #session,
@@ -1549,7 +1552,7 @@ class _InfoCard extends ConsumerWidget {
         children: [
           _EditRow(
             label: context.l.fieldPlatform.toUpperCase(),
-            onEdit: () => _editPlatform(context, ref, game),
+            onEdit: () => editGamePlatform(context, ref, game),
             child: Text(
               game.platform == null
                   ? context.l.notChosen
@@ -1568,7 +1571,8 @@ class _InfoCard extends ConsumerWidget {
   }
 }
 
-Future<void> _editPlatform(
+/// Where a game is played, picked from a list.
+Future<void> editGamePlatform(
   BuildContext context,
   WidgetRef ref,
   Game game,

@@ -54,7 +54,7 @@ class Parada {
 /// How far a world has been walked: the stops reached, in order, the last
 /// one being where the Controller is. Each is a star of its constellation.
 class Camino {
-  const Camino._(this.stops, this.total);
+  const Camino._(this.stops, this.total, [this.way]);
 
   /// At the stop number [at] (from 1); the ones before it, passed already.
   factory Camino.start({
@@ -64,8 +64,17 @@ class Camino {
     int? total,
     String? name,
     String? note,
-  }) => const Camino._([], null)
-      .arrive(now: now, hours: hours, at: at, name: name, note: note)
+    String? way,
+    String? Function(int n)? named,
+  }) => Camino._(const [], null, way)
+      .arrive(
+        now: now,
+        hours: hours,
+        at: at,
+        name: name,
+        note: note,
+        named: named,
+      )
       .withTotal(total);
 
   /// The most stops it holds, and the most letters of a name and a note.
@@ -76,6 +85,9 @@ class Camino {
 
   /// How many there are, if it's known: never fewer than those reached.
   final int? total;
+
+  /// The game's own way it follows (GuideWay.id); null: the Controller's.
+  final String? way;
 
   Parada get here => stops.last;
 
@@ -103,52 +115,89 @@ class Camino {
     ];
     if (stops.isEmpty) return null;
     final total = raw['total'];
-    return Camino._(stops, null).withTotal(total is num ? total.toInt() : null);
+    return Camino._(
+      stops,
+      null,
+      words(raw['way'], maxName),
+    ).withTotal(total is num ? total.toInt() : null);
   }
 
   Map<String, Object?> toMap() => {
     'stops': [for (final s in stops) s.toMap()],
     'total': ?total,
+    'way': ?way,
   };
 
   /// On to the next stop, or to the number [at] further on: those between
-  /// are passed, with nothing known of them.
+  /// are passed, with nothing known of them but what [named] calls them.
   Camino arrive({
     required DateTime now,
     required double hours,
     int? at,
     String? name,
     String? note,
+    String? Function(int n)? named,
   }) {
     final to = (at ?? this.at + 1).clamp(1, maxStops);
     if (to <= this.at) return this;
-    return Camino._([
-      ...stops,
-      for (var i = this.at + 1; i < to; i++) const Parada(),
-      Parada(
-        name: words(name, maxName),
-        // The cloud's precision, so it reads back the same.
-        at: DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch),
-        hours: hours,
-        note: words(note, maxNote),
-      ),
-    ], null).withTotal(total);
+    return Camino._(
+      [
+        ...stops,
+        for (var i = this.at + 1; i < to; i++)
+          Parada(name: words(named?.call(i), maxName)),
+        Parada(
+          name: words(name, maxName) ?? words(named?.call(to), maxName),
+          // The cloud's precision, so it reads back the same.
+          at: DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch),
+          hours: hours,
+          note: words(note, maxNote),
+        ),
+      ],
+      null,
+      way,
+    ).withTotal(total);
   }
+
+  /// These same stops on the game's own way [way], of [total]: those without
+  /// a name take its own.
+  Camino follow(
+    String way, {
+    required int total,
+    required String? Function(int n) named,
+  }) => Camino._(
+    [
+      for (final (i, s) in stops.indexed)
+        s.name != null
+            ? s
+            : Parada(
+                name: words(named(i + 1), maxName),
+                at: s.at,
+                hours: s.hours,
+                note: s.note,
+              ),
+    ],
+    null,
+    way,
+  ).withTotal(total);
 
   /// The stop at [index] with other words.
   Camino rewrite(int index, {required String? name, required String? note}) {
     if (index < 0 || index >= at) return this;
     final was = stops[index];
-    return Camino._([
-      ...stops.take(index),
-      Parada(
-        name: words(name, maxName),
-        at: was.at,
-        hours: was.hours,
-        note: words(note, maxNote),
-      ),
-      ...stops.skip(index + 1),
-    ], total);
+    return Camino._(
+      [
+        ...stops.take(index),
+        Parada(
+          name: words(name, maxName),
+          at: was.at,
+          hours: was.hours,
+          note: words(note, maxNote),
+        ),
+        ...stops.skip(index + 1),
+      ],
+      total,
+      way,
+    );
   }
 
   /// Without the stop at [index]; null if it was the only one.
@@ -156,10 +205,10 @@ class Camino {
       ? this
       : at == 1
       ? null
-      : Camino._([...stops.take(index), ...stops.skip(index + 1)], total);
+      : Camino._([...stops.take(index), ...stops.skip(index + 1)], total, way);
 
   Camino withTotal(int? total) =>
-      Camino._(stops, total?.clamp(at, maxStops).toInt());
+      Camino._(stops, total?.clamp(at, maxStops).toInt(), way);
 
   /// The hours lived at the stop at [index], the world having [now]; null
   /// if it isn't known, or there's none to tell.
@@ -176,9 +225,10 @@ class Camino {
       identical(this, other) ||
       other is Camino &&
           other.total == total &&
+          other.way == way &&
           other.at == at &&
           stops.indexed.every((s) => other.stops[s.$1] == s.$2);
 
   @override
-  int get hashCode => Object.hash(total, Object.hashAll(stops));
+  int get hashCode => Object.hash(total, way, Object.hashAll(stops));
 }

@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/camino.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/entities/game_guide.dart';
 import '../../../domain/logic/time_left.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
@@ -64,6 +65,9 @@ class _WayState extends ConsumerState<_Way> {
   static const _near = 3;
   var _all = false;
 
+  /// The names of those ahead are asked for: until then, only numbers.
+  var _named = false;
+
   LibraryActions get _actions => ref.read(libraryActionsProvider);
 
   Future<void> _clear() async {
@@ -85,6 +89,8 @@ class _WayState extends ConsumerState<_Way> {
     final camino = game.camino;
     final color = CoverTone.of(context, AppColors.seron);
     final now = ref.watch(todayProvider);
+    final guide = guideOf(ref, game, watch: true);
+    final way = guide?.way(camino?.way);
     return ListView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.page,
@@ -103,10 +109,27 @@ class _WayState extends ConsumerState<_Way> {
         else ...[
           _Summary(game: game, camino: camino, color: color),
           const SizedBox(height: AppSpacing.xl),
-          ..._reached(l, camino, color, now),
-          ..._ahead(l, camino, color),
+          ..._reached(l, camino, color, now, way),
+          ..._ahead(l, camino, color, way),
           const SizedBox(height: AppSpacing.md),
-          if (!game.status.isStar)
+          if (way != null && !camino.atEnd && !game.status.isStar)
+            _Choice(
+              title: _named ? l.caminoNamesHide : l.caminoNames,
+              body: l.caminoNamesBody,
+              icon: _named
+                  ? Icons.visibility_off_rounded
+                  : Icons.visibility_rounded,
+              onTap: () => setState(() => _all = _named = !_named),
+            ),
+          // Written by hand, and the game has its own.
+          if (way == null && guide != null && guide.ways.isNotEmpty)
+            _Choice(
+              title: l.caminoUse,
+              body: l.caminoUseBody,
+              icon: Icons.auto_awesome_rounded,
+              onTap: () => followWay(context, _actions, game, guide.ways),
+            ),
+          if (!game.status.isStar && way == null)
             GlassCard(
               onTap: () => editCaminoTotal(context, _actions, game),
               child: Row(
@@ -150,6 +173,7 @@ class _WayState extends ConsumerState<_Way> {
     Camino camino,
     Color color,
     DateTime now,
+    GuideWay? way,
   ) sync* {
     final game = widget.game;
     final whole = game.status.isStar;
@@ -181,6 +205,14 @@ class _WayState extends ConsumerState<_Way> {
               weight: here ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
+          if (way?.toldOf(i + 1) case final also?)
+            Text(
+              also,
+              style: AppFonts.ui(
+                size: AppFontSize.caption,
+                color: AppColors.lunaDim,
+              ),
+            ),
           if (told.isNotEmpty) Text(told, style: faint),
           if (stop.note case final note?)
             Text(
@@ -225,6 +257,7 @@ class _WayState extends ConsumerState<_Way> {
     AppLocalizations l,
     Camino camino,
     Color color,
+    GuideWay? way,
   ) sync* {
     final game = widget.game;
     final total = camino.total;
@@ -248,6 +281,7 @@ class _WayState extends ConsumerState<_Way> {
                 game,
                 clock: ref.read(clockProvider),
                 at: n,
+                way: way,
               ),
         child: SizedBox(
           width: double.infinity,
@@ -255,12 +289,15 @@ class _WayState extends ConsumerState<_Way> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                n == total ? l.caminoLast : l.caminoStop(n),
+                (_named ? way?.nameOf(n) : null) ??
+                    (n == total ? l.caminoLast : l.caminoStop(n)),
                 style: AppFonts.ui(
                   size: AppFontSize.title,
                   color: AppColors.lunaFaint,
                 ),
               ),
+              if (_named)
+                if (way?.toldOf(n) case final also?) Text(also, style: faint),
               if (playing && n == camino.at + 1)
                 Text(l.caminoTap, style: faint),
             ],
@@ -301,6 +338,48 @@ class _WayState extends ConsumerState<_Way> {
       yield step(n, last: n == total);
     }
   }
+}
+
+/// Something to do with the whole way, under its stops.
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.title,
+    required this.body,
+    required this.icon,
+    required this.onTap,
+  });
+  final String title, body;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: GlassCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppFonts.ui(weight: FontWeight.w600)),
+                Text(
+                  body,
+                  style: AppFonts.ui(
+                    size: AppFontSize.caption,
+                    color: AppColors.lunaDim,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Icon(icon, size: 20, color: AppColors.lunaFaint),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The constellation, and in numbers: how far along, the hours, and about

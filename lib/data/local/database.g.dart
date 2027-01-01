@@ -172,6 +172,15 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
         requiredDuringInsert: false,
       ).withConverter<Camino?>($GamesTable.$convertercamino);
   @override
+  late final GeneratedColumnWithTypeConverter<Map<String, DateTime>?, String>
+  logros = GeneratedColumn<String>(
+    'logros',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<Map<String, DateTime>?>($GamesTable.$converterlogros);
+  @override
   late final GeneratedColumnWithTypeConverter<Capsule?, String> capsule =
       GeneratedColumn<String>(
         'capsule',
@@ -198,6 +207,7 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
     finishedAt,
     owned,
     camino,
+    logros,
     capsule,
   ];
   @override
@@ -374,6 +384,12 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
           data['${effectivePrefix}camino'],
         ),
       ),
+      logros: $GamesTable.$converterlogros.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}logros'],
+        ),
+      ),
       capsule: $GamesTable.$convertercapsule.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -394,6 +410,8 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
       const StringListConverter();
   static TypeConverter<Camino?, String?> $convertercamino =
       const CaminoConverter();
+  static TypeConverter<Map<String, DateTime>?, String?> $converterlogros =
+      const LogrosConverter();
   static TypeConverter<Capsule?, String?> $convertercapsule =
       const CapsuleConverter();
 }
@@ -415,6 +433,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
   final DateTime? finishedAt;
   final bool owned;
   final Camino? camino;
+  final Map<String, DateTime>? logros;
   final Capsule? capsule;
   const GameRow({
     required this.id,
@@ -433,6 +452,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     this.finishedAt,
     required this.owned,
     this.camino,
+    this.logros,
     this.capsule,
   });
   @override
@@ -476,6 +496,11 @@ class GameRow extends DataClass implements Insertable<GameRow> {
         $GamesTable.$convertercamino.toSql(camino),
       );
     }
+    if (!nullToAbsent || logros != null) {
+      map['logros'] = Variable<String>(
+        $GamesTable.$converterlogros.toSql(logros),
+      );
+    }
     if (!nullToAbsent || capsule != null) {
       map['capsule'] = Variable<String>(
         $GamesTable.$convertercapsule.toSql(capsule),
@@ -516,6 +541,9 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       camino: camino == null && nullToAbsent
           ? const Value.absent()
           : Value(camino),
+      logros: logros == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logros),
       capsule: capsule == null && nullToAbsent
           ? const Value.absent()
           : Value(capsule),
@@ -546,6 +574,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       owned: serializer.fromJson<bool>(json['owned']),
       camino: serializer.fromJson<Camino?>(json['camino']),
+      logros: serializer.fromJson<Map<String, DateTime>?>(json['logros']),
       capsule: serializer.fromJson<Capsule?>(json['capsule']),
     );
   }
@@ -571,6 +600,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'owned': serializer.toJson<bool>(owned),
       'camino': serializer.toJson<Camino?>(camino),
+      'logros': serializer.toJson<Map<String, DateTime>?>(logros),
       'capsule': serializer.toJson<Capsule?>(capsule),
     };
   }
@@ -592,6 +622,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     Value<DateTime?> finishedAt = const Value.absent(),
     bool? owned,
     Value<Camino?> camino = const Value.absent(),
+    Value<Map<String, DateTime>?> logros = const Value.absent(),
     Value<Capsule?> capsule = const Value.absent(),
   }) => GameRow(
     id: id ?? this.id,
@@ -610,6 +641,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     owned: owned ?? this.owned,
     camino: camino.present ? camino.value : this.camino,
+    logros: logros.present ? logros.value : this.logros,
     capsule: capsule.present ? capsule.value : this.capsule,
   );
   GameRow copyWithCompanion(GamesCompanion data) {
@@ -632,6 +664,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           : this.finishedAt,
       owned: data.owned.present ? data.owned.value : this.owned,
       camino: data.camino.present ? data.camino.value : this.camino,
+      logros: data.logros.present ? data.logros.value : this.logros,
       capsule: data.capsule.present ? data.capsule.value : this.capsule,
     );
   }
@@ -655,6 +688,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ..write('finishedAt: $finishedAt, ')
           ..write('owned: $owned, ')
           ..write('camino: $camino, ')
+          ..write('logros: $logros, ')
           ..write('capsule: $capsule')
           ..write(')'))
         .toString();
@@ -678,6 +712,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     finishedAt,
     owned,
     camino,
+    logros,
     capsule,
   );
   @override
@@ -700,6 +735,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           other.finishedAt == this.finishedAt &&
           other.owned == this.owned &&
           other.camino == this.camino &&
+          other.logros == this.logros &&
           other.capsule == this.capsule);
 }
 
@@ -720,6 +756,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
   final Value<DateTime?> finishedAt;
   final Value<bool> owned;
   final Value<Camino?> camino;
+  final Value<Map<String, DateTime>?> logros;
   final Value<Capsule?> capsule;
   final Value<int> rowid;
   const GamesCompanion({
@@ -739,6 +776,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     this.finishedAt = const Value.absent(),
     this.owned = const Value.absent(),
     this.camino = const Value.absent(),
+    this.logros = const Value.absent(),
     this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -759,6 +797,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     this.finishedAt = const Value.absent(),
     this.owned = const Value.absent(),
     this.camino = const Value.absent(),
+    this.logros = const Value.absent(),
     this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -783,6 +822,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Expression<DateTime>? finishedAt,
     Expression<bool>? owned,
     Expression<String>? camino,
+    Expression<String>? logros,
     Expression<String>? capsule,
     Expression<int>? rowid,
   }) {
@@ -803,6 +843,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       if (finishedAt != null) 'finished_at': finishedAt,
       if (owned != null) 'owned': owned,
       if (camino != null) 'camino': camino,
+      if (logros != null) 'logros': logros,
       if (capsule != null) 'capsule': capsule,
       if (rowid != null) 'rowid': rowid,
     });
@@ -825,6 +866,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Value<DateTime?>? finishedAt,
     Value<bool>? owned,
     Value<Camino?>? camino,
+    Value<Map<String, DateTime>?>? logros,
     Value<Capsule?>? capsule,
     Value<int>? rowid,
   }) {
@@ -845,6 +887,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       finishedAt: finishedAt ?? this.finishedAt,
       owned: owned ?? this.owned,
       camino: camino ?? this.camino,
+      logros: logros ?? this.logros,
       capsule: capsule ?? this.capsule,
       rowid: rowid ?? this.rowid,
     );
@@ -907,6 +950,11 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
         $GamesTable.$convertercamino.toSql(camino.value),
       );
     }
+    if (logros.present) {
+      map['logros'] = Variable<String>(
+        $GamesTable.$converterlogros.toSql(logros.value),
+      );
+    }
     if (capsule.present) {
       map['capsule'] = Variable<String>(
         $GamesTable.$convertercapsule.toSql(capsule.value),
@@ -937,6 +985,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
           ..write('finishedAt: $finishedAt, ')
           ..write('owned: $owned, ')
           ..write('camino: $camino, ')
+          ..write('logros: $logros, ')
           ..write('capsule: $capsule, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5068,6 +5117,7 @@ typedef $$GamesTableCreateCompanionBuilder = GamesCompanion Function({
   Value<DateTime?> finishedAt,
   Value<bool> owned,
   Value<Camino?> camino,
+  Value<Map<String, DateTime>?> logros,
   Value<Capsule?> capsule,
   Value<int> rowid,
 });
@@ -5088,6 +5138,7 @@ typedef $$GamesTableUpdateCompanionBuilder = GamesCompanion Function({
   Value<DateTime?> finishedAt,
   Value<bool> owned,
   Value<Camino?> camino,
+  Value<Map<String, DateTime>?> logros,
   Value<Capsule?> capsule,
   Value<int> rowid,
 });
@@ -5182,6 +5233,16 @@ class $$GamesTableFilterComposer extends Composer<_$AppDatabase, $GamesTable> {
         column: $table.camino,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, DateTime>?,
+    Map<String, DateTime>,
+    String
+  >
+  get logros => $composableBuilder(
+    column: $table.logros,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
   ColumnWithTypeConverterFilters<Capsule?, Capsule, String> get capsule =>
       $composableBuilder(
@@ -5279,6 +5340,11 @@ class $$GamesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get logros => $composableBuilder(
+    column: $table.logros,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get capsule => $composableBuilder(
     column: $table.capsule,
     builder: (column) => ColumnOrderings(column),
@@ -5344,6 +5410,9 @@ class $$GamesTableAnnotationComposer
   GeneratedColumnWithTypeConverter<Camino?, String> get camino =>
       $composableBuilder(column: $table.camino, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<Map<String, DateTime>?, String> get logros =>
+      $composableBuilder(column: $table.logros, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<Capsule?, String> get capsule =>
       $composableBuilder(column: $table.capsule, builder: (column) => column);
 }
@@ -5392,6 +5461,7 @@ class $$GamesTableTableManager
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<bool> owned = const Value.absent(),
                 Value<Camino?> camino = const Value.absent(),
+                Value<Map<String, DateTime>?> logros = const Value.absent(),
                 Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion(
@@ -5411,6 +5481,7 @@ class $$GamesTableTableManager
                 finishedAt: finishedAt,
                 owned: owned,
                 camino: camino,
+                logros: logros,
                 capsule: capsule,
                 rowid: rowid,
               ),
@@ -5432,6 +5503,7 @@ class $$GamesTableTableManager
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<bool> owned = const Value.absent(),
                 Value<Camino?> camino = const Value.absent(),
+                Value<Map<String, DateTime>?> logros = const Value.absent(),
                 Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion.insert(
@@ -5451,6 +5523,7 @@ class $$GamesTableTableManager
                 finishedAt: finishedAt,
                 owned: owned,
                 camino: camino,
+                logros: logros,
                 capsule: capsule,
                 rowid: rowid,
               ),

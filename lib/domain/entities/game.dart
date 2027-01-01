@@ -1,5 +1,6 @@
 import 'camino.dart';
 import 'capsule.dart';
+import 'game_guide.dart' show LogrosGot;
 
 /// Where a game stands in the Controller's library.
 ///
@@ -36,6 +37,7 @@ class Game {
     this.owned = false,
     this.capsule,
     this.camino,
+    this.logros = const {},
   });
 
   final String id;
@@ -73,6 +75,9 @@ class Game {
   /// The stops reached on its way; null if none was written down.
   final Camino? camino;
 
+  /// The achievements got, each with its day (the guide's ids).
+  final Map<String, DateTime> logros;
+
   static const _keep = Object();
 
   Game copyWith({
@@ -91,6 +96,7 @@ class Game {
     bool? owned,
     Object? capsule = _keep,
     Object? camino = _keep,
+    Map<String, DateTime>? logros,
   }) => Game(
     id: id,
     title: title ?? this.title,
@@ -113,6 +119,7 @@ class Game {
     owned: owned ?? this.owned,
     capsule: identical(capsule, _keep) ? this.capsule : capsule as Capsule?,
     camino: identical(camino, _keep) ? this.camino : camino as Camino?,
+    logros: logros ?? this.logros,
   );
 
   /// Moves the game to [next], keeping the dates honest: becoming a star
@@ -142,6 +149,18 @@ class Game {
         !status.isStar && now != null && (progress == was || progress < now);
     return copyWith(camino: next, progress: follows ? now : null);
   }
+
+  /// This world with the achievement [id] got [at] that day, or (null) not
+  /// got after all.
+  Game withLogro(String id, DateTime? at) => copyWith(
+    logros: {
+      for (final e in logros.entries)
+        if (e.key != id) e.key: e.value,
+      if (at != null)
+        // The cloud's precision, so it reads back the same.
+        id: DateTime.fromMillisecondsSinceEpoch(at.millisecondsSinceEpoch),
+    },
+  );
 
   /// This world with the move from [before] to [moved] taken back: only
   /// what that move changed, and only where it still stands. What was done
@@ -186,7 +205,8 @@ class Game {
           other.finishedAt == finishedAt &&
           other.owned == owned &&
           other.capsule == capsule &&
-          other.camino == camino;
+          other.camino == camino &&
+          LogrosGot.same(other.logros, logros);
 
   @override
   int get hashCode => Object.hash(
@@ -207,6 +227,7 @@ class Game {
     owned,
     capsule,
     camino,
+    logros.length,
   );
 }
 

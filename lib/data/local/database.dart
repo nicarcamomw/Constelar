@@ -7,6 +7,7 @@ import '../../domain/entities/camino.dart';
 import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
+import '../../domain/entities/game_guide.dart' show LogrosGot;
 import '../../domain/logic/seron.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
@@ -81,6 +82,19 @@ class CaminoConverter extends TypeConverter<Camino?, String?> {
       value == null ? null : jsonEncode(value.toMap());
 }
 
+/// The achievements got in a world, as JSON in one column.
+class LogrosConverter extends TypeConverter<Map<String, DateTime>?, String?> {
+  const LogrosConverter();
+
+  @override
+  Map<String, DateTime>? fromSql(String? fromDb) =>
+      fromDb == null ? null : LogrosGot.of(jsonDecode(fromDb));
+
+  @override
+  String? toSql(Map<String, DateTime>? value) =>
+      value == null ? null : jsonEncode(LogrosGot.toMap(value));
+}
+
 @DataClassName('GameRow')
 class Games extends Table {
   TextColumn get id => text()();
@@ -103,6 +117,9 @@ class Games extends Table {
 
   // The stops reached on its way (schema 18).
   TextColumn get camino => text().map(const CaminoConverter()).nullable()();
+
+  // The achievements got in it (schema 19).
+  TextColumn get logros => text().map(const LogrosConverter()).nullable()();
 
   // What was expected of it (schema 17).
   TextColumn get capsule => text().map(const CapsuleConverter()).nullable()();
@@ -283,9 +300,9 @@ class AppDatabase extends _$AppDatabase {
   /// 14: when a series' episodes were seen. 15: a Bóveda's note and cover.
   /// 16: what was said of each viewing, and what's to be seen again.
   /// 17: the time capsules.
-  /// 18: the way through a world.
+  /// 18: the way through a world. 19: the achievements got in it.
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -340,6 +357,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(movies, movies.capsule);
       }
       if (from < 18) await m.addColumn(games, games.camino);
+      if (from < 19) await m.addColumn(games, games.logros);
     }),
   );
 

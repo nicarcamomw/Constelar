@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/camino.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/entities/game_guide.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
 import '../../widgets/game/camino_sky.dart';
@@ -23,14 +24,41 @@ String caminoRoute(Game game) => '/juego/${game.id}/camino';
 
 typedef _Stop = ({bool remove, String name, String note, int at, int? total});
 
-/// Writes down where the Controller is for the first time.
+/// Writes down where the Controller is for the first time: on one of the
+/// game's own [ways], if they're known, or on one in their words.
 Future<void> startCamino(
   BuildContext context,
   LibraryActions actions,
   Game game, {
   required DateTime Function() clock,
+  List<GuideWay> ways = const [],
 }) async {
   final l = context.l;
+  if (ways.isNotEmpty) {
+    final router = GoRouter.maybeOf(context);
+    final said = await offerCamino(context, game, ways);
+    if (said == null || !context.mounted) return;
+    if (said.way case final way?) {
+      HapticFeedback.mediumImpact();
+      await actions.walk(
+        game.id,
+        (g) =>
+            g.camino ??
+            Camino.start(
+              now: clock(),
+              hours: g.hours,
+              total: way.length,
+              way: way.id,
+              named: way.nameOf,
+            ),
+      );
+      // Begun before today: its page, to say how far it got.
+      if (game.hours >= 1 || game.progress > 0) {
+        unawaited(router?.push(caminoRoute(game)));
+      }
+      return;
+    }
+  }
   final stop = await showGlassSheet<_Stop>(
     context,
     builder: (_) => _StopSheet(
@@ -57,17 +85,52 @@ Future<void> startCamino(
   );
 }
 
-/// On to the next stop, or to the number [at], further on.
+/// Which of the game's own ways to take; its `way` is null to write one's
+/// own instead. Null if it was left without an answer.
+Future<({GuideWay? way})?> offerCamino(
+  BuildContext context,
+  Game game,
+  List<GuideWay> ways,
+) => showGlassSheet<({GuideWay? way})>(
+  context,
+  builder: (_) => _OfferSheet(game: game, ways: ways),
+);
+
+/// The way already written down goes on as one of the game's own.
+Future<void> followWay(
+  BuildContext context,
+  LibraryActions actions,
+  Game game,
+  List<GuideWay> ways,
+) async {
+  final way = (await offerCamino(context, game, ways))?.way;
+  if (way == null) return;
+  HapticFeedback.mediumImpact();
+  await actions.walk(
+    game.id,
+    (g) => g.camino?.follow(way.id, total: way.length, named: way.nameOf),
+  );
+}
+
+/// On to the next stop, or to the number [at], further on. On the game's own
+/// [way] it's known where: one tap.
 Future<void> arriveCamino(
   BuildContext context,
   LibraryActions actions,
   Game game, {
   required DateTime Function() clock,
   int? at,
+  GuideWay? way,
 }) async {
   final l = context.l;
   final camino = game.camino!;
   final to = at ?? camino.at + 1;
+  if (way != null && to <= way.length) {
+    final name = way.nameOf(to) ?? '';
+    final undo = await _arrive(actions, game, clock, to, name, '', way: way);
+    if (undo != null && context.mounted) _tellArrived(context, name, to, undo);
+    return;
+  }
   final stop = await showGlassSheet<_Stop>(
     context,
     builder: (_) => _StopSheet(
@@ -77,7 +140,15 @@ Future<void> arriveCamino(
     ),
   );
   if (stop == null) return;
-  final undo = await _arrive(actions, game, clock, to, stop.name, stop.note);
+  final undo = await _arrive(
+    actions,
+    game,
+    clock,
+    to,
+    stop.name,
+    stop.note,
+    way: way,
+  );
   if (undo == null || !context.mounted) return;
   _tellArrived(context, stop.name, to, undo);
 }
@@ -88,8 +159,9 @@ Future<Future<void> Function()?> _arrive(
   DateTime Function() clock,
   int to,
   String name,
-  String note,
-) {
+  String note, {
+  GuideWay? way,
+}) {
   HapticFeedback.mediumImpact();
   return actions.walk(
     game.id,
@@ -99,6 +171,7 @@ Future<Future<void> Function()?> _arrive(
       at: to,
       name: name,
       note: note,
+      named: way?.nameOf,
     ),
   );
 }
@@ -138,7 +211,9 @@ Future<void> editParada(
       sub: game.title,
       name: was.name,
       note: was.note,
-      removable: true,
+      // Out of the middle of the game's own way, the rest would no longer
+      // be their numbers.
+      removable: game.camino!.way == null || index == game.camino!.at - 1,
     ),
   );
   if (stop == null) return;
@@ -186,12 +261,19 @@ Future<bool> askCamino(
   Game game, {
   required double hours,
   required DateTime Function() clock,
+  GuideWay? way,
 }) async {
   final camino = game.camino!;
   final router = GoRouter.maybeOf(context);
   final said = await showGlassSheet<_Played>(
     context,
-    builder: (_) => _PlayedSheet(game: game, hours: hours),
+    builder: (_) => _PlayedSheet(
+      game: game,
+      hours: hours,
+      next: way == null || camino.at >= way.length
+          ? null
+          : way.nameOf(camino.at + 1) ?? '',
+    ),
   );
   if (said == null) return false;
   final to = camino.at + 1;
@@ -199,7 +281,15 @@ Future<bool> askCamino(
       ? context.l.sessionAdded(formatHours(hours), game.title)
       : null;
   if (said.after == _After.next) {
-    final undo = await _arrive(actions, game, clock, to, said.name, said.note);
+    final undo = await _arrive(
+      actions,
+      game,
+      clock,
+      to,
+      said.name,
+      said.note,
+      way: way,
+    );
     if (undo == null || !context.mounted) return false;
     _tellArrived(context, said.name, to, undo, detail: detail);
     return true;
@@ -438,9 +528,13 @@ class _TotalSheetState extends State<_TotalSheet> {
 
 /// How far it got, with one tap: the same place, the next one, or further.
 class _PlayedSheet extends StatefulWidget {
-  const _PlayedSheet({required this.game, required this.hours});
+  const _PlayedSheet({required this.game, required this.hours, this.next});
   final Game game;
   final double hours;
+
+  /// What the next stop is called ('' has only its number), on the game's
+  /// own way: nothing to write then.
+  final String? next;
 
   @override
   State<_PlayedSheet> createState() => _PlayedSheetState();
@@ -469,7 +563,7 @@ class _PlayedSheetState extends State<_PlayedSheet> {
     _note.done();
     Navigator.pop<_Played>(context, (
       after: _after,
-      name: _name.text.trim(),
+      name: widget.next ?? _name.text.trim(),
       note: _note.text.trim(),
     ));
   }
@@ -589,7 +683,7 @@ class _PlayedSheetState extends State<_PlayedSheet> {
               l.caminoNextBody,
             ),
           Unfold(
-            open: _after == _After.next,
+            open: _after == _After.next && widget.next == null,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: GlassTextField(
@@ -621,6 +715,132 @@ class _PlayedSheetState extends State<_PlayedSheet> {
             color: AppColors.seron,
             onTap: _close,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The game's own ways, to take one.
+class _OfferSheet extends StatefulWidget {
+  const _OfferSheet({required this.game, required this.ways});
+  final Game game;
+  final List<GuideWay> ways;
+
+  @override
+  State<_OfferSheet> createState() => _OfferSheetState();
+}
+
+class _OfferSheetState extends State<_OfferSheet> {
+  var _on = 0;
+
+  Widget _way(BuildContext context, int i) {
+    final l = context.l;
+    final way = widget.ways[i];
+    final on = i == _on;
+    final color = on ? AppColors.seron : AppColors.astral;
+    final first = way.nameOf(1);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Semantics(
+        container: true,
+        inMutuallyExclusiveGroup: widget.ways.length > 1 ? true : null,
+        checked: widget.ways.length > 1 ? on : null,
+        child: GlassCard(
+          tint: on ? color : null,
+          glow: on ? 0.5 : 0,
+          onTap: widget.ways.length > 1 ? () => setState(() => _on = i) : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      way.name ?? l.caminoStory,
+                      style: AppFonts.ui(
+                        size: AppFontSize.titleLg,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (widget.ways.length > 1)
+                    Icon(
+                      on ? Icons.check_circle_rounded : Icons.circle_outlined,
+                      size: 20,
+                      color: on ? color : AppColors.lunaFaint,
+                    ),
+                ],
+              ),
+              Text(
+                first == null
+                    ? l.caminoStops(way.length)
+                    : l.caminoStarts(way.length, way.toldOf(1) ?? first),
+                style: AppFonts.ui(
+                  size: AppFontSize.caption,
+                  color: AppColors.lunaDim,
+                ),
+              ),
+              const SizedBox(height: 14),
+              ExcludeSemantics(
+                child: CaminoSky(
+                  id: '${widget.game.id}${way.id}',
+                  camino: Camino.start(
+                    now: DateTime(2000),
+                    hours: 0,
+                    total: way.length,
+                  ),
+                  whole: false,
+                  color: color,
+                  height: 62,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.caminoOffer,
+            style: AppFonts.display(size: AppFontSize.headline),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l.caminoOfferBody(widget.game.title),
+            style: AppFonts.ui(color: AppColors.lunaDim),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          for (var i = 0; i < widget.ways.length; i++) _way(context, i),
+          const SizedBox(height: AppSpacing.sm),
+          CaminoButton(
+            label: l.caminoOfferGo,
+            icon: Icons.auto_awesome_rounded,
+            color: AppColors.seron,
+            onTap: () => Navigator.pop(context, (way: widget.ways[_on])),
+          ),
+          // With one already written there's nothing to write.
+          if (widget.game.camino == null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop<({GuideWay? way})>(context, (way: null)),
+              child: Text(
+                l.caminoOfferMine,
+                style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+            ),
+          ],
         ],
       ),
     );

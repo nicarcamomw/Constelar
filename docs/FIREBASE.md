@@ -480,3 +480,26 @@ debe decir `{"ready":true}`.
 Steam permite 100.000 consultas al día por llave; cada persona que trae su
 biblioteca gasta una o dos. El perfil no se guarda en el servidor
 (`functions/src/steam.ts`).
+
+## 16. Las guías de los juegos (caminos y logros)
+
+Los caminos ya hechos y los trofeos de cada juego están en
+`functions/guias.enc`, cifrados: el repositorio es público y esos textos no
+deben quedar a la vista. Al publicar, el workflow «Functions» los abre con el
+secreto `GUIAS_KEY` y los deja junto a la función `igdb`.
+
+1. En GitHub: Settings → Secrets and variables → Actions → New repository
+   secret. Nombre `GUIAS_KEY`, valor la llave.
+2. El próximo push a `main` que toque `functions/` las publica. En el paso
+   «Guides» sale cuántas son.
+
+Sin el secreto todo lo demás funciona: la app no ofrece caminos hechos ni
+trofeos de PlayStation. Los logros de Steam no lo necesitan: se piden a Steam
+en el momento, sin llave.
+
+Para cambiarlas (con los `<id de IGDB>.json` en una carpeta):
+
+```bash
+tar cJ -C carpeta . | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 \
+  -pass env:GUIAS_KEY -out functions/guias.enc
+```

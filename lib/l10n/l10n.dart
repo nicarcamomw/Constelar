@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/entities/game.dart';
+import '../domain/entities/game_guide.dart' show LogroTier;
 import '../domain/logic/festivity.dart';
 import '../domain/logic/greeting_moment.dart';
 import '../domain/logic/library_query.dart';
@@ -99,6 +100,13 @@ extension DomainWords on AppLocalizations {
     GameStatus.completo => pluralComplete,
     GameStatus.pendiente => pluralPending,
     GameStatus.abandonado => pluralAbandoned,
+  };
+
+  String logroTier(LogroTier t) => switch (t) {
+    LogroTier.platino => logrosPlatino,
+    LogroTier.oro => logrosOro,
+    LogroTier.plata => logrosPlata,
+    LogroTier.bronce => logrosBronce,
   };
 
   /// How a status reads in Constelar's own words.

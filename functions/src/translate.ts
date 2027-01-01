@@ -42,6 +42,9 @@ export const metadataToken =
 /** The longest piece of text asked in one go (Google advises under 5,000). */
 const PIECE = 4000;
 
+/** The most texts Google takes in one go is 128. */
+const MOST_AT_ONCE = 100;
+
 /** [text] in pieces of at most [PIECE], cut where a paragraph ends, else a sentence, else a word. */
 export function pieces(text: string): string[] {
   const out: string[] = [];
@@ -92,7 +95,46 @@ export class Translator {
     return out;
   }
 
+  /**
+   * Many short texts (a game's achievements) in [lang], in their order, kept
+   * together: all of them, or null.
+   */
+  async translateList(texts: string[], lang: string): Promise<string[] | null> {
+    if (!TRANSLATED.has(lang) || texts.length === 0) return null;
+    const key = `${lang}-${createHash('sha1').update(JSON.stringify(texts)).digest('hex')}-l`;
+    const known = this.memory.get(key) ?? (await this.store?.get(key).catch(() => null));
+    if (known) {
+      this.memory.set(key, known, 7 * 86400);
+      return JSON.parse(known) as string[];
+    }
+    const batches: string[][] = [];
+    let size = 0;
+    for (const t of texts) {
+      if (!batches.length || batches.at(-1)!.length >= MOST_AT_ONCE || size + t.length > PIECE) {
+        batches.push([]);
+        size = 0;
+      }
+      batches.at(-1)!.push(t);
+      size += t.length;
+    }
+    // One first: the rest then share its token.
+    const first = await this.askAll(batches[0], lang);
+    const rest = first ? await Promise.all(batches.slice(1).map((b) => this.askAll(b, lang))) : [null];
+    if (!first || !rest.every((r) => r !== null)) return null;
+    const out = [first, ...rest].flat();
+    const text = JSON.stringify(out);
+    this.memory.set(key, text, 7 * 86400);
+    await this.store?.set(key, text).catch(() => {});
+    return out;
+  }
+
   private async ask(parts: string[], lang: string): Promise<string | null> {
+    const out = await this.askAll(parts, lang);
+    return out ? out.join(parts.length > 1 ? '\n\n' : '') : null;
+  }
+
+  /** Each of [parts], in order: all of them, or null. */
+  private async askAll(parts: string[], lang: string): Promise<string[] | null> {
     if (!this.token || this.now() >= this.token.until) {
       // The metadata server hands out the same token until it's about to
       // run out: it may have an hour left or a few minutes, and says which.
@@ -111,6 +153,6 @@ export class Translator {
     const body = (await res.json()) as { data?: { translations?: { translatedText?: string }[] } };
     const out = parts.map((_, i) => body.data?.translations?.[i]?.translatedText);
     // All of it or nothing: half a story is worse than the original.
-    return out.every((t): t is string => typeof t === 'string' && t.trim() !== '') ? out.join(parts.length > 1 ? '\n\n' : '') : null;
+    return out.every((t): t is string => typeof t === 'string' && t.trim() !== '') ? out : null;
   }
 }

@@ -5,7 +5,9 @@ import { type BrowseFilters, browseKey, browseQuery, countQuery, GENRE_IDS, keyw
 import type { Limiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, fitOf, found, type Known, matches } from './fuzzy.js';
+import { type Guide, type Guides, tellIn } from './guide.js';
 import { handleSteam, type SteamDeps } from './steam.js';
+import { inSteamWords, steamFeats } from './steam_feats.js';
 import { TRANSLATED, type Translator } from './translate.js';
 
 export interface IgdbRequest {
@@ -29,6 +31,8 @@ export interface IgdbDeps extends SteamDeps {
   now?: () => number;
   /** Puts /game summaries in the asked language; without it they stay in English. */
   translator?: Translator;
+  /** The games' ways and achievements; without them, none. */
+  guides?: Guides;
   /** The games searches are corrected to (tests give their own). */
   knownGames?: Dictionary<Known & { id?: number }>;
 }
@@ -147,7 +151,7 @@ async function widen(
   };
 }
 
-const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600, originals: 86400, saga: 86400, studio: 86400, ttb: 86400 };
+const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, browse: 3600, originals: 86400, guide: 86400, saga: 86400, studio: 86400, ttb: 86400 };
 
 /**
  * GET /search?q=zelda&limit=20 → { results: GameResult[] }
@@ -165,6 +169,9 @@ const TTL = { search: 3600, game: 86400, similar: 86400, trending: 6 * 3600, bro
  * GET /studio?id=421          → { studio: { id, name, logoId, country } | null, results: GameResult[] }
  *                                (the best known worlds it made, newest first)
  * GET /ttb?ids=1942,7346      → { times: { [id]: TimeToBeat } }  (each one's time, when known)
+ * GET /guide?id=1942&lang=es  → { guide: Guide | null }  (its ways, stop by stop, and its
+ *                                achievements, PlayStation's and Steam's, what each asks for
+ *                                in [lang]; guide.ts, steam_feats.ts)
  * GET /steam?user=gabelogannewell → a Steam library, each game with IGDB's (steam.ts)
  * GET /browse?q=&platforms=playstation,pc&genre=RPG&era=2010s&length=short&sort=rating&offset=0
  *                             → { results: GameResult[], next: number | null }  (search and explore
@@ -183,6 +190,7 @@ export async function handleIgdb(req: IgdbRequest, deps: IgdbDeps): Promise<Igdb
   if (path === '/saga') return saga(req, deps);
   if (path === '/studio') return studio(req, deps);
   if (path === '/ttb') return times(req, deps);
+  if (path === '/guide') return guide(req, deps);
   if (path === '/steam') return handleSteam(req, deps);
   // The despertador's: the dictionary of known games is built here, while
   // it waits, not on the first search someone gets wrong.
@@ -427,6 +435,110 @@ async function keywordsFor(f: BrowseFilters, run: Run): Promise<Map<string, numb
     throw err;
   }
 }
+
+async function guide(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
+  const id = Number(req.query.id);
+  if (!Number.isSafeInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
+  const lang = (req.query.lang ?? '').slice(0, 2).toLowerCase();
+  const tr = deps.translator && TRANSLATED.has(lang) ? deps.translator : null;
+  const key = `q2:${id}:${tr ? lang : 'en'}`;
+  const cached = deps.cache.get(key);
+  if (cached) return cached;
+  if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };
+  try {
+    if (!deps.guides) return { status: 200, body: { guide: null }, maxAge: TTL.guide };
+    let ttl = TTL.guide;
+    const [own, apps] = await Promise.all([
+      deps.guides(id),
+      steamApps(id, deps).catch((err) => {
+        deps.log?.('steam app failed', err);
+        ttl = 600;
+        return [];
+      }),
+    ]);
+    let found = own;
+    if (!found) {
+      // The same game in another box (a remaster, a complete edition, a
+      // port): its original's. A remake is another game.
+      const [raw] = await queryGames(
+        deps.fetch,
+        deps.token,
+        deps.clientId(),
+        `fields game_type,version_parent,parent_game; where id = ${id};`,
+      );
+      const of = raw?.version_parent ?? (SAME_GAME.has(raw?.game_type as number) ? raw?.parent_game : null);
+      if (typeof of === 'number') found = await deps.guides(of);
+    }
+    // Steam's list beside ours, in the game's own words; without it for a
+    // little while, not all day.
+    const pc = await steamList(apps, lang, found, deps).catch((err) => {
+      deps.log?.('steam achievements failed', err);
+      ttl = 600;
+      return null;
+    });
+    // What Steam says in the language is said like that for the same ones of
+    // ours; only the rest is translated.
+    const spoken = pc && !pc.english ? pc.feats : [];
+    let told: Guide | null = found;
+    if (found && tr) {
+      const have = new Set(spoken.filter((f) => f.d).map((f) => f.id));
+      const rest: Guide = { ...found, ...(found.feats ? { feats: found.feats.filter((f) => !have.has(f.id)) } : {}) };
+      const { guide, whole } = await tellIn(rest, lang, (texts, to) => tr.translateList(texts, to));
+      const of = new Map((guide.feats ?? []).map((f) => [f.id, f]));
+      told = {
+        ...guide,
+        ...(found.feats ? { feats: inSteamWords(found.feats.map((f) => of.get(f.id) ?? f), spoken) } : {}),
+      };
+      // Something still in English: try again before long.
+      if (!whole) ttl = 600;
+    }
+    if (pc) {
+      let steam = pc.feats;
+      if (pc.english && tr) {
+        // A hidden one may have no words.
+        const said = [...new Set(steam.map((f) => f.d).filter(Boolean))];
+        const words = said.length ? await tr.translateList(said, lang) : [];
+        if (!words) ttl = 600;
+        const of = new Map(said.map((d, i) => [d, words?.[i] ?? d]));
+        steam = steam.map((f) => ({ ...f, d: of.get(f.d) ?? f.d }));
+      }
+      // One hidden without its words: ours may have them.
+      const ours = new Map((told?.feats ?? []).map((f) => [f.id, f.d]));
+      told = { ...told, steam: steam.map((f) => (f.d ? f : { ...f, d: ours.get(f.id) ?? '' })) };
+    }
+    const out: IgdbResponse = { status: 200, body: { guide: told }, maxAge: ttl };
+    deps.cache.set(key, out, ttl);
+    return out;
+  } catch (err) {
+    deps.log?.('guide failed', err);
+    return { status: 502, body: { error: 'igdb' }, maxAge: 0 };
+  }
+}
+
+/** The list of the first of [apps] that has one. */
+async function steamList(apps: number[], lang: string, guide: Guide | null, deps: IgdbDeps) {
+  for (const app of apps) {
+    const list = await steamFeats(deps.fetch, app, lang, guide);
+    if (list.feats.length > 0) return list;
+  }
+  return null;
+}
+
+/** The Steam pages of the game [id]: seldom more than one, and then the
+ * first with achievements counts. */
+async function steamApps(id: number, deps: IgdbDeps): Promise<number[]> {
+  const rows = await queryGames(
+    deps.fetch,
+    deps.token,
+    deps.clientId(),
+    `fields uid; where external_game_source = 1 & game = ${id}; limit 5;`,
+    'external_games',
+  );
+  return [...new Set(rows.map((r) => Number(r.uid)).filter((n) => Number.isSafeInteger(n) && n > 0))].slice(0, 2);
+}
+
+/** IGDB's kinds of a game that is another one again: remaster, expanded, port. */
+const SAME_GAME = new Set([9, 10, 11]);
 
 async function count(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   const f = parseBrowse({ ...req.query, offset: '0' });

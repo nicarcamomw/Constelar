@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import '../../data/cloud/app_check.dart';
 import '../../data/remote/game_search_service.dart';
 import '../../domain/entities/game.dart';
+import '../../domain/entities/game_guide.dart';
 import '../../domain/entities/game_result.dart';
 import '../../domain/logic/library_query.dart' show normalize;
 import '../../domain/logic/search_intent.dart';
@@ -144,6 +145,17 @@ final gameDetailsProvider = FutureProvider.autoDispose.family<GameResult?, int>(
   },
   retry: noRetry,
 );
+
+/// How a game is walked and its achievements; null while it isn't known, or
+/// when nobody has it (nothing is offered then, and nothing said).
+final gameGuideProvider = FutureProvider.autoDispose.family<GameGuide?, int>((
+  ref,
+  igdbId,
+) async {
+  keepAWhile(ref);
+  final service = ref.watch(gameSearchServiceProvider);
+  return service is GuideSource ? (service as GuideSource).guide(igdbId) : null;
+}, retry: noRetry);
 
 /// The games IGDB calls similar to one, closest first.
 final similarGamesProvider = FutureProvider.autoDispose

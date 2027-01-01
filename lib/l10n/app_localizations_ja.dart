@@ -5330,4 +5330,131 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get wordsDiscard => '破棄';
+
+  @override
+  String get logrosTitle => '実績';
+
+  @override
+  String logrosOf(int n, int total) {
+    return '$n / $total';
+  }
+
+  @override
+  String logrosHave(int n, int total) {
+    return '実績 $n / $total';
+  }
+
+  @override
+  String get logrosHere => 'このあたりで取れるもの';
+
+  @override
+  String logrosAll(int n) {
+    return '$n個すべて見る';
+  }
+
+  @override
+  String get logrosVeiled => '今はまだ秘密';
+
+  @override
+  String get logrosVeiledBody => '物語のネタバレかもしれません。タップすると表示します。';
+
+  @override
+  String get logrosMissable => '取り逃しあり';
+
+  @override
+  String get logrosShowAll => 'すべて';
+
+  @override
+  String get logrosShowLeft => '未取得';
+
+  @override
+  String get logrosShowStory => 'ストーリー';
+
+  @override
+  String logrosHours(String hours) {
+    return '全部で約$hours';
+  }
+
+  @override
+  String logrosRuns(int n) {
+    return '$n周';
+  }
+
+  @override
+  String get logrosWhole => '100 %にする';
+
+  @override
+  String get logrosTrophies => 'トロフィー';
+
+  @override
+  String logrosHaveTrophies(int n, int total) {
+    return 'トロフィー $n / $total';
+  }
+
+  @override
+  String get logrosWhere => 'どこで遊んでいますか？';
+
+  @override
+  String logrosNone(String platform) {
+    return '$platformには実績がありません。';
+  }
+
+  @override
+  String logrosBorrowed(String from, String platform) {
+    return '$fromのリストです。$platformでは一部異なることがあります。';
+  }
+
+  @override
+  String logrosRare(String percent) {
+    return 'レア：取得率 $percent';
+  }
+
+  @override
+  String get logrosPlatino => 'プラチナ';
+
+  @override
+  String get logrosOro => 'ゴールド';
+
+  @override
+  String get logrosPlata => 'シルバー';
+
+  @override
+  String get logrosBronce => 'ブロンズ';
+
+  @override
+  String get caminoOffer => 'この世界には道のりがあります';
+
+  @override
+  String caminoOfferBody(String title) {
+    return '$title。たどり着いた場所だけが見えます。';
+  }
+
+  @override
+  String get caminoStory => 'ストーリーの道のり';
+
+  @override
+  String caminoStarts(int n, String stop) {
+    return '$nか所、始まりは$stop';
+  }
+
+  @override
+  String get caminoOfferGo => 'これで始める';
+
+  @override
+  String get caminoOfferMine => '自分で書く';
+
+  @override
+  String get caminoUse => 'この世界には道のりがあります';
+
+  @override
+  String get caminoUseBody => '使うと、記録した場所に名前がつきます';
+
+  @override
+  String get caminoNames => 'この先の名前を見る';
+
+  @override
+  String get caminoNamesHide => 'この先の名前を隠す';
+
+  @override
+  String get caminoNamesBody => 'もっと先にいるなら、見つけてタップ';
 }

@@ -48,7 +48,12 @@ actualizado: 2026-12-07
   - Si dices cuántas paradas tiene, el porcentaje sube solo al avanzar; uno puesto a mano que vaya más adelante se respeta.
   - Inicio dice "Vas en ...". Al apagar un mundo con camino, una hoja pregunta hasta dónde llegaste; cerrarla sin responder no cambia nada.
   - La página del camino muestra cada parada con su fecha, el tiempo que te tomó y tu nota, y cuánto falta a tu ritmo. Se puede corregir, quitar o borrar, con Deshacer.
-  - Va en la nube y en el respaldo (campo `camino` del juego, esquema 18). Las paradas las escribe cada uno; las listas hechas para juegos conocidos vienen después.
+  - Si el servidor conoce el juego, el camino ya viene hecho ("Este mundo trae su camino"): se elige cuál si hay más de uno (Leon o Claire) y avanzar es un toque. El nombre oficial va arriba y su traducción debajo. Lo que viene no se cuenta, salvo que se pida.
+  - Va en la nube y en el respaldo (campo `camino` del juego, esquema 18).
+- **Logros** (`entities/game_guide.dart`, `logic/logros.dart`, `/juego/:id/logros`): en la ficha de un juego en curso o terminado, cuántos llevas y los que puedes sacar por ahora; en su página, todos. Un toque lo marca con su día. Los de la historia que aún no alcanzas van tapados.
+  - **Cada plataforma tiene su lista** (`LogrosList`): PlayStation, trofeos con platino; PC y Steam Deck, los logros de Steam, con su nombre en español y qué tan raros son; Xbox, los mismos sin platino ni metales. En Switch dice que no hay logros. Cuando la lista es prestada de otra plataforma, lo avisa.
+  - Lo marcado se guarda por el nombre en inglés del logro, así pasa de una plataforma a otra. Campo `logros` del juego, esquema 19, en la nube y en el respaldo; dos teléfonos marcando a la vez se juntan.
+  - Los datos los da el servidor (`GET /igdb/guide`, `functions/src/guide.ts` y `steam_feats.ts`): las guías vienen cifradas en `functions/guias.enc` (ver `docs/FIREBASE.md`) y la lista de Steam se pide a Steam en el momento. El teléfono guarda solo la del juego que se abre.
 - **Nada escrito se pierde al cerrar una hoja** (`widgets/kept_words.dart`): una reseña, una cápsula, la nota de una sesión o de una vista y los textos de una Bóveda que se cierran sin guardar siguen ahí al volver a abrirlas, con la opción de descartarlos. Se guardan en el teléfono mientras se escribe, así que tampoco se pierden si Android cierra la app.
 - **Biblioteca en memoria** (`data/repositories/kept_rows.dart`): juegos, películas, diario y registro se leen enteros una vez, y después solo lo que cambió. Las pantallas y la nube comparten la misma copia.
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.

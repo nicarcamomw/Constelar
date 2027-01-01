@@ -21,6 +21,7 @@ void main() {
     addedAt: t,
     updatedAt: t,
     camino: camino,
+    logros: {'hats-off': t, 'never-ending-rain': DateTime(2026, 12, 3)},
   );
 
   test('kept on the phone, and let go', () async {
@@ -29,8 +30,10 @@ void main() {
     final games = DriftGameRepository(db);
     await games.save(game);
     expect((await games.watchAll().first).single, game);
-    await games.save(game.copyWith(camino: null));
-    expect((await games.watchAll().first).single.camino, isNull);
+    await games.save(game.copyWith(camino: null, logros: const {}));
+    final now = (await games.watchAll().first).single;
+    expect(now.camino, isNull);
+    expect(now.logros, isEmpty);
   });
 
   test('a phone from before it opens as it was, with room for one', () async {
@@ -60,8 +63,10 @@ void main() {
     final games = DriftGameRepository(db);
     final g = (await games.watchAll().first).single;
     expect((g.title, g.camino), ('Hades', null));
-    await games.save(g.copyWith(camino: camino));
-    expect((await games.watchAll().first).single.camino, camino);
+    await games.save(g.copyWith(camino: camino, logros: game.logros));
+    final now = (await games.watchAll().first).single;
+    expect(now.camino, camino);
+    expect(now.logros, game.logros);
   });
 
   test('through the cloud (and the backup), the same', () {

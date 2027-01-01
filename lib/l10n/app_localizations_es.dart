@@ -5782,4 +5782,132 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get wordsDiscard => 'Descartar';
+
+  @override
+  String get logrosTitle => 'Logros';
+
+  @override
+  String logrosOf(int n, int total) {
+    return '$n de $total';
+  }
+
+  @override
+  String logrosHave(int n, int total) {
+    return '$n de $total logros';
+  }
+
+  @override
+  String get logrosHere => 'Lo que puedes sacar por aquí';
+
+  @override
+  String logrosAll(int n) {
+    return 'Ver los $n';
+  }
+
+  @override
+  String get logrosVeiled => 'Secreto por ahora';
+
+  @override
+  String get logrosVeiledBody =>
+      'Puede contarte algo de la historia. Toca para verlo igual.';
+
+  @override
+  String get logrosMissable => 'Se puede perder';
+
+  @override
+  String get logrosShowAll => 'Todos';
+
+  @override
+  String get logrosShowLeft => 'Me faltan';
+
+  @override
+  String get logrosShowStory => 'Historia';
+
+  @override
+  String logrosHours(String hours) {
+    return 'Sacarlos todos: unas $hours';
+  }
+
+  @override
+  String logrosRuns(int n) {
+    return '$n vueltas';
+  }
+
+  @override
+  String get logrosWhole => 'Ponerlo en 100 %';
+
+  @override
+  String get logrosTrophies => 'Trofeos';
+
+  @override
+  String logrosHaveTrophies(int n, int total) {
+    return '$n de $total trofeos';
+  }
+
+  @override
+  String get logrosWhere => '¿Dónde lo juegas?';
+
+  @override
+  String logrosNone(String platform) {
+    return 'En $platform no hay logros.';
+  }
+
+  @override
+  String logrosBorrowed(String from, String platform) {
+    return 'Es la lista de $from: en $platform puede cambiar alguno.';
+  }
+
+  @override
+  String logrosRare(String percent) {
+    return 'Raro: lo tiene el $percent';
+  }
+
+  @override
+  String get logrosPlatino => 'Platino';
+
+  @override
+  String get logrosOro => 'Oro';
+
+  @override
+  String get logrosPlata => 'Plata';
+
+  @override
+  String get logrosBronce => 'Bronce';
+
+  @override
+  String get caminoOffer => 'Este mundo trae su camino';
+
+  @override
+  String caminoOfferBody(String title) {
+    return '$title. Solo verás los lugares a los que vayas llegando.';
+  }
+
+  @override
+  String get caminoStory => 'El camino de la historia';
+
+  @override
+  String caminoStarts(int n, String stop) {
+    return '$n paradas, parte en $stop';
+  }
+
+  @override
+  String get caminoOfferGo => 'Partir con este';
+
+  @override
+  String get caminoOfferMine => 'Prefiero escribir el mío';
+
+  @override
+  String get caminoUse => 'Este mundo trae su camino';
+
+  @override
+  String get caminoUseBody => 'Úsalo y tus paradas toman sus nombres';
+
+  @override
+  String get caminoNames => 'Ver los nombres que vienen';
+
+  @override
+  String get caminoNamesHide => 'Tapar los nombres que vienen';
+
+  @override
+  String get caminoNamesBody => 'Si ya vas más adelante, búscalo y tócalo';
 }

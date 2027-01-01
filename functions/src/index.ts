@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { initializeApp } from 'firebase-admin/app';
 import { getAppCheck } from 'firebase-admin/app-check';
 import { getAuth } from 'firebase-admin/auth';
@@ -10,6 +12,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { type AppCheckDeps, admits, appCheckMode } from './app_check.js';
 import { TtlCache } from './cache.js';
+import { guidesIn } from './guide.js';
 import { handleIgdb, type IgdbResponse } from './handler.js';
 import { type Fetch, TwitchToken } from './igdb.js';
 import { callerOf, guarded, RateLimiter } from './rate_limit.js';
@@ -67,6 +70,9 @@ const translationStore: TranslationStore = {
 };
 const translator = new Translator(timedFetch, metadataToken(timedFetch), translationStore);
 
+/** Beside lib/, where the deploy leaves them. */
+const guides = guidesIn(fileURLToPath(new URL('../guias', import.meta.url)));
+
 /**
  * https://us-central1-<project>.cloudfunctions.net/igdb/search?q=...
  * https://us-central1-<project>.cloudfunctions.net/igdb/game?id=...
@@ -112,6 +118,7 @@ export const igdb = onRequest(
         limiter: guarded(limiter, wideLimiter, hop),
         log: (msg, err) => logger.error(msg, err),
         translator,
+        guides,
         steamKey: steamKey ? () => steamKey.value() : undefined,
         steamLimiter: guarded(steamLimiter, steamWideLimiter, hop),
       },

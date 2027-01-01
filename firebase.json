@@ -9,6 +9,7 @@
         ".git",
         "test",
         "*.log",
+        "guias.enc",
         ".secret.local"
       ],
       "predeploy": [

@@ -8,13 +8,23 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/camino.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/entities/game_guide.dart';
 import '../../../l10n/l10n.dart';
 import '../../state/library_providers.dart';
+import '../../state/search_providers.dart';
 import '../../widgets/cover_tone.dart';
 import '../../widgets/game/camino_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/settled_fade.dart';
 import 'camino_sheets.dart';
+
+/// What's known of [game]'s ways and achievements, if it came already.
+GameGuide? guideOf(WidgetRef ref, Game game, {bool watch = false}) {
+  final id = game.igdbId;
+  if (id == null) return null;
+  final guide = gameGuideProvider(id);
+  return (watch ? ref.watch(guide) : ref.read(guide)).value;
+}
 
 /// Where the Controller is in a world, on its ficha: its constellation, the
 /// stop they're at and what they were about to do. With none yet, the way
@@ -64,11 +74,19 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
     final l = context.l;
     final color = CoverTone.of(context, AppColors.seron);
     final camino = game.camino;
+    final guide = guideOf(ref, game, watch: true);
+    final way = guide?.way(camino?.way);
     final actions = ref.read(libraryActionsProvider);
     final clock = ref.read(clockProvider);
     if (camino == null) {
       return GlassCard(
-        onTap: () => startCamino(context, actions, game, clock: clock),
+        onTap: () => startCamino(
+          context,
+          actions,
+          game,
+          clock: clock,
+          ways: guide?.ways ?? const [],
+        ),
         child: Row(
           children: [
             Icon(Icons.route_rounded, color: color),
@@ -83,7 +101,9 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    l.caminoInvite,
+                    guide == null || guide.ways.isEmpty
+                        ? l.caminoInvite
+                        : l.caminoOffer,
                     style: AppFonts.ui(
                       size: AppFontSize.caption,
                       color: AppColors.lunaDim,
@@ -100,6 +120,8 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
     final whole = game.status.isStar;
     final told = _told.camino ?? camino;
     final note = whole ? null : told.here.note;
+    // In the Controller's language too, if it says more.
+    final also = whole ? null : way?.toldOf(told.at);
     return GlassCard(
       tint: color,
       glow: 0.35,
@@ -171,6 +193,8 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
                     whole ? l.caminoWhole : l.stopName(told, told.at - 1),
                     style: AppFonts.display(size: AppFontSize.headline),
                   ),
+                  if (also != null)
+                    Text(also, style: AppFonts.ui(color: AppColors.lunaDim)),
                   if (note != null) ...[
                     const SizedBox(height: 6),
                     Row(
@@ -225,6 +249,7 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
                             actions,
                             game,
                             clock: clock,
+                            way: way,
                           ),
                         ),
                 ),

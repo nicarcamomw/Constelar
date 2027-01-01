@@ -8687,6 +8687,216 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Descartar'**
   String get wordsDiscard;
+
+  /// No description provided for @logrosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Logros'**
+  String get logrosTitle;
+
+  /// No description provided for @logrosOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total}'**
+  String logrosOf(int n, int total);
+
+  /// No description provided for @logrosHave.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total} logros'**
+  String logrosHave(int n, int total);
+
+  /// No description provided for @logrosHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que puedes sacar por aquí'**
+  String get logrosHere;
+
+  /// No description provided for @logrosAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los {n}'**
+  String logrosAll(int n);
+
+  /// No description provided for @logrosVeiled.
+  ///
+  /// In es, this message translates to:
+  /// **'Secreto por ahora'**
+  String get logrosVeiled;
+
+  /// No description provided for @logrosVeiledBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede contarte algo de la historia. Toca para verlo igual.'**
+  String get logrosVeiledBody;
+
+  /// No description provided for @logrosMissable.
+  ///
+  /// In es, this message translates to:
+  /// **'Se puede perder'**
+  String get logrosMissable;
+
+  /// No description provided for @logrosShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get logrosShowAll;
+
+  /// No description provided for @logrosShowLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Me faltan'**
+  String get logrosShowLeft;
+
+  /// No description provided for @logrosShowStory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historia'**
+  String get logrosShowStory;
+
+  /// No description provided for @logrosHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Sacarlos todos: unas {hours}'**
+  String logrosHours(String hours);
+
+  /// No description provided for @logrosRuns.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} vueltas'**
+  String logrosRuns(int n);
+
+  /// No description provided for @logrosWhole.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponerlo en 100 %'**
+  String get logrosWhole;
+
+  /// No description provided for @logrosTrophies.
+  ///
+  /// In es, this message translates to:
+  /// **'Trofeos'**
+  String get logrosTrophies;
+
+  /// No description provided for @logrosHaveTrophies.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total} trofeos'**
+  String logrosHaveTrophies(int n, int total);
+
+  /// No description provided for @logrosWhere.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dónde lo juegas?'**
+  String get logrosWhere;
+
+  /// No description provided for @logrosNone.
+  ///
+  /// In es, this message translates to:
+  /// **'En {platform} no hay logros.'**
+  String logrosNone(String platform);
+
+  /// No description provided for @logrosBorrowed.
+  ///
+  /// In es, this message translates to:
+  /// **'Es la lista de {from}: en {platform} puede cambiar alguno.'**
+  String logrosBorrowed(String from, String platform);
+
+  /// No description provided for @logrosRare.
+  ///
+  /// In es, this message translates to:
+  /// **'Raro: lo tiene el {percent}'**
+  String logrosRare(String percent);
+
+  /// No description provided for @logrosPlatino.
+  ///
+  /// In es, this message translates to:
+  /// **'Platino'**
+  String get logrosPlatino;
+
+  /// No description provided for @logrosOro.
+  ///
+  /// In es, this message translates to:
+  /// **'Oro'**
+  String get logrosOro;
+
+  /// No description provided for @logrosPlata.
+  ///
+  /// In es, this message translates to:
+  /// **'Plata'**
+  String get logrosPlata;
+
+  /// No description provided for @logrosBronce.
+  ///
+  /// In es, this message translates to:
+  /// **'Bronce'**
+  String get logrosBronce;
+
+  /// No description provided for @caminoOffer.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mundo trae su camino'**
+  String get caminoOffer;
+
+  /// No description provided for @caminoOfferBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{title}. Solo verás los lugares a los que vayas llegando.'**
+  String caminoOfferBody(String title);
+
+  /// No description provided for @caminoStory.
+  ///
+  /// In es, this message translates to:
+  /// **'El camino de la historia'**
+  String get caminoStory;
+
+  /// No description provided for @caminoStarts.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} paradas, parte en {stop}'**
+  String caminoStarts(int n, String stop);
+
+  /// No description provided for @caminoOfferGo.
+  ///
+  /// In es, this message translates to:
+  /// **'Partir con este'**
+  String get caminoOfferGo;
+
+  /// No description provided for @caminoOfferMine.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefiero escribir el mío'**
+  String get caminoOfferMine;
+
+  /// No description provided for @caminoUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mundo trae su camino'**
+  String get caminoUse;
+
+  /// No description provided for @caminoUseBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Úsalo y tus paradas toman sus nombres'**
+  String get caminoUseBody;
+
+  /// No description provided for @caminoNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los nombres que vienen'**
+  String get caminoNames;
+
+  /// No description provided for @caminoNamesHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Tapar los nombres que vienen'**
+  String get caminoNamesHide;
+
+  /// No description provided for @caminoNamesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si ya vas más adelante, búscalo y tócalo'**
+  String get caminoNamesBody;
 }
 
 class _AppLocalizationsDelegate

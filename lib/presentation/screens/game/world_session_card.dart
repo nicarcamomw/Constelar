@@ -16,6 +16,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/settled_fade.dart';
+import 'camino_card.dart';
 import 'camino_sheets.dart';
 import 'session_sheet.dart';
 
@@ -124,6 +125,7 @@ Future<void> putOutWorld(
   final library = ref.read(libraryActionsProvider);
   final clock = ref.read(clockProvider);
   final root = Navigator.of(context, rootNavigator: true);
+  final way = guideOf(ref, game)?.way(game.camino?.way);
   final added = await actions.end(session, add: add);
   if (!context.mounted) return;
   // Its way written down: how far it got today. Told there, nothing more.
@@ -134,6 +136,7 @@ Future<void> putOutWorld(
       game,
       hours: added,
       clock: clock,
+      way: way,
     );
     if (told || !context.mounted) return;
   }
