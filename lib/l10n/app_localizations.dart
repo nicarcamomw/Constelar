@@ -3654,6 +3654,228 @@ abstract class AppLocalizations {
   /// **'Leer'**
   String get capsuleRead;
 
+  /// No description provided for @caminoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu camino'**
+  String get caminoTitle;
+
+  /// No description provided for @caminoInvite.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca dónde vas: cada parada enciende una estrella'**
+  String get caminoInvite;
+
+  /// No description provided for @caminoOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} de {total}'**
+  String caminoOf(int n, int total);
+
+  /// No description provided for @caminoStops.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 parada} other{{n} paradas}}'**
+  String caminoStops(int n);
+
+  /// No description provided for @caminoStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Parada {n}'**
+  String caminoStop(int n);
+
+  /// No description provided for @caminoHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas en'**
+  String get caminoHere;
+
+  /// No description provided for @caminoHereNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas aquí'**
+  String get caminoHereNow;
+
+  /// No description provided for @caminoAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Vas en {stop}'**
+  String caminoAt(String stop);
+
+  /// No description provided for @caminoWhole.
+  ///
+  /// In es, this message translates to:
+  /// **'Camino completo'**
+  String get caminoWhole;
+
+  /// No description provided for @caminoNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegué a la siguiente'**
+  String get caminoNext;
+
+  /// No description provided for @caminoEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo terminé'**
+  String get caminoEnd;
+
+  /// No description provided for @caminoEndBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enciende la constelación completa'**
+  String get caminoEndBody;
+
+  /// No description provided for @caminoWhere.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por dónde vas?'**
+  String get caminoWhere;
+
+  /// No description provided for @caminoArrived.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dónde llegaste?'**
+  String get caminoArrived;
+
+  /// No description provided for @caminoHowFar.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Hasta dónde llegaste?'**
+  String get caminoHowFar;
+
+  /// No description provided for @caminoStay.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigo en {stop}'**
+  String caminoStay(String stop);
+
+  /// No description provided for @caminoStayBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Donde estabas'**
+  String get caminoStayBody;
+
+  /// No description provided for @caminoNextStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegué a la siguiente parada'**
+  String get caminoNextStop;
+
+  /// No description provided for @caminoNextBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Enciende otra estrella'**
+  String get caminoNextBody;
+
+  /// No description provided for @caminoFurther.
+  ///
+  /// In es, this message translates to:
+  /// **'Más adelante'**
+  String get caminoFurther;
+
+  /// No description provided for @caminoFurtherBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir en el camino'**
+  String get caminoFurtherBody;
+
+  /// No description provided for @caminoNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Capítulo, misión o lugar'**
+  String get caminoNameHint;
+
+  /// No description provided for @caminoNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué estabas por hacer? (opcional)'**
+  String get caminoNoteHint;
+
+  /// No description provided for @caminoNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Es la número'**
+  String get caminoNumber;
+
+  /// No description provided for @caminoTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Paradas en total'**
+  String get caminoTotal;
+
+  /// No description provided for @caminoUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'No sé'**
+  String get caminoUnknown;
+
+  /// No description provided for @caminoReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste a {stop}'**
+  String caminoReached(String stop);
+
+  /// No description provided for @caminoRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar parada'**
+  String get caminoRemove;
+
+  /// No description provided for @caminoRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Parada quitada'**
+  String get caminoRemoved;
+
+  /// No description provided for @caminoClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar el camino'**
+  String get caminoClear;
+
+  /// No description provided for @caminoCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Camino borrado'**
+  String get caminoCleared;
+
+  /// No description provided for @caminoTap.
+  ///
+  /// In es, this message translates to:
+  /// **'Tócala cuando llegues'**
+  String get caminoTap;
+
+  /// No description provided for @caminoMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 parada más} other{{n} paradas más}}'**
+  String caminoMore(int n);
+
+  /// No description provided for @caminoLast.
+  ///
+  /// In es, this message translates to:
+  /// **'El final'**
+  String get caminoLast;
+
+  /// No description provided for @caminoDone.
+  ///
+  /// In es, this message translates to:
+  /// **'recorrido'**
+  String get caminoDone;
+
+  /// No description provided for @caminoPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'jugadas'**
+  String get caminoPlayed;
+
+  /// No description provided for @caminoPace.
+  ///
+  /// In es, this message translates to:
+  /// **'a tu ritmo'**
+  String get caminoPace;
+
   /// No description provided for @memoryTitle.
   ///
   /// In es, this message translates to:

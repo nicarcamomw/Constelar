@@ -2205,6 +2205,137 @@ class AppLocalizationsJa extends AppLocalizations {
   String get capsuleRead => '読む';
 
   @override
+  String get caminoTitle => 'あなたの道のり';
+
+  @override
+  String get caminoInvite => '今いる場所を記録しよう。立ち寄るたびに星がひとつ灯ります';
+
+  @override
+  String caminoOf(int n, int total) {
+    return '$total中$n';
+  }
+
+  @override
+  String caminoStops(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$nか所');
+    return '$_temp0';
+  }
+
+  @override
+  String caminoStop(int n) {
+    return '$n番目の場所';
+  }
+
+  @override
+  String get caminoHere => '現在地';
+
+  @override
+  String get caminoHereNow => 'いまここ';
+
+  @override
+  String caminoAt(String stop) {
+    return '現在地：$stop';
+  }
+
+  @override
+  String get caminoWhole => '道のり制覇';
+
+  @override
+  String get caminoNext => '次に着いた';
+
+  @override
+  String get caminoEnd => 'クリアした';
+
+  @override
+  String get caminoEndBody => '星座がすべて灯ります';
+
+  @override
+  String get caminoWhere => '今どこにいますか？';
+
+  @override
+  String get caminoArrived => 'どこに着きましたか？';
+
+  @override
+  String get caminoHowFar => 'どこまで進みましたか？';
+
+  @override
+  String caminoStay(String stop) {
+    return 'まだ$stop';
+  }
+
+  @override
+  String get caminoStayBody => '前と同じ場所';
+
+  @override
+  String get caminoNextStop => '次の場所に着いた';
+
+  @override
+  String get caminoNextBody => '星がもうひとつ灯ります';
+
+  @override
+  String get caminoFurther => 'もっと先';
+
+  @override
+  String get caminoFurtherBody => '道のりから選ぶ';
+
+  @override
+  String get caminoNameHint => '章・ミッション・場所';
+
+  @override
+  String get caminoNoteHint => '次に何をするところでしたか？（任意）';
+
+  @override
+  String get caminoNumber => '何番目';
+
+  @override
+  String get caminoTotal => '全部でいくつ';
+
+  @override
+  String get caminoUnknown => '不明';
+
+  @override
+  String caminoReached(String stop) {
+    return '$stopに到着しました';
+  }
+
+  @override
+  String get caminoRemove => 'この場所を削除';
+
+  @override
+  String get caminoRemoved => '場所を削除しました';
+
+  @override
+  String get caminoClear => '道のりを削除';
+
+  @override
+  String get caminoCleared => '道のりを削除しました';
+
+  @override
+  String get caminoTap => '着いたらタップ';
+
+  @override
+  String caminoMore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ほか$nか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caminoLast => '終点';
+
+  @override
+  String get caminoDone => '進行度';
+
+  @override
+  String get caminoPlayed => 'プレイ時間';
+
+  @override
+  String get caminoPace => 'あなたのペースで';
+
+  @override
   String get memoryTitle => '今日と同じ日';
 
   @override

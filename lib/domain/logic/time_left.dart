@@ -23,6 +23,15 @@ TimeLeft? timeLeft(Game game, TimeToBeat? time) {
   return null;
 }
 
+/// What's left of a world under way at the pace it's being played: the
+/// hours it took to get this far, for what's still ahead. Null too early to
+/// tell, or with nothing ahead.
+double? paceLeft(Game game) {
+  final p = game.progress;
+  if (game.status.isStar || p < 10 || p >= 100 || game.hours <= 0) return null;
+  return _round(game.hours * (100 - p) / p);
+}
+
 /// The story's hours still ahead, for ordering: the shortest first. Null
 /// when unknown.
 double? storyLeft(Game game, TimeToBeat? time) {

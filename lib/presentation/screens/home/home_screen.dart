@@ -46,6 +46,7 @@ import '../../state/live_watch.dart';
 import '../../state/lore_providers.dart';
 import '../../state/seron_providers.dart';
 import '../../state/travesia_providers.dart';
+import '../../widgets/game/camino_sky.dart' show CaminoNames;
 import '../../widgets/game/game_visuals.dart';
 import '../../widgets/ambiente/ambient_crossfade.dart';
 import '../../widgets/ambiente/ambiente_switch.dart';
@@ -1439,14 +1440,18 @@ class _NowPlaying extends ConsumerWidget {
     final about = game.progress == 0 && main != null && main > 0
         ? (game.hours / main).clamp(0.0, 1.0)
         : null;
-    final sub = [
-      if (left == null && game.genres.isNotEmpty) l.genre(game.genres.first),
-      if (game.hours > 0) formatHours(game.hours),
-      if (left != null)
-        (left.extras ? l.hoursAheadExtras : l.hoursAhead)(
-          formatHours(left.hours),
-        ),
-    ].join(' · ');
+    final sub = switch (game.camino) {
+      // Where they are in it, when it's been written down.
+      final camino? => l.caminoAt(l.stopName(camino, camino.at - 1)),
+      null => [
+        if (left == null && game.genres.isNotEmpty) l.genre(game.genres.first),
+        if (game.hours > 0) formatHours(game.hours),
+        if (left != null)
+          (left.extras ? l.hoursAheadExtras : l.hoursAhead)(
+            formatHours(left.hours),
+          ),
+      ].join(' · '),
+    };
     return NowCard(
       picture: (width) => GameCover(game: game, width: width, glow: true),
       title: game.title,

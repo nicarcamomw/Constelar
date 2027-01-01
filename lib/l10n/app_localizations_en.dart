@@ -2397,6 +2397,143 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capsuleRead => 'Read';
 
   @override
+  String get caminoTitle => 'Your path';
+
+  @override
+  String get caminoInvite => 'Mark where you are: every stop lights a star';
+
+  @override
+  String caminoOf(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String caminoStops(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caminoStop(int n) {
+    return 'Stop $n';
+  }
+
+  @override
+  String get caminoHere => 'You’re at';
+
+  @override
+  String get caminoHereNow => 'You are here';
+
+  @override
+  String caminoAt(String stop) {
+    return 'You’re at $stop';
+  }
+
+  @override
+  String get caminoWhole => 'Path complete';
+
+  @override
+  String get caminoNext => 'Reached the next one';
+
+  @override
+  String get caminoEnd => 'I finished it';
+
+  @override
+  String get caminoEndBody => 'The whole constellation lights up';
+
+  @override
+  String get caminoWhere => 'Where are you?';
+
+  @override
+  String get caminoArrived => 'Where did you get to?';
+
+  @override
+  String get caminoHowFar => 'How far did you get?';
+
+  @override
+  String caminoStay(String stop) {
+    return 'Still at $stop';
+  }
+
+  @override
+  String get caminoStayBody => 'Where you were';
+
+  @override
+  String get caminoNextStop => 'Reached the next stop';
+
+  @override
+  String get caminoNextBody => 'Lights another star';
+
+  @override
+  String get caminoFurther => 'Further on';
+
+  @override
+  String get caminoFurtherBody => 'Choose on the path';
+
+  @override
+  String get caminoNameHint => 'Chapter, mission or place';
+
+  @override
+  String get caminoNoteHint => 'What were you about to do? (optional)';
+
+  @override
+  String get caminoNumber => 'It’s number';
+
+  @override
+  String get caminoTotal => 'Stops in all';
+
+  @override
+  String get caminoUnknown => 'Not sure';
+
+  @override
+  String caminoReached(String stop) {
+    return 'You reached $stop';
+  }
+
+  @override
+  String get caminoRemove => 'Remove stop';
+
+  @override
+  String get caminoRemoved => 'Stop removed';
+
+  @override
+  String get caminoClear => 'Delete the path';
+
+  @override
+  String get caminoCleared => 'Path deleted';
+
+  @override
+  String get caminoTap => 'Tap it when you get there';
+
+  @override
+  String caminoMore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more stops',
+      one: '1 more stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caminoLast => 'The end';
+
+  @override
+  String get caminoDone => 'walked';
+
+  @override
+  String get caminoPlayed => 'played';
+
+  @override
+  String get caminoPace => 'at your pace';
+
+  @override
   String get memoryTitle => 'On this day';
 
   @override

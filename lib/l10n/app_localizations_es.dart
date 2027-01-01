@@ -2431,6 +2431,144 @@ class AppLocalizationsEs extends AppLocalizations {
   String get capsuleRead => 'Leer';
 
   @override
+  String get caminoTitle => 'Tu camino';
+
+  @override
+  String get caminoInvite =>
+      'Marca dónde vas: cada parada enciende una estrella';
+
+  @override
+  String caminoOf(int n, int total) {
+    return '$n de $total';
+  }
+
+  @override
+  String caminoStops(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n paradas',
+      one: '1 parada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caminoStop(int n) {
+    return 'Parada $n';
+  }
+
+  @override
+  String get caminoHere => 'Vas en';
+
+  @override
+  String get caminoHereNow => 'Vas aquí';
+
+  @override
+  String caminoAt(String stop) {
+    return 'Vas en $stop';
+  }
+
+  @override
+  String get caminoWhole => 'Camino completo';
+
+  @override
+  String get caminoNext => 'Llegué a la siguiente';
+
+  @override
+  String get caminoEnd => 'Lo terminé';
+
+  @override
+  String get caminoEndBody => 'Se enciende la constelación completa';
+
+  @override
+  String get caminoWhere => '¿Por dónde vas?';
+
+  @override
+  String get caminoArrived => '¿Dónde llegaste?';
+
+  @override
+  String get caminoHowFar => '¿Hasta dónde llegaste?';
+
+  @override
+  String caminoStay(String stop) {
+    return 'Sigo en $stop';
+  }
+
+  @override
+  String get caminoStayBody => 'Donde estabas';
+
+  @override
+  String get caminoNextStop => 'Llegué a la siguiente parada';
+
+  @override
+  String get caminoNextBody => 'Enciende otra estrella';
+
+  @override
+  String get caminoFurther => 'Más adelante';
+
+  @override
+  String get caminoFurtherBody => 'Elegir en el camino';
+
+  @override
+  String get caminoNameHint => 'Capítulo, misión o lugar';
+
+  @override
+  String get caminoNoteHint => '¿Qué estabas por hacer? (opcional)';
+
+  @override
+  String get caminoNumber => 'Es la número';
+
+  @override
+  String get caminoTotal => 'Paradas en total';
+
+  @override
+  String get caminoUnknown => 'No sé';
+
+  @override
+  String caminoReached(String stop) {
+    return 'Llegaste a $stop';
+  }
+
+  @override
+  String get caminoRemove => 'Quitar parada';
+
+  @override
+  String get caminoRemoved => 'Parada quitada';
+
+  @override
+  String get caminoClear => 'Borrar el camino';
+
+  @override
+  String get caminoCleared => 'Camino borrado';
+
+  @override
+  String get caminoTap => 'Tócala cuando llegues';
+
+  @override
+  String caminoMore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n paradas más',
+      one: '1 parada más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caminoLast => 'El final';
+
+  @override
+  String get caminoDone => 'recorrido';
+
+  @override
+  String get caminoPlayed => 'jugadas';
+
+  @override
+  String get caminoPace => 'a tu ritmo';
+
+  @override
   String get memoryTitle => 'Un día como hoy';
 
   @override

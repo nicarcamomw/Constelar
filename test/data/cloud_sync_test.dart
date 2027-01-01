@@ -14,6 +14,7 @@ import 'package:constelar/data/repositories/movie_repositories.dart';
 import 'package:constelar/data/repositories/prefs_repositories.dart';
 import 'package:constelar/data/repositories/travesia_repositories.dart';
 import 'package:constelar/domain/entities/boveda.dart';
+import 'package:constelar/domain/entities/camino.dart';
 import 'package:constelar/domain/entities/capsule.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
@@ -1295,6 +1296,44 @@ void main() {
       await a.sync.syncAll(uid);
       await b.sync.syncAll(uid);
       expect((await b.games.watchAll().first).single.capsule, isNull);
+    });
+
+    test('a stop reached here and a note there: both; an older version '
+        'leaves the way', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      final g = Game(
+        id: 'r',
+        title: 'Resident Evil 2',
+        status: GameStatus.jugando,
+        addedAt: t0,
+        updatedAt: t0,
+      );
+      final way = Camino.start(
+        now: day(1),
+        hours: 2,
+        name: 'La comisaría',
+      ).arrive(now: day(1), hours: 3, name: 'El laboratorio');
+      await a.games.save(g);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.games.save(g.copyWith(camino: way, updatedAt: day(1)));
+      await b.games.save(g.copyWith(notes: 'Con Leon', updatedAt: day(2)));
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      for (final p in [a, b]) {
+        final now = (await p.games.watchAll().first).single;
+        expect((now.camino, now.notes), (way, 'Con Leon'));
+      }
+
+      final doc = {...(await cloud.readAll(uid, 'games'))['r']!}
+        ..remove('camino')
+        ..['hours'] = 5
+        ..['updatedAt'] = day(6).millisecondsSinceEpoch;
+      await cloud.writeAll(uid, 'games', {'r': doc});
+      await a.sync.syncAll(uid);
+      final now = (await a.games.watchAll().first).single;
+      expect((now.camino, now.hours), (way, 5));
     });
 
     test('goals set on two phones: both; another account starts with '

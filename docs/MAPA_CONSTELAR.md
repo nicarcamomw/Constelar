@@ -44,6 +44,11 @@ actualizado: 2026-12-07
   - Barra en su propia capa de dibujo: esconderla o animarla no repinta la pantalla.
 - **Encabezado de Inicio:** el saludo cambia a las 5, 12 y 20 aunque la app quede abierta; el avatar con su marco lleva a Perfil. Su aro de luz se llena con el Seron que falta para el próximo nivel, empieza vacío al subir y tiene una chispa donde termina; el lector de pantalla dice "Perfil, Nv. 1, 60 para Nv. 2".
 - **Lo que sigue, a un toque en Inicio:** el mundo en curso se enciende, la serie suma un episodio y la película se marca con "La vi". Los dos últimos se pueden deshacer.
+- **Tu camino** (`entities/camino.dart`, `/juego/:id/camino`): en la ficha de un juego en curso marcas por dónde vas (capítulo, misión o lugar) y cada parada enciende una estrella de su constelación, que es propia de cada juego.
+  - Si dices cuántas paradas tiene, el porcentaje sube solo al avanzar; uno puesto a mano que vaya más adelante se respeta.
+  - Inicio dice "Vas en ...". Al apagar un mundo con camino, una hoja pregunta hasta dónde llegaste; cerrarla sin responder no cambia nada.
+  - La página del camino muestra cada parada con su fecha, el tiempo que te tomó y tu nota, y cuánto falta a tu ritmo. Se puede corregir, quitar o borrar, con Deshacer.
+  - Va en la nube y en el respaldo (campo `camino` del juego, esquema 18). Las paradas las escribe cada uno; las listas hechas para juegos conocidos vienen después.
 - **Nada escrito se pierde al cerrar una hoja** (`widgets/kept_words.dart`): una reseña, una cápsula, la nota de una sesión o de una vista y los textos de una Bóveda que se cierran sin guardar siguen ahí al volver a abrirlas, con la opción de descartarlos. Se guardan en el teléfono mientras se escribe, así que tampoco se pierden si Android cierra la app.
 - **Biblioteca en memoria** (`data/repositories/kept_rows.dart`): juegos, películas, diario y registro se leen enteros una vez, y después solo lo que cambió. Las pantallas y la nube comparten la misma copia.
 - **Interruptor Tsuki / Sunny** en Inicio. Cambia los colores, el fondo y lo que muestra cada pestaña.

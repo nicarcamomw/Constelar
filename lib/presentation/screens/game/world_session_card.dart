@@ -16,6 +16,7 @@ import '../../widgets/glass/glass.dart';
 import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/settled_fade.dart';
+import 'camino_sheets.dart';
 import 'session_sheet.dart';
 
 /// Lighting the world while it's lived: the time counts on its own, with
@@ -125,6 +126,17 @@ Future<void> putOutWorld(
   final root = Navigator.of(context, rootNavigator: true);
   final added = await actions.end(session, add: add);
   if (!context.mounted) return;
+  // Its way written down: how far it got today. Told there, nothing more.
+  if (added > 0 && game.camino != null) {
+    final told = await askCamino(
+      context,
+      library,
+      game,
+      hours: added,
+      clock: clock,
+    );
+    if (told || !context.mounted) return;
+  }
   showGlassSnack(
     context,
     added > 0

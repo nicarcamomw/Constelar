@@ -163,6 +163,15 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<Camino?, String> camino =
+      GeneratedColumn<String>(
+        'camino',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Camino?>($GamesTable.$convertercamino);
+  @override
   late final GeneratedColumnWithTypeConverter<Capsule?, String> capsule =
       GeneratedColumn<String>(
         'capsule',
@@ -188,6 +197,7 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
     updatedAt,
     finishedAt,
     owned,
+    camino,
     capsule,
   ];
   @override
@@ -358,6 +368,12 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}owned'],
       )!,
+      camino: $GamesTable.$convertercamino.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}camino'],
+        ),
+      ),
       capsule: $GamesTable.$convertercapsule.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -376,6 +392,8 @@ class $GamesTable extends Games with TableInfo<$GamesTable, GameRow> {
       const EnumIndexConverter<GameStatus>(GameStatus.values);
   static TypeConverter<List<String>, String> $convertergenres =
       const StringListConverter();
+  static TypeConverter<Camino?, String?> $convertercamino =
+      const CaminoConverter();
   static TypeConverter<Capsule?, String?> $convertercapsule =
       const CapsuleConverter();
 }
@@ -396,6 +414,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
   final DateTime updatedAt;
   final DateTime? finishedAt;
   final bool owned;
+  final Camino? camino;
   final Capsule? capsule;
   const GameRow({
     required this.id,
@@ -413,6 +432,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     required this.updatedAt,
     this.finishedAt,
     required this.owned,
+    this.camino,
     this.capsule,
   });
   @override
@@ -451,6 +471,11 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       map['finished_at'] = Variable<DateTime>(finishedAt);
     }
     map['owned'] = Variable<bool>(owned);
+    if (!nullToAbsent || camino != null) {
+      map['camino'] = Variable<String>(
+        $GamesTable.$convertercamino.toSql(camino),
+      );
+    }
     if (!nullToAbsent || capsule != null) {
       map['capsule'] = Variable<String>(
         $GamesTable.$convertercapsule.toSql(capsule),
@@ -488,6 +513,9 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ? const Value.absent()
           : Value(finishedAt),
       owned: Value(owned),
+      camino: camino == null && nullToAbsent
+          ? const Value.absent()
+          : Value(camino),
       capsule: capsule == null && nullToAbsent
           ? const Value.absent()
           : Value(capsule),
@@ -517,6 +545,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       owned: serializer.fromJson<bool>(json['owned']),
+      camino: serializer.fromJson<Camino?>(json['camino']),
       capsule: serializer.fromJson<Capsule?>(json['capsule']),
     );
   }
@@ -541,6 +570,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'owned': serializer.toJson<bool>(owned),
+      'camino': serializer.toJson<Camino?>(camino),
       'capsule': serializer.toJson<Capsule?>(capsule),
     };
   }
@@ -561,6 +591,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     DateTime? updatedAt,
     Value<DateTime?> finishedAt = const Value.absent(),
     bool? owned,
+    Value<Camino?> camino = const Value.absent(),
     Value<Capsule?> capsule = const Value.absent(),
   }) => GameRow(
     id: id ?? this.id,
@@ -578,6 +609,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     owned: owned ?? this.owned,
+    camino: camino.present ? camino.value : this.camino,
     capsule: capsule.present ? capsule.value : this.capsule,
   );
   GameRow copyWithCompanion(GamesCompanion data) {
@@ -599,6 +631,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ? data.finishedAt.value
           : this.finishedAt,
       owned: data.owned.present ? data.owned.value : this.owned,
+      camino: data.camino.present ? data.camino.value : this.camino,
       capsule: data.capsule.present ? data.capsule.value : this.capsule,
     );
   }
@@ -621,6 +654,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('owned: $owned, ')
+          ..write('camino: $camino, ')
           ..write('capsule: $capsule')
           ..write(')'))
         .toString();
@@ -643,6 +677,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
     updatedAt,
     finishedAt,
     owned,
+    camino,
     capsule,
   );
   @override
@@ -664,6 +699,7 @@ class GameRow extends DataClass implements Insertable<GameRow> {
           other.updatedAt == this.updatedAt &&
           other.finishedAt == this.finishedAt &&
           other.owned == this.owned &&
+          other.camino == this.camino &&
           other.capsule == this.capsule);
 }
 
@@ -683,6 +719,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
   final Value<DateTime> updatedAt;
   final Value<DateTime?> finishedAt;
   final Value<bool> owned;
+  final Value<Camino?> camino;
   final Value<Capsule?> capsule;
   final Value<int> rowid;
   const GamesCompanion({
@@ -701,6 +738,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     this.updatedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.owned = const Value.absent(),
+    this.camino = const Value.absent(),
     this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -720,6 +758,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     required DateTime updatedAt,
     this.finishedAt = const Value.absent(),
     this.owned = const Value.absent(),
+    this.camino = const Value.absent(),
     this.capsule = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -743,6 +782,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? finishedAt,
     Expression<bool>? owned,
+    Expression<String>? camino,
     Expression<String>? capsule,
     Expression<int>? rowid,
   }) {
@@ -762,6 +802,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
       if (owned != null) 'owned': owned,
+      if (camino != null) 'camino': camino,
       if (capsule != null) 'capsule': capsule,
       if (rowid != null) 'rowid': rowid,
     });
@@ -783,6 +824,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     Value<DateTime>? updatedAt,
     Value<DateTime?>? finishedAt,
     Value<bool>? owned,
+    Value<Camino?>? camino,
     Value<Capsule?>? capsule,
     Value<int>? rowid,
   }) {
@@ -802,6 +844,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       owned: owned ?? this.owned,
+      camino: camino ?? this.camino,
       capsule: capsule ?? this.capsule,
       rowid: rowid ?? this.rowid,
     );
@@ -859,6 +902,11 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
     if (owned.present) {
       map['owned'] = Variable<bool>(owned.value);
     }
+    if (camino.present) {
+      map['camino'] = Variable<String>(
+        $GamesTable.$convertercamino.toSql(camino.value),
+      );
+    }
     if (capsule.present) {
       map['capsule'] = Variable<String>(
         $GamesTable.$convertercapsule.toSql(capsule.value),
@@ -888,6 +936,7 @@ class GamesCompanion extends UpdateCompanion<GameRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('owned: $owned, ')
+          ..write('camino: $camino, ')
           ..write('capsule: $capsule, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5018,6 +5067,7 @@ typedef $$GamesTableCreateCompanionBuilder = GamesCompanion Function({
   required DateTime updatedAt,
   Value<DateTime?> finishedAt,
   Value<bool> owned,
+  Value<Camino?> camino,
   Value<Capsule?> capsule,
   Value<int> rowid,
 });
@@ -5037,6 +5087,7 @@ typedef $$GamesTableUpdateCompanionBuilder = GamesCompanion Function({
   Value<DateTime> updatedAt,
   Value<DateTime?> finishedAt,
   Value<bool> owned,
+  Value<Camino?> camino,
   Value<Capsule?> capsule,
   Value<int> rowid,
 });
@@ -5125,6 +5176,12 @@ class $$GamesTableFilterComposer extends Composer<_$AppDatabase, $GamesTable> {
     column: $table.owned,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<Camino?, Camino, String> get camino =>
+      $composableBuilder(
+        column: $table.camino,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnWithTypeConverterFilters<Capsule?, Capsule, String> get capsule =>
       $composableBuilder(
@@ -5217,6 +5274,11 @@ class $$GamesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get camino => $composableBuilder(
+    column: $table.camino,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get capsule => $composableBuilder(
     column: $table.capsule,
     builder: (column) => ColumnOrderings(column),
@@ -5279,6 +5341,9 @@ class $$GamesTableAnnotationComposer
   GeneratedColumn<bool> get owned =>
       $composableBuilder(column: $table.owned, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<Camino?, String> get camino =>
+      $composableBuilder(column: $table.camino, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<Capsule?, String> get capsule =>
       $composableBuilder(column: $table.capsule, builder: (column) => column);
 }
@@ -5326,6 +5391,7 @@ class $$GamesTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<bool> owned = const Value.absent(),
+                Value<Camino?> camino = const Value.absent(),
                 Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion(
@@ -5344,6 +5410,7 @@ class $$GamesTableTableManager
                 updatedAt: updatedAt,
                 finishedAt: finishedAt,
                 owned: owned,
+                camino: camino,
                 capsule: capsule,
                 rowid: rowid,
               ),
@@ -5364,6 +5431,7 @@ class $$GamesTableTableManager
                 required DateTime updatedAt,
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<bool> owned = const Value.absent(),
+                Value<Camino?> camino = const Value.absent(),
                 Value<Capsule?> capsule = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GamesCompanion.insert(
@@ -5382,6 +5450,7 @@ class $$GamesTableTableManager
                 updatedAt: updatedAt,
                 finishedAt: finishedAt,
                 owned: owned,
+                camino: camino,
                 capsule: capsule,
                 rowid: rowid,
               ),

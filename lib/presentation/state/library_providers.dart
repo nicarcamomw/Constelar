@@ -8,6 +8,7 @@ import '../../data/local/database.dart';
 import '../../data/repositories/drift_game_repository.dart';
 import '../../data/repositories/memory_game_repository.dart';
 import '../../domain/catalog/platform_family.dart';
+import '../../domain/entities/camino.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_result.dart';
@@ -387,6 +388,29 @@ class LibraryActions {
     final current = await _repo.watch(id).first;
     if (current == null) return;
     await _update(change(current), at: at);
+  });
+
+  /// The way through a world moved on, or rewritten, on the world as it's
+  /// saved right now. Gives back how to undo it; null if nothing changed.
+  Future<Future<void> Function()?> walk(
+    String id,
+    Camino? Function(Game current) change,
+  ) => _inTurn(() async {
+    final before = await _repo.watch(id).first;
+    if (before == null) return null;
+    final after = before.walked(change(before));
+    if (after == before) return null;
+    await _update(after);
+    // Only what this changed, and only where it still stands.
+    return () => edit(
+      id,
+      (g) => g.camino != after.camino
+          ? g
+          : g.copyWith(
+              camino: before.camino,
+              progress: g.progress == after.progress ? before.progress : null,
+            ),
+    );
   });
 
   /// The status, on the world as it's saved right now.

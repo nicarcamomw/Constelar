@@ -4,6 +4,7 @@ import 'dart:convert';
 import '../../dev/perf_seed.dart'
     show PerfSeed, markRevoked, readRevoked, revokeUnearned;
 import '../../domain/entities/boveda.dart';
+import '../../domain/entities/camino.dart';
 import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
@@ -1737,6 +1738,7 @@ class CloudSync {
     'owned': g.owned,
     // Written even with none ([_unforgotten]).
     'capsule': g.capsule?.toMap(),
+    'camino': g.camino?.toMap(),
     'deleted': false,
   };
 
@@ -1769,6 +1771,7 @@ class CloudSync {
       finishedAt: _date(d['finishedAt']),
       owned: d['owned'] == true,
       capsule: Capsule.of(d['capsule']),
+      camino: Camino.of(d['camino']),
     );
   }
 
@@ -1892,7 +1895,7 @@ class CloudSync {
   /// What a document has gained since the first versions.
   static const _newer = {
     _bovedas: ['note', 'cover'],
-    _games: ['capsule'],
+    _games: ['capsule', 'camino'],
     _movies: ['viewingNotes', 'again', 'capsule'],
   };
 

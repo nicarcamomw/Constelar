@@ -31,6 +31,7 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
+import 'camino_card.dart';
 import 'game_journal.dart';
 import 'game_related.dart';
 import 'game_stores.dart';
@@ -613,6 +614,20 @@ class _BodyState extends ConsumerState<_Body> {
           child: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
             child: _ProgressCard(game: game),
+          ),
+        ),
+      ),
+      // Where they are in it: each stop reached lights a star.
+      _keep(
+        #camino,
+        [game, kept],
+        () => Unfold(
+          open:
+              kept &&
+              (game.camino != null || game.status == GameStatus.jugando),
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: CaminoCard(game: game),
           ),
         ),
       ),

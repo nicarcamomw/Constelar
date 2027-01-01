@@ -1,3 +1,4 @@
+import 'camino.dart';
 import 'capsule.dart';
 
 /// Where a game stands in the Controller's library.
@@ -34,6 +35,7 @@ class Game {
     this.finishedAt,
     this.owned = false,
     this.capsule,
+    this.camino,
   });
 
   final String id;
@@ -68,6 +70,9 @@ class Game {
   /// What was expected of it, sealed until it's finished.
   final Capsule? capsule;
 
+  /// The stops reached on its way; null if none was written down.
+  final Camino? camino;
+
   static const _keep = Object();
 
   Game copyWith({
@@ -85,6 +90,7 @@ class Game {
     Object? finishedAt = _keep,
     bool? owned,
     Object? capsule = _keep,
+    Object? camino = _keep,
   }) => Game(
     id: id,
     title: title ?? this.title,
@@ -106,6 +112,7 @@ class Game {
         : finishedAt as DateTime?,
     owned: owned ?? this.owned,
     capsule: identical(capsule, _keep) ? this.capsule : capsule as Capsule?,
+    camino: identical(camino, _keep) ? this.camino : camino as Camino?,
   );
 
   /// Moves the game to [next], keeping the dates honest: becoming a star
@@ -124,6 +131,16 @@ class Game {
           ? 0
           : null,
     );
+  }
+
+  /// This world with its way as [next], and its progress along with it: it
+  /// goes up as stops are reached, and back with one taken out. One set
+  /// further on by hand stays, and a finished world's too.
+  Game walked(Camino? next) {
+    final was = camino?.percent, now = next?.percent;
+    final follows =
+        !status.isStar && now != null && (progress == was || progress < now);
+    return copyWith(camino: next, progress: follows ? now : null);
   }
 
   /// This world with the move from [before] to [moved] taken back: only
@@ -168,7 +185,8 @@ class Game {
           other.updatedAt == updatedAt &&
           other.finishedAt == finishedAt &&
           other.owned == owned &&
-          other.capsule == capsule;
+          other.capsule == capsule &&
+          other.camino == camino;
 
   @override
   int get hashCode => Object.hash(
@@ -188,6 +206,7 @@ class Game {
     finishedAt,
     owned,
     capsule,
+    camino,
   );
 }
 

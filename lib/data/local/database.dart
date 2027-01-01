@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../domain/entities/camino.dart';
 import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
@@ -67,6 +68,19 @@ class CapsuleConverter extends TypeConverter<Capsule?, String?> {
       value == null ? null : jsonEncode(value.toMap());
 }
 
+/// The way through a world, as JSON in one column.
+class CaminoConverter extends TypeConverter<Camino?, String?> {
+  const CaminoConverter();
+
+  @override
+  Camino? fromSql(String? fromDb) =>
+      fromDb == null ? null : Camino.of(jsonDecode(fromDb));
+
+  @override
+  String? toSql(Camino? value) =>
+      value == null ? null : jsonEncode(value.toMap());
+}
+
 @DataClassName('GameRow')
 class Games extends Table {
   TextColumn get id => text()();
@@ -86,6 +100,9 @@ class Games extends Table {
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
   BoolColumn get owned => boolean().withDefault(const Constant(false))();
+
+  // The stops reached on its way (schema 18).
+  TextColumn get camino => text().map(const CaminoConverter()).nullable()();
 
   // What was expected of it (schema 17).
   TextColumn get capsule => text().map(const CapsuleConverter()).nullable()();
@@ -266,8 +283,9 @@ class AppDatabase extends _$AppDatabase {
   /// 14: when a series' episodes were seen. 15: a Bóveda's note and cover.
   /// 16: what was said of each viewing, and what's to be seen again.
   /// 17: the time capsules.
+  /// 18: the way through a world.
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -321,6 +339,7 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 9 && from < 17) {
         await m.addColumn(movies, movies.capsule);
       }
+      if (from < 18) await m.addColumn(games, games.camino);
     }),
   );
 
