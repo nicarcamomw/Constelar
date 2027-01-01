@@ -546,6 +546,51 @@ void main() {
     expect(LaunchLanding.seen(screen), isNull);
   });
 
+  testWidgets('the body it turns into waits for it still, and goes on from '
+      'there once it\'s the one seen', (tester) async {
+    LaunchCover.raise();
+    final moving = <bool>[];
+    final body = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LaunchCover(
+          child: Center(
+            child: LaunchLanding(
+              sun: false,
+              radius: 91,
+              child: SizedBox.square(
+                key: body,
+                dimension: 300,
+                child: Builder(
+                  builder: (context) {
+                    moving.add(TickerMode.valuesOf(context).enabled);
+                    return const ColoredBox(color: Color(0xFFFFFFFF));
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final kept = tester.element(find.byKey(body));
+    expect(moving, [true]);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(LaunchCover.up, isFalse);
+    expect(moving, [true, false], reason: 'held');
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(_covered(tester), isTrue, reason: 'not there yet');
+    expect(moving, [true, false]);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_covered(tester), isFalse);
+    expect(moving, [true, false, true]);
+    expect(tester.element(find.byKey(body)), same(kept));
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('with no cover, nothing is built ahead', (tester) async {
     var built = false;
     await tester.pumpWidget(

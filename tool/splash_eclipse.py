@@ -29,6 +29,10 @@ LIT = 0.8
 LASTS, SETTLED = 12000, 1000
 SUN_HALF, MOON_HALF, SWAY_HALF, SWAY = 1500, 1960, 3500, 3
 
+# The stars whirl out of its middle; a light opens out as the sun fits in.
+WHIRL, NEAR, SKY_HALF, SKY_SWAY = -132, 0.25, 5500, 3
+RING_FROM = 0.53
+
 
 def star_half(i):
     return 700 + i * 271 % 900
@@ -116,7 +120,7 @@ def body(data, start, end, colors):
 
 CURVES = {
     "line": "@android:interpolator/linear",
-    **{c: f"@interpolator/splash_{c}" for c in ("glide", "kindle", "run")},
+    **{c: f"@interpolator/splash_{c}" for c in ("glide", "kindle", "run", "open")},
 }
 
 
@@ -234,12 +238,36 @@ targets = "\n".join(
             wave("fillAlpha", LIT, 1, SUN_HALF),
         ),
         target("sunbreath", *both(lambda p: wave(p, 1, 1.05, SUN_HALF))),
-        target("sky", *both(lambda p: move(p, 0.72, 1, 250, 1000, "glide"))),
+        target("skysway", wave("rotation", 0, SKY_SWAY, SKY_HALF)),
+        target(
+            "sky",
+            move("rotation", WHIRL, 0, 100, 1500, "open"),
+            *both(lambda p: move(p, NEAR, 1, 100, 1250, "open")),
+        ),
+        target("ring", *both(lambda p: move(p, RING_FROM, 1, 430, 1130, "glide"))),
+        target(
+            "ringgold",
+            move("fillAlpha", 0, 1, 400, 460, "kindle"),
+            move("fillAlpha", 1, 0, 460, 700, "kindle"),
+        ),
+        target(
+            "ringblue",
+            move("fillAlpha", 0, 0.5, 430, 560, "kindle"),
+            move("fillAlpha", 0.5, 0, 560, 1130, "kindle"),
+        ),
+        *(
+            target(
+                name,
+                move("fillAlpha", 0, most, 300, 520, "kindle"),
+                move("fillAlpha", most, 0, 520, 1150, "kindle"),
+            )
+            for name, most in (("sunhot", 1), ("sunwhite", 0.62))
+        ),
     ]
     + [
         target(
             f"star{i}",
-            move("fillAlpha", 0, 0.95, 330 + i * 20, 610 + i * 20, "kindle"),
+            move("fillAlpha", 0, 0.95, 120 + i * 18, 360 + i * 18, "kindle"),
             wave("fillAlpha", 0.95, 0.2375, star_half(i)),
         )
         for i in range(len(STARS))
@@ -289,8 +317,8 @@ targets = "\n".join(
 OUT.write_text(
     f"""<?xml version="1.0" encoding="utf-8"?>
 <!-- Made by tool/splash_eclipse.py. The eclipse as the app opens: the sun comes out
-     from behind the crescent, the crescent turns into place, and their light and the
-     stars come on; then they twinkle and breathe until the app carries it on from
+     from behind the crescent and lights up as it fits in, a light opening out from it;
+     the crescent turns into place and the stars whirl out to theirs; then they twinkle and breathe until the app carries it on from
      that very moment (EclipseMark). -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
@@ -302,11 +330,23 @@ OUT.write_text(
             android:viewportHeight="{BOX}">
             <group android:translateX="{BOX // 2}" android:translateY="{BOX // 2}">
 {light("moonlight", MOON, 94, stops("_moonLight"))}
-                <group
-                    android:name="sky"
-                    android:scaleX="0.72"
-                    android:scaleY="0.72">
+                <group android:name="skysway">
+                    <group
+                        android:name="sky"
+                        android:rotation="{WHIRL}"
+                        android:scaleX="{NEAR}"
+                        android:scaleY="{NEAR}">
 {stars}
+                    </group>
+                </group>
+                <group
+                    android:name="ring"
+                    android:pivotX="{MOON[0]}"
+                    android:pivotY="{MOON[1]}"
+                    android:scaleX="{RING_FROM}"
+                    android:scaleY="{RING_FROM}">
+{light("ringgold", MOON, 94, stops("_ringGold"))}
+{light("ringblue", MOON, 94, stops("_ringBlue"))}
                 </group>
                 <group
                     android:name="sun"
@@ -323,6 +363,12 @@ OUT.write_text(
 {light("sunlight", SUN, 64, stops("_sunLight"))}
                     </group>
 {body(disc(SUN, SUN_R), (52, -46), (-2, 9), [(0, "FFFFCD5E"), (0.45, "FFFABC54"), (1, "FFE78F2C")])}
+{light("sunhot", SUN, 66, stops("_sunHot"))}
+                    <path
+                        android:name="sunwhite"
+                        android:fillAlpha="0"
+                        android:fillColor="#FFF8E4"
+                        android:pathData="{disc(SUN, SUN_R)}" />
                 </group>
                 <group
                     android:name="moon"

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -58,8 +60,9 @@ class LaunchCover extends StatefulWidget {
   /// How long after it's gone it's all [calm].
   static const _rest = Duration(milliseconds: 600);
 
-  /// Turning into Inicio's moon or sun takes a little longer.
-  static const _land = Duration(milliseconds: 760);
+  /// Becoming one with Inicio's moon or sun takes longer, most of it on the
+  /// way up.
+  static const _land = Duration(milliseconds: 1180);
 
   /// How long the phone has to say how its launch screen is: on the first
   /// opening after installing it took half a second.
@@ -173,12 +176,16 @@ class LaunchLanding extends StatefulWidget {
 
   /// The one in sight now, on a screen of [size]; null with none (another
   /// page, or Inicio scrolled away from it).
+  @visibleForTesting
   static ({Offset at, double radius, bool sun})? seen(Size size) {
+    final one = _inSight(size);
+    if (one == null) return null;
+    return (at: one._at(size)!, radius: one.widget.radius, sun: one.widget.sun);
+  }
+
+  static _LaunchLandingState? _inSight(Size size) {
     for (final one in _all) {
-      final at = one._at(size);
-      if (at != null) {
-        return (at: at, radius: one.widget.radius, sun: one.widget.sun);
-      }
+      if (one._at(size) != null) return one;
     }
     return null;
   }
@@ -197,6 +204,8 @@ class _LaunchLandingState extends State<LaunchLanding> {
   @override
   void dispose() {
     LaunchLanding._all.remove(this);
+    _look?.dispose();
+    _look = null;
     super.dispose();
   }
 
@@ -211,8 +220,42 @@ class _LaunchLandingState extends State<LaunchLanding> {
         : null;
   }
 
+  final _box = GlobalKey();
+  ui.Image? _look;
+  var _held = false;
+
+  /// Held still, with a picture of it to become as the eclipse goes up to
+  /// it ([EclipseMark.face]): it's the same one, its rocks where they were,
+  /// when it takes over. Null if it hasn't been drawn.
+  Paint? _hold() {
+    final box = _box.currentContext?.findRenderObject();
+    if (box is! RenderRepaintBoundary) return null;
+    // ignore: invalid_use_of_protected_member
+    if (box.layer == null) return null;
+    var drawn = true;
+    assert(() {
+      drawn = !box.debugNeedsPaint;
+      return true;
+    }());
+    if (!drawn) return null;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    _look?.dispose();
+    final look = _look = box.toImageSync(pixelRatio: ratio);
+    setState(() => _held = true);
+    return EclipseMark.face(look, widget.radius * ratio, sun: widget.sun);
+  }
+
+  void _release() {
+    _look?.dispose();
+    _look = null;
+    if (mounted && _held) setState(() => _held = false);
+  }
+
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => TickerMode(
+    enabled: !_held,
+    child: RepaintBoundary(key: _box, child: widget.child),
+  );
 }
 
 /// See [LaunchCover.lifting].
@@ -400,7 +443,13 @@ class _LaunchCoverState extends State<LaunchCover>
     _leaving = true;
     _longest?.cancel();
     _untold?.cancel();
-    if (!PhoneLaunch.stays) return _open();
+    if (!PhoneLaunch.stays) {
+      _afterFrame(() {
+        _take();
+        _open();
+      });
+      return;
+    }
     if (_phone != null) {
       _start(_now);
     } else if (_ms.value == null) {
@@ -408,6 +457,8 @@ class _LaunchCoverState extends State<LaunchCover>
     }
     _afterFrame(
       () => _afterFrame(() {
+        // Under the phone's still, where its cost isn't seen.
+        _take();
         FrameLog.mark('la pantalla del teléfono se va');
         PhoneLaunch.letGo().then((_) => _open());
       }),
@@ -415,6 +466,23 @@ class _LaunchCoverState extends State<LaunchCover>
   }
 
   var _leaving = false;
+
+  /// The body on Inicio it's going to turn into, and its picture.
+  _LaunchLandingState? _body;
+  Paint? _face;
+
+  void _take() {
+    if (!mounted || _still || _out.isAnimating || _gone) return;
+    final body = LaunchLanding._inSight(MediaQuery.sizeOf(context));
+    _face = body?._hold();
+    if (_face != null) _body = body;
+  }
+
+  void _letGoOfBody() {
+    _body?._release();
+    _body = null;
+    _face = null;
+  }
 
   /// Opens; what's still waiting is done as before, apart.
   void _open() {
@@ -435,14 +503,19 @@ class _LaunchCoverState extends State<LaunchCover>
 
     next();
     FrameLog.mark('cubierta se va');
-    final body = _still ? null : LaunchLanding.seen(MediaQuery.sizeOf(context));
-    if (body != null) {
+    final size = MediaQuery.sizeOf(context);
+    final body = _body, face = _face;
+    final at = body != null && body.mounted ? body._at(size) : null;
+    if (at != null) {
       _into = (
-        center: body.at - _middle(MediaQuery.sizeOf(context)),
-        radius: body.radius,
-        sun: body.sun,
+        center: at - _middle(size),
+        radius: body!.widget.radius,
+        sun: body.widget.sun,
+        face: face!,
       );
       _out.duration = LaunchCover._land;
+    } else {
+      _letGoOfBody();
     }
     // What an answer would build waits for it to be over.
     BigMoves.start(this);
@@ -452,6 +525,8 @@ class _LaunchCoverState extends State<LaunchCover>
       if (!mounted) return;
       _ticker.stop();
       setState(() => _gone = true);
+      _into = null;
+      _letGoOfBody();
       BigMoves.end(this);
       LaunchCover._open();
       _quiet = QuietJob(LaunchCover._rest, LaunchCover._becalm);
@@ -550,7 +625,8 @@ class _CoverPainter extends CustomPainter {
   final double scale;
   final bool fromStill;
 
-  static const _clears = Interval(0.42, 0.94, curve: Curves.easeInOut);
+  /// Once the body is in its place, whole.
+  static const _clears = Interval(0.58, 0.94, curve: Curves.easeInOut);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -576,7 +652,12 @@ class _CoverPainter extends CustomPainter {
       fromStill: fromStill,
       into: to == null
           ? null
-          : (center: to.center / scale, radius: to.radius / scale, sun: to.sun),
+          : (
+              center: to.center / scale,
+              radius: to.radius / scale,
+              sun: to.sun,
+              face: to.face,
+            ),
     );
     canvas.restore();
   }
