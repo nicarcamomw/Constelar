@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/theme/ambient_palette.dart';
+import 'sky/round_light.dart';
 
 /// How anything you can press answers the finger, the same all over the
 /// app:
@@ -263,9 +264,7 @@ class _Bloom extends CustomPainter {
     if (p > 0) {
       canvas.drawRRect(
         shape,
-        _paint
-          ..shader = null
-          ..color = color.withValues(alpha: 0.07 * p),
+        _paint..color = color.withValues(alpha: 0.07 * p),
       );
     }
     if (running) {
@@ -279,20 +278,11 @@ class _Bloom extends CustomPainter {
       final grow = Curves.easeOutCubic.transform(b);
       final r = math.max(1.0, reach * (0.25 + 0.85 * grow));
       final fade = math.pow(1 - b, 1.4).toDouble();
-      canvas.drawCircle(
-        o,
-        r,
-        _paint
-          ..color = const Color(0xFFFFFFFF)
-          ..shader = RadialGradient(
-            colors: [
-              color.withValues(alpha: 0.30 * fade),
-              color.withValues(alpha: 0.14 * fade),
-              color.withValues(alpha: 0),
-            ],
-            stops: const [0, 0.6, 1],
-          ).createShader(Rect.fromCircle(center: o, radius: r)),
-      );
+      RoundLight.draw(canvas, o, color, [
+        (0, 0.30 * fade),
+        (r * 0.6, 0.14 * fade),
+        (r, 0),
+      ]);
     }
     canvas.restore();
   }

@@ -465,15 +465,18 @@ class _RingPainter extends CustomPainter {
     );
     if (progress <= 0) return;
     final sweep = 2 * math.pi * progress;
+    // Its colors start at the back of its round end, not at its middle: that
+    // half was past the last of them, a bright dot where the ring begins.
+    final back = progress < 1 ? stroke / rect.width * 1.2 : 0.0;
     final arc = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
       ..shader = SweepGradient(
         startAngle: 0,
-        endAngle: sweep,
+        endAngle: math.min(sweep + back, 2 * math.pi),
         colors: [color.withValues(alpha: 0.55), color],
-        transform: const GradientRotation(-math.pi / 2),
+        transform: GradientRotation(-math.pi / 2 - back),
       ).createShader(rect);
     if (glow) {
       canvas.drawArc(
@@ -490,6 +493,10 @@ class _RingPainter extends CustomPainter {
       );
     }
     canvas.drawArc(rect, -math.pi / 2, sweep, false, arc);
+    // Whole, it ends over its own start, round as ever.
+    if (progress >= 1) {
+      canvas.drawCircle(rect.topCenter, stroke / 2, Paint()..color = color);
+    }
   }
 
   @override

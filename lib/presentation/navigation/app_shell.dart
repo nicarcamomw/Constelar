@@ -297,6 +297,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (tmdbProxyUrl.isNotEmpty) {
       final movies = [...await ref.readAwake(moviesProvider.future)]
         ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      if (!mounted) return;
       final service = ref.read(movieSearchServiceProvider);
       for (final m in movies.take(12)) {
         final t = m.ref;
@@ -311,6 +312,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (igdbProxyUrl.isNotEmpty && mounted) {
       final games = [...await ref.readAwake(gamesProvider.future)]
         ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      if (!mounted) return;
       final service = ref.read(gameSearchServiceProvider);
       for (final g in games.take(8)) {
         final id = g.igdbId;

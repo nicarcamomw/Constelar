@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +13,7 @@ import '../../state/estrenos_providers.dart';
 import '../../state/library_providers.dart';
 import '../glass/glass.dart';
 import '../settled_fade.dart';
+import '../sky/round_light.dart';
 import '../still_raster.dart';
 import 'ambiente_warmup.dart';
 
@@ -524,22 +524,14 @@ class _EclipsePainter extends CustomPainter {
     final moon = c + Offset((toSunny ? along : -along) * 13, 0);
     // How well they meet: 1 at totality.
     final meet = (1 - (moon - c).distance / (2 * r)).clamp(0.0, 1.0);
-    // Its glow: a gradient, not a blur (another size on every frame).
+    // Its glow: another size on every frame.
     final far = r * (1.6 + 0.9 * meet) + 9;
-    canvas.drawCircle(
-      c,
-      far,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          c,
-          far,
-          [
-            for (final a in const [0.33, 0.24, 0.08, 0.0])
-              SunnyColors.sol.withValues(alpha: a * shown),
-          ],
-          const [0, 0.4, 0.75, 1],
-        ),
-    );
+    RoundLight.draw(canvas, c, SunnyColors.sol, [
+      (0, 0.33 * shown),
+      (far * 0.4, 0.24 * shown),
+      (far * 0.75, 0.08 * shown),
+      (far, 0),
+    ]);
     canvas.drawCircle(
       c,
       r,
