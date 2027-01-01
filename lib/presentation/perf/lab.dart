@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/fast_cores.dart';
 import '../../core/frame_log.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../navigation/router.dart';
@@ -17,7 +18,7 @@ import '../state/ambiente_providers.dart';
 /// or [frozen], the sun and the moon only laid, never drawn again. Of the
 /// wave between worlds: its [dust], its [light], and [uncut], the new screen
 /// drawn whole under the old one's picture; or without its [liquid], drawn
-/// with meshes alone.
+/// with meshes alone. Or the whole as it is with no [cores] asked for.
 enum LabPart {
   sky,
   body,
@@ -31,6 +32,7 @@ enum LabPart {
   light,
   uncut,
   liquid,
+  cores,
 }
 
 /// The measuring build's lab: Inicio drawn whole, then without each of its
@@ -70,7 +72,7 @@ abstract final class Lab {
 
   static const _steps = <(String, Set<LabPart>)>[
     ('todo', {}),
-    ('como antes', {LabPart.oldWay}),
+    ('sin núcleos', {LabPart.cores}),
     ('esfera congelada', {LabPart.frozen}),
     ('sin cielo', {LabPart.sky}),
     ('sin esfera', {LabPart.body}),
@@ -84,11 +86,14 @@ abstract final class Lab {
   /// The wave, whole and without each of its parts: there and back each.
   static const _waves = <(String, Set<LabPart>)>[
     ('primera', {}),
+    // In turns, three times: what the phone does by chance evens out.
     ('onda', {}),
-    ('onda sin líquido', {LabPart.liquid}),
-    ('onda sin recorte', {LabPart.uncut}),
+    ('onda sin núcleos', {LabPart.cores}),
+    ('onda', {}),
+    ('onda sin núcleos', {LabPart.cores}),
+    ('onda', {}),
+    ('onda sin núcleos', {LabPart.cores}),
     ('onda sin polvo', {LabPart.dust}),
-    ('onda sin luz', {LabPart.light}),
   ];
   static const _wave = Duration(milliseconds: 1100);
   static const _afterWave = Duration(milliseconds: 1000);
@@ -127,7 +132,7 @@ abstract final class Lab {
           ? 360.0
           : view.physicalSize.width / view.devicePixelRatio;
       for (final (name, parts) in _waves) {
-        off.value = parts;
+        _take(parts);
         await Future<void>.delayed(_afterWave);
         for (final to in [first.other, first]) {
           final frames = await _window(
@@ -145,14 +150,14 @@ abstract final class Lab {
           if (to != first) await Future<void>.delayed(_afterWave);
         }
       }
-      off.value = const {};
+      _take(const {});
       for (final world in [first, first.other]) {
         if (container.read(ambienteProvider) != world) {
           await container.read(ambienteActionsProvider).switchTo(world);
           await Future<void>.delayed(const Duration(milliseconds: 2500));
         }
         for (final (name, parts) in _steps) {
-          off.value = parts;
+          _take(parts);
           await Future<void>.delayed(_settle);
           final still = await _window('${world.name} $name quieto', _still);
           final moving = await _window(
@@ -164,7 +169,7 @@ abstract final class Lab {
             ..add(_line(world, name, 'quieto', still))
             ..add(_line(world, name, 'scroll', moving));
         }
-        off.value = const {};
+        _take(const {});
         // All of it back before the next world: what comes back at once is
         // no part of a change.
         await Future<void>.delayed(const Duration(milliseconds: 1500));
@@ -173,7 +178,7 @@ abstract final class Lab {
         await container.read(ambienteActionsProvider).switchTo(first);
       }
     } finally {
-      off.value = const {};
+      _take(const {});
       ticker.dispose();
       SchedulerBinding.instance.removeTimingsCallback(_heard);
       for (final l in lines) {
@@ -184,6 +189,12 @@ abstract final class Lab {
       // Back to Perfil, where the results show and the file is shared.
       appRouter.go('/inicio/perfil');
     }
+  }
+
+  static void _take(Set<LabPart> parts) {
+    off.value = parts;
+    FastCores.take(fast: !parts.contains(LabPart.cores));
+    FrameLog.mark('núcleos: ${FastCores.note}');
   }
 
   /// The frames drawn over [length] (after [during] starts, if given).

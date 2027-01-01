@@ -1,4 +1,5 @@
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -17,11 +18,20 @@ val keyProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// A measuring build (--dart-define=MEDIR=true) also notes what holds Android's
+// side as the app opens (OpeningWatch.kt).
+val measures = (project.findProperty("dart-defines") as String?).orEmpty().split(",")
+    .any { it.isNotEmpty() && String(Base64.getDecoder().decode(it)) == "MEDIR=true" }
+
 android {
     namespace = "com.metaworks.constelar"
     // Phone notifications (flutter_local_notifications) build against 37.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -51,6 +61,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        buildConfigField("boolean", "MEDIR", measures.toString())
     }
 
     buildTypes {

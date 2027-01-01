@@ -15,6 +15,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import 'core/app_binding.dart';
+import 'core/fast_cores.dart';
 import 'core/frame_log.dart';
 import 'core/theme/app_theme.dart';
 import 'data/cloud/app_check.dart';
@@ -65,8 +66,12 @@ const _imagesHidden = 48 << 20;
 Future<void> main() async {
   AppBinding.ensureInitialized();
   // A measuring build writes down every frame from here on.
-  await FrameLog.start();
-  if (FrameLog.enabled) PhoneLaunch.noteBefore().ignore();
+  FrameLog.start();
+  FastCores.keep();
+  if (FrameLog.enabled) {
+    FrameLog.mark('núcleos: ${FastCores.note}');
+    PhoneLaunch.noteBefore().ignore();
+  }
   // No automatic retries anywhere: a failure is shown (with a way to retry)
   // instead of an endless spinner.
   // The measuring build keeps its made-up library in memory: never in the
@@ -94,12 +99,12 @@ Future<void> main() async {
   // but only the first opening waits for it, for the login: everything
   // works on the phone alone, and it's taken as it comes.
   await Future.wait([
-    PhoneLaunch.ask(),
-    initializeDateFormatting(),
-    CelestialShaders.load(),
-    _loadInter(),
-    _readLogin(container, _startCloud(container)),
-    _readFirstScreen(container),
+    FrameLog.timed('eclipse', PhoneLaunch.ask()),
+    FrameLog.timed('fechas', initializeDateFormatting()),
+    FrameLog.timed('dibujos', CelestialShaders.load()),
+    FrameLog.timed('letras', _loadInter()),
+    FrameLog.timed('sesión', _readLogin(container, _startCloud(container))),
+    FrameLog.timed('primera pantalla', _readFirstScreen(container)),
   ]);
   FrameLog.mark('carga lista');
   // The launch screen carries on while Inicio gets ready under it; not

@@ -42,6 +42,12 @@ abstract final class PhoneLaunch {
           'ahora van $now ms',
         );
       }
+      // What held the phone's main thread as the app opened, once it has.
+      await Future<void>.delayed(const Duration(seconds: 9));
+      final held = await _channel.invokeListMethod<String>('opening');
+      for (final line in held ?? const <String>[]) {
+        FrameLog.mark('hilo del teléfono: $line');
+      }
     } on Object {
       // Only a note.
     }

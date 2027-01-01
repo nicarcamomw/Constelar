@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'fast_cores.dart';
 import 'frame_log.dart';
 
 /// The app's binding: Flutter's own, with what it asks of the phone passing
@@ -14,6 +15,18 @@ class AppBinding extends WidgetsFlutterBinding {
   @override
   BinaryMessenger createBinaryMessenger() =>
       TextActionsMessenger(FrameLog.noting(super.createBinaryMessenger()));
+
+  @override
+  void handleBeginFrame(Duration? rawTimeStamp) {
+    if (FrameLog.enabled) CoreProbe.begin();
+    super.handleBeginFrame(rawTimeStamp);
+  }
+
+  @override
+  void handleDrawFrame() {
+    super.handleDrawFrame();
+    if (FrameLog.enabled) FrameLog.ran(CoreProbe.end());
+  }
 }
 
 /// Answers which apps offer something for a text selected ("Traducir"…)

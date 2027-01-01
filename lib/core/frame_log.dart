@@ -24,6 +24,9 @@ import 'package:path_provider/path_provider.dart';
 ///                         session began), its build and raster, and its
 ///                         whole span from vsync to the last pixel (ms)
 ///   `m t what`            something that happened then
+///   `p t core MHz ran`    a frame built, by the marks' clock: on which of the
+///                         phone's cores, how fast it was going, and for how
+///                         long the app's thread really ran (ms)
 ///   `c now done`          the marks' clock as the first frames came, and
 ///                         the last of them finishing, by the frames' clock
 abstract final class FrameLog {
@@ -70,15 +73,11 @@ abstract final class FrameLog {
     });
   }
 
-  /// Begins the session, as early as `main` can.
-  static Future<void> start() async {
+  /// Begins the session, as early as `main` can. Nothing waits for its file:
+  /// it's the app's own opening that's measured.
+  static void start() {
     if (!enabled) return;
     _origin = Timeline.now;
-    final dir = await getApplicationDocumentsDirectory();
-    final file = _file = File('${dir.path}/medicion.tsv');
-    if (await file.exists() && await file.length() > _maxBytes) {
-      await file.delete();
-    }
     final view = ui.PlatformDispatcher.instance.implicitView;
     final size = view?.physicalSize;
     _pending.writeln(
@@ -98,6 +97,30 @@ abstract final class FrameLog {
       },
     );
     _flush = Timer.periodic(const Duration(seconds: 3), (_) => _write());
+    _open().ignore();
+  }
+
+  static Future<void> _open() async {
+    final dir = await timed('carpeta', getApplicationDocumentsDirectory());
+    final file = File('${dir.path}/medicion.tsv');
+    if (await file.exists() && await file.length() > _maxBytes) {
+      await file.delete();
+    }
+    _file = file;
+  }
+
+  /// [work], noting when it's done.
+  static Future<T> timed<T>(String what, Future<T> work) {
+    if (!enabled) return work;
+    return work.whenComplete(() => mark('listo: $what'));
+  }
+
+  /// Notes how a frame [was] built (CoreProbe).
+  static void ran(String? was) {
+    if (!enabled || _origin == 0 || was == null) return;
+    _pending.writeln(
+      'p\t${_ms(Timeline.now - _origin).toStringAsFixed(1)}\t$was',
+    );
   }
 
   static double _ms(int micros) => micros / 1000;

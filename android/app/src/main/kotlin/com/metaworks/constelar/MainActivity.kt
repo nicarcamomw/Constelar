@@ -49,6 +49,7 @@ class MainActivity : FlutterActivity() {
             pending = sharedIn(intent)
             route = routeIn(intent)
         }
+        if (BuildConfig.MEDIR) OpeningWatch.start()
         val from = SystemClock.elapsedRealtime()
         super.onCreate(savedInstanceState)
         before = listOf(from - Process.getStartElapsedRealtime(), SystemClock.elapsedRealtime() - from)
@@ -143,6 +144,7 @@ class MainActivity : FlutterActivity() {
                     "stays" -> result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                     "before" ->
                         result.success(before + (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()))
+                    "opening" -> result.success(if (BuildConfig.MEDIR) OpeningWatch.lines() else null)
                     "letGo" -> letGo?.invoke { result.success(null) } ?: result.success(null)
                     else -> result.notImplemented()
                 }
