@@ -71,3 +71,8 @@ flutter:
     # avatar's 面, the Usurpadores', the library's): 37 KB, not 8 MB.
     # License: OFL-ShipporiMincho.txt.
     - assets/google_fonts/
+  fonts:
+    # The app's own icons, drawn by tool/app_icons.py.
+    - family: ConstelarIcons
+      fonts:
+        - asset: assets/fonts/ConstelarIcons.ttf

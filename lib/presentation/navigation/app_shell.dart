@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/ambient_palette.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/constelar_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/ambiente/ambiente.dart';
 import '../../data/cloud/auth_service.dart' show CloudUser;
@@ -113,13 +114,13 @@ class AppShell extends ConsumerStatefulWidget {
 
   static List<IconData> icons(Ambiente a) => a == Ambiente.sunny
       ? const [
-          Icons.wb_sunny_rounded,
+          ConstelarIcons.sun,
           Icons.video_library_rounded,
           Icons.manage_search_rounded,
           Icons.explore_rounded,
         ]
       : const [
-          Icons.nightlight_round,
+          ConstelarIcons.moon,
           Icons.grid_view_rounded,
           Icons.travel_explore_rounded,
           Icons.explore_rounded,

@@ -1,3 +1,4 @@
+import 'package:constelar/core/theme/constelar_icons.dart';
 import 'package:constelar/main.dart';
 import 'package:constelar/presentation/navigation/router.dart';
 import 'package:constelar/presentation/screens/profile/profile_screen.dart';
@@ -219,7 +220,7 @@ void main() {
     await _settle(tester);
     expect(await store.prefs.watch('ambiente').first, 'sunny');
     // The bar wears Sunny's sun at home.
-    expect(find.byIcon(Icons.wb_sunny_rounded), findsWidgets);
+    expect(find.byIcon(ConstelarIcons.sun), findsWidgets);
 
     // A tap on the switch, then a hold while that sky still opens: it stays.
     appRouter.go('/inicio');
