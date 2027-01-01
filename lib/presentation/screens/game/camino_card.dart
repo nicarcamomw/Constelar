@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,17 +13,54 @@ import '../../state/library_providers.dart';
 import '../../widgets/cover_tone.dart';
 import '../../widgets/game/camino_sky.dart';
 import '../../widgets/glass/glass.dart';
+import '../../widgets/settled_fade.dart';
 import 'camino_sheets.dart';
 
 /// Where the Controller is in a world, on its ficha: its constellation, the
 /// stop they're at and what they were about to do. With none yet, the way
 /// to write it down.
-class CaminoCard extends ConsumerWidget {
+class CaminoCard extends ConsumerStatefulWidget {
   const CaminoCard({super.key, required this.game});
   final Game game;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CaminoCard> createState() => _CaminoCardState();
+}
+
+class _CaminoCardState extends ConsumerState<CaminoCard> {
+  /// What its words tell: where they were, until the light lands.
+  late Game _told = widget.game;
+  Timer? _landing;
+
+  @override
+  void didUpdateWidget(CaminoCard old) {
+    super.didUpdateWidget(old);
+    final on = (widget.game.camino?.at ?? 0) - (old.game.camino?.at ?? 0);
+    if (on > 0 &&
+        old.game.camino != null &&
+        !widget.game.status.isStar &&
+        caminoMoves(context)) {
+      _landing?.cancel();
+      _landing = Timer(CaminoFlight.lands(on), () {
+        _landing = null;
+        if (mounted) setState(() => _told = widget.game);
+      });
+    } else if (on != 0 || widget.game.status.isStar || _landing == null) {
+      _landing?.cancel();
+      _landing = null;
+      _told = widget.game;
+    }
+  }
+
+  @override
+  void dispose() {
+    _landing?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final game = widget.game;
     final l = context.l;
     final color = CoverTone.of(context, AppColors.seron);
     final camino = game.camino;
@@ -59,7 +98,8 @@ class CaminoCard extends ConsumerWidget {
       );
     }
     final whole = game.status.isStar;
-    final note = whole ? null : camino.here.note;
+    final told = _told.camino ?? camino;
+    final note = whole ? null : told.here.note;
     return GlassCard(
       tint: color,
       glow: 0.35,
@@ -76,7 +116,7 @@ class CaminoCard extends ConsumerWidget {
                 ),
               ),
               Text(
-                _count(l, camino, whole: whole),
+                _count(l, told, whole: whole),
                 style: AppFonts.ui(
                   size: AppFontSize.caption,
                   weight: FontWeight.w600,
@@ -97,35 +137,69 @@ class CaminoCard extends ConsumerWidget {
             Text(l.caminoHere, style: AppFonts.ui(color: AppColors.lunaDim)),
             const SizedBox(height: 2),
           ],
-          Text(
-            whole ? l.caminoWhole : l.stopName(camino, camino.at - 1),
-            style: AppFonts.display(size: AppFontSize.headline),
-          ),
-          if (note != null) ...[
-            const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 2),
-                  child: Icon(
-                    Icons.edit_note_rounded,
-                    size: 16,
-                    color: AppColors.lunaFaint,
-                  ),
+          // Where they are now, told as the light lands there.
+          AnimatedSize(
+            duration: AppMotion.normal,
+            curve: AppMotion.move,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: AppMotion.slow,
+              switchInCurve: const Interval(0.3, 1, curve: AppMotion.enter),
+              switchOutCurve: const Interval(0.6, 1),
+              transitionBuilder: (child, t) => SettledFade(
+                opacity: t,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, 0.14),
+                    end: Offset.zero,
+                  ).animate(t),
+                  child: child,
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    note,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.ui(color: AppColors.lunaDim),
+              ),
+              layoutBuilder: (current, previous) => Stack(
+                children: [
+                  for (final p in previous)
+                    Positioned(left: 0, right: 0, top: 0, child: p),
+                  ?current,
+                ],
+              ),
+              child: Column(
+                key: ValueKey((whole, told.at)),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    whole ? l.caminoWhole : l.stopName(told, told.at - 1),
+                    style: AppFonts.display(size: AppFontSize.headline),
                   ),
-                ),
-              ],
+                  if (note != null) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 2),
+                          child: Icon(
+                            Icons.edit_note_rounded,
+                            size: 16,
+                            color: AppColors.lunaFaint,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            note,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.ui(color: AppColors.lunaDim),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ],
+          ),
           if (game.status == GameStatus.jugando) ...[
             const SizedBox(height: 14),
             Row(

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../domain/entities/camino.dart';
@@ -32,18 +33,42 @@ class CaminoSky extends StatefulWidget {
   State<CaminoSky> createState() => _CaminoSkyState();
 }
 
+/// How the light goes on to the next star, in milliseconds: it's gathered
+/// where it was, flies, and lands, the star bursting alight and the whole
+/// constellation answering.
+abstract final class CaminoFlight {
+  /// While the sheet it was told in leaves.
+  static const wait = 260;
+  static const leaves = wait + 240;
+
+  /// From one star to the next; a little more for each one further.
+  static int flies(double stars) =>
+      640 + (110 * (stars - 1)).clamp(0, 900).round();
+
+  /// What's left of it once it lands.
+  static const settles = 1150;
+
+  /// When it lands, going [stars] further.
+  static Duration lands(int stars) =>
+      Duration(milliseconds: leaves + flies(stars.toDouble()));
+}
+
 class _CaminoSkyState extends State<CaminoSky>
     with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-    value: 1,
-  );
-  late final _t = CurvedAnimation(parent: _c, curve: AppMotion.move);
+  late final _c = AnimationController(vsync: this, value: 1)
+    ..addListener(_landing)
+    ..addStatusListener(_settled);
 
-  /// Where the light is (a star's index), and how many stars there are:
-  /// in between while it moves.
+  /// Where the light is (a star's index), and how many stars there are.
   late ({double at, double stars}) _from = _to, _goal = _to;
+  bool _landed = true;
+
+  /// Going on, not back (one taken out, or undone).
+  bool get _on => _goal.at > _from.at;
+  int get _flies => CaminoFlight.flies(_goal.at - _from.at);
+  int get _length => _on
+      ? CaminoFlight.leaves + _flies + CaminoFlight.settles
+      : AppMotion.slow.inMilliseconds;
 
   ({double at, double stars}) get _to {
     final c = widget.camino;
@@ -57,28 +82,70 @@ class _CaminoSkyState extends State<CaminoSky>
     );
   }
 
-  ({double at, double stars}) get _now => (
-    at: ui.lerpDouble(_from.at, _goal.at, _t.value)!,
-    stars: ui.lerpDouble(_from.stars, _goal.stars, _t.value)!,
-  );
+  _Light get _now {
+    if (!_c.isAnimating) return _Light(at: _goal.at, stars: _goal.stars);
+    final ms = _c.value * _length;
+    if (!_on) {
+      final t = AppMotion.move.transform(_c.value);
+      return _Light(
+        at: ui.lerpDouble(_from.at, _goal.at, t)!,
+        stars: ui.lerpDouble(_from.stars, _goal.stars, t)!,
+        back: true,
+      );
+    }
+    double part(num from, num length) => ((ms - from) / length).clamp(0.0, 1.0);
+    final flown = part(CaminoFlight.leaves, _flies);
+    return _Light(
+      at: ui.lerpDouble(
+        _from.at,
+        _goal.at,
+        // It sets off slowly, and gets there fast.
+        const Cubic(0.6, 0, 0.72, 0.72).transform(flown),
+      )!,
+      stars: ui.lerpDouble(
+        _from.stars,
+        _goal.stars,
+        AppMotion.move.transform(part(CaminoFlight.wait, 420)),
+      )!,
+      from: _from.at,
+      gathered: part(CaminoFlight.wait, 240),
+      flown: flown,
+      landed: part(CaminoFlight.leaves + _flies, CaminoFlight.settles),
+      time: ms,
+    );
+  }
+
+  void _landing() {
+    if (_landed || _c.value * _length < CaminoFlight.leaves + _flies) return;
+    _landed = true;
+    HapticFeedback.lightImpact();
+  }
+
+  void _settled(AnimationStatus status) {
+    // At rest it's no layer of its own again.
+    if (!status.isAnimating && mounted) setState(() {});
+  }
 
   @override
   void didUpdateWidget(CaminoSky old) {
     super.didUpdateWidget(old);
     if (_to == _goal) return;
-    _from = _now;
+    final now = _now;
+    _from = (at: now.at, stars: now.stars);
     _goal = _to;
-    if (MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.getValuesNotifier(context).value.enabled) {
+    final moves = caminoMoves(context);
+    _landed = !moves || !_on;
+    if (!moves) {
       _c.value = 1;
     } else {
-      _c.forward(from: 0);
+      _c
+        ..duration = Duration(milliseconds: _length)
+        ..forward(from: 0);
     }
   }
 
   @override
   void dispose() {
-    _t.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -87,6 +154,17 @@ class _CaminoSkyState extends State<CaminoSky>
   Widget build(BuildContext context) {
     final l = context.l;
     final c = widget.camino;
+    final sky = CustomPaint(
+      size: Size(double.infinity, widget.height),
+      painter: _SkyPainter(
+        moving: _c,
+        now: () => _now,
+        goal: _goal,
+        seed: caminoSeed(widget.id),
+        fades: c.total == null && !widget.whole,
+        color: widget.color,
+      ),
+    );
     return Semantics(
       label: widget.whole
           ? l.caminoWhole
@@ -96,21 +174,42 @@ class _CaminoSkyState extends State<CaminoSky>
       child: SizedBox(
         height: widget.height,
         width: double.infinity,
-        child: RepaintBoundary(
-          child: CustomPaint(
-            painter: _SkyPainter(
-              moving: _t,
-              now: () => _now,
-              goal: _goal,
-              seed: caminoSeed(widget.id),
-              fades: c.total == null && !widget.whole,
-              color: widget.color,
-            ),
-          ),
-        ),
+        // A layer of its own only while the light moves, so the card around
+        // isn't drawn again; still, it's part of the card's picture.
+        child: _c.isAnimating ? RepaintBoundary(child: sky) : sky,
       ),
     );
   }
+}
+
+/// Whether the light is seen going: not with reduced motion, nor on a page
+/// that's out of sight.
+bool caminoMoves(BuildContext context) =>
+    !MediaQuery.disableAnimationsOf(context) &&
+    TickerMode.getValuesNotifier(context).value.enabled;
+
+/// The light at one moment.
+class _Light {
+  const _Light({
+    required this.at,
+    required this.stars,
+    this.from = 0,
+    this.gathered = 0,
+    this.flown = 1,
+    this.landed = 1,
+    this.time = 0,
+    this.back = false,
+  });
+
+  final double at, stars, from;
+
+  /// Each of its parts, from 0 to 1.
+  final double gathered, flown, landed;
+  final double time;
+  final bool back;
+
+  bool get flying => flown > 0 && flown < 1;
+  bool get landing => flown == 1 && landed < 1;
 }
 
 /// A small, steady number of [id]: its constellation is always the same.
@@ -161,7 +260,7 @@ class _SkyPainter extends CustomPainter {
     required this.color,
   }) : super(repaint: moving);
 
-  final ({double at, double stars}) Function() now;
+  final _Light Function() now;
   final ({double at, double stars}) goal;
   final int seed;
   final bool fades;
@@ -169,7 +268,8 @@ class _SkyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final (:at, :stars) = now();
+    final light = now();
+    final at = light.at, stars = light.stars;
     final count = stars.ceil();
     final points = [
       for (var i = 0; i < count; i++) caminoStar(seed, i, stars, size),
@@ -177,7 +277,15 @@ class _SkyPainter extends CustomPainter {
     final step = stars <= 1 ? size.width : size.width / (stars - 1);
     // Many stars: smaller, so they don't touch.
     final scale = (step / 30).clamp(0.3, 1.0);
-    final reached = at.floor();
+    final last = goal.at.round().clamp(0, count - 1);
+
+    /// Where the light is between two stars, [index] not a whole number.
+    Offset along(double index) {
+      final i = index.floor().clamp(0, count - 1);
+      return i >= count - 1
+          ? points.last
+          : Offset.lerp(points[i], points[i + 1], index - i)!;
+    }
 
     // How much of a star still to come shows.
     double shown(int i) {
@@ -186,20 +294,38 @@ class _SkyPainter extends CustomPainter {
       return arriving * (1 - (i - at) / 4.2).clamp(0.0, 1.0);
     }
 
+    // Landed: a wave of light goes back over all that was walked.
+    final wave = light.landing
+        ? ui.lerpDouble(
+            goal.at + 0.6,
+            -1,
+            Curves.easeOut.transform((light.landed / 0.8).clamp(0.0, 1.0)),
+          )!
+        : null;
+    final width = math.max(1.1, goal.at * 0.22);
+    double answers(double i) => wave == null
+        ? 0
+        : math.exp(-math.pow((i - wave) / width, 2)) * (1 - light.landed);
+
     final glow = Paint()
       ..strokeWidth = 5 * scale
-      ..strokeCap = StrokeCap.round
-      ..color = color.withValues(alpha: 0.16);
+      ..strokeCap = StrokeCap.round;
     final line = Paint()
       ..strokeWidth = math.max(1, 1.5 * scale)
-      ..strokeCap = StrokeCap.round
-      ..color = color.withValues(alpha: 0.9);
+      ..strokeCap = StrokeCap.round;
     final dots = Paint();
     for (var i = 0; i < count - 1; i++) {
       final a = points[i], b = points[i + 1];
       final part = (at - i).clamp(0.0, 1.0);
       if (part > 0) {
         final end = Offset.lerp(a, b, part)!;
+        final lit = answers(i + 0.5);
+        glow.color = color.withValues(alpha: 0.16 + 0.34 * lit);
+        line.color = Color.lerp(
+          color,
+          Colors.white,
+          0.7 * lit,
+        )!.withValues(alpha: 0.9);
         canvas
           ..drawLine(a, end, glow)
           ..drawLine(a, end, line);
@@ -223,31 +349,162 @@ class _SkyPainter extends CustomPainter {
       ..strokeWidth = 1.2;
     for (var i = 0; i < count; i++) {
       final p = points[i];
-      // Lit as the light gets to it.
-      final lit = (at - i + 1).clamp(0.0, 1.0);
+      final here = i == last;
+      // Lit as the light gets to it; the last one, as it lands there.
+      final lit = light.back
+          ? (at - i + 1).clamp(0.0, 1.0)
+          : here
+          ? (light.flown < 1 ? 0.0 : 1.0)
+          : i <= light.from
+          ? 1.0
+          : ((at - i) * 5).clamp(0.0, 1.0);
       if (lit < 1) {
-        ring.color = AppColors.luna.withValues(
-          alpha: 0.5 * shown(i) * (1 - lit),
-        );
-        canvas.drawCircle(p, 3.6 * scale, ring);
-      }
-      if (lit > 0) {
-        final near = i < reached - 1
-            ? 0.0
-            : (1 - (at - i).abs()).clamp(0.0, 1.0);
-        paintCaminoStar(
-          canvas,
-          p,
-          (3.1 + 2.1 * near) * scale * lit,
+        // The one it goes to feels it coming.
+        final near = light.flying && here
+            ? math.pow(light.flown, 3).toDouble()
+            : 0.0;
+        ring.color = Color.lerp(
+          AppColors.luna,
           color,
-          glow: (scale < 0.6 && near == 0) ? 0 : 0.8 + 0.7 * near,
-        );
-        if (near > 0) {
-          ring.color = color.withValues(alpha: 0.7 * near);
-          canvas.drawCircle(p, 15 * math.max(scale, 0.6), ring);
+          near,
+        )!.withValues(alpha: (0.5 + 0.5 * near) * shown(i) * (1 - lit));
+        canvas.drawCircle(p, (3.6 + 1.4 * near) * scale, ring);
+      }
+      if (lit == 0) continue;
+      // The brightest, where they are. As the light leaves it's gathered
+      // there first, and then it's one more.
+      final left = !light.back && light.flown < 1 && i == light.from;
+      final main = light.back
+          ? (1 - (at - i).abs()).clamp(0.0, 1.0)
+          : left
+          ? 1 - (light.flown * 3).clamp(0.0, 1.0)
+          : here
+          ? 1.0
+          : 0.0;
+      final gather = left ? Curves.easeIn.transform(light.gathered) : 0.0;
+      final grown = here && light.landing ? caminoSpring(light.landed) : 1.0;
+      final answer = here ? 0.0 : answers(i.toDouble());
+      paintCaminoStar(
+        canvas,
+        p,
+        (3.1 + 2.1 * main) *
+            scale *
+            lit *
+            grown *
+            (1 + 0.3 * gather * main + 0.55 * answer),
+        color,
+        glow: scale < 0.6 && main == 0 && answer < 0.05
+            ? 0
+            : 0.8 + 0.7 * main + 0.6 * (gather * main + answer),
+      );
+      if (main > 0) {
+        final wide = math.max(scale, 0.6) * 15;
+        if (here && light.landing) {
+          // Its ring, traced around it.
+          final t = Curves.easeInOut.transform(
+            ((light.landed - 0.22) / 0.5).clamp(0.0, 1.0),
+          );
+          ring.color = color.withValues(alpha: 0.7);
+          canvas.drawArc(
+            Rect.fromCircle(center: p, radius: wide),
+            -math.pi / 2,
+            math.pi * 2 * t,
+            false,
+            ring,
+          );
+        } else {
+          // Drawn in, into the star, before the light leaves.
+          ring.color = color.withValues(
+            alpha:
+                0.7 * main * (left ? 1 - light.flown * 3 : 1.0).clamp(0.0, 1.0),
+          );
+          canvas.drawCircle(p, wide * (1 - 0.62 * gather), ring);
         }
       }
     }
+
+    if (light.flying) _flight(canvas, light, along, scale);
+    if (light.landing) {
+      paintCaminoLanding(
+        canvas,
+        points[last],
+        light.landed,
+        color,
+        math.max(scale, 0.6),
+        seed,
+      );
+    }
+  }
+
+  /// The light on its way: its head, a tail over the line just drawn, and
+  /// the dust it leaves.
+  void _flight(
+    Canvas canvas,
+    _Light light,
+    Offset Function(double index) along,
+    double scale,
+  ) {
+    final head = along(light.at);
+    final size = math.max(scale, 0.6);
+    // Longer the faster it goes.
+    final tail = math.min(
+      light.at - light.from,
+      (0.25 + 0.65 * light.flown) * (goal.at - light.from).clamp(1, 3),
+    );
+    final paint = Paint()..blendMode = BlendMode.plus;
+    const pieces = 18;
+    for (var k = 0; k < pieces; k++) {
+      final a = light.at - tail * (1 - k / pieces);
+      final b = light.at - tail * (1 - (k + 1) / pieces);
+      final t = (k + 1) / pieces;
+      paint
+        ..strokeWidth = (1 + 4.6 * t * t) * size
+        ..color = Color.lerp(
+          color,
+          Colors.white,
+          t * 0.6,
+        )!.withValues(alpha: 0.5 * t * t);
+      canvas.drawLine(along(a), along(b), paint);
+    }
+    // Dust: each grain let go as it passed, drifting off as it goes out.
+    final span = goal.at - light.from;
+    const grains = 16;
+    for (var k = 0; k < grains; k++) {
+      final born = light.from + span * (k + 0.5) / grains;
+      final age = (light.at - born) / span;
+      if (age <= 0 || age > 0.5) continue;
+      final fade = 1 - age / 0.5;
+      final way = _chance(seed, 900 + k) * math.pi * 2;
+      final far = (3 + 11 * _chance(seed, 950 + k)) * (1 - fade) * size;
+      canvas.drawCircle(
+        along(born) + Offset.fromDirection(way, far),
+        (0.5 + 0.9 * _chance(seed, 980 + k)) * size,
+        Paint()
+          ..color = Color.lerp(
+            color,
+            Colors.white,
+            0.5,
+          )!.withValues(alpha: 0.85 * fade),
+      );
+    }
+    final reach = 17 * size;
+    canvas.drawCircle(
+      head,
+      reach,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = ui.Gradient.radial(
+          head,
+          reach,
+          [
+            Colors.white.withValues(alpha: 0.75),
+            color.withValues(alpha: 0.34),
+            color.withValues(alpha: 0),
+          ],
+          const [0, 0.28, 1],
+        ),
+    );
+    canvas.drawCircle(head, 2.3 * size, Paint()..color = Colors.white);
   }
 
   @override
@@ -256,6 +513,118 @@ class _SkyPainter extends CustomPainter {
       old.seed != seed ||
       old.fades != fades ||
       old.color != color;
+}
+
+/// How big a star is as it comes alight, [t] from 0 to 1: past its size and
+/// back, like something that was struck.
+double caminoSpring(double t) => t >= 1
+    ? 1
+    : 1 -
+          math.exp(-7 * t) *
+              (math.cos(13 * t) - 0.9 * math.sin(13 * t)) *
+              (1 - t);
+
+/// The light landing on a star at [p], [t] from 0 to 1: a flash, its rays
+/// shooting out, two rings going off and sparks let fly.
+void paintCaminoLanding(
+  Canvas canvas,
+  Offset p,
+  double t,
+  Color color,
+  double scale,
+  int seed,
+) {
+  double part(double from, double to) =>
+      ((t - from) / (to - from)).clamp(0.0, 1.0);
+
+  final flash = 1 - Curves.easeOutCubic.transform(part(0, 0.42));
+  if (flash > 0) {
+    final reach = (30 + 16 * (1 - flash)) * scale;
+    canvas.drawCircle(
+      p,
+      reach,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = ui.Gradient.radial(
+          p,
+          reach,
+          [
+            Colors.white.withValues(alpha: 0.9 * flash),
+            color.withValues(alpha: 0.45 * flash),
+            color.withValues(alpha: 0),
+          ],
+          const [0, 0.3, 1],
+        ),
+    );
+  }
+
+  // Rays, out at once and slowly back.
+  final out = Curves.easeOutCubic.transform(part(0, 0.12));
+  final ray = out * (1 - Curves.easeInOut.transform(part(0.12, 0.62)));
+  if (ray > 0.01) {
+    for (final (turn, far) in const [
+      (0.0, 34.0),
+      (math.pi / 2, 24.0),
+      (math.pi / 4, 12.0),
+      (-math.pi / 4, 12.0),
+    ]) {
+      final length = far * scale * ray;
+      final to = Offset.fromDirection(turn, length);
+      final wide = Offset.fromDirection(turn + math.pi / 2, 1.5 * scale * ray);
+      canvas.drawPath(
+        Path()
+          ..moveTo((p - to).dx, (p - to).dy)
+          ..lineTo((p + wide).dx, (p + wide).dy)
+          ..lineTo((p + to).dx, (p + to).dy)
+          ..lineTo((p - wide).dx, (p - wide).dy)
+          ..close(),
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..color = Color.lerp(
+            color,
+            Colors.white,
+            0.75,
+          )!.withValues(alpha: 0.9 * ray),
+      );
+    }
+  }
+
+  final ring = Paint()..style = PaintingStyle.stroke;
+  for (final (from, to, far) in const [(0.0, 0.5, 36.0), (0.09, 0.68, 25.0)]) {
+    final r = part(from, to);
+    if (r == 0 || r == 1) continue;
+    ring
+      ..strokeWidth = (0.4 + 2.2 * (1 - r)) * scale
+      ..color = color.withValues(alpha: 0.75 * (1 - r) * (1 - r));
+    canvas.drawCircle(
+      p,
+      (5 + (far - 5) * Curves.easeOutCubic.transform(r)) * scale,
+      ring,
+    );
+  }
+
+  const sparks = 14;
+  final line = Paint()..strokeCap = StrokeCap.round;
+  for (var k = 0; k < sparks; k++) {
+    final life = 0.42 + 0.4 * _chance(seed, 700 + k);
+    final s = part(0, life);
+    if (s == 0 || s == 1) continue;
+    final way = (k + 0.7 * _chance(seed, 720 + k)) / sparks * math.pi * 2;
+    final far = (17 + 27 * _chance(seed, 740 + k)) * scale;
+    double at(double s) => 8 * scale + far * Curves.easeOutQuart.transform(s);
+    line
+      ..strokeWidth = (0.6 + 1.1 * (1 - s)) * scale
+      ..color = Color.lerp(
+        Colors.white,
+        color,
+        s,
+      )!.withValues(alpha: (1 - s * s) * math.min(1, s * 12));
+    canvas.drawLine(
+      p + Offset.fromDirection(way, at(math.max(0, s - 0.07))),
+      p + Offset.fromDirection(way, at(s)),
+      line,
+    );
+  }
 }
 
 /// A star of a way: four points, its light around it.

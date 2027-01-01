@@ -9,6 +9,7 @@ import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/state/search_providers.dart';
 import 'package:constelar/presentation/widgets/game/camino_sky.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -133,6 +134,55 @@ void main() {
     await wait(tester, 20);
     g = await kept();
     expect((g.camino!.here.name, g.progress), ('La comisaría', 13));
+    await close(tester);
+  });
+
+  testWidgets('the light goes on to the next star, and the new name is told '
+      'as it lands; at rest it is no layer of its own', (tester) async {
+    final felt = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') felt.add(call.arguments);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final way = Camino.start(now: now, hours: 1, total: 8, name: 'Uno');
+    await open(tester, camino: way);
+    final layer = find.descendant(
+      of: find.byType(CaminoSky),
+      matching: find.byType(RepaintBoundary),
+    );
+    expect(layer, findsNothing);
+    final game = await kept();
+    await store.games.save(
+      game.copyWith(
+        camino: way.arrive(now: now, hours: 3, name: 'Dos'),
+      ),
+    );
+    await wait(tester, 9);
+    expect(layer, findsOneWidget);
+    expect((find.text('Uno').evaluate().length, felt.length), (1, 0));
+    expect(find.text('Dos'), findsNothing);
+    expect(find.text('1 de 8'), findsOneWidget);
+    await wait(tester, 11);
+    expect((find.text('Uno').evaluate().length, felt.length), (0, 1));
+    expect(find.text('Dos'), findsOneWidget);
+    expect(find.text('2 de 8'), findsOneWidget);
+    await wait(tester, 10);
+    expect(layer, findsNothing);
+
+    // Taken back: said at once, and nothing bursts.
+    await store.games.save(game);
+    await wait(tester, 8);
+    expect((find.text('Uno').evaluate().length, felt.length), (1, 1));
+    expect(layer, findsNothing);
     await close(tester);
   });
 
