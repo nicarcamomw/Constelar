@@ -46,19 +46,39 @@ class NoRachaRelay implements RachaRelay {
   Future<bool> lit(String uid, DateTime day) async => false;
 }
 
+/// Whether the phone [listed] under a name is another than the one reached at
+/// [token]. The name travels to a new phone with the library, in Android's
+/// own backup; the address doesn't. With one name for both, neither would
+/// hear of the other's days.
+///
+/// An address the phone itself changed passes for another's too: the name it
+/// leaves is dropped by the function once it stops answering.
+bool nameTaken(Map<String, Object?>? listed, String token) =>
+    listed != null && listed['token'] != token;
+
 /// Firebase Cloud Messaging: each phone's push address in Firestore, and
 /// the function `racha` that sends the word to the others (a quiet push,
 /// high priority so it arrives in battery saving too).
 class FcmRachaRelay implements RachaRelay {
-  FcmRachaRelay({required this.device, required this.url});
+  FcmRachaRelay({
+    required this.device,
+    required this.renamed,
+    required this.url,
+  });
 
   /// This phone, as the list knows it (random, kept in its prefs).
   final Future<String> Function() device;
+
+  /// Another name for this phone, from now on: the one it had is another's.
+  final Future<String> Function() renamed;
 
   /// The function's address: …/racha.
   final Uri url;
 
   StreamSubscription<String>? _refresh;
+
+  /// The last [register]: what's told waits for the name it settles on.
+  Future<void>? _listing;
 
   Future<DocumentReference<Map<String, dynamic>>> _doc(String uid) async =>
       FirebaseFirestore.instance
@@ -74,13 +94,19 @@ class FcmRachaRelay implements RachaRelay {
   });
 
   @override
-  Future<void> register(String uid) async {
+  Future<void> register(String uid) => _listing = _register(uid);
+
+  Future<void> _register(String uid) async {
     try {
       // The token, not the newer installation id: it's what the server's
       // sendEachForMulticast takes, and the id needs its own opt-in.
       // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
+      // On the server: what's kept here may be this phone's own word.
+      final listed = await (await _doc(uid))
+          .get(const GetOptions(source: Source.server));
+      if (nameTaken(listed.data(), token)) await renamed();
       await _write(uid, token);
       await _refresh?.cancel();
       // ignore: deprecated_member_use
@@ -110,6 +136,7 @@ class FcmRachaRelay implements RachaRelay {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null || user.uid != uid) return false;
+      await _listing?.timeout(const Duration(seconds: 15), onTimeout: () {});
       final token = await user.getIdToken();
       if (token == null) return false;
       final res = await http

@@ -81,6 +81,21 @@ void main() {
     expect(await deviceIdOf(prefs), id);
   });
 
+  test(
+    'a name that came with the library from another phone is left',
+    () async {
+      expect(nameTaken(null, 'aquí'), isFalse);
+      expect(nameTaken({'token': 'aquí', 'at': 1}, 'aquí'), isFalse);
+      expect(nameTaken({'token': 'el otro', 'at': 1}, 'aquí'), isTrue);
+
+      final prefs = MemoryPrefsRepository();
+      final old = await deviceIdOf(prefs);
+      final id = await newDeviceId(prefs);
+      expect(id, isNot(old));
+      expect(await deviceIdOf(prefs), id);
+    },
+  );
+
   test('a push takes back exactly the calls of its day', () {
     final calls = planRachaAvisos(
       const Racha(length: 9, best: 9, start: null, today: false),

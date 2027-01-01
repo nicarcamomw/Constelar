@@ -33,6 +33,11 @@ const deviceKey = 'dispositivo';
 Future<String> deviceIdOf(PrefsRepository prefs) async {
   final known = await prefs.watch(deviceKey).first;
   if (known != null && known.isNotEmpty) return known;
+  return newDeviceId(prefs);
+}
+
+/// Another name for this phone, kept from now on.
+Future<String> newDeviceId(PrefsRepository prefs) async {
   final rnd = math.Random.secure();
   final id = [
     for (var i = 0; i < 16; i++)
@@ -47,6 +52,7 @@ final rachaRelayProvider = Provider<RachaRelay>((ref) {
   if (!firebaseReady || url == null) return const NoRachaRelay();
   return FcmRachaRelay(
     device: () => deviceIdOf(ref.read(prefsRepositoryProvider)),
+    renamed: () => newDeviceId(ref.read(prefsRepositoryProvider)),
     url: url,
   );
 });

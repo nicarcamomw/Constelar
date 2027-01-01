@@ -33,6 +33,11 @@ import '../../widgets/settled_fade.dart';
 
 const _seenKey = 'welcome_seen';
 
+/// Whether someone was signed in here. The library may come back on a new
+/// phone with Android's own backup, but not who was signed in: then it's
+/// asked again, or nothing would go up with nobody told.
+const _accountKey = 'con_cuenta';
+
 /// Set by main before the first frame: the login covers the app from the
 /// start (see [loginDue]). The screen isn't shown until it does.
 var loginFirst = false;
@@ -43,17 +48,23 @@ Future<bool> loginChosen(ProviderContainer c) async =>
     await c.read(prefsRepositoryProvider).watch(_seenKey).first == 'yes';
 
 /// Whether the login is to be offered: the cloud is there, nobody is signed
-/// in, and the Controller hasn't chosen yet to go on without an account.
+/// in, and the Controller hasn't chosen yet to go on without an account (or
+/// had one here, and the session is gone).
 Future<bool> loginDue(ProviderContainer c) async {
   if (!c.read(authServiceProvider).available) return false;
-  if (await loginChosen(c)) return false;
+  final prefs = c.read(prefsRepositoryProvider);
   // Who's signed in is only known once Firebase answers.
   try {
-    if (await c.readAwake(cloudUserProvider.future) == null) return true;
+    if (await c.readAwake(cloudUserProvider.future) == null) {
+      return !await loginChosen(c) ||
+          await prefs.watch(_accountKey).first == 'yes';
+    }
   } catch (_) {
     return false;
   }
-  await c.read(prefsRepositoryProvider).set(_seenKey, 'yes');
+  for (final key in const [_seenKey, _accountKey]) {
+    if (await prefs.watch(key).first != 'yes') await prefs.set(key, 'yes');
+  }
   return false;
 }
 
@@ -371,7 +382,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
     final sync = await _arrival(user.uid);
     if (!mounted) return;
-    await _remember();
+    await _remember(account: true);
     if (!mounted) return;
 
     _strike();
@@ -452,12 +463,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     }
   }
 
-  Future<void> _remember() =>
-      ref.read(prefsRepositoryProvider).set(_seenKey, 'yes');
+  Future<void> _remember({required bool account}) async {
+    final prefs = ref.read(prefsRepositoryProvider);
+    await prefs.set(_accountKey, account ? 'yes' : 'no');
+    await prefs.set(_seenKey, 'yes');
+  }
 
   Future<void> _skip() async {
     if (_step != _Step.idle) return;
-    await _remember();
+    await _remember(account: false);
     await _leave();
   }
 

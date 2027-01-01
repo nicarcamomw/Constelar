@@ -203,6 +203,33 @@ void main() {
     expect(find.text('Un universo espera'), findsNothing);
   });
 
+  testWidgets('back on a new phone without its session, it asks again; '
+      'without an account by choice, it doesn\'t', (tester) async {
+    // The phone it comes from: signed in, and that's remembered.
+    final auth = FakeAuth()..current = const CloudUser(uid: 'u1', name: 'Nico');
+    final (prefs, _) = await open(tester, auth);
+    await tester.tap(find.text('abrir'));
+    await settle(tester);
+    expect(find.text('Un universo espera'), findsNothing);
+    expect(await prefs.watch('con_cuenta').first, 'yes');
+
+    // The same library, with nobody signed in.
+    auth.current = null;
+    await auth.signOut();
+    await settle(tester);
+    await tester.tap(find.text('abrir'));
+    await settle(tester);
+    expect(find.text('Un universo espera'), findsOneWidget);
+
+    await tester.tap(find.text('Seguir sin cuenta'));
+    await settle(tester);
+    await settle(tester);
+    expect(await prefs.watch('con_cuenta').first, 'no');
+    await tester.tap(find.text('abrir'));
+    await settle(tester);
+    expect(find.text('Un universo espera'), findsNothing);
+  });
+
   test('a failure in a few words', () {
     expect(signInErrorDetail(StateError('no token')), 'no token');
     expect(signInErrorDetail(Exception('x')), '_Exception');
