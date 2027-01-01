@@ -100,6 +100,25 @@ void main() {
     expect(drawn['sol'], 1, reason: 'whole once it has arrived');
   });
 
+  testWidgets('the picture of the one going out waits for the first frames '
+      'of the turn to go by', (tester) async {
+    bool pictured() => tester
+        .widgetList<SnapshotWidget>(find.byType(SnapshotWidget))
+        .any((w) => w.controller.allowSnapshotting);
+    await show(tester, Ambiente.tsuki);
+    await show(tester, Ambiente.sunny);
+    await tester.pump(const Duration(milliseconds: 8));
+    await tester.pump(const Duration(milliseconds: 8));
+    expect(pictured(), isFalse);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+    expect(pictured(), isTrue);
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pump(const Duration(milliseconds: 1100));
+    expect(pictured(), isFalse);
+  });
+
   testWidgets('one that does not is faded around, as ever', (tester) async {
     await halfway(tester, itself: false);
     expect(fading(tester), hasLength(2));

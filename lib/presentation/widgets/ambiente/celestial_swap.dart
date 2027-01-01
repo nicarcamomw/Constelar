@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../navigation/launch_cover.dart';
 import '../../navigation/steady_controller.dart';
@@ -22,8 +21,7 @@ import '../settled_fade.dart';
 /// them: as the ambiente changes it turns, the one there goes down and out
 /// to its side and the other rises in from the opposite one. To Sunny the
 /// moon leaves by the left and the sun comes from the right (where each
-/// half of the switch is); back to Tsuki, the other way. A faint arc of
-/// light, the wheel's rim, shows its path while it turns.
+/// half of the switch is); back to Tsuki, the other way.
 ///
 /// Only at a change, only where it's seen (not in a tab out of sight), and
 /// never with reduced motion: then the body is simply the other one. The
@@ -120,8 +118,9 @@ class _CelestialSwapState extends State<CelestialSwap>
     SchedulerBinding.instance.addPostFrameCallback((_) {
       SchedulerBinding.instance.scheduleFrameCallback((_) {
         if (!mounted || gen != _generation) return;
-        final leaving = _leaving;
-        if (leaving != null) _snaps[leaving]!.allowSnapshotting = true;
+        _turn
+          ..removeListener(_pictured)
+          ..addListener(_pictured);
         SkyParallax.busyFor(CelestialSwap.duration);
         _turn.forward(from: 0).whenCompleteOrCancel(() {
           if (mounted && gen == _generation) setState(_rest);
@@ -129,6 +128,18 @@ class _CelestialSwapState extends State<CelestialSwap>
       });
     });
   }
+
+  /// The picture of the one going out, taken a few frames into the turn:
+  /// until then the wave is a drop that shows nothing of it, and its first
+  /// frame already has the old screen's picture to take.
+  void _pictured() {
+    if (_turn.value < _taken) return;
+    _turn.removeListener(_pictured);
+    final leaving = _leaving;
+    if (leaving != null) _snaps[leaving]!.allowSnapshotting = true;
+  }
+
+  static const _taken = 0.05;
 
   /// In a rehearsal the wheel goes where it's told, a frame at a time.
   void _rehearse() {
@@ -146,6 +157,7 @@ class _CelestialSwapState extends State<CelestialSwap>
 
   /// At rest: one body, drawn live.
   void _rest() {
+    _turn.removeListener(_pictured);
     _leaving = null;
     for (final c in _snaps.values) {
       c.allowSnapshotting = false;
@@ -242,28 +254,6 @@ class _CelestialSwapState extends State<CelestialSwap>
         for (final a in Ambiente.values)
           if (a != current && a != leaving && _built.contains(a))
             onWheel(a, arriving: false, waiting: true),
-        if (turning)
-          Positioned.fill(
-            child: IgnorePointer(
-              // Its own layer: the rim repainting touches nothing else.
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: _Rim(
-                    _turn,
-                    from: leaving == Ambiente.sunny
-                        ? SunnyColors.sol
-                        : AppColors.seron,
-                    to: current == Ambiente.sunny
-                        ? SunnyColors.sol
-                        : AppColors.seron,
-                    sign: sign,
-                    reach: _reach,
-                    apart: _apart,
-                  ),
-                ),
-              ),
-            ),
-          ),
         // Going out, under the one arriving.
         if (leaving != null) onWheel(leaving, arriving: false),
         // The wave's light over it as it goes by.
@@ -477,66 +467,4 @@ class _Lit extends CustomPainter {
 
   @override
   bool shouldRepaint(_Lit old) => true;
-}
-
-/// The wheel's rim while it turns: a thin arc through both bodies' path,
-/// from the light leaving to the light arriving, there only mid-turn.
-class _Rim extends CustomPainter {
-  _Rim(
-    this.t, {
-    required this.from,
-    required this.to,
-    required this.sign,
-    required this.reach,
-    required this.apart,
-  }) : super(repaint: t);
-
-  final Animation<double> t;
-  final Color from, to;
-  final double sign, reach, apart;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final v = t.value;
-    if (v <= 0 || v >= 1) return;
-    final shown = math.pow(math.sin(v * math.pi), 1.5).toDouble();
-    final hub = size.center(Offset.zero) + Offset(0, reach);
-    final rect = Rect.fromCircle(center: hub, radius: reach);
-    // Straight up from the hub, swept both ways as far as the bodies go.
-    const up = -math.pi / 2;
-    final start = up - apart * 1.15;
-    final sweep = apart * 2.3;
-    // The leaving light on the side it goes to, the arriving one where it
-    // comes from.
-    final a = sign > 0 ? from : to, b = sign > 0 ? to : from;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..blendMode = BlendMode.plus
-      ..shader = ui.Gradient.sweep(
-        hub,
-        [
-          a.withValues(alpha: 0),
-          a.withValues(alpha: 0.4 * shown),
-          Color.lerp(a, b, 0.5)!.withValues(alpha: 0.3 * shown),
-          b.withValues(alpha: 0.4 * shown),
-          b.withValues(alpha: 0),
-        ],
-        const [0, 0.2, 0.5, 0.8, 1],
-        TileMode.clamp,
-        start,
-        start + sweep,
-      );
-    // A soft band and a fine line on it: no blur, cheap on every frame.
-    canvas.drawArc(rect, start, sweep, false, paint..strokeWidth = 7);
-    canvas.drawArc(rect, start, sweep, false, paint..strokeWidth = 1.2);
-  }
-
-  @override
-  bool shouldRepaint(_Rim old) =>
-      old.t != t ||
-      old.from != from ||
-      old.to != to ||
-      old.sign != sign ||
-      old.reach != reach;
 }

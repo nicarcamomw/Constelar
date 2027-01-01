@@ -30,6 +30,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pump(const Duration(milliseconds: 50));
     expect(tester.hasRunningAnimations, isTrue);
+    // One small mesh, no gradient made anew on each of its frames.
+    final flash = find.descendant(
+      of: find.byType(ArrivalFlash),
+      matching: find.byType(CustomPaint),
+    );
+    expect(flash, paintsExactlyCountTimes(#drawVertices, 1));
+    expect(flash, paintsExactlyCountTimes(#drawCircle, 0));
     await tester.pumpAndSettle();
 
     // Out of sight and back, with no switch: nothing more.
