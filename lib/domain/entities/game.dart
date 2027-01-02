@@ -90,6 +90,13 @@ class Game {
 
   static const _keep = Object();
 
+  /// With no end to get to (it's told by its rank or its seasons), and no
+  /// progress written down: nothing to be far along of.
+  bool get endless =>
+      progress == 0 &&
+      camino == null &&
+      (rango != null || rangoKindOf(igdbId: igdbId, genres: genres) != null);
+
   Game copyWith({
     String? title,
     GameStatus? status,

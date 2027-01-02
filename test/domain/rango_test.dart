@@ -126,7 +126,15 @@ void main() {
     expect(of(['Acción', 'Lucha']), RangoKind.rango);
     expect(of(['Simulación', 'Deportes']), RangoKind.temporada);
     expect(of(['Carreras', 'Mundo abierto']), RangoKind.temporada);
-    expect(of(['Lucha', 'Aventura']), isNull);
+    expect(of(['Lucha', 'Aventura']), RangoKind.rango);
+    expect(of(['Lucha', 'Aventura', 'RPG']), isNull);
+    expect(of(['Aventura', 'Carreras']), isNull);
+    // World of Warcraft, and Counter-Strike 2.
+    expect(of(['RPG'], modes: ['multi', 'mmo']), isNull);
+    expect(
+      of(['Shooter'], id: 242408, modes: ['single', 'multi']),
+      RangoKind.rango,
+    );
     expect(of(['Shooter']), isNull);
     expect(of(['Shooter'], modes: ['multi']), RangoKind.rango);
     expect(of(['Shooter'], modes: ['single', 'multi']), isNull);

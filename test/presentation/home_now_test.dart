@@ -1,5 +1,6 @@
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/ambiente/ambiente.dart';
+import 'package:constelar/domain/entities/rango.dart';
 import 'package:constelar/domain/logic/estrenos.dart';
 import 'package:constelar/domain/sunny/movie.dart';
 import 'package:constelar/main.dart';
@@ -77,6 +78,26 @@ void main() {
     await _settle(tester, 30);
     expect(find.text('Severance'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a game with no end says its rank, and no percent', (
+    tester,
+  ) async {
+    final store = MemoryStore();
+    await store.games.save(
+      Game(
+        id: 'g0',
+        title: 'Street Fighter 6',
+        status: GameStatus.jugando,
+        genres: const ['Lucha'],
+        addedAt: _day,
+        updatedAt: _day,
+        rango: Rango.start(RangoKind.rango, Marca(at: _day, tier: 4, level: 2)),
+      ),
+    );
+    await _open(tester, store);
+    expect(find.text('Vas en Diamante 2'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^~?0.%$')), findsNothing);
   });
 
   testWidgets('what you play is on the first screen, and lit from there', (

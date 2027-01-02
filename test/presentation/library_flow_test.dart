@@ -7,6 +7,7 @@ import 'package:constelar/presentation/widgets/glass/glass_controls.dart';
 import 'package:constelar/presentation/state/library_providers.dart';
 import 'package:constelar/presentation/widgets/library/shelves.dart';
 import 'package:constelar/presentation/widgets/library/tonight_card.dart';
+import 'package:constelar/presentation/widgets/glow_progress.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,6 +96,27 @@ void main() {
     await settle(tester);
     expect(find.text('Hades'), findsNothing);
     expect(find.text('Celeste'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a game with no end says no percent, nor draws it empty', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, [
+      game('a', 'Hades', GameStatus.jugando),
+      game(
+        'b',
+        'Tekken 8',
+        GameStatus.jugando,
+      ).copyWith(genres: const ['Lucha']),
+    ]);
+    Finder bar(String title) =>
+        find.descendant(of: cover(title), matching: find.byType(GlowProgress));
+    expect(bar('Hades'), findsOneWidget);
+    expect(bar('Tekken 8'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('^Hades.*0.%')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Tekken 8.*%')), findsNothing);
     semantics.dispose();
   });
 

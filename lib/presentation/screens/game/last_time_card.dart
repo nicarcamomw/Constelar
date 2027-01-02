@@ -55,8 +55,12 @@ class LastTimeCard extends StatelessWidget {
             ? l.lastTimeTrophies(last.logros)
             : l.lastTimeLogros(last.logros),
     ].join(' · ');
-    // The stop's own is told right under, with the way.
-    final note = last.note == game.camino?.here.note ? null : last.note;
+    // The stop's own is told right under, with the way; the rank's too.
+    final note =
+        last.note == game.camino?.here.note ||
+            last.note == game.rango?.here.note
+        ? null
+        : last.note;
     return GlassCard(
       child: MergeSemantics(
         child: Column(

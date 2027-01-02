@@ -33,7 +33,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
-import '../../../domain/entities/rango.dart';
 import '../../../domain/logic/greeting_moment.dart';
 import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
@@ -1435,19 +1434,15 @@ class _NowPlaying extends ConsumerWidget {
     final time = ref.watch(
       libraryTimesProvider.select((v) => v.value?[game.igdbId ?? -1]),
     );
-    final left = timeLeft(game, time);
+    // One with no end has nothing to be far along of.
+    final endless = game.endless;
+    final left = endless ? null : timeLeft(game, time);
     // No progress given: the hours against its story, as the ficha says.
     final main = time?.main;
     final about = game.progress == 0 && main != null && main > 0
         ? (game.hours / main).clamp(0.0, 1.0)
         : null;
     final rango = game.rango;
-    // One with no end has nothing to be far along of.
-    final endless =
-        game.progress == 0 &&
-        game.camino == null &&
-        (rango != null ||
-            rangoKindOf(igdbId: game.igdbId, genres: game.genres) != null);
     final sub = switch (game.camino) {
       // Where they are in it, when it's been written down.
       null when rango != null => l.caminoAt(l.markName(rango, rango.here)),

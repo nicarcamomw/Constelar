@@ -1293,7 +1293,7 @@ class GameTile extends ConsumerWidget {
                         RatingStars(rating: game.rating, size: 12),
                     ],
                   ),
-                  if (game.status == GameStatus.jugando) ...[
+                  if (game.status == GameStatus.jugando && !game.endless) ...[
                     const SizedBox(height: AppSpacing.sm),
                     GlowProgress(value: game.progress / 100, height: 3),
                   ],
@@ -1377,7 +1377,8 @@ class GameGridTile extends ConsumerWidget {
         game.title,
         l.status(status),
         if (game.hours > 0) formatHours(game.hours),
-        if (status == GameStatus.jugando) formatPercent(game.progress),
+        if (status == GameStatus.jugando && !game.endless)
+          formatPercent(game.progress),
         if (game.rating != null) l.starsA11y(ratingText(context, game.rating!)),
         if (game.owned) l.ownedOn,
       ].join(', '),
@@ -1424,7 +1425,7 @@ class GameGridTile extends ConsumerWidget {
                       ),
                     ),
                   // How far along, across the foot of the cover.
-                  if (status == GameStatus.jugando)
+                  if (status == GameStatus.jugando && !game.endless)
                     Positioned(
                       left: 8,
                       right: 8,

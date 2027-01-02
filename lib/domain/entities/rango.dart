@@ -484,6 +484,10 @@ class Rango {
   );
 }
 
+/// Played by rank, though IGDB gives them a single player mode:
+/// both Counter-Strikes (CS:GO and 2), PUBG and Fortnite.
+const _ranked = {1372, 242408, 27789, 1905};
+
 /// How a game that isn't followed by chapters is told, by what's known of
 /// it: its [genres], and the [modes] it's played in. Null: by chapters.
 RangoKind? rangoKindOf({
@@ -491,23 +495,28 @@ RangoKind? rangoKindOf({
   required List<String> genres,
   List<String> modes = const [],
 }) {
-  if (Escala.known.containsKey(igdbId)) return RangoKind.rango;
+  if (Escala.known.containsKey(igdbId) || _ranked.contains(igdbId)) {
+    return RangoKind.rango;
+  }
   final kinds = genres.toSet();
+  // A story mode, as many fighting games have, isn't what they're played
+  // for; a whole RPG with fights is.
+  if (kinds.contains('Lucha') && !kinds.contains('RPG')) return RangoKind.rango;
   // These have a story of their own, whatever else they are.
   const told = {'RPG', 'Aventura', 'Narrativo', 'Terror', 'Metroidvania'};
-  if (kinds.intersection(told).isEmpty) {
-    if (kinds.contains('Lucha')) return RangoKind.rango;
-    if (!kinds.contains('Shooter') &&
-        !kinds.contains('Plataformas') &&
-        (kinds.contains('Deportes') || kinds.contains('Carreras'))) {
-      return RangoKind.temporada;
-    }
+  if (kinds.intersection(told).isEmpty &&
+      !kinds.contains('Shooter') &&
+      !kinds.contains('Plataformas') &&
+      (kinds.contains('Deportes') || kinds.contains('Carreras'))) {
+    return RangoKind.temporada;
   }
   // Only online: there's nobody's story to get to the end of.
+  // A world to live in (an MMO) has no ranks, and has its chapters.
   return modes.isNotEmpty &&
           !modes.contains('single') &&
           !modes.contains('split') &&
-          modes.any(const {'multi', 'royale', 'mmo'}.contains)
+          !modes.contains('mmo') &&
+          modes.any(const {'multi', 'royale'}.contains)
       ? RangoKind.rango
       : null;
 }
