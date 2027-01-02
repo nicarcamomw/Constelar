@@ -468,7 +468,7 @@ class HttpGameSearch
     igdbId,
     () => keptAnswer(
       store: store,
-      key: 'igdb:guide:$lang:$igdbId',
+      key: 'igdb:guide2:$lang:$igdbId',
       fetch: () => _getText('/guide', {'id': '$igdbId', 'lang': lang}),
       parse: (text) =>
           GameGuide.of((jsonDecode(text) as Map<String, dynamic>)['guide']),

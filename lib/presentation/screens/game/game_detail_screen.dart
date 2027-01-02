@@ -32,6 +32,8 @@ import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
 import 'camino_card.dart';
+import 'hallazgos_card.dart';
+import 'last_time_card.dart';
 import 'logros_card.dart';
 import 'game_journal.dart';
 import 'game_related.dart';
@@ -618,6 +620,8 @@ class _BodyState extends ConsumerState<_Body> {
           ),
         ),
       ),
+      // Back after some days: when it was last, and what they did.
+      _keep(#last, [game, kept], () => LastTimeSection(game: game, kept: kept)),
       // Where they are in it: each stop reached lights a star.
       _keep(
         #camino,
@@ -634,6 +638,11 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       // Its achievements, if they're known.
       _keep(#logros, [game, kept], () => LogrosSection(game: game, kept: kept)),
+      // Its collectibles, its bosses and its endings, if they're known.
+      _keep(#hallazgos, [
+        game,
+        kept,
+      ], () => HallazgosSection(game: game, kept: kept)),
       // Lighting it while it's lived: the time goes to its hours.
       _keep(
         #session,

@@ -441,7 +441,7 @@ async function guide(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
   if (!Number.isSafeInteger(id) || id <= 0) return { status: 400, body: { error: 'id' }, maxAge: 0 };
   const lang = (req.query.lang ?? '').slice(0, 2).toLowerCase();
   const tr = deps.translator && TRANSLATED.has(lang) ? deps.translator : null;
-  const key = `q2:${id}:${tr ? lang : 'en'}`;
+  const key = `q3:${id}:${tr ? lang : 'en'}`;
   const cached = deps.cache.get(key);
   if (cached) return cached;
   if (!deps.limiter.allow(req.ip)) return { status: 429, body: { error: 'slow down' }, maxAge: 0 };

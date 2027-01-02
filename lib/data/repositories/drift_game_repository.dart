@@ -189,6 +189,7 @@ class DriftGameRepository implements GameRepository {
     capsule: r.capsule,
     camino: r.camino,
     logros: r.logros ?? const {},
+    hallados: r.hallados ?? const {},
   );
 
   static GamesCompanion _toRow(Game g) => GamesCompanion.insert(
@@ -210,5 +211,6 @@ class DriftGameRepository implements GameRepository {
     capsule: Value(g.capsule),
     camino: Value(g.camino),
     logros: Value(g.logros.isEmpty ? null : g.logros),
+    hallados: Value(g.hallados.isEmpty ? null : g.hallados),
   );
 }

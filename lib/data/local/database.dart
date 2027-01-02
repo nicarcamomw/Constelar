@@ -7,7 +7,7 @@ import '../../domain/entities/camino.dart';
 import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
-import '../../domain/entities/game_guide.dart' show LogrosGot;
+import '../../domain/entities/game_guide.dart' show Hallados, LogrosGot;
 import '../../domain/logic/seron.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
@@ -95,6 +95,19 @@ class LogrosConverter extends TypeConverter<Map<String, DateTime>?, String?> {
       value == null ? null : jsonEncode(LogrosGot.toMap(value));
 }
 
+/// How many of each thing to find are theirs, as text in the database (JSON).
+class HalladosConverter extends TypeConverter<Map<String, int>?, String?> {
+  const HalladosConverter();
+
+  @override
+  Map<String, int>? fromSql(String? fromDb) =>
+      fromDb == null ? null : Hallados.of(jsonDecode(fromDb));
+
+  @override
+  String? toSql(Map<String, int>? value) =>
+      value == null ? null : jsonEncode(value);
+}
+
 @DataClassName('GameRow')
 class Games extends Table {
   TextColumn get id => text()();
@@ -120,6 +133,9 @@ class Games extends Table {
 
   // The achievements got in it (schema 19).
   TextColumn get logros => text().map(const LogrosConverter()).nullable()();
+
+  // How many of each thing to find in it (schema 20).
+  TextColumn get hallados => text().map(const HalladosConverter()).nullable()();
 
   // What was expected of it (schema 17).
   TextColumn get capsule => text().map(const CapsuleConverter()).nullable()();
@@ -302,7 +318,7 @@ class AppDatabase extends _$AppDatabase {
   /// 17: the time capsules.
   /// 18: the way through a world. 19: the achievements got in it.
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -358,6 +374,7 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 18) await m.addColumn(games, games.camino);
       if (from < 19) await m.addColumn(games, games.logros);
+      if (from < 20) await m.addColumn(games, games.hallados);
     }),
   );
 

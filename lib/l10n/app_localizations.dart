@@ -8897,6 +8897,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Si ya vas más adelante, búscalo y tócalo'**
   String get caminoNamesBody;
+
+  /// No description provided for @hallazgosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Por descubrir'**
+  String get hallazgosTitle;
+
+  /// No description provided for @hallazgosItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Coleccionables'**
+  String get hallazgosItems;
+
+  /// No description provided for @hallazgosBosses.
+  ///
+  /// In es, this message translates to:
+  /// **'Jefes'**
+  String get hallazgosBosses;
+
+  /// No description provided for @hallazgosEnds.
+  ///
+  /// In es, this message translates to:
+  /// **'Finales'**
+  String get hallazgosEnds;
+
+  /// No description provided for @hallazgosBossVeiled.
+  ///
+  /// In es, this message translates to:
+  /// **'Jefe por descubrir'**
+  String get hallazgosBossVeiled;
+
+  /// No description provided for @hallazgosEndVeiled.
+  ///
+  /// In es, this message translates to:
+  /// **'Final por descubrir'**
+  String get hallazgosEndVeiled;
+
+  /// No description provided for @hallazgosVeiledBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para ver su nombre'**
+  String get hallazgosVeiledBody;
+
+  /// No description provided for @hallazgosOneMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Uno más'**
+  String get hallazgosOneMore;
+
+  /// No description provided for @hallazgosOneLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Uno menos'**
+  String get hallazgosOneLess;
+
+  /// No description provided for @hallazgosAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo'**
+  String get hallazgosAll;
+
+  /// No description provided for @hallazgosSaves.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado manual'**
+  String get hallazgosSaves;
+
+  /// No description provided for @hallazgosAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva partida+'**
+  String get hallazgosAgain;
+
+  /// No description provided for @lastTimeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La última vez'**
+  String get lastTimeTitle;
+
+  /// No description provided for @lastTimeAgo.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {count, plural, =1{1 día} other{{count} días}}'**
+  String lastTimeAgo(int count);
+
+  /// No description provided for @lastTimeHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugaste {hours}'**
+  String lastTimeHours(String hours);
+
+  /// No description provided for @lastTimeLogros.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Sacaste 1 logro} other{Sacaste {count} logros}}'**
+  String lastTimeLogros(int count);
+
+  /// No description provided for @hallazgosMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{n} más por descubrir'**
+  String hallazgosMore(int n);
+
+  /// No description provided for @lastTimeTrophies.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Sacaste 1 trofeo} other{Sacaste {count} trofeos}}'**
+  String lastTimeTrophies(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -5457,4 +5457,68 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get caminoNamesBody => 'もっと先にいるなら、見つけてタップ';
+
+  @override
+  String get hallazgosTitle => '見つけるもの';
+
+  @override
+  String get hallazgosItems => '収集要素';
+
+  @override
+  String get hallazgosBosses => 'ボス';
+
+  @override
+  String get hallazgosEnds => 'エンディング';
+
+  @override
+  String get hallazgosBossVeiled => 'まだ見ぬボス';
+
+  @override
+  String get hallazgosEndVeiled => 'まだ見ぬエンディング';
+
+  @override
+  String get hallazgosVeiledBody => 'タップで名前を表示';
+
+  @override
+  String get hallazgosOneMore => '1つ増やす';
+
+  @override
+  String get hallazgosOneLess => '1つ減らす';
+
+  @override
+  String get hallazgosAll => 'すべて見る';
+
+  @override
+  String get hallazgosSaves => '手動セーブあり';
+
+  @override
+  String get hallazgosAgain => 'ニューゲーム＋';
+
+  @override
+  String get lastTimeTitle => '前回';
+
+  @override
+  String lastTimeAgo(int count) {
+    return '$count日前';
+  }
+
+  @override
+  String lastTimeHours(String hours) {
+    return 'プレイ時間 $hours';
+  }
+
+  @override
+  String lastTimeLogros(int count) {
+    return '実績を$count個獲得';
+  }
+
+  @override
+  String hallazgosMore(int n) {
+    return '残り$n件';
+  }
+
+  @override
+  String lastTimeTrophies(int count) {
+    return 'トロフィーを$count個獲得';
+  }
 }

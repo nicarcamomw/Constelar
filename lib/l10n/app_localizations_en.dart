@@ -5851,4 +5851,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caminoNamesBody => 'If you\'re further on, find it and tap it';
+
+  @override
+  String get hallazgosTitle => 'To discover';
+
+  @override
+  String get hallazgosItems => 'Collectibles';
+
+  @override
+  String get hallazgosBosses => 'Bosses';
+
+  @override
+  String get hallazgosEnds => 'Endings';
+
+  @override
+  String get hallazgosBossVeiled => 'A boss to discover';
+
+  @override
+  String get hallazgosEndVeiled => 'An ending to discover';
+
+  @override
+  String get hallazgosVeiledBody => 'Tap to see its name';
+
+  @override
+  String get hallazgosOneMore => 'One more';
+
+  @override
+  String get hallazgosOneLess => 'One less';
+
+  @override
+  String get hallazgosAll => 'See all';
+
+  @override
+  String get hallazgosSaves => 'Manual saves';
+
+  @override
+  String get hallazgosAgain => 'New Game+';
+
+  @override
+  String get lastTimeTitle => 'Last time';
+
+  @override
+  String lastTimeAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 ago';
+  }
+
+  @override
+  String lastTimeHours(String hours) {
+    return 'You played $hours';
+  }
+
+  @override
+  String lastTimeLogros(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You got $count achievements',
+      one: 'You got 1 achievement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hallazgosMore(int n) {
+    return '$n more to discover';
+  }
+
+  @override
+  String lastTimeTrophies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You got $count trophies',
+      one: 'You got 1 trophy',
+    );
+    return '$_temp0';
+  }
 }

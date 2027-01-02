@@ -72,6 +72,24 @@ describe('/guide', () => {
     expect(g.feats![1]).toEqual({ ...re2.feats![1], d: 'ESCAPE THE POLICE STATION.' });
   });
 
+  it("what there's to find, its names in the language beside the official ones", async () => {
+    const more: Guide = {
+      items: [{ id: 'hot-springs', n: 'Hot Springs', c: 18 }],
+      bosses: [{ id: 'khotun', n: 'Khotun' }],
+      again: 1,
+    };
+    const d = (f = google()) => deps({ guides: async () => more, translator: translator(f), log: () => {} });
+    expect(guideOf(await handleIgdb(get({ id: '7', lang: 'es' }), d()))).toEqual({
+      items: [{ id: 'hot-springs', n: 'Hot Springs', c: 18, tr: 'HOT SPRINGS' }],
+      bosses: [{ id: 'khotun', n: 'Khotun', tr: 'KHOTUN' }],
+      again: 1,
+      lang: 'en',
+    });
+    const out = await handleIgdb(get({ id: '7', lang: 'es' }), d(google(403)));
+    expect(guideOf(out)).toEqual({ ...more, lang: 'en' });
+    expect(out.maxAge).toBe(600);
+  });
+
   it('in English as it is; and if the translation fails, English for a while', async () => {
     const f = google(403);
     const d = deps({ translator: translator(f), log: () => {} });

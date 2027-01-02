@@ -8,7 +8,7 @@ import '../../domain/entities/camino.dart';
 import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
-import '../../domain/entities/game_guide.dart' show LogrosGot;
+import '../../domain/entities/game_guide.dart' show Hallados, LogrosGot;
 import '../../domain/logic/seron.dart';
 import '../../domain/logic/rating.dart';
 import '../../domain/ambiente/ambiente.dart';
@@ -820,7 +820,9 @@ class CloudSync {
         'viewings' => _joinLists(a, was, b),
         // Said of one viewing here and of another there: both.
         // So with the achievements got on each phone.
-        'viewingNotes' || 'logros' => _joinMaps(a, was, b, later: later),
+        'viewingNotes' ||
+        'logros' ||
+        'hallados' => _joinMaps(a, was, b, later: later),
         // In whichever order the Controller put them.
         'gameIds' when _moved(a, was) && !_moved(b, was) => _joinLists(
           b,
@@ -1742,6 +1744,7 @@ class CloudSync {
     'capsule': g.capsule?.toMap(),
     'camino': g.camino?.toMap(),
     'logros': LogrosGot.toMap(g.logros),
+    'hallados': g.hallados,
     'deleted': false,
   };
 
@@ -1776,6 +1779,7 @@ class CloudSync {
       capsule: Capsule.of(d['capsule']),
       camino: Camino.of(d['camino']),
       logros: LogrosGot.of(d['logros']),
+      hallados: Hallados.of(d['hallados']),
     );
   }
 
@@ -1899,7 +1903,7 @@ class CloudSync {
   /// What a document has gained since the first versions.
   static const _newer = {
     _bovedas: ['note', 'cover'],
-    _games: ['capsule', 'camino', 'logros'],
+    _games: ['capsule', 'camino', 'logros', 'hallados'],
     _movies: ['viewingNotes', 'again', 'capsule'],
   };
 

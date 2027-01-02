@@ -144,6 +144,70 @@ class GuideWay {
   }
 }
 
+/// What a find is: each kind is counted on its own.
+enum HallazgoKind { coleccionable, jefe, finale }
+
+/// Something to find in a game: a kind of collectible (with how many there
+/// are), a boss or an ending.
+class Hallazgo {
+  const Hallazgo({
+    required this.id,
+    required this.kind,
+    required this.name,
+    this.told,
+    this.count = 1,
+  });
+
+  /// The same one, whatever the language: what's kept as found.
+  final String id;
+  final HallazgoKind kind;
+  final String name;
+
+  /// Its name in the Controller's language, if it says something else.
+  final String? told;
+  final int count;
+
+  /// A boss's or an ending's name tells what comes: under a veil until it's
+  /// found.
+  bool get secret => kind != HallazgoKind.coleccionable;
+
+  static Hallazgo? of(Object? raw, HallazgoKind kind) {
+    if (raw is! Map) return null;
+    final id = raw['id'], name = raw['n'];
+    if (id is! String || id.isEmpty || name is! String || name.isEmpty) {
+      return null;
+    }
+    final told = raw['tr'];
+    return Hallazgo(
+      id: '${kind.name[0]}:$id',
+      kind: kind,
+      name: name,
+      told: told is String && told.toLowerCase() != name.toLowerCase()
+          ? told
+          : null,
+      count: switch (raw['c']) {
+        final num c when c >= 1 => c.toInt(),
+        _ => 1,
+      },
+    );
+  }
+}
+
+/// How many of each find are theirs, by its id; none are left out.
+abstract final class Hallados {
+  static Map<String, int> of(Object? raw) => raw is! Map
+      ? const {}
+      : {
+          for (final e in raw.entries.take(600))
+            if (e.key is String && e.value is num && (e.value as num) >= 1)
+              e.key as String: (e.value as num).toInt(),
+        };
+
+  static bool same(Map<String, int> a, Map<String, int> b) =>
+      identical(a, b) ||
+      a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+}
+
 /// Whose list of achievements a Controller is shown, by where they play.
 enum LogrosFrom { playstation, steam }
 
@@ -155,6 +219,9 @@ class GameGuide {
     this.steam = const [],
     this.hours,
     this.runs,
+    this.finds = const [],
+    this.saves = false,
+    this.again = false,
   });
 
   final List<GuideWay> ways;
@@ -166,6 +233,12 @@ class GameGuide {
   /// About how long all the achievements take, and how many times through.
   final (double, double)? hours;
   final int? runs;
+
+  /// Its collectibles, its bosses and its endings, in that order.
+  final List<Hallazgo> finds;
+
+  /// It can be saved by hand, and it has a New Game+.
+  final bool saves, again;
 
   GuideWay? way(String? id) => ways.where((w) => w.id == id).firstOrNull;
 
@@ -191,8 +264,21 @@ class GameGuide {
         _ => null,
       },
       runs: full is Map ? (full['runs'] as num?)?.toInt() : null,
+      finds: [
+        for (final (key, kind) in const [
+          ('items', HallazgoKind.coleccionable),
+          ('bosses', HallazgoKind.jefe),
+          ('ends', HallazgoKind.finale),
+        ])
+          for (final f in list(raw[key])) ?Hallazgo.of(f, kind),
+      ],
+      saves: raw['saves'] == 1,
+      again: raw['again'] == 1,
     );
-    return guide.ways.isEmpty && guide.logros.isEmpty && guide.steam.isEmpty
+    return guide.ways.isEmpty &&
+            guide.logros.isEmpty &&
+            guide.steam.isEmpty &&
+            guide.finds.isEmpty
         ? null
         : guide;
   }

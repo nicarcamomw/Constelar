@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ import '../../widgets/cover_tone.dart';
 import '../../widgets/game/camino_sky.dart';
 import '../../widgets/glass/glass.dart';
 import '../../widgets/settled_fade.dart';
+import '../../widgets/unfold.dart';
 import 'camino_sheets.dart';
 
 /// What's known of [game]'s ways and achievements, if it came already.
@@ -46,7 +48,22 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
   void didUpdateWidget(CaminoCard old) {
     super.didUpdateWidget(old);
     final on = (widget.game.camino?.at ?? 0) - (old.game.camino?.at ?? 0);
-    if (on > 0 &&
+    final camino = widget.game.camino;
+    // Finished: told as all of it lights up.
+    if (widget.game.status.isStar &&
+        !old.game.status.isStar &&
+        camino != null &&
+        math.max(camino.at, camino.total ?? 0) > 1 &&
+        caminoMoves(context)) {
+      _landing?.cancel();
+      _landing = Timer(
+        CaminoFinale.crowns(math.max(camino.at, camino.total ?? 0)),
+        () {
+          _landing = null;
+          if (mounted) setState(() => _told = widget.game);
+        },
+      );
+    } else if (on > 0 &&
         old.game.camino != null &&
         !widget.game.status.isStar &&
         caminoMoves(context)) {
@@ -55,7 +72,9 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
         _landing = null;
         if (mounted) setState(() => _told = widget.game);
       });
-    } else if (on != 0 || widget.game.status.isStar || _landing == null) {
+    } else if (on != 0 ||
+        widget.game.status.isStar != old.game.status.isStar ||
+        _landing == null) {
       _landing?.cancel();
       _landing = null;
       _told = widget.game;
@@ -117,8 +136,8 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
         ),
       );
     }
-    final whole = game.status.isStar;
     final told = _told.camino ?? camino;
+    final whole = game.status.isStar && _told.status.isStar;
     final note = whole ? null : told.here.note;
     // In the Controller's language too, if it says more.
     final also = whole ? null : way?.toldOf(told.at);
@@ -153,12 +172,26 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          CaminoSky(id: game.id, camino: camino, whole: whole, color: color),
+          CaminoSky(
+            id: game.id,
+            camino: camino,
+            whole: game.status.isStar,
+            color: color,
+          ),
           const SizedBox(height: AppSpacing.xs),
-          if (!whole) ...[
-            Text(l.caminoHere, style: AppFonts.ui(color: AppColors.lunaDim)),
-            const SizedBox(height: 2),
-          ],
+          Unfold(
+            open: !whole,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  l.caminoHere,
+                  style: AppFonts.ui(color: AppColors.lunaDim),
+                ),
+              ),
+            ),
+          ),
           // Where they are now, told as the light lands there.
           AnimatedSize(
             duration: AppMotion.normal,
@@ -193,6 +226,12 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
                     whole ? l.caminoWhole : l.stopName(told, told.at - 1),
                     style: AppFonts.display(size: AppFontSize.headline),
                   ),
+                  // From the day it began to the last one, and what it took.
+                  if (whole && _lived(l, game) != null)
+                    Text(
+                      _lived(l, game)!,
+                      style: AppFonts.ui(color: AppColors.lunaDim),
+                    ),
                   if (also != null)
                     Text(also, style: AppFonts.ui(color: AppColors.lunaDim)),
                   if (note != null) ...[
@@ -224,53 +263,69 @@ class _CaminoCardState extends ConsumerState<CaminoCard> {
               ),
             ),
           ),
-          if (game.status == GameStatus.jugando) ...[
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: camino.atEnd
-                      ? CaminoButton(
-                          label: l.caminoEnd,
-                          icon: Icons.star_rounded,
-                          color: color,
-                          onTap: () => actions.setStatusOf(
-                            game.id,
-                            GameStatus.terminado,
+          Unfold(
+            open: game.status == GameStatus.jugando,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: camino.atEnd
+                        ? CaminoButton(
+                            label: l.caminoEnd,
+                            icon: Icons.star_rounded,
+                            color: color,
+                            onTap: () => actions.setStatusOf(
+                              game.id,
+                              GameStatus.terminado,
+                            ),
+                          )
+                        : CaminoButton(
+                            label: l.caminoNext,
+                            icon: Icons.auto_awesome_rounded,
+                            color: color,
+                            onTap: () => arriveCamino(
+                              context,
+                              actions,
+                              game,
+                              clock: clock,
+                              way: way,
+                            ),
                           ),
-                        )
-                      : CaminoButton(
-                          label: l.caminoNext,
-                          icon: Icons.auto_awesome_rounded,
-                          color: color,
-                          onTap: () => arriveCamino(
-                            context,
-                            actions,
-                            game,
-                            clock: clock,
-                            way: way,
-                          ),
-                        ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 3,
-                  child: CaminoButton(
-                    label: l.sessionNote,
-                    icon: Icons.edit_rounded,
-                    color: color,
-                    filled: false,
-                    onTap: () =>
-                        editParada(context, actions, game, camino.at - 1),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 3,
+                    child: CaminoButton(
+                      label: l.sessionNote,
+                      icon: Icons.edit_rounded,
+                      color: color,
+                      filled: false,
+                      onTap: () =>
+                          editParada(context, actions, game, camino.at - 1),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ],
       ),
     );
+  }
+
+  String? _lived(AppLocalizations l, Game game) {
+    final from = game.camino?.stops.first.at, to = game.finishedAt;
+    final now = ref.watch(todayProvider);
+    final told = [
+      if (from != null && to != null)
+        DateUtils.isSameDay(from, to)
+            ? formatDay(to, now: now)
+            : '${formatDay(from, now: now)} – ${formatDay(to, now: now)}',
+      if (game.hours > 0) formatHours(game.hours),
+    ];
+    return told.isEmpty ? null : told.join(' · ');
   }
 
   static String _count(AppLocalizations l, Camino c, {required bool whole}) =>

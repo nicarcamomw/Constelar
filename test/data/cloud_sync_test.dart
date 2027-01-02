@@ -1375,6 +1375,44 @@ void main() {
       expect(await got(a), {'sal', 'sombrero'});
     });
 
+    test('what was found, counted on two phones: all of it', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      final g = Game(
+        id: 'r',
+        title: 'Resident Evil 2',
+        status: GameStatus.jugando,
+        addedAt: t0,
+        updatedAt: t0,
+      ).withHallado('c:raccoons', 3).withHallado('j:tyrant', 1);
+      Future<Map<String, int>> found(Phone p) async =>
+          (await p.games.watchAll().first).single.hallados;
+      await a.games.save(g);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.games.save(
+        g.withHallado('c:raccoons', 5).copyWith(updatedAt: day(2)),
+      );
+      await b.games.save(
+        g
+            .withHallado('j:tyrant', 0)
+            .withHallado('f:leon', 1)
+            .copyWith(updatedAt: day(3)),
+      );
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      expect(await found(a), {'c:raccoons': 5, 'f:leon': 1});
+      expect(await found(b), {'c:raccoons': 5, 'f:leon': 1});
+
+      final doc = {...(await cloud.readAll(uid, 'games'))['r']!}
+        ..remove('hallados')
+        ..['hours'] = 5
+        ..['updatedAt'] = day(6).millisecondsSinceEpoch;
+      await cloud.writeAll(uid, 'games', {'r': doc});
+      await a.sync.syncAll(uid);
+      expect(await found(a), {'c:raccoons': 5, 'f:leon': 1});
+    });
+
     test('goals set on two phones: both; another account starts with '
         'none', () async {
       final a = Phone(cloud), b = Phone(cloud);

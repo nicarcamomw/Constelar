@@ -5910,4 +5910,86 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get caminoNamesBody => 'Si ya vas más adelante, búscalo y tócalo';
+
+  @override
+  String get hallazgosTitle => 'Por descubrir';
+
+  @override
+  String get hallazgosItems => 'Coleccionables';
+
+  @override
+  String get hallazgosBosses => 'Jefes';
+
+  @override
+  String get hallazgosEnds => 'Finales';
+
+  @override
+  String get hallazgosBossVeiled => 'Jefe por descubrir';
+
+  @override
+  String get hallazgosEndVeiled => 'Final por descubrir';
+
+  @override
+  String get hallazgosVeiledBody => 'Toca para ver su nombre';
+
+  @override
+  String get hallazgosOneMore => 'Uno más';
+
+  @override
+  String get hallazgosOneLess => 'Uno menos';
+
+  @override
+  String get hallazgosAll => 'Ver todo';
+
+  @override
+  String get hallazgosSaves => 'Guardado manual';
+
+  @override
+  String get hallazgosAgain => 'Nueva partida+';
+
+  @override
+  String get lastTimeTitle => 'La última vez';
+
+  @override
+  String lastTimeAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return 'hace $_temp0';
+  }
+
+  @override
+  String lastTimeHours(String hours) {
+    return 'Jugaste $hours';
+  }
+
+  @override
+  String lastTimeLogros(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sacaste $count logros',
+      one: 'Sacaste 1 logro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hallazgosMore(int n) {
+    return '$n más por descubrir';
+  }
+
+  @override
+  String lastTimeTrophies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sacaste $count trofeos',
+      one: 'Sacaste 1 trofeo',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,6 +1,6 @@
 import 'camino.dart';
 import 'capsule.dart';
-import 'game_guide.dart' show LogrosGot;
+import 'game_guide.dart' show Hallados, LogrosGot;
 
 /// Where a game stands in the Controller's library.
 ///
@@ -38,6 +38,7 @@ class Game {
     this.capsule,
     this.camino,
     this.logros = const {},
+    this.hallados = const {},
   });
 
   final String id;
@@ -78,6 +79,9 @@ class Game {
   /// The achievements got, each with its day (the guide's ids).
   final Map<String, DateTime> logros;
 
+  /// How many of each thing to find in it are theirs (the guide's ids).
+  final Map<String, int> hallados;
+
   static const _keep = Object();
 
   Game copyWith({
@@ -97,6 +101,7 @@ class Game {
     Object? capsule = _keep,
     Object? camino = _keep,
     Map<String, DateTime>? logros,
+    Map<String, int>? hallados,
   }) => Game(
     id: id,
     title: title ?? this.title,
@@ -120,6 +125,7 @@ class Game {
     capsule: identical(capsule, _keep) ? this.capsule : capsule as Capsule?,
     camino: identical(camino, _keep) ? this.camino : camino as Camino?,
     logros: logros ?? this.logros,
+    hallados: hallados ?? this.hallados,
   );
 
   /// Moves the game to [next], keeping the dates honest: becoming a star
@@ -159,6 +165,15 @@ class Game {
       if (at != null)
         // The cloud's precision, so it reads back the same.
         id: DateTime.fromMillisecondsSinceEpoch(at.millisecondsSinceEpoch),
+    },
+  );
+
+  /// This world with [count] of the find [id].
+  Game withHallado(String id, int count) => copyWith(
+    hallados: {
+      for (final e in hallados.entries)
+        if (e.key != id) e.key: e.value,
+      if (count > 0) id: count,
     },
   );
 
@@ -206,7 +221,8 @@ class Game {
           other.owned == owned &&
           other.capsule == capsule &&
           other.camino == camino &&
-          LogrosGot.same(other.logros, logros);
+          LogrosGot.same(other.logros, logros) &&
+          Hallados.same(other.hallados, hallados);
 
   @override
   int get hashCode => Object.hash(
@@ -227,7 +243,7 @@ class Game {
     owned,
     capsule,
     camino,
-    logros.length,
+    Object.hash(logros.length, hallados.length),
   );
 }
 

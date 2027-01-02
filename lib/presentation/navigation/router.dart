@@ -25,6 +25,7 @@ import '../screens/explore/sunny_explore_screen.dart';
 import '../screens/explore/tsuki_explore_screen.dart';
 import '../screens/game/camino_screen.dart';
 import '../screens/game/game_detail_screen.dart';
+import '../screens/game/hallazgos_screen.dart';
 import '../screens/game/logros_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
@@ -230,6 +231,12 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootKey,
       pageBuilder: (context, state) =>
           _surfaced(state, LogrosScreen(id: state.pathParameters['id']!)),
+    ),
+    GoRoute(
+      path: '/juego/:id/hallazgos',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) =>
+          _surfaced(state, HallazgosScreen(id: state.pathParameters['id']!)),
     ),
     // A game from IGDB not yet in the library: its own page, like a movie.
     GoRoute(
