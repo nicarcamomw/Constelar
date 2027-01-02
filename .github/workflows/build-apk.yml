@@ -82,9 +82,10 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       # The release key, still encrypted, lives in the secret
-      # ANDROID_KEYSTORE_B64 (docs/FIREBASE.md, "La llave de firma"); until it
-      # is set, in the repo. ANDROID_KEYSTORE_PASSWORD opens it. Without that the build still runs, signed with a
-      # throwaway debug key (installable, but not updatable by a real release).
+      # ANDROID_KEYSTORE_B64 (docs/FIREBASE.md, "La llave de firma"), and
+      # ANDROID_KEYSTORE_PASSWORD opens it. Without the password the build
+      # still runs, signed with a throwaway debug key (installable, but not
+      # updatable by a real release).
       - name: Decrypt signing key
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -94,18 +95,14 @@ jobs:
             echo "::warning::ANDROID_KEYSTORE_PASSWORD is not set: this APK is signed with a debug key."
             exit 0
           fi
-          ENC=android/app/release-keystore.jks.enc
-          if [ -n "$KEYSTORE_B64" ]; then
-            ENC="$RUNNER_TEMP/release-keystore.jks.enc"
-            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$ENC"
-            echo "::notice::Llave de firma: del secreto ANDROID_KEYSTORE_B64."
-          elif [ ! -f "$ENC" ]; then
+          if [ -z "$KEYSTORE_B64" ]; then
             # Never on to a debug key: that APK could not update the app.
             echo "::error::Falta la llave de firma: define el secreto ANDROID_KEYSTORE_B64."
             exit 1
-          else
-            echo "::warning::Llave de firma: del repo. Pásala al secreto ANDROID_KEYSTORE_B64."
           fi
+          ENC="$RUNNER_TEMP/release-keystore.jks.enc"
+          printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$ENC"
+          echo "::notice::Llave de firma: del secreto ANDROID_KEYSTORE_B64."
           printf '%s' "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/kspass"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
             -in "$ENC" \

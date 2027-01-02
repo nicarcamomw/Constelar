@@ -168,7 +168,7 @@ falta: agrégaselo a `github-deploy` en el paso 5.1.3.
 - **Authentication → Google** activado.
 - **Firestore** `(default)` en `southamerica-west1`, reglas en `firestore.rules`.
 - **App Android** `1:447280779291:android:0edaa191701cf7942ba8be` con las
-  huellas SHA-1 y SHA-256 de la llave de firma (`android/app/release-keystore.jks.enc`).
+  huellas SHA-1 y SHA-256 de la llave de firma.
 - `android/app/google-services.json` en el repo; la app lee de ahí
   `lib/data/cloud/firebase_config.dart` (no es secreto).
 - La cuenta `github-deploy` tiene además **Firebase Rules Admin** para
@@ -181,17 +181,15 @@ PowerShell) y volver a bajar `google-services.json`.
 ### La llave de firma
 
 El repo es público, así que la llave no debe vivir en él, ni siquiera cifrada:
-cualquiera puede bajarla y probar contraseñas sin límite. Su lugar es el secreto
-`ANDROID_KEYSTORE_B64` (GitHub → Settings → Secrets and variables → Actions),
-con el mismo archivo cifrado, en base64:
+cualquiera puede bajarla y probar contraseñas sin límite. Está en el secreto
+`ANDROID_KEYSTORE_B64` (GitHub → Settings → Secrets and variables → Actions):
+el archivo cifrado, en base64 (`base64 -w0 release-keystore.jks.enc`). La build
+dice que lo usó («Llave de firma: del secreto»).
 
-```bash
-base64 -w0 android/app/release-keystore.jks.enc
-```
-
-Con el secreto puesto, la build lo usa y lo dice («Llave de firma: del
-secreto»). Recién entonces se borra el archivo del repo. El historial lo
-conserva: si la contraseña no es larga y al azar, hay que cambiar de llave.
+GitHub no deja volver a leer un secreto: hay que tener una copia guardada en
+otro lado, porque sin la llave no se puede actualizar la app. El historial del
+repo aún conserva la cifrada: si la contraseña no es larga y al azar, hay que
+cambiar de llave.
 
 ## 8. Películas de Sunny (TMDB + IMDb)
 

@@ -11,7 +11,7 @@ plugins {
 }
 
 // Release signing: CI writes android/key.properties after decrypting
-// release-keystore.jks.enc (.github/workflows/build-apk.yml). Without it
+// the key in its secret (.github/workflows/build-apk.yml). Without it
 // (a local build) the release falls back to the debug key.
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")

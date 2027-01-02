@@ -25,6 +25,5 @@ Vista rápida en el navegador: `flutter build web` y luego `node tool/serve_web.
 - Cada push a `main` publica un APK de prueba en Releases (`apk-N`).
 - Release Please mantiene un PR con la próxima versión según los commits
   (`feat:`, `fix:`…). Al mergearlo se crea el tag `vX.Y.Z` con su APK y AAB.
-- La llave de firma va cifrada en el secreto `ANDROID_KEYSTORE_B64` (mientras no
-  exista, en `android/app/release-keystore.jks.enc`); la abre
-  `ANDROID_KEYSTORE_PASSWORD`. Ver `docs/FIREBASE.md`, "La llave de firma".
+- La llave de firma va cifrada en el secreto `ANDROID_KEYSTORE_B64`; la
+  abre `ANDROID_KEYSTORE_PASSWORD`. Ver `docs/FIREBASE.md`, "La llave de firma".

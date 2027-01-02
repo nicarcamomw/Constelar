@@ -47,12 +47,13 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Signing: only the encrypted keystore (android/app/release-keystore.jks.enc)
-# is committed. The password is the ANDROID_KEYSTORE_PASSWORD repo secret.
+# Signing: the key is never committed, not even encrypted. It and its password
+# are the repo secrets ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD.
 .secrets/
 android/key.properties
 android/app/release.jks
 *.jks
+*.jks.enc
 
 # Credentials never live in the repo. Twitch/IGDB keys are in Google Secret
 # Manager (firebase functions:secrets:set); CI keys are GitHub secrets.
