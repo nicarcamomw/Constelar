@@ -6,6 +6,7 @@ import 'package:constelar/data/remote/game_search_service.dart';
 import 'package:constelar/data/remote/movie_search_service.dart';
 import 'package:constelar/domain/entities/game_filters.dart';
 import 'package:constelar/domain/sunny/movie_filters.dart';
+import 'package:constelar/domain/entities/game_guide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -101,6 +102,34 @@ void main() {
       store.entries['k'] = (at: DateTime(2026, 12, 7, 10), text: '{broken');
       await expectLater(at(DateTime(2026, 12, 7, 11)), throwsA('offline'));
       expect(asked, 3, reason: 'a broken copy is no answer');
+    });
+
+    test('one not settled shows at once, and is asked again however young; '
+        'settled, no more', () async {
+      final store = MemoryPageStore()
+        ..entries['k'] = (at: DateTime(2026, 12, 7, 10), text: '"none"')
+        ..now = () => DateTime(2026, 12, 7, 11);
+      var asked = 0;
+      final fresh = <String>[];
+      Future<String> read() => keptAnswer(
+        store: store,
+        key: 'k',
+        fetch: () async {
+          asked++;
+          return '"its way"';
+        },
+        parse: (t) => jsonDecode(t) as String,
+        onFresh: fresh.add,
+        freshFor: const Duration(days: 7),
+        settled: (t) => t.contains('way'),
+        now: () => DateTime(2026, 12, 7, 11),
+      );
+      expect(await read(), 'none');
+      await pumpEventQueue();
+      expect(asked, 1);
+      expect(fresh, ['its way']);
+      expect(await read(), 'its way');
+      expect(asked, 1);
     });
 
     test(
@@ -379,5 +408,42 @@ void main() {
       expect(asked, 1);
       expect(next.results.length, first.results.length);
     });
+  });
+
+  test('a game with only its achievements is asked for its way each time the '
+      'app opens; once it has one, a week without asking', () async {
+    final store = MemoryPageStore();
+    var asked = 0;
+    var ways = <Object>[];
+    Future<GameGuide?> open() => HttpGameSearch(
+      'https://x.test/igdb',
+      store: store,
+      client: MockClient((q) async {
+        asked++;
+        return http.Response(
+          jsonEncode({
+            'guide': {
+              'steam': [
+                {'id': 'a', 'n': 'A', 'd': 'B', 's': 1},
+              ],
+              if (ways.isNotEmpty) 'ways': ways,
+            },
+          }),
+          200,
+        );
+      }),
+    ).guide(7498);
+    await open();
+    await pumpEventQueue();
+    ways = [
+      {
+        'id': 'historia',
+        'stops': ['Uno', 'Dos'],
+      },
+    ];
+    expect((await open())!.ways, isEmpty);
+    await pumpEventQueue();
+    expect((await open())!.ways, hasLength(1));
+    expect(asked, 2);
   });
 }

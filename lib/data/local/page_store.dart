@@ -129,7 +129,8 @@ class MemoryPageStore implements PageStore {
 /// A copy [parse] can't read is ignored, and an answer it can't read is
 /// never kept. One that isn't [whole] (kept before the answer had all it has
 /// now) shows only when the request fails. One younger than [freshFor] is
-/// the answer: nothing is asked.
+/// the answer: nothing is asked, unless it isn't [settled] (it may have more
+/// any day now); it shows at once all the same.
 Future<T> keptAnswer<T>({
   required PageStore? store,
   required String key,
@@ -139,6 +140,7 @@ Future<T> keptAnswer<T>({
   bool Function(String text)? whole,
   Duration keepFor = const Duration(days: 3),
   Duration? freshFor,
+  bool Function(String text)? settled,
   DateTime Function() now = DateTime.now,
 }) async {
   if (store == null) return parse(await fetch());
@@ -152,7 +154,9 @@ Future<T> keptAnswer<T>({
 
   if (freshFor != null) {
     final kept = await store.read(key);
-    if (kept != null && (whole == null || whole(kept.text))) {
+    if (kept != null &&
+        (whole == null || whole(kept.text)) &&
+        (settled == null || settled(kept.text))) {
       final age = now().difference(kept.at);
       // One from the future (the phone's clock was changed) isn't young.
       if (!age.isNegative && age < freshFor) {

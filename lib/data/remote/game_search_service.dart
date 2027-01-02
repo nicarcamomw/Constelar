@@ -477,6 +477,8 @@ class HttpGameSearch
       // to ask.
       keepFor: const Duration(days: 30),
       freshFor: const Duration(days: 7),
+      // One with no way yet may get it any day: shown, and asked again.
+      settled: (text) => text.contains('"ways":[{'),
       now: _now,
     ),
   );
