@@ -5992,4 +5992,226 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get rangoTitle => 'Tu rango';
+
+  @override
+  String get rangoSeasonsTitle => 'Tu temporada';
+
+  @override
+  String get rangoInvite => 'Anota cómo vas: cada cambio enciende una estrella';
+
+  @override
+  String get rangoInviteSeasons =>
+      'Anota cómo vas: cada temporada enciende una estrella';
+
+  @override
+  String rangoSeason(int n) {
+    return 'Temporada $n';
+  }
+
+  @override
+  String rangoSeasons(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n temporadas',
+      one: '1 temporada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoTier(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'rookie': 'Novato',
+      'iron': 'Hierro',
+      'copper': 'Cobre',
+      'bronze': 'Bronce',
+      'silver': 'Plata',
+      'gold': 'Oro',
+      'platinum': 'Platino',
+      'emerald': 'Esmeralda',
+      'diamond': 'Diamante',
+      'ascendant': 'Ascendente',
+      'immortal': 'Inmortal',
+      'radiant': 'Radiante',
+      'master': 'Maestro',
+      'grandmaster': 'Gran Maestro',
+      'champion': 'Campeón',
+      'grandChampion': 'Gran Campeón',
+      'supersonic': 'Leyenda Supersónica',
+      'challenger': 'Retador',
+      'predator': 'Depredador Ápex',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String rangoPlace(String place) {
+    return '$place lugar';
+  }
+
+  @override
+  String get rangoYourBest => 'Tu mejor';
+
+  @override
+  String rangoBest(String rank, String day) {
+    return 'Tu mejor: $rank, el $day';
+  }
+
+  @override
+  String get rangoBestNow => 'Es tu mejor hasta ahora';
+
+  @override
+  String rangoWon(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ganados',
+      one: '1 ganado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoDrawn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n empates',
+      one: '1 empate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoLost(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n perdidos',
+      one: '1 perdido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoRaces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n carreras ganadas',
+      one: '1 carrera ganada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rangoChanged => 'Cambió mi rango';
+
+  @override
+  String get rangoTell => 'Anotar cómo voy';
+
+  @override
+  String get rangoWhich => '¿En qué rango vas?';
+
+  @override
+  String get rangoHow => '¿Cómo va la temporada?';
+
+  @override
+  String get rangoLevel => 'Nivel';
+
+  @override
+  String get rangoPractice => '¿Qué quieres practicar? (opcional)';
+
+  @override
+  String get rangoMissing => '¿Qué te falta? (opcional)';
+
+  @override
+  String get rangoNewSeason => 'Empezó otra temporada';
+
+  @override
+  String rangoSameSeason(int n) {
+    return 'Sigue la temporada $n';
+  }
+
+  @override
+  String get rangoSeasonNumber => 'Temporada';
+
+  @override
+  String get rangoOthers => 'Son otros rangos';
+
+  @override
+  String get rangoNames => 'Sus rangos, del más bajo al más alto';
+
+  @override
+  String get rangoNamesHint => 'Sepáralos con comas';
+
+  @override
+  String get rangoLevels => 'Niveles en cada uno';
+
+  @override
+  String get rangoNone => 'Ninguno';
+
+  @override
+  String get rangoOneTop => 'El 1 es el más alto';
+
+  @override
+  String get rangoOk => 'Listo';
+
+  @override
+  String get rangoYourPlace => 'Tu lugar';
+
+  @override
+  String get rangoTeams => 'De cuántos';
+
+  @override
+  String get rangoWins => 'Ganados';
+
+  @override
+  String get rangoDraws => 'Empates';
+
+  @override
+  String get rangoLosses => 'Perdidos';
+
+  @override
+  String get rangoRaceWins => 'Carreras ganadas';
+
+  @override
+  String get rangoByStops => 'Prefiero anotar capítulos';
+
+  @override
+  String get rangoByRank => 'Anotar por rango';
+
+  @override
+  String get rangoBySeasons => 'Anotar por temporada';
+
+  @override
+  String get rangoNote => 'Nota';
+
+  @override
+  String rangoSaved(String what) {
+    return 'Anotado: $what';
+  }
+
+  @override
+  String get rangoRemove => 'Quitar';
+
+  @override
+  String get rangoRemoved => 'Estrella quitada';
+
+  @override
+  String get rangoClear => 'Borrar todo';
+
+  @override
+  String get rangoCleared => 'Borrado';
+
+  @override
+  String get rangoStars => 'Estrellas';
+
+  @override
+  String get rangoLadder => 'Los rangos de este juego';
 }

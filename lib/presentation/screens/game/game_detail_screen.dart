@@ -31,13 +31,13 @@ import '../../widgets/glass/glass_controls.dart';
 import '../../widgets/settled_fade.dart';
 import '../../widgets/sky/starfield.dart';
 import '../library/status_sheet.dart';
-import 'camino_card.dart';
 import 'hallazgos_card.dart';
 import 'last_time_card.dart';
 import 'logros_card.dart';
 import 'game_journal.dart';
 import 'game_related.dart';
 import 'game_stores.dart';
+import 'rango_card.dart';
 import 'world_session_card.dart';
 import '../bridge/bridge_cards.dart';
 import 'game_release.dart';
@@ -622,20 +622,12 @@ class _BodyState extends ConsumerState<_Body> {
       ),
       // Back after some days: when it was last, and what they did.
       _keep(#last, [game, kept], () => LastTimeSection(game: game, kept: kept)),
-      // Where they are in it: each stop reached lights a star.
-      _keep(
-        #camino,
-        [game, kept],
-        () => Unfold(
-          open:
-              kept &&
-              (game.camino != null || game.status == GameStatus.jugando),
-          child: Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
-            child: CaminoCard(game: game),
-          ),
-        ),
-      ),
+      // Where they are in it: each stop reached, or each change of rank,
+      // lights a star.
+      _keep(#camino, [
+        game,
+        kept,
+      ], () => StandingSection(game: game, kept: kept)),
       // Its achievements, if they're known.
       _keep(#logros, [game, kept], () => LogrosSection(game: game, kept: kept)),
       // Its collectibles, its bosses and its endings, if they're known.
@@ -1877,8 +1869,10 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
     // No progress given: the hours against how long its story takes,
     // when IGDB knows, said as about that much. A finished one has no way
     // left to go: its ring is whole, whatever it was left at.
+    // One with no end has nothing to be far along of: only its hours.
+    final endless = progress == 0 && !star && standingOf(ref, game).endless;
     final main = switch (game.igdbId) {
-      final id? when progress == 0 && !star => ref.watch(
+      final id? when progress == 0 && !star && !endless => ref.watch(
         gameDetailsProvider(id).select((d) => d.value?.timeToBeat?.main),
       ),
       _ => null,
@@ -1897,6 +1891,8 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
     ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final said = star
         ? l.status(game.status)
+        : endless
+        ? null
         : about == null
         ? '${l.progressLabel}: $percent'
         : l.progressAbout(formatHours(main!));
@@ -1908,19 +1904,36 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
           Expanded(
             child: Semantics(
               button: true,
-              label: '${l.hoursLabel}: ${formatHours(game.hours)}, $said',
+              label: [
+                '${l.hoursLabel}: ${formatHours(game.hours)}',
+                ?said,
+              ].join(', '),
               hint: l.progressCardHint,
               excludeSemantics: true,
               child: Row(
                 children: [
-                  ProgressRing(
-                    value: ring,
-                    color: color,
-                    child: star
-                        ? Icon(game.status.icon, size: 24, color: color)
-                        : Text(percent, style: number),
+                  AnimatedSize(
+                    duration: AppMotion.normal,
+                    curve: AppMotion.move,
+                    child: endless
+                        ? const SizedBox(width: AppSpacing.sm)
+                        : Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.lg,
+                            ),
+                            child: ProgressRing(
+                              value: ring,
+                              color: color,
+                              child: star
+                                  ? Icon(
+                                      game.status.icon,
+                                      size: 24,
+                                      color: color,
+                                    )
+                                  : Text(percent, style: number),
+                            ),
+                          ),
                   ),
-                  const SizedBox(width: AppSpacing.lg),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1949,7 +1962,7 @@ class _ProgressCardState extends ConsumerState<_ProgressCard> {
                         Text.rich(
                           TextSpan(
                             text:
-                                (star
+                                (star || endless
                                         ? l.hoursLabel
                                         : main == null
                                         ? '${l.hoursLabel} · ${l.progressLabel}'

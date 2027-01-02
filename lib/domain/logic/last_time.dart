@@ -40,6 +40,7 @@ class LastTime {
     DateTime? at;
     for (final day in [
       game.camino?.here.at,
+      game.rango?.here.at,
       ...game.logros.values,
       if (sessions.isNotEmpty) sessions.last.at,
     ]) {

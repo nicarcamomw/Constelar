@@ -5933,4 +5933,226 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get rangoTitle => 'Your rank';
+
+  @override
+  String get rangoSeasonsTitle => 'Your season';
+
+  @override
+  String get rangoInvite => 'Note how you’re doing: every change lights a star';
+
+  @override
+  String get rangoInviteSeasons =>
+      'Note how you’re doing: every season lights a star';
+
+  @override
+  String rangoSeason(int n) {
+    return 'Season $n';
+  }
+
+  @override
+  String rangoSeasons(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n seasons',
+      one: '1 season',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoTier(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'rookie': 'Rookie',
+      'iron': 'Iron',
+      'copper': 'Copper',
+      'bronze': 'Bronze',
+      'silver': 'Silver',
+      'gold': 'Gold',
+      'platinum': 'Platinum',
+      'emerald': 'Emerald',
+      'diamond': 'Diamond',
+      'ascendant': 'Ascendant',
+      'immortal': 'Immortal',
+      'radiant': 'Radiant',
+      'master': 'Master',
+      'grandmaster': 'Grandmaster',
+      'champion': 'Champion',
+      'grandChampion': 'Grand Champion',
+      'supersonic': 'Supersonic Legend',
+      'challenger': 'Challenger',
+      'predator': 'Apex Predator',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String rangoPlace(String place) {
+    return '$place place';
+  }
+
+  @override
+  String get rangoYourBest => 'Your best';
+
+  @override
+  String rangoBest(String rank, String day) {
+    return 'Your best: $rank, on $day';
+  }
+
+  @override
+  String get rangoBestNow => 'Your best so far';
+
+  @override
+  String rangoWon(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n wins',
+      one: '1 win',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoDrawn(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n draws',
+      one: '1 draw',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoLost(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n losses',
+      one: '1 loss',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangoRaces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n races won',
+      one: '1 race won',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rangoChanged => 'My rank changed';
+
+  @override
+  String get rangoTell => 'Note how I’m doing';
+
+  @override
+  String get rangoWhich => 'What rank are you?';
+
+  @override
+  String get rangoHow => 'How’s the season going?';
+
+  @override
+  String get rangoLevel => 'Level';
+
+  @override
+  String get rangoPractice => 'What do you want to practice? (optional)';
+
+  @override
+  String get rangoMissing => 'What’s missing? (optional)';
+
+  @override
+  String get rangoNewSeason => 'A new season started';
+
+  @override
+  String rangoSameSeason(int n) {
+    return 'Still season $n';
+  }
+
+  @override
+  String get rangoSeasonNumber => 'Season';
+
+  @override
+  String get rangoOthers => 'It has other ranks';
+
+  @override
+  String get rangoNames => 'Its ranks, lowest to highest';
+
+  @override
+  String get rangoNamesHint => 'Separate them with commas';
+
+  @override
+  String get rangoLevels => 'Levels in each';
+
+  @override
+  String get rangoNone => 'None';
+
+  @override
+  String get rangoOneTop => 'Level 1 is the highest';
+
+  @override
+  String get rangoOk => 'Done';
+
+  @override
+  String get rangoYourPlace => 'Your place';
+
+  @override
+  String get rangoTeams => 'Out of';
+
+  @override
+  String get rangoWins => 'Wins';
+
+  @override
+  String get rangoDraws => 'Draws';
+
+  @override
+  String get rangoLosses => 'Losses';
+
+  @override
+  String get rangoRaceWins => 'Races won';
+
+  @override
+  String get rangoByStops => 'I’d rather note chapters';
+
+  @override
+  String get rangoByRank => 'Note by rank';
+
+  @override
+  String get rangoBySeasons => 'Note by season';
+
+  @override
+  String get rangoNote => 'Note';
+
+  @override
+  String rangoSaved(String what) {
+    return 'Noted: $what';
+  }
+
+  @override
+  String get rangoRemove => 'Remove';
+
+  @override
+  String get rangoRemoved => 'Star removed';
+
+  @override
+  String get rangoClear => 'Clear it all';
+
+  @override
+  String get rangoCleared => 'Cleared';
+
+  @override
+  String get rangoStars => 'Stars';
+
+  @override
+  String get rangoLadder => 'This game’s ranks';
 }

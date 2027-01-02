@@ -5521,4 +5521,195 @@ class AppLocalizationsJa extends AppLocalizations {
   String lastTimeTrophies(int count) {
     return 'トロフィーを$count個獲得';
   }
+
+  @override
+  String get rangoTitle => 'ランク';
+
+  @override
+  String get rangoSeasonsTitle => 'シーズン';
+
+  @override
+  String get rangoInvite => '調子を記録しよう：変わるたびに星がひとつ灯る';
+
+  @override
+  String get rangoInviteSeasons => '調子を記録しよう：シーズンごとに星がひとつ灯る';
+
+  @override
+  String rangoSeason(int n) {
+    return 'シーズン$n';
+  }
+
+  @override
+  String rangoSeasons(int n) {
+    return '$nシーズン';
+  }
+
+  @override
+  String rangoTier(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'rookie': 'ルーキー',
+      'iron': 'アイアン',
+      'copper': 'カッパー',
+      'bronze': 'ブロンズ',
+      'silver': 'シルバー',
+      'gold': 'ゴールド',
+      'platinum': 'プラチナ',
+      'emerald': 'エメラルド',
+      'diamond': 'ダイヤモンド',
+      'ascendant': 'アセンダント',
+      'immortal': 'イモータル',
+      'radiant': 'レディアント',
+      'master': 'マスター',
+      'grandmaster': 'グランドマスター',
+      'champion': 'チャンピオン',
+      'grandChampion': 'グランドチャンピオン',
+      'supersonic': 'スーパーソニックレジェンド',
+      'challenger': 'チャレンジャー',
+      'predator': 'プレデター',
+      'other': '$key',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String rangoPlace(String place) {
+    return '$place';
+  }
+
+  @override
+  String get rangoYourBest => '自己最高';
+
+  @override
+  String rangoBest(String rank, String day) {
+    return '自己最高：$rank（$day）';
+  }
+
+  @override
+  String get rangoBestNow => 'これまでで最高';
+
+  @override
+  String rangoWon(int n) {
+    return '$n勝';
+  }
+
+  @override
+  String rangoDrawn(int n) {
+    return '$n分';
+  }
+
+  @override
+  String rangoLost(int n) {
+    return '$n敗';
+  }
+
+  @override
+  String rangoRaces(int n) {
+    return '$n勝';
+  }
+
+  @override
+  String get rangoChanged => 'ランクが変わった';
+
+  @override
+  String get rangoTell => '今の順位を記録';
+
+  @override
+  String get rangoWhich => '今のランクは？';
+
+  @override
+  String get rangoHow => '今シーズンの調子は？';
+
+  @override
+  String get rangoLevel => 'レベル';
+
+  @override
+  String get rangoPractice => '練習したいことは？（任意）';
+
+  @override
+  String get rangoMissing => '足りないものは？（任意）';
+
+  @override
+  String get rangoNewSeason => '新しいシーズンが始まった';
+
+  @override
+  String rangoSameSeason(int n) {
+    return 'まだシーズン$n';
+  }
+
+  @override
+  String get rangoSeasonNumber => 'シーズン';
+
+  @override
+  String get rangoOthers => 'ランクが違う';
+
+  @override
+  String get rangoNames => 'ランク名（低い順）';
+
+  @override
+  String get rangoNamesHint => '「、」で区切る';
+
+  @override
+  String get rangoLevels => '各ランクのレベル数';
+
+  @override
+  String get rangoNone => 'なし';
+
+  @override
+  String get rangoOneTop => 'レベル1が一番上';
+
+  @override
+  String get rangoOk => '完了';
+
+  @override
+  String get rangoYourPlace => '順位';
+
+  @override
+  String get rangoTeams => '参加数';
+
+  @override
+  String get rangoWins => '勝ち';
+
+  @override
+  String get rangoDraws => '引き分け';
+
+  @override
+  String get rangoLosses => '負け';
+
+  @override
+  String get rangoRaceWins => '優勝回数';
+
+  @override
+  String get rangoByStops => '章で記録する';
+
+  @override
+  String get rangoByRank => 'ランクで記録';
+
+  @override
+  String get rangoBySeasons => 'シーズンで記録';
+
+  @override
+  String get rangoNote => 'メモ';
+
+  @override
+  String rangoSaved(String what) {
+    return '記録しました：$what';
+  }
+
+  @override
+  String get rangoRemove => '削除';
+
+  @override
+  String get rangoRemoved => '星を削除しました';
+
+  @override
+  String get rangoClear => 'すべて消す';
+
+  @override
+  String get rangoCleared => '消しました';
+
+  @override
+  String get rangoStars => '星';
+
+  @override
+  String get rangoLadder => 'このゲームのランク';
 }

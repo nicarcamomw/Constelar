@@ -12,6 +12,7 @@ import '../../domain/entities/camino.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_result.dart';
+import '../../domain/entities/rango.dart';
 import '../../domain/entities/steam_game.dart';
 import '../../domain/logic/steam_match.dart';
 import '../../domain/logic/library_query.dart';
@@ -410,6 +411,24 @@ class LibraryActions {
               camino: before.camino,
               progress: g.progress == after.progress ? before.progress : null,
             ),
+    );
+  });
+
+  /// How it's going in a world with no end, told again, on the world as it's
+  /// saved right now. Gives back how to undo it; null if nothing changed.
+  Future<Future<void> Function()?> tellRango(
+    String id,
+    Rango? Function(Game current) change,
+  ) => _inTurn(() async {
+    final before = await _repo.watch(id).first;
+    if (before == null) return null;
+    final after = before.copyWith(rango: change(before));
+    if (after == before) return null;
+    await _update(after);
+    // Only where it still stands.
+    return () => edit(
+      id,
+      (g) => g.rango != after.rango ? g : g.copyWith(rango: before.rango),
     );
   });
 

@@ -188,6 +188,7 @@ class DriftGameRepository implements GameRepository {
     owned: r.owned,
     capsule: r.capsule,
     camino: r.camino,
+    rango: r.rango,
     logros: r.logros ?? const {},
     hallados: r.hallados ?? const {},
   );
@@ -210,6 +211,7 @@ class DriftGameRepository implements GameRepository {
     owned: Value(g.owned),
     capsule: Value(g.capsule),
     camino: Value(g.camino),
+    rango: Value(g.rango),
     logros: Value(g.logros.isEmpty ? null : g.logros),
     hallados: Value(g.hallados.isEmpty ? null : g.hallados),
   );

@@ -1,6 +1,7 @@
 import 'camino.dart';
 import 'capsule.dart';
 import 'game_guide.dart' show Hallados, LogrosGot;
+import 'rango.dart';
 
 /// Where a game stands in the Controller's library.
 ///
@@ -37,6 +38,7 @@ class Game {
     this.owned = false,
     this.capsule,
     this.camino,
+    this.rango,
     this.logros = const {},
     this.hallados = const {},
   });
@@ -76,6 +78,10 @@ class Game {
   /// The stops reached on its way; null if none was written down.
   final Camino? camino;
 
+  /// How it's been going, in a world with no end: its rank or its seasons;
+  /// null if none was written down.
+  final Rango? rango;
+
   /// The achievements got, each with its day (the guide's ids).
   final Map<String, DateTime> logros;
 
@@ -100,6 +106,7 @@ class Game {
     bool? owned,
     Object? capsule = _keep,
     Object? camino = _keep,
+    Object? rango = _keep,
     Map<String, DateTime>? logros,
     Map<String, int>? hallados,
   }) => Game(
@@ -124,6 +131,7 @@ class Game {
     owned: owned ?? this.owned,
     capsule: identical(capsule, _keep) ? this.capsule : capsule as Capsule?,
     camino: identical(camino, _keep) ? this.camino : camino as Camino?,
+    rango: identical(rango, _keep) ? this.rango : rango as Rango?,
     logros: logros ?? this.logros,
     hallados: hallados ?? this.hallados,
   );
@@ -221,6 +229,7 @@ class Game {
           other.owned == owned &&
           other.capsule == capsule &&
           other.camino == camino &&
+          other.rango == rango &&
           LogrosGot.same(other.logros, logros) &&
           Hallados.same(other.hallados, hallados);
 
@@ -243,7 +252,7 @@ class Game {
     owned,
     capsule,
     camino,
-    Object.hash(logros.length, hallados.length),
+    Object.hash(rango, logros.length, hallados.length),
   );
 }
 

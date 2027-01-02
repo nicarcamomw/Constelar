@@ -33,6 +33,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../domain/ambiente/ambiente.dart';
 import '../../../domain/entities/game.dart';
+import '../../../domain/entities/rango.dart';
 import '../../../domain/logic/greeting_moment.dart';
 import '../../../domain/logic/seron.dart' show Rank;
 import '../../navigation/app_shell.dart';
@@ -1440,8 +1441,16 @@ class _NowPlaying extends ConsumerWidget {
     final about = game.progress == 0 && main != null && main > 0
         ? (game.hours / main).clamp(0.0, 1.0)
         : null;
+    final rango = game.rango;
+    // One with no end has nothing to be far along of.
+    final endless =
+        game.progress == 0 &&
+        game.camino == null &&
+        (rango != null ||
+            rangoKindOf(igdbId: game.igdbId, genres: game.genres) != null);
     final sub = switch (game.camino) {
       // Where they are in it, when it's been written down.
+      null when rango != null => l.caminoAt(l.markName(rango, rango.here)),
       final camino? => l.caminoAt(l.stopName(camino, camino.at - 1)),
       null => [
         if (left == null && game.genres.isNotEmpty) l.genre(game.genres.first),
@@ -1456,8 +1465,10 @@ class _NowPlaying extends ConsumerWidget {
       picture: (width) => GameCover(game: game, width: width, glow: true),
       title: game.title,
       sub: sub,
-      progress: about ?? game.progress / 100,
-      progressLabel: about == null
+      progress: endless ? null : about ?? game.progress / 100,
+      progressLabel: endless
+          ? null
+          : about == null
           ? formatPercent(game.progress)
           : game.hours == 0
           ? formatPercent(0)

@@ -18,6 +18,7 @@ import 'package:constelar/domain/entities/camino.dart';
 import 'package:constelar/domain/entities/capsule.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
+import 'package:constelar/domain/entities/rango.dart';
 import 'package:constelar/domain/logic/racha.dart';
 import 'package:constelar/domain/logic/seron.dart';
 import 'package:constelar/domain/repositories/seron_repository.dart';
@@ -1334,6 +1335,48 @@ void main() {
       await a.sync.syncAll(uid);
       final now = (await a.games.watchAll().first).single;
       expect((now.camino, now.hours), (way, 5));
+    });
+
+    test('a rank told here and a note there: both; an older version leaves '
+        'it, and cleared, gone', () async {
+      final a = Phone(cloud), b = Phone(cloud);
+      final g = Game(
+        id: 'r',
+        title: 'Street Fighter 6',
+        status: GameStatus.jugando,
+        addedAt: t0,
+        updatedAt: t0,
+      );
+      final rango = Rango.start(
+        RangoKind.rango,
+        Marca(at: day(1), tier: 4, level: 2, season: 4),
+      ).told(Marca(at: day(1), tier: 5, level: 1, season: 4, note: 'Juri'));
+      await a.games.save(g);
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      await a.games.save(g.copyWith(rango: rango, updatedAt: day(1)));
+      await b.games.save(g.copyWith(notes: 'Con Cammy', updatedAt: day(2)));
+      for (final p in [a, b, a]) {
+        await p.sync.syncAll(uid);
+      }
+      for (final p in [a, b]) {
+        final now = (await p.games.watchAll().first).single;
+        expect((now.rango, now.notes), (rango, 'Con Cammy'));
+      }
+
+      final doc = {...(await cloud.readAll(uid, 'games'))['r']!}
+        ..remove('rango')
+        ..['hours'] = 5
+        ..['updatedAt'] = day(6).millisecondsSinceEpoch;
+      await cloud.writeAll(uid, 'games', {'r': doc});
+      await a.sync.syncAll(uid);
+      final now = (await a.games.watchAll().first).single;
+      expect((now.rango, now.hours), (rango, 5));
+
+      await a.games.save(now.copyWith(rango: null, updatedAt: day(7)));
+      await a.sync.syncAll(uid);
+      await b.sync.syncAll(uid);
+      expect((await b.games.watchAll().first).single.rango, isNull);
     });
 
     test('achievements marked on two phones: both; one taken back, gone; an '

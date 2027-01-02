@@ -3,6 +3,7 @@ import 'package:constelar/data/local/database.dart';
 import 'package:constelar/data/repositories/drift_game_repository.dart';
 import 'package:constelar/domain/entities/camino.dart';
 import 'package:constelar/domain/entities/game.dart';
+import 'package:constelar/domain/entities/rango.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,6 +24,10 @@ void main() {
     camino: camino,
     logros: {'hats-off': t, 'never-ending-rain': DateTime(2026, 12, 3)},
     hallados: const {'c:mr-raccoons': 9, 'j:tyrant': 1},
+    rango: Rango.start(
+      RangoKind.rango,
+      Marca(at: t, tier: 4, level: 2, season: 4, note: 'Antiaéreos'),
+    ).told(Marca(at: t, tier: 5, season: 4)),
   );
 
   test('kept on the phone, and let go', () async {
@@ -32,12 +37,18 @@ void main() {
     await games.save(game);
     expect((await games.watchAll().first).single, game);
     await games.save(
-      game.copyWith(camino: null, logros: const {}, hallados: const {}),
+      game.copyWith(
+        camino: null,
+        logros: const {},
+        hallados: const {},
+        rango: null,
+      ),
     );
     final now = (await games.watchAll().first).single;
     expect(now.camino, isNull);
     expect(now.logros, isEmpty);
     expect(now.hallados, isEmpty);
+    expect(now.rango, isNull);
   });
 
   test('a phone from before it opens as it was, with room for one', () async {
@@ -68,12 +79,18 @@ void main() {
     final g = (await games.watchAll().first).single;
     expect((g.title, g.camino), ('Hades', null));
     await games.save(
-      g.copyWith(camino: camino, logros: game.logros, hallados: game.hallados),
+      g.copyWith(
+        camino: camino,
+        logros: game.logros,
+        hallados: game.hallados,
+        rango: game.rango,
+      ),
     );
     final now = (await games.watchAll().first).single;
     expect(now.camino, camino);
     expect(now.logros, game.logros);
     expect(now.hallados, game.hallados);
+    expect(now.rango, game.rango);
   });
 
   test('through the cloud (and the backup), the same', () {

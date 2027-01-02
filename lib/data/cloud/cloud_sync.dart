@@ -9,6 +9,7 @@ import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_guide.dart' show Hallados, LogrosGot;
+import '../../domain/entities/rango.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/logic/rating.dart';
 import '../../domain/ambiente/ambiente.dart';
@@ -1743,6 +1744,7 @@ class CloudSync {
     // Written even with none ([_unforgotten]).
     'capsule': g.capsule?.toMap(),
     'camino': g.camino?.toMap(),
+    'rango': g.rango?.toMap(),
     'logros': LogrosGot.toMap(g.logros),
     'hallados': g.hallados,
     'deleted': false,
@@ -1778,6 +1780,7 @@ class CloudSync {
       owned: d['owned'] == true,
       capsule: Capsule.of(d['capsule']),
       camino: Camino.of(d['camino']),
+      rango: Rango.of(d['rango']),
       logros: LogrosGot.of(d['logros']),
       hallados: Hallados.of(d['hallados']),
     );
@@ -1903,7 +1906,7 @@ class CloudSync {
   /// What a document has gained since the first versions.
   static const _newer = {
     _bovedas: ['note', 'cover'],
-    _games: ['capsule', 'camino', 'logros', 'hallados'],
+    _games: ['capsule', 'camino', 'logros', 'hallados', 'rango'],
     _movies: ['viewingNotes', 'again', 'capsule'],
   };
 

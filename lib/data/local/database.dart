@@ -8,6 +8,7 @@ import '../../domain/entities/capsule.dart';
 import '../../domain/entities/game.dart';
 import '../../domain/entities/game_event.dart';
 import '../../domain/entities/game_guide.dart' show Hallados, LogrosGot;
+import '../../domain/entities/rango.dart';
 import '../../domain/logic/seron.dart';
 import '../../domain/sunny/movie.dart';
 import '../../domain/travesias/travesia.dart';
@@ -82,6 +83,19 @@ class CaminoConverter extends TypeConverter<Camino?, String?> {
       value == null ? null : jsonEncode(value.toMap());
 }
 
+/// How it's been going in a world, as JSON in one column.
+class RangoConverter extends TypeConverter<Rango?, String?> {
+  const RangoConverter();
+
+  @override
+  Rango? fromSql(String? fromDb) =>
+      fromDb == null ? null : Rango.of(jsonDecode(fromDb));
+
+  @override
+  String? toSql(Rango? value) =>
+      value == null ? null : jsonEncode(value.toMap());
+}
+
 /// The achievements got in a world, as JSON in one column.
 class LogrosConverter extends TypeConverter<Map<String, DateTime>?, String?> {
   const LogrosConverter();
@@ -136,6 +150,9 @@ class Games extends Table {
 
   // How many of each thing to find in it (schema 20).
   TextColumn get hallados => text().map(const HalladosConverter()).nullable()();
+
+  // How it's been going: its rank, or its seasons (schema 21).
+  TextColumn get rango => text().map(const RangoConverter()).nullable()();
 
   // What was expected of it (schema 17).
   TextColumn get capsule => text().map(const CapsuleConverter()).nullable()();
@@ -317,8 +334,9 @@ class AppDatabase extends _$AppDatabase {
   /// 16: what was said of each viewing, and what's to be seen again.
   /// 17: the time capsules.
   /// 18: the way through a world. 19: the achievements got in it.
+  /// 20: what's found in it. 21: how it's been going, its rank or seasons.
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -375,6 +393,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 18) await m.addColumn(games, games.camino);
       if (from < 19) await m.addColumn(games, games.logros);
       if (from < 20) await m.addColumn(games, games.hallados);
+      if (from < 21) await m.addColumn(games, games.rango);
     }),
   );
 

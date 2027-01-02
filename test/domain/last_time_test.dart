@@ -1,6 +1,7 @@
 import 'package:constelar/domain/entities/camino.dart';
 import 'package:constelar/domain/entities/game.dart';
 import 'package:constelar/domain/entities/game_event.dart';
+import 'package:constelar/domain/entities/rango.dart';
 import 'package:constelar/domain/logic/last_time.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,6 +44,13 @@ void main() {
       (told.days, told.hours, told.logros, told.note),
       (12, 2.5, 1, 'Volver al herrero'),
     );
+  });
+
+  test('a change of rank counts too', () {
+    final told = last(
+      game.copyWith(rango: Rango.start(RangoKind.rango, Marca(at: day(25)))),
+    )!;
+    expect(told.days, 8);
   });
 
   test('a stop reached counts too', () {

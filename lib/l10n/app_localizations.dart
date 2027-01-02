@@ -9005,6 +9005,300 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{Sacaste 1 trofeo} other{Sacaste {count} trofeos}}'**
   String lastTimeTrophies(int count);
+
+  /// No description provided for @rangoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu rango'**
+  String get rangoTitle;
+
+  /// No description provided for @rangoSeasonsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu temporada'**
+  String get rangoSeasonsTitle;
+
+  /// No description provided for @rangoInvite.
+  ///
+  /// In es, this message translates to:
+  /// **'Anota cómo vas: cada cambio enciende una estrella'**
+  String get rangoInvite;
+
+  /// No description provided for @rangoInviteSeasons.
+  ///
+  /// In es, this message translates to:
+  /// **'Anota cómo vas: cada temporada enciende una estrella'**
+  String get rangoInviteSeasons;
+
+  /// No description provided for @rangoSeason.
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada {n}'**
+  String rangoSeason(int n);
+
+  /// No description provided for @rangoSeasons.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 temporada} other{{n} temporadas}}'**
+  String rangoSeasons(int n);
+
+  /// No description provided for @rangoTier.
+  ///
+  /// In es, this message translates to:
+  /// **'{key, select, rookie{Novato} iron{Hierro} copper{Cobre} bronze{Bronce} silver{Plata} gold{Oro} platinum{Platino} emerald{Esmeralda} diamond{Diamante} ascendant{Ascendente} immortal{Inmortal} radiant{Radiante} master{Maestro} grandmaster{Gran Maestro} champion{Campeón} grandChampion{Gran Campeón} supersonic{Leyenda Supersónica} challenger{Retador} predator{Depredador Ápex} other{{key}}}'**
+  String rangoTier(String key);
+
+  /// No description provided for @rangoPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'{place} lugar'**
+  String rangoPlace(String place);
+
+  /// No description provided for @rangoYourBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor'**
+  String get rangoYourBest;
+
+  /// No description provided for @rangoBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu mejor: {rank}, el {day}'**
+  String rangoBest(String rank, String day);
+
+  /// No description provided for @rangoBestNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Es tu mejor hasta ahora'**
+  String get rangoBestNow;
+
+  /// No description provided for @rangoWon.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 ganado} other{{n} ganados}}'**
+  String rangoWon(int n);
+
+  /// No description provided for @rangoDrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 empate} other{{n} empates}}'**
+  String rangoDrawn(int n);
+
+  /// No description provided for @rangoLost.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 perdido} other{{n} perdidos}}'**
+  String rangoLost(int n);
+
+  /// No description provided for @rangoRaces.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{1 carrera ganada} other{{n} carreras ganadas}}'**
+  String rangoRaces(int n);
+
+  /// No description provided for @rangoChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambió mi rango'**
+  String get rangoChanged;
+
+  /// No description provided for @rangoTell.
+  ///
+  /// In es, this message translates to:
+  /// **'Anotar cómo voy'**
+  String get rangoTell;
+
+  /// No description provided for @rangoWhich.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué rango vas?'**
+  String get rangoWhich;
+
+  /// No description provided for @rangoHow.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo va la temporada?'**
+  String get rangoHow;
+
+  /// No description provided for @rangoLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel'**
+  String get rangoLevel;
+
+  /// No description provided for @rangoPractice.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres practicar? (opcional)'**
+  String get rangoPractice;
+
+  /// No description provided for @rangoMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué te falta? (opcional)'**
+  String get rangoMissing;
+
+  /// No description provided for @rangoNewSeason.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezó otra temporada'**
+  String get rangoNewSeason;
+
+  /// No description provided for @rangoSameSeason.
+  ///
+  /// In es, this message translates to:
+  /// **'Sigue la temporada {n}'**
+  String rangoSameSeason(int n);
+
+  /// No description provided for @rangoSeasonNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Temporada'**
+  String get rangoSeasonNumber;
+
+  /// No description provided for @rangoOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Son otros rangos'**
+  String get rangoOthers;
+
+  /// No description provided for @rangoNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus rangos, del más bajo al más alto'**
+  String get rangoNames;
+
+  /// No description provided for @rangoNamesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sepáralos con comas'**
+  String get rangoNamesHint;
+
+  /// No description provided for @rangoLevels.
+  ///
+  /// In es, this message translates to:
+  /// **'Niveles en cada uno'**
+  String get rangoLevels;
+
+  /// No description provided for @rangoNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno'**
+  String get rangoNone;
+
+  /// No description provided for @rangoOneTop.
+  ///
+  /// In es, this message translates to:
+  /// **'El 1 es el más alto'**
+  String get rangoOneTop;
+
+  /// No description provided for @rangoOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get rangoOk;
+
+  /// No description provided for @rangoYourPlace.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu lugar'**
+  String get rangoYourPlace;
+
+  /// No description provided for @rangoTeams.
+  ///
+  /// In es, this message translates to:
+  /// **'De cuántos'**
+  String get rangoTeams;
+
+  /// No description provided for @rangoWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Ganados'**
+  String get rangoWins;
+
+  /// No description provided for @rangoDraws.
+  ///
+  /// In es, this message translates to:
+  /// **'Empates'**
+  String get rangoDraws;
+
+  /// No description provided for @rangoLosses.
+  ///
+  /// In es, this message translates to:
+  /// **'Perdidos'**
+  String get rangoLosses;
+
+  /// No description provided for @rangoRaceWins.
+  ///
+  /// In es, this message translates to:
+  /// **'Carreras ganadas'**
+  String get rangoRaceWins;
+
+  /// No description provided for @rangoByStops.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefiero anotar capítulos'**
+  String get rangoByStops;
+
+  /// No description provided for @rangoByRank.
+  ///
+  /// In es, this message translates to:
+  /// **'Anotar por rango'**
+  String get rangoByRank;
+
+  /// No description provided for @rangoBySeasons.
+  ///
+  /// In es, this message translates to:
+  /// **'Anotar por temporada'**
+  String get rangoBySeasons;
+
+  /// No description provided for @rangoNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get rangoNote;
+
+  /// No description provided for @rangoSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Anotado: {what}'**
+  String rangoSaved(String what);
+
+  /// No description provided for @rangoRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get rangoRemove;
+
+  /// No description provided for @rangoRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrella quitada'**
+  String get rangoRemoved;
+
+  /// No description provided for @rangoClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar todo'**
+  String get rangoClear;
+
+  /// No description provided for @rangoCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrado'**
+  String get rangoCleared;
+
+  /// No description provided for @rangoStars.
+  ///
+  /// In es, this message translates to:
+  /// **'Estrellas'**
+  String get rangoStars;
+
+  /// No description provided for @rangoLadder.
+  ///
+  /// In es, this message translates to:
+  /// **'Los rangos de este juego'**
+  String get rangoLadder;
 }
 
 class _AppLocalizationsDelegate

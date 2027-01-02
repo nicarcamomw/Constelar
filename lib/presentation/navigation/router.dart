@@ -27,6 +27,7 @@ import '../screens/game/camino_screen.dart';
 import '../screens/game/game_detail_screen.dart';
 import '../screens/game/hallazgos_screen.dart';
 import '../screens/game/logros_screen.dart';
+import '../screens/game/rango_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/library/library_screen.dart';
 import '../screens/madriguera/madriguera_screen.dart';
@@ -225,6 +226,13 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootKey,
       pageBuilder: (context, state) =>
           _surfaced(state, CaminoScreen(id: state.pathParameters['id']!)),
+    ),
+    // How it's been going in a world with no end.
+    GoRoute(
+      path: '/juego/:id/rango',
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) =>
+          _surfaced(state, RangoScreen(id: state.pathParameters['id']!)),
     ),
     GoRoute(
       path: '/juego/:id/logros',

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../domain/entities/game.dart';
 import '../domain/entities/game_guide.dart' show LogroTier;
+import '../domain/entities/rango.dart';
 import '../domain/logic/festivity.dart';
 import '../domain/logic/greeting_moment.dart';
 import '../domain/logic/library_query.dart';
@@ -81,6 +82,31 @@ Locale resolveLocale(AppLanguage chosen, Locale device) {
 
 extension L10nContext on BuildContext {
   AppLocalizations get l => AppLocalizations.of(this);
+}
+
+/// How it's going in a world with no end, in the current language.
+extension RangoWords on AppLocalizations {
+  /// A rank's name: the app's own word for those it knows.
+  String tierName(String name) =>
+      name.startsWith('#') ? rangoTier(name.substring(1)) : name;
+
+  /// "Diamante 2", or "2.º lugar".
+  String markName(Rango rango, Marca m) => rango.kind == RangoKind.temporada
+      ? rangoPlace(formatPlace(m.place))
+      : [
+          tierName(rango.scale.names[m.tier]),
+          if (m.level case final level?) '$level',
+        ].join(' ');
+
+  /// "18 ganados, 6 empates, 4 perdidos": only what was told. In a racing
+  /// game, the races won.
+  String markCount(Marca m, {required bool races}) => races
+      ? (m.won == null ? '' : rangoRaces(m.won!))
+      : [
+          if (m.won case final n?) rangoWon(n),
+          if (m.drawn case final n?) rangoDrawn(n),
+          if (m.lost case final n?) rangoLost(n),
+        ].join(Intl.getCurrentLocale().startsWith('ja') ? '、' : ', ');
 }
 
 /// How the domain's words read in the current language. The domain itself
@@ -412,6 +438,27 @@ String formatDay(DateTime d, {DateTime? now}) {
   return (sameYear ? DateFormat.MMMd(locale) : DateFormat.yMMMd(locale)).format(
     d,
   );
+}
+
+/// "14 de diciembre", "December 14", "12月14日"; with its year only when
+/// the day alone could be taken for another.
+String formatWholeDay(DateTime d, {DateTime? now}) =>
+    (now ?? DateTime.now()).difference(d).inDays.abs() < 300
+    ? DateFormat.MMMMd(Intl.getCurrentLocale()).format(d)
+    : formatLongDate(d);
+
+/// "2.º", "2nd", "2位".
+String formatPlace(int n) {
+  final locale = Intl.getCurrentLocale();
+  if (locale.startsWith('es')) return '$n.º';
+  if (locale.startsWith('ja')) return '$n位';
+  final teen = n % 100 >= 11 && n % 100 <= 13;
+  return '$n${switch (n % 10) {
+    1 when !teen => 'st',
+    2 when !teen => 'nd',
+    3 when !teen => 'rd',
+    _ => 'th',
+  }}';
 }
 
 /// When a title came out, as a poster's line says it: its year, or the
