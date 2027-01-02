@@ -5,7 +5,7 @@ import { type BrowseFilters, browseKey, browseQuery, countQuery, GENRE_IDS, keyw
 import type { Limiter } from './rate_limit.js';
 import { bare, gameTier, MAX_SHOWN, MIN_RATINGS, segments } from './adaptations.js';
 import { correct, Dictionary, fitOf, found, type Known, matches } from './fuzzy.js';
-import { type Guide, type Guides, tellIn } from './guide.js';
+import { type Guide, type Guides, shown, tellIn } from './guide.js';
 import { handleSteam, type SteamDeps } from './steam.js';
 import { inSteamWords, steamFeats } from './steam_feats.js';
 import { TRANSLATED, type Translator } from './translate.js';
@@ -479,7 +479,7 @@ async function guide(req: IgdbRequest, deps: IgdbDeps): Promise<IgdbResponse> {
     // What Steam says in the language is said like that for the same ones of
     // ours; only the rest is translated.
     const spoken = pc && !pc.english ? pc.feats : [];
-    let told: Guide | null = found;
+    let told: Guide | null = found && shown(found);
     if (found && tr) {
       const have = new Set(spoken.filter((f) => f.d).map((f) => f.id));
       const rest: Guide = { ...found, ...(found.feats ? { feats: found.feats.filter((f) => !have.has(f.id)) } : {}) };

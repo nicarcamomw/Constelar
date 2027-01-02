@@ -17,11 +17,13 @@ export interface Feat {
 }
 
 /** One way through the game: its stops in order ('' has no name, only its
- * number); `tr`, in the asked language. */
+ * number); `tr`, in the asked language. `es`, its stops in Spanish put by
+ * hand, as in Find: with them nobody is asked, nor paid. */
 export interface Way {
   id: string;
   name?: string;
   stops: string[];
+  es?: string[];
   tr?: string[];
 }
 
@@ -80,13 +82,22 @@ export type TranslateList = (texts: string[], lang: string) => Promise<string[] 
 
 const FINDS = ['items', 'bosses', 'ends'] as const;
 
-/** The name put by hand for [lang], if there's one. */
-const byHand = (f: Find, lang: string): string | undefined =>
-  f.es !== undefined && (f.es === f.n || lang.startsWith('es')) ? f.es : undefined;
+/** [name] put by hand for [lang], if it is: [es], its Spanish one. */
+const byHand = (name: string, es: string | undefined, lang: string): string | undefined =>
+  es !== undefined && (es === name || lang.startsWith('es')) ? es : undefined;
 
-/** [told], if the machine ate the capital [name] begins with, with it again;
- * [name] itself when nothing else changed ("isshin ashina"). */
-const tidy = (name: string, told: string): string => {
+/** [guide] without what's only for us: the names put by hand. */
+export const shown = (guide: Guide): Guide => ({
+  ...guide,
+  ...(guide.ways ? { ways: guide.ways.map(({ es: _, ...w }) => w) } : {}),
+  ...Object.fromEntries(FINDS.filter((k) => guide[k]).map((k) => [k, guide[k]!.map(({ es: _, ...f }) => f)])),
+});
+
+/** [told], if the machine ate the capital [name] begins with, with it again,
+ * and without the full stop it puts where there's none; [name] itself when
+ * nothing else changed ("isshin ashina"). */
+const tidy = (name: string, said: string): string => {
+  const told = said.endsWith('.') && !said.endsWith('..') && !name.endsWith('.') ? said.slice(0, -1) : said;
   if (!/^\p{Lu}/u.test(name) || !/^\p{Ll}/u.test(told)) return told;
   return told.toLowerCase() === name.toLowerCase() ? name : told.charAt(0).toUpperCase() + told.slice(1);
 };
@@ -101,28 +112,30 @@ export async function tellIn(
   translate: TranslateList,
 ): Promise<{ guide: Guide; whole: boolean }> {
   const feats = guide.feats ?? [];
-  // A game's ways share many of their stops: each name is asked once.
-  const finds = FINDS.flatMap((k) => guide[k] ?? []);
-  const names = [
-    ...new Set([...(guide.ways ?? []).flatMap((w) => w.stops), ...finds.filter((f) => byHand(f, lang) === undefined).map((f) => f.n)].filter(Boolean)),
-  ];
+  // A game's ways share many of their stops: each name is asked once, and
+  // only if it isn't put by hand.
+  const all = [
+    ...(guide.ways ?? []).flatMap((w) => w.stops.map((n, i) => ({ n, es: w.es?.[i] }))),
+    ...FINDS.flatMap((k) => guide[k] ?? []),
+  ].filter(({ n }) => n);
+  const names = [...new Set(all.filter(({ n, es }) => byHand(n, es, lang) === undefined).map(({ n }) => n))];
   const [told, stops] = await Promise.all([
     feats.length ? translate(feats.map((f) => f.d), lang).catch(() => null) : [],
     names.length ? translate(names, lang).catch(() => null) : [],
   ]);
   const of = new Map(names.map((n, i) => [n, tidy(n, stops?.[i] ?? n)]));
+  const say = (n: string, es?: string) => byHand(n, es, lang) ?? of.get(n) ?? n;
+  const out = shown(guide);
   return {
     guide: {
-      ...guide,
+      ...out,
       ...(guide.feats ? { feats: told ? feats.map((f, i) => ({ ...f, d: told[i] })) : feats } : {}),
-      ...(guide.ways
-        ? { ways: stops ? guide.ways.map((w) => ({ ...w, tr: w.stops.map((n) => of.get(n) ?? n) })) : guide.ways }
+      // The machine didn't answer: the names stay as they were.
+      ...(stops && out.ways
+        ? { ways: out.ways.map((w, i) => ({ ...w, tr: w.stops.map((n, j) => say(n, guide.ways![i].es?.[j])) })) }
         : {}),
       ...Object.fromEntries(
-        FINDS.filter((k) => stops && guide[k]).map((k) => [
-          k,
-          guide[k]!.map(({ es: _, ...f }, i) => ({ ...f, tr: byHand(guide[k]![i], lang) ?? of.get(f.n) ?? f.n })),
-        ]),
+        FINDS.filter((k) => stops && out[k]).map((k) => [k, out[k]!.map((f, i) => ({ ...f, tr: say(f.n, guide[k]![i].es) }))]),
       ),
       lang: told && feats.length ? lang : 'en',
     },

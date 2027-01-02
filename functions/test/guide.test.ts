@@ -224,6 +224,89 @@ describe("Steam's own list", () => {
   });
 });
 
+describe('names put by hand', () => {
+  const mine: Guide = {
+    ways: [{ id: 'a', stops: ['Chop', 'Keyes', ''], es: ['Chuleta', 'Keyes', ''] }],
+    bosses: [{ id: 'x', n: 'N. Gin', es: 'N. Gin' }],
+  };
+  const told = (f: Fetch, lang: string) =>
+    handleIgdb(get({ id: '7', lang }), deps({ guides: async () => mine, translator: translator(f) })).then((o) => guideOf(o)!);
+
+  it("in Spanish the stops' are said without asking the machine", async () => {
+    const f = google();
+    expect((await told(f, 'es')).ways).toEqual([{ id: 'a', stops: ['Chop', 'Keyes', ''], tr: ['Chuleta', 'Keyes', ''] }]);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('in Japanese only what has a translation is asked', async () => {
+    const f = google();
+    expect((await told(f, 'ja')).ways![0].tr).toEqual(['CHOP', 'Keyes', '']);
+    expect(JSON.parse(f.mock.calls[0][1]!.body!).q).toBe('Chop');
+  });
+
+  it("in English they don't travel", async () => {
+    expect(await told(google(), 'en')).toEqual({ ways: [{ id: 'a', stops: ['Chop', 'Keyes', ''] }], bosses: [{ id: 'x', n: 'N. Gin' }] });
+  });
+
+  it('the full stop the machine adds is taken away', async () => {
+    const f = vi.fn<Fetch>(async () => res(200, { data: { translations: [{ translatedText: 'llega a la torre.' }, { translatedText: 'Fin.' }] } }));
+    const { guide } = await tellIn({ ways: [{ id: 'a', stops: ['Reach the tower', 'End.'] }] }, 'es', (t, l) => translator(f).translateList(t, l));
+    expect(guide.ways![0].tr).toEqual(['Llega a la torre', 'Fin.']);
+  });
+});
+
+describe("the month's letters", () => {
+  const counted = (used: number) => {
+    const kept = new Map<string, string>();
+    const letters = new Map<string, number>([['2027-01', used]]);
+    const store: TranslationStore = {
+      get: async (k) => kept.get(k) ?? null,
+      set: async (k, v) => void kept.set(k, v),
+      spend: async (month, n, most) => {
+        const was = letters.get(month) ?? 0;
+        if (n > 0 && was + n > most) return false;
+        letters.set(month, was + n);
+        return true;
+      },
+    };
+    return { store, letters };
+  };
+  // Still January for Google.
+  const now = () => Date.parse('2027-02-01T05:00:00Z');
+  const at = (f: Fetch, store: TranslationStore) => new Translator(f, async () => ({ value: 'tok', seconds: 3600 }), store, now);
+
+  it('what is asked counts once, and what is kept no more', async () => {
+    const { store, letters } = counted(0);
+    await at(google(), store).translateList(['abc', 'de'], 'es');
+    await at(google(), store).translateList(['abc', 'de'], 'es');
+    await at(google(), store).translate('fghi', 'es');
+    expect(letters.get('2027-01')).toBe(9);
+  });
+
+  it('with none left Google is not asked, and what was kept is still said', async () => {
+    const { store } = counted(449_995);
+    const f = google();
+    expect(await at(f, store).translate('abc', 'es')).toBe('ABC');
+    expect(await at(f, store).translate('defg', 'es')).toBeNull();
+    expect(await at(f, store).translateList(['defg'], 'es')).toBeNull();
+    expect(await at(f, store).translate('abc', 'es')).toBe('ABC');
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it('what fails is given back', async () => {
+    const { store, letters } = counted(10);
+    await expect(at(google(403), store).translate('abc', 'es')).rejects.toThrow();
+    expect(letters.get('2027-01')).toBe(10);
+  });
+
+  it('if it cannot be counted, it is not asked', async () => {
+    const f = google();
+    const store = { ...counted(0).store, spend: () => Promise.reject(new Error('down')) };
+    expect(await at(f, store).translate('abc', 'es')).toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+});
+
 describe('a list of short texts', () => {
   it('asked in batches, kept whole for the next instance', async () => {
     const kept = new Map<string, string>();

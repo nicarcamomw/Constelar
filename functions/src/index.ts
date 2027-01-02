@@ -67,6 +67,16 @@ const translationStore: TranslationStore = {
   async set(key, text) {
     await getFirestore().collection('translations').doc(key).set({ text, at: Date.now() });
   },
+  spend(month, letters, most) {
+    const db = getFirestore();
+    const doc = db.collection('translations').doc(`letters-${month}`);
+    return db.runTransaction(async (t) => {
+      const was = Number((await t.get(doc)).get('letters') ?? 0);
+      if (letters > 0 && was + letters > most) return false;
+      t.set(doc, { letters: Math.max(0, was + letters), at: Date.now() });
+      return true;
+    });
+  },
 };
 const translator = new Translator(timedFetch, metadataToken(timedFetch), translationStore);
 

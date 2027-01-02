@@ -313,6 +313,11 @@ ahora solo está en inglés"; la función lo vuelve a intentar a los 10 minutos.
 Los primeros 500.000 caracteres al mes son gratis (unos 1.000 resúmenes
 nuevos); lo ya traducido no vuelve a costar.
 
+La función cuenta las letras que pide (`translations/letters-AAAA-MM`) y se
+detiene sola en 450.000 al mes: lo nuevo que pase de ahí sale en inglés hasta
+el mes siguiente, y no se cobra nada. Los nombres de las guías de juegos no
+gastan: su español va puesto en los datos.
+
 Las películas y series de Sunny no lo necesitan: TMDB ya da sus resúmenes en
 cada idioma.
 

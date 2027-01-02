@@ -18,7 +18,14 @@ import type { Fetch } from './igdb.js';
 export interface TranslationStore {
   get(key: string): Promise<string | null>;
   set(key: string, text: string): Promise<void>;
+  /** Counts [letters] in [month] if with them it stays within [most]; whether
+   * it did. Negative, they're given back. */
+  spend?(month: string, letters: number, most: number): Promise<boolean>;
 }
+
+/** What's asked of Google in a month, in letters: it gives 500,000 free and
+ * charges the rest. Past this, what's new stays in English until the next. */
+const MOST_A_MONTH = 450_000;
 
 /** The languages the app speaks, besides English. */
 export const TRANSLATED = new Set(['es', 'ja']);
@@ -87,7 +94,7 @@ export class Translator {
       this.memory.set(key, stored, 7 * 86400);
       return stored;
     }
-    const out = await this.ask(parts, lang);
+    const out = await this.within(parts, () => this.ask(parts, lang));
     if (out) {
       this.memory.set(key, out, 7 * 86400);
       await this.store?.set(key, out).catch(() => {});
@@ -107,6 +114,16 @@ export class Translator {
       this.memory.set(key, known, 7 * 86400);
       return JSON.parse(known) as string[];
     }
+    const out = await this.within(texts, () => this.askMany(texts, lang));
+    if (!out) return null;
+    const text = JSON.stringify(out);
+    this.memory.set(key, text, 7 * 86400);
+    await this.store?.set(key, text).catch(() => {});
+    return out;
+  }
+
+  /** Many [texts], in as many goes as it takes. */
+  private async askMany(texts: string[], lang: string): Promise<string[] | null> {
     const batches: string[][] = [];
     let size = 0;
     for (const t of texts) {
@@ -121,11 +138,26 @@ export class Translator {
     const first = await this.askAll(batches[0], lang);
     const rest = first ? await Promise.all(batches.slice(1).map((b) => this.askAll(b, lang))) : [null];
     if (!first || !rest.every((r) => r !== null)) return null;
-    const out = [first, ...rest].flat();
-    const text = JSON.stringify(out);
-    this.memory.set(key, text, 7 * 86400);
-    await this.store?.set(key, text).catch(() => {});
-    return out;
+    return [first, ...rest].flat();
+  }
+
+  /** [ask], if there are letters left this month for [texts]. What fails isn't charged. */
+  private async within<T>(texts: string[], ask: () => Promise<T | null>): Promise<T | null> {
+    if (!this.store?.spend) return ask();
+    const letters = texts.reduce((n, t) => n + t.length, 0);
+    // Google's month is the Pacific's.
+    const month = new Date(this.now() - 8 * 3600_000).toISOString().slice(0, 7);
+    // Without the count nothing is asked: it could be past it.
+    if (!(await this.store.spend(month, letters, MOST_A_MONTH).catch(() => false))) return null;
+    const back = () => this.store!.spend!(month, -letters, MOST_A_MONTH).catch(() => false);
+    try {
+      const out = await ask();
+      if (out === null) await back();
+      return out;
+    } catch (err) {
+      await back();
+      throw err;
+    }
   }
 
   private async ask(parts: string[], lang: string): Promise<string | null> {
