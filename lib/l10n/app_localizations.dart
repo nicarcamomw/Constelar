@@ -9252,6 +9252,18 @@ abstract class AppLocalizations {
   /// **'Anotar por temporada'**
   String get rangoBySeasons;
 
+  /// No description provided for @rangoStill.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Sigues en {rank}?'**
+  String rangoStill(String rank);
+
+  /// No description provided for @rangoMoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambió'**
+  String get rangoMoved;
+
   /// No description provided for @rangoNote.
   ///
   /// In es, this message translates to:

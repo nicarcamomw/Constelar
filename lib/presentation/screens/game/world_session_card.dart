@@ -18,6 +18,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/settled_fade.dart';
 import 'camino_card.dart';
 import 'camino_sheets.dart';
+import 'rango_sheets.dart';
 import 'session_sheet.dart';
 
 /// Lighting the world while it's lived: the time counts on its own, with
@@ -139,6 +140,25 @@ Future<void> putOutWorld(
       way: way,
     );
     if (told || !context.mounted) return;
+  }
+  // With no end: whether its rank (or its place) is still the same. There,
+  // its note is written too.
+  if (added > 0 && game.rango != null) {
+    final rango = game.rango!;
+    showGlassSnack(
+      context,
+      l.sessionAdded(formatHours(added), game.title),
+      detail: l.rangoStill(l.markName(rango, rango.here)),
+      icon: Icons.schedule_rounded,
+      action: l.rangoMoved,
+      onAction: () async {
+        // As it is now: another phone may have told it.
+        final now = await library.current(game.id);
+        if (now == null || !root.mounted) return;
+        await tellRango(root.context, library, now, rango.kind, clock);
+      },
+    );
+    return;
   }
   showGlassSnack(
     context,

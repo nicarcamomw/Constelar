@@ -509,6 +509,9 @@ class LibraryActions {
     return true;
   }
 
+  /// The world as it's saved right now; null if it's gone.
+  Future<Game?> current(String id) => _repo.watch(id).first;
+
   /// The last session written in [id]'s journal: the one just put out.
   Future<GameEvent?> lastSession(String id) async =>
       (await _repo.watchEvents(id).first)

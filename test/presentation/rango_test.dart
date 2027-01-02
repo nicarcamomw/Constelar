@@ -45,7 +45,8 @@ class _Games extends DemoGameSearch implements GuideSource {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  final now = DateTime(2026, 12, 27, 21);
+  var now = DateTime(2026, 12, 27, 21);
+  setUp(() => now = DateTime(2026, 12, 27, 21));
   late MemoryStore store;
 
   Future<void> wait(WidgetTester tester, [int n = 15]) async {
@@ -205,6 +206,33 @@ void main() {
       (r.here.note, r.here.at, r.marks.length),
       (null, diamond.here.at, 3),
     );
+    await close(tester);
+  });
+
+  testWidgets('put out, it asks if the rank is still the same; touched, it is '
+      'told', (tester) async {
+    await open(tester, rango: diamond);
+    await tester.tap(find.text('Encender este mundo'));
+    await wait(tester);
+    now = now.add(const Duration(minutes: 90));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Apagar'));
+    await wait(tester);
+    expect(find.textContaining('a Mundo sin fin'), findsOneWidget);
+    expect(find.text('¿Sigues en Diamante 1?'), findsOneWidget);
+    // Nothing asked that has to be answered.
+    expect(find.byType(BottomSheet), findsNothing);
+    await tester.tap(find.text('Cambió'));
+    await wait(tester);
+    expect(find.text('¿En qué rango vas?'), findsOneWidget);
+    await tester.tap(find.text('Maestro'));
+    await wait(tester, 5);
+    await tester.tap(find.text('Guardar'));
+    await wait(tester, 30);
+    final g = await kept();
+    expect(find.text('Anotado: Maestro'), findsOneWidget);
+    expect((g.hours, g.rango!.marks.length), (86, 4));
+    expect((g.rango!.here.tier, g.rango!.here.at), (7, now));
     await close(tester);
   });
 

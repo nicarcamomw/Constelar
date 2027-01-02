@@ -5688,6 +5688,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rangoBySeasons => 'シーズンで記録';
 
   @override
+  String rangoStill(String rank) {
+    return '今も$rank？';
+  }
+
+  @override
+  String get rangoMoved => '変わった';
+
+  @override
   String get rangoNote => 'メモ';
 
   @override

@@ -942,7 +942,7 @@ void showGlassSnack(
     );
   }
   showTopNotice(
-    Overlay.of(context, rootOverlay: true),
+    _overlayOf(context),
     content: content,
     tint: tint,
     ground: ground,
@@ -951,6 +951,15 @@ void showGlassSnack(
     news: news,
     about: about,
   );
+}
+
+/// The app's own. From a notice's button all there is may be the navigator
+/// itself (its page is gone), and its overlay is under it, not over it.
+OverlayState _overlayOf(BuildContext context) {
+  if (context case StatefulElement(state: NavigatorState(:final overlay?))) {
+    return overlay;
+  }
+  return Overlay.of(context, rootOverlay: true);
 }
 
 /// What tells of something that went wrong: a soft pink, never alarm red.

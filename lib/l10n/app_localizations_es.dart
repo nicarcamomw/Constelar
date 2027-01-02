@@ -6190,6 +6190,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rangoBySeasons => 'Anotar por temporada';
 
   @override
+  String rangoStill(String rank) {
+    return '¿Sigues en $rank?';
+  }
+
+  @override
+  String get rangoMoved => 'Cambió';
+
+  @override
   String get rangoNote => 'Nota';
 
   @override
