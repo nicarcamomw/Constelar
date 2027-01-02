@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TtlCache } from '../src/cache.js';
-import { type Guide, guidesIn } from '../src/guide.js';
+import { type Guide, guidesIn, tellIn } from '../src/guide.js';
 import { handleIgdb, type IgdbDeps, type IgdbResponse } from '../src/handler.js';
 import { type Fetch, TwitchToken } from '../src/igdb.js';
 import { featId } from '../src/steam_feats.js';
@@ -88,6 +88,34 @@ describe('/guide', () => {
     const out = await handleIgdb(get({ id: '7', lang: 'es' }), d(google(403)));
     expect(guideOf(out)).toEqual({ ...more, lang: 'en' });
     expect(out.maxAge).toBe(600);
+  });
+
+  it('the names put by hand win over the machine, and it is not asked for them', async () => {
+    const more: Guide = {
+      bosses: [
+        { id: 'n-gin', n: 'N. Gin', es: 'N. Gin' },
+        { id: 'bed-of-chaos', n: 'Bed of Chaos', es: 'Lecho del Caos' },
+        { id: 'isshin-ashina', n: 'Isshin Ashina' },
+        { id: 'stray-demon', n: 'Stray Demon' },
+      ],
+    };
+    const asked: string[] = [];
+    const translate = async (texts: string[]) => {
+      asked.push(...texts);
+      return texts.map((t) => (t === 'Stray Demon' ? 'demonio errante' : t.toLowerCase()));
+    };
+    const names = async (lang: string) => (await tellIn(more, lang, translate)).guide.bosses!;
+    expect(await names('es')).toEqual([
+      { id: 'n-gin', n: 'N. Gin', tr: 'N. Gin' },
+      { id: 'bed-of-chaos', n: 'Bed of Chaos', tr: 'Lecho del Caos' },
+      { id: 'isshin-ashina', n: 'Isshin Ashina', tr: 'Isshin Ashina' },
+      { id: 'stray-demon', n: 'Stray Demon', tr: 'Demonio errante' },
+    ]);
+    expect(asked).toEqual(['Isshin Ashina', 'Stray Demon']);
+    // A Spanish name is only for Spanish; one of its own, for everybody.
+    asked.length = 0;
+    expect((await names('fr'))[0].tr).toBe('N. Gin');
+    expect(asked).toContain('Bed of Chaos');
   });
 
   it('in English as it is; and if the translation fails, English for a while', async () => {
