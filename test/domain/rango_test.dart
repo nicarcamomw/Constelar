@@ -140,5 +140,7 @@ void main() {
     expect(of(['Shooter'], modes: ['single', 'multi']), isNull);
     expect(of(['Aventura'], modes: ['coop']), isNull);
     expect(of(['Carreras', 'Deportes'], id: 11198), RangoKind.rango);
+    expect(of(['Estrategia'], id: 120176), RangoKind.rango);
+    expect(of(['Estrategia'], id: 1279), RangoKind.rango);
   });
 }

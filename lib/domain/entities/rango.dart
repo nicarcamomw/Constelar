@@ -66,6 +66,24 @@ class Escala {
     down: true,
   );
 
+  static const _league = Escala(
+    [
+      '#iron',
+      '#bronze',
+      '#silver',
+      '#gold',
+      '#platinum',
+      '#emerald',
+      '#diamond',
+      '#master',
+      '#grandmaster',
+      '#challenger',
+    ],
+    levels: 4,
+    down: true,
+    tops: 3,
+  );
+
   /// Those known, by the game's id in IGDB.
   static const known = <int, Escala>{
     191692: _streetFighter,
@@ -88,24 +106,9 @@ class Escala {
       levels: 3,
       tops: 1,
     ),
-    // League of Legends.
-    115: Escala(
-      [
-        '#iron',
-        '#bronze',
-        '#silver',
-        '#gold',
-        '#platinum',
-        '#emerald',
-        '#diamond',
-        '#master',
-        '#grandmaster',
-        '#challenger',
-      ],
-      levels: 4,
-      down: true,
-      tops: 3,
-    ),
+    // League of Legends, and Teamfight Tactics.
+    115: _league,
+    120176: _league,
     // Apex Legends.
     114795: Escala(
       [
@@ -485,8 +488,8 @@ class Rango {
 }
 
 /// Played by rank, though IGDB gives them a single player mode:
-/// both Counter-Strikes (CS:GO and 2), PUBG and Fortnite.
-const _ranked = {1372, 242408, 27789, 1905};
+/// both Counter-Strikes (CS:GO and 2), PUBG, Fortnite and Hearthstone.
+const _ranked = {1372, 242408, 27789, 1905, 1279};
 
 /// How a game that isn't followed by chapters is told, by what's known of
 /// it: its [genres], and the [modes] it's played in. Null: by chapters.
